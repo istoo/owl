@@ -2011,9 +2011,12 @@ func elsewhere(left []candidate, c candidate) []candidate {
 // Google's suspension of an account for its terms (googleSuspended): it
 // says the service was disabled in this account before the request came,
 // a ruling on the account, not on what was sent, so the provider's other
-// accounts are asked (bestony on Discord).
+// accounts are asked (bestony on Discord). Nor does GitHub's turning a
+// Copilot account away under its terms (provider.CopilotToSHint): it refuses
+// the account's GitHub token before the request is sent, so nothing of the
+// request was read.
 func riskRefused(c candidate, status int, header http.Header, body []byte) bool {
-	return failureOf(c, status, body) == failRestricted && !remoteModelRest(c, failRestricted, header) && !googleSuspended(c.p, carriedStatus(status, body), body)
+	return failureOf(c, status, body) == failRestricted && !remoteModelRest(c, failRestricted, header) && !googleSuspended(c.p, carriedStatus(status, body), body) && !bodyHas(wordsOf(body), provider.CopilotToSHint)
 }
 
 // elsewhereWeighed is elsewhere on a list of candidates beside their

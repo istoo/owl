@@ -103,6 +103,13 @@ func sameAskKindOf(status int, body []byte) sameAskKind {
 		// over and still says nothing. A group's next member still is
 		// asked
 		return askNever
+	case restrictedSaid(status, body):
+		// an account its vendor restricted is out till the vendor lifts
+		// it: GitHub's refusal of a Copilot account under its terms comes
+		// as the sign-in's 502, and was asked again as a busy one, 15
+		// trades a request from an account GitHub had just turned away
+		// for its use (yidasanqian on X)
+		return askNever
 	case protectionRefused(status, body):
 		// the ChatGPT backend's "response protection is unavailable" for
 		// a history (vs on Discord): the same history is refused on every
