@@ -71,7 +71,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | P24 | 默认值前后端各写一份：`app.js prefsKeep` 的 `updateEvery || 360`、`trayUsageEvery || 3`、`currency || "usd"` 与 `settings.normal()`（settings.go:3029–3042）重复；方案：页面从 `/api/settings` 读到的已是 normal 之后的值，`||` 兜底可删，或由后端下发默认值。需逐个确认页面是否会在设置尚未加载时调用 prefsKeep | 低-中 | 低 | |
-| P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、`rewriteCodexProvider` 用 `os.Rename` 而非 `steady.Rename`（Windows 瞬时占用直接失败）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现；`steady.Rename` 一项最小且有用户影响（Windows） |
+| P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、（`steady.Rename` 一项已改）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
