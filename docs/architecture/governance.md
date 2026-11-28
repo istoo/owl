@@ -31,6 +31,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 11 | 测试里的 agent 豁免清单收进 `agent.Agent` 声明：`noLibrary` 42 项 → `NoLibrary`、`genericIcon` 7 项 → `GenericIcon`；守卫改读 `agent.All()`/`Clients()`。无 Library 目标且用通用图标的新 agent 从改 3 处变为 1 处 | 完成 | 前后集合逐项相等（42/7）；我对 agent 非测试改动做规范化增删比对，仅新增字段与赋值；agent 239s、library 161s、gui 177s、sessions 71s 整包绿 |
 | 12 | 跨包钩子接线归一：盘点 init 内 57 处、入口显式 43 处；依赖方向使"全部入口接线"不可行，标准方式定为**供应方包的 `init()` 注册**（同 `database/sql` 驱动），入口只留运行期/构建期值（18 处白名单带理由）；`cli.run()` 里 9 个纯钩子迁到 agent 的 init；守卫 `wiringHere`（逐包，经 `CheckHere`）+ 根包 `TestWiringIsInInitOrListed` + `TestLowerPackageHooksAreWired` | 完成 | 7 个包整包绿（gateway 906s、agent 262s）；沙箱 `owl library` 真实运行；我在 fx 注入非 init 跨包赋值复核为红 |
 | 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
+| 14 | 出站请求传输层：Devin 图片请求不走账号代理（bug，先核实是否仍可触达）；ChatGPT 登录/模型列表不进请求日志；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport` + 守卫 | 进行中 | P13 P14 |
 
 ## 任务池
 
@@ -50,7 +51,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P11 | localStorage 107 处直接读写、约 50 个 `owl.*` 键，`owl.lastView` 跨 3 文件 | 低-中 | 低 | 只有 plugins/gateway/client.js 有 lsGet/lsSet |
 | P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
 | P13 | 7 份"克隆 DefaultTransport→`Proxy=netproxy.Func`→`netproxy.Dispatch`"配方（bark、mcpauth、update、agent/installrun、pii、library/mcp_check、gateway/mcp） | 低-中 | 低 | 差别只在超时/TLS/外层包装 |
-| P14 | 45 个 `http.Client` 未设 Transport，绕过 `Dispatch`（按 provider 代理、HTTP/1 回退、IPv4 回退、客户端证书、probelog） | 中 | 中-高 | 例：provider/chatgpt_api.go:73、factory.go:44；需逐个判断是否有意，并用真实网络验证 |
+| P14 | （调研完成 → 批次 14）未设 Transport 的客户端：前提修正——`Func` 自己读 ctx 的代理选择，所以未设 Transport 不丢 provider 代理；丢的是按代理隔离连接池、HTTP/1 回退、IPv4 重试、probelog。真问题：devin_images.go:33（ctx 无代理标注，确认）、chatgpt_api.go:73（probelog 漏记）；factory.go:44 待确认。技能/RTK/CLI 更新下载不读 PluginProxy（设计不一致，待定） | 中 | 中 | |
 | P15 | Retry-After 解析 5 套（gateway/routing.go:2424 最全；davsync、otlp、provider/subscription_usage、ghtoken） | 中 | 中 | 可只统一"解析头"一步，放第 0 层 |
 | P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
 | P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
