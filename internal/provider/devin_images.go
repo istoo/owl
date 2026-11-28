@@ -25,12 +25,12 @@ import (
 	"net/http"
 	"runtime"
 	"time"
+
+	"github.com/istoo/owl/internal/netproxy"
 )
 
 // devinUsageVersion is the CLI version Devin's API is asked as.
 const devinUsageVersion = "3000.11.3"
-
-var devinImagesClient = &http.Client{Timeout: 15 * time.Second}
 
 const devinModelConfigsRPC = "/exa.api_server_pb.ApiServerService/GetCliModelConfigs"
 
@@ -41,6 +41,13 @@ var devinImagesAt = func(ctx context.Context, home string) map[string]bool {
 	key, server, err := DevinAuthAt(home)
 	if err != nil {
 		return nil
+	}
+	// the account's requests go through its own proxy (#1663), and the
+	// image list is one of them: it goes where the CLI that lists the
+	// models does, not always through the global proxy. A sign-in's choice
+	// already on ctx is left as it is, as devinCommand leaves it.
+	if netproxy.Choice(ctx) == "" {
+		ctx = netproxy.With(ctx, devinProxy(home))
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
@@ -55,7 +62,10 @@ var devinImagesAt = func(ctx context.Context, home string) map[string]bool {
 	}
 	req.Header.Set("Content-Type", "application/proto")
 	req.Header.Set("Connect-Protocol-Version", "1")
-	res, err := devinImagesClient.Do(req)
+	// read when the request is made: netproxy.Install sets the default
+	// client's transport after this package loads
+	c := &http.Client{Timeout: 15 * time.Second, Transport: http.DefaultClient.Transport}
+	res, err := c.Do(req)
 	if err != nil {
 		return nil
 	}

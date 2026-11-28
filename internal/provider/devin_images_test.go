@@ -9,6 +9,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
@@ -102,5 +105,59 @@ X
 		if m.ImageInput == nil || !*m.ImageInput {
 			t.Errorf("saved %s: images %v", m.ID, m.ImageInput)
 		}
+	}
+}
+
+// Devin's account has a proxy of its own (#1663): its CLI runs through it,
+// and the image list the CLI's model list is finished with is a request of
+// the account's too, so it goes through the same proxy. It used to go
+// direct on a client of its own, so a user whose Devin is reachable only
+// through a proxy got no images for its models while the CLI worked.
+func TestDevinImageRequestsGoThroughTheAccountProxy(t *testing.T) {
+	home := claudeHome(t)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(home, "data"))
+	for _, k := range []string{"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"} {
+		t.Setenv(k, "")
+	}
+	creds := DevinCredentialsPath()
+	os.MkdirAll(filepath.Dir(creds), 0o700)
+	os.WriteFile(creds, []byte("windsurf_api_key = \"devin-session-token$k\"\n"), 0o600)
+	// a name of Devin's, carried by the proxy alone: only the account's
+	// proxy can answer it
+	t.Setenv("WINDSURF_API_SERVER_URL", "http://devin.example.invalid")
+
+	var mu sync.Mutex
+	var asked []string
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		asked = append(asked, r.URL.String())
+		mu.Unlock()
+		var c []byte
+		c = binary.AppendUvarint(c, 22<<3|2)
+		c = binary.AppendUvarint(c, uint64(len("swe-2-high")))
+		c = append(c, "swe-2-high"...)
+		c = append(c, 5<<3, 1)
+		out := binary.AppendUvarint(nil, 1<<3|2)
+		out = binary.AppendUvarint(out, uint64(len(c)))
+		out = append(out, c...)
+		w.Header().Set("Content-Type", "application/proto")
+		w.Write(out)
+	}))
+	defer proxy.Close()
+
+	dialed := dialsOut(t)
+	setProxies(t, "devin", proxy.URL, nil)
+
+	if images := devinImagesAt(context.Background(), ""); !images["swe-2-high"] {
+		t.Fatalf("images %v", images)
+	}
+	mu.Lock()
+	got := slices.Clone(asked)
+	mu.Unlock()
+	if len(got) != 1 || !strings.HasSuffix(got[0], devinModelConfigsRPC) {
+		t.Fatalf("the proxy carried %v", got)
+	}
+	if d := dialed(); len(d) != 0 {
+		t.Fatalf("dialed %v past the proxy", d)
 	}
 }
