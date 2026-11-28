@@ -32,7 +32,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 12 | 跨包钩子接线归一：盘点 init 内 57 处、入口显式 43 处；依赖方向使"全部入口接线"不可行，标准方式定为**供应方包的 `init()` 注册**（同 `database/sql` 驱动），入口只留运行期/构建期值（18 处白名单带理由）；`cli.run()` 里 9 个纯钩子迁到 agent 的 init；守卫 `wiringHere`（逐包，经 `CheckHere`）+ 根包 `TestWiringIsInInitOrListed` + `TestLowerPackageHooksAreWired` | 完成 | 7 个包整包绿（gateway 906s、agent 262s）；沙箱 `owl library` 真实运行；我在 fx 注入非 init 跨包赋值复核为红 |
 | 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（bug，先核实是否仍可触达）；ChatGPT 登录/模型列表不进请求日志；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport` + 守卫 | 进行中 | P13 P14 |
-| 15 | `sessions` 改写 Codex 文件的三个函数（`editRollout`、`rewriteCodexProvider`、`rewriteHead`）对照 `edit` 语义评估并归一或修正理由 | 进行中 | P4 |
+| 15 | `sessions` 改写 Codex rollout：`rewriteHead`（整块）迁到 `edit.WriteAtomic`，修掉不 fsync、把符号链接换成普通文件、拆硬链接、同内容也重写；两个流式写者（可达数十 MB、可带 zstd）保持流式，但改为经 `edit.Target` 写链接目标；白名单理由精确化 | 完成 | 5 个新测试旧代码红；sessions 53s、edit、steady 整包绿；我把 `rewriteHead` 换回旧实现复核 3 项红 |
 | 16 | `mobile-web` GUI 测试偶发红：注入延迟定位根因并修复 | 进行中 | 已知问题 |
 
 ### 整合验证
@@ -51,7 +51,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P1~~ | （批次 1 完成）手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
 | ~~P2~~ | （批次 2 完成）依赖方向无机器约束 | 高 | 低 | |
 | P3 | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
-| P4 | 改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
+| ~~P4~~ | （批次 15 完成，遗留见下）改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
 | P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
 | P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
@@ -71,6 +71,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | P24 | 默认值前后端各写一份：`app.js prefsKeep` 的 `updateEvery || 360`、`trayUsageEvery || 3`、`currency || "usd"` 与 `settings.normal()`（settings.go:3029–3042）重复；方案：页面从 `/api/settings` 读到的已是 normal 之后的值，`||` 兜底可删，或由后端下发默认值。需逐个确认页面是否会在设置尚未加载时调用 prefsKeep | 低-中 | 低 | |
+| P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、`rewriteCodexProvider` 用 `os.Rename` 而非 `steady.Rename`（Windows 瞬时占用直接失败）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现；`steady.Rename` 一项最小且有用户影响（Windows） |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
