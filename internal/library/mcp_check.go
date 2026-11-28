@@ -133,9 +133,7 @@ func upgradeToHTTPS(a, b *url.URL) bool {
 }
 
 func checkTransport() http.RoundTripper {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	return viaRemoteOwl{netproxy.Dispatch(t)}
+	return viaRemoteOwl{netproxy.Transport(nil)}
 }
 
 // viaRemoteOwl sends a request to a Remote owl's MCP router through

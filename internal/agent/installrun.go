@@ -55,10 +55,9 @@ func InstallsForTest(list []Install) (restore func()) {
 // installHTTP is the client a script is downloaded with, on the proxy
 // owl's own requests take; a var so tests reach a local server.
 var installHTTP = func() *http.Client {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	netproxy.TrustEnvRoots(t)
-	return &http.Client{Transport: netproxy.Dispatch(t), Timeout: 2 * time.Minute}
+	return &http.Client{Transport: netproxy.Transport(func(t *http.Transport) {
+		netproxy.TrustEnvRoots(t)
+	}), Timeout: 2 * time.Minute}
 }
 
 // installScriptMax is the largest script that is downloaded to run.

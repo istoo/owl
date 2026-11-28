@@ -25,11 +25,10 @@ var mcpClient = &http.Client{Transport: mcpTransport(nil)}
 // HTTP/2 given up like every upstream's (stallGuard). tc is the TLS config
 // to trust, nil for the system's.
 func mcpTransport(tc *tls.Config) http.RoundTripper {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.TLSClientConfig = tc
-	t.Proxy = netproxy.Func
-	t.ResponseHeaderTimeout = 2 * time.Minute
-	return stallGuard{netproxy.Dispatch(t)}
+	return stallGuard{netproxy.Transport(func(t *http.Transport) {
+		t.TLSClientConfig = tc
+		t.ResponseHeaderTimeout = 2 * time.Minute
+	})}
 }
 
 // mcpHop are the headers a relay doesn't pass on.

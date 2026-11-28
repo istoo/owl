@@ -58,13 +58,7 @@ type signInTransport struct{ http.RoundTripper }
 
 // Client makes the sign-in's requests, through the proxy owl's others
 // take; tests point it elsewhere.
-var Client = &http.Client{Timeout: 30 * time.Second, Transport: signInTransport{proxied()}}
-
-func proxied() http.RoundTripper {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	return netproxy.Dispatch(t)
-}
+var Client = &http.Client{Timeout: 30 * time.Second, Transport: signInTransport{netproxy.Transport(nil)}}
 
 // errPrivatePeer is a sign-in's connection to an address off the open
 // internet, refused after it resolved and before it dialled.

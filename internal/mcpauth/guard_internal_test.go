@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -190,7 +191,7 @@ func TestProtectedTransportRefusesALoopbackPeer(t *testing.T) {
 // the client's own (#H28).
 func TestClientForGuardsARemoteServer(t *testing.T) {
 	old := Client
-	Client = &http.Client{Timeout: 5 * time.Second, Transport: signInTransport{proxied()}}
+	Client = &http.Client{Timeout: 5 * time.Second, Transport: signInTransport{netproxy.Transport(nil)}}
 	t.Cleanup(func() { Client = old })
 	ours := Client.Transport
 	if c := clientFor(context.Background(), "https://mcp.example.com/mcp"); c.Transport == ours {

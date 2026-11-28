@@ -41,10 +41,9 @@ var dl dlState
 // set its Proxy, it went direct, and in China huggingface.co answered with
 // a *.facebook.com certificate (hh0592821 on Discord).
 var client = func() *http.Client {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	t.ResponseHeaderTimeout = 60 * time.Second
-	return &http.Client{Transport: netproxy.Dispatch(t)}
+	return &http.Client{Transport: netproxy.Transport(func(t *http.Transport) {
+		t.ResponseHeaderTimeout = 60 * time.Second
+	})}
 }()
 
 // stallAfter is how long a download waits for its next byte.

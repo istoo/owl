@@ -210,6 +210,21 @@ var HTTP1 func(u *url.URL) bool
 // leaves every request to its transport.
 var Elsewhere func(req *http.Request) (res *http.Response, ok bool, err error)
 
+// Transport is a RoundTripper for owl's own requests: a clone of
+// http.DefaultTransport with Func as its proxy, tuned by tune (nil for
+// none), through Dispatch (so a request's ctx naming a provider's own
+// proxy takes a transport of that proxy alone). Every transport owl tunes
+// is built here, so the proxy, the connection pools and the probes stay in
+// step; TestNoHandBuiltTransport fails on one built by hand elsewhere.
+func Transport(tune func(*http.Transport)) http.RoundTripper {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.Proxy = Func
+	if tune != nil {
+		tune(t)
+	}
+	return Dispatch(t)
+}
+
 // Dispatch is a RoundTripper sending a request through base, unless its
 // context names a provider's own proxy (With): then through a clone of
 // base kept for that proxy alone. Connections are so reused among the

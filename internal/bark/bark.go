@@ -40,13 +40,7 @@ func (t Target) url() string {
 
 // client follows the app's proxy, as its other requests to the Internet do;
 // a var for tests.
-var client = &http.Client{Timeout: 15 * time.Second, Transport: proxied()}
-
-func proxied() http.RoundTripper {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	return netproxy.Dispatch(t)
-}
+var client = &http.Client{Timeout: 15 * time.Second, Transport: netproxy.Transport(nil)}
 
 // group names the pushes in the Bark app's list.
 const group = "owl"

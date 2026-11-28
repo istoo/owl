@@ -7,7 +7,14 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/istoo/owl/internal/netproxy"
 )
+
+// trustedTransport is the updater's own, which trusts SSL_CERT_FILE's root.
+func trustedTransport() http.RoundTripper {
+	return netproxy.Transport(func(t *http.Transport) { netproxy.TrustEnvRoots(t) })
+}
 
 // The updater's client trusts a root the user named in SSL_CERT_FILE, as a
 // HTTPS-inspecting tool (dev-sidecar) tells its users to, on macOS and
@@ -22,12 +29,12 @@ func TestUpdaterTrustsSSLCertFile(t *testing.T) {
 	t.Setenv("SSL_CERT_FILE", "")
 	t.Setenv("NODE_EXTRA_CA_CERTS", "")
 	t.Setenv("SSL_CERT_DIR", "")
-	if res, err := (&http.Client{Transport: proxied()}).Get(srv.URL); err == nil {
+	if res, err := (&http.Client{Transport: trustedTransport()}).Get(srv.URL); err == nil {
 		res.Body.Close()
 		t.Fatal("a certificate nobody trusts was taken")
 	}
 	t.Setenv("SSL_CERT_FILE", file)
-	res, err := (&http.Client{Transport: proxied()}).Get(srv.URL)
+	res, err := (&http.Client{Transport: trustedTransport()}).Get(srv.URL)
 	if err != nil {
 		t.Fatalf("the CA in SSL_CERT_FILE is refused: %v", err)
 	}

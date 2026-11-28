@@ -98,7 +98,12 @@ type Asset struct {
 // the system's (#294) — on a transport of its own, whatever the process has
 // done to http.DefaultTransport. Its Timeout bounds the feed's small
 // answers; a release's file goes through fileClient, which has none.
-var client = &http.Client{Timeout: 10 * time.Minute, Transport: proxied()}
+var client = &http.Client{Timeout: 10 * time.Minute, Transport: updateProxy{netproxy.Transport(func(t *http.Transport) {
+	// a root the user gave in SSL_CERT_FILE (dev-sidecar and the like) is
+	// trusted beside the system's; the file is still checked against the
+	// feed's SHA-256 and, on macOS, the signer
+	netproxy.TrustEnvRoots(t)
+})}}
 
 // fileClient is client without its total Timeout, for a release's file: a
 // slow download still moving goes on however long it takes, and one that
@@ -109,16 +114,6 @@ func fileClient() *http.Client {
 	c := *client
 	c.Timeout = 0
 	return &c
-}
-
-func proxied() http.RoundTripper {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = netproxy.Func
-	// a root the user gave in SSL_CERT_FILE (dev-sidecar and the like) is
-	// trusted beside the system's; the file is still checked against the
-	// feed's SHA-256 and, on macOS, the signer
-	netproxy.TrustEnvRoots(t)
-	return updateProxy{netproxy.Dispatch(t)}
 }
 
 // updateProxy has a request that names no proxy of its own (WithProxy,

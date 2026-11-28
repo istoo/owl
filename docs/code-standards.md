@@ -209,6 +209,7 @@ applies:
 - A package imports only packages at its own tier or below. The tiers are in [architecture/layers.txt](architecture/layers.txt); `internal/testenv` fails the run of a package that breaks it, and `TestLayersHold` checks the whole table.
 - A comment says what the code is for, in a sentence or two. Name functions instead of giving line numbers, which go stale.
 - Replace a whole file with `steady.WriteFile` (owl's own state and caches) or `edit.WriteAtomic` (another app's config), never a temp file and a rename by hand. `internal/steady`'s TestNoHandRolledAtomicWrite fails on a function that does, unless it is listed there with why.
+- Build an outgoing transport owl tunes with `netproxy.Transport`, not by cloning `http.DefaultTransport` and setting its proxy by hand: it sets `Proxy` to `netproxy.Func`, applies the caller's tuning and dispatches by the request's proxy, so every transport keeps the same proxy, connection pools and probes. A transport that must stay outside it is named with its reason in `handBuilt` (`internal/netproxy/transport_test.go`), and `TestNoHandBuiltTransport` fails on one that isn't.
 
 ## GUI
 
