@@ -35,7 +35,6 @@ var handWritten = map[string]string{
 	"internal/sessions.writeNew":             "writes another agent's session file, streaming the lines",
 	"internal/sessions.editRollout":          "edits another app's Codex rollout, streamed under Codex's locks",
 	"internal/sessions.rewriteCodexProvider": "edits another app's Codex session, streamed",
-	"internal/sessions.rewriteHead":          "edits another app's Codex rollout",
 	"internal/sessions.writeCodexWindows":    "writes a window file per session, then lists the folder to prune; WriteFile would list it per write",
 	"internal/sessions.writeCache":           "streams the session cache through a 1 MiB buffer",
 	"internal/testenv.warmAt":                "a test helper's fake program, not owl's state",

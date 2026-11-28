@@ -1224,12 +1224,11 @@ func padLine(line, out []byte) []byte {
 // rewriteHead writes the rollout at path again with its first line, was,
 // replaced by now: a provider id longer than the one it replaces moves
 // every byte after it. The file's mode and time are kept, and the write
-// is atomic (a temporary file beside it, renamed into place).
+// is edit.WriteAtomic's: it follows a link to the file it names and keeps
+// the link, writes a file with other hard links in place, flushes before
+// the rename (#1505), and reaps a crashed write's temp. A file that
+// already holds these bytes is left alone.
 func rewriteHead(path string, was, now []byte, mod time.Time) error {
-	fi, err := os.Stat(path)
-	if err != nil {
-		return err
-	}
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -1240,26 +1239,10 @@ func rewriteHead(path string, was, now []byte, mod time.Time) error {
 	out := make([]byte, 0, len(b)-len(was)+len(now))
 	out = append(out, now...)
 	out = append(out, b[len(was):]...)
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".owl-codex-*")
-	if err != nil {
+	if err := edit.WriteAtomic(path, out); err != nil {
 		return err
 	}
-	name := tmp.Name()
-	defer os.Remove(name)
-	if _, err := tmp.Write(out); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Chmod(fi.Mode().Perm()); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	if err := os.Rename(name, path); err != nil {
-		return err
-	}
+	// the time a move keeps, which WriteAtomic has no way to be told
 	return os.Chtimes(path, mod, mod)
 }
 
