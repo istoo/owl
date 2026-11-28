@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -158,7 +159,7 @@ func TestPluginFailover(t *testing.T) {
 			if code != 200 || servedBy(body) == "" || servedBy(body) == first {
 				t.Fatalf("%s with %s failing: %d %s (tried %v)", how, first, code, body, seen)
 			}
-			if !contains(seen, first) {
+			if !slices.Contains(seen, first) {
 				continue // the router began elsewhere; try the next as first
 			}
 			hit = true
@@ -167,7 +168,7 @@ func TestPluginFailover(t *testing.T) {
 			tried = nil
 			mu.Unlock()
 			code, body, seen = ask("fakeco/fake-1")
-			if code != 200 || contains(seen, first) {
+			if code != 200 || slices.Contains(seen, first) {
 				t.Fatalf("%s: the next request tried %s again: %d %s (tried %v)", how, first, code, body, seen)
 			}
 			if how == "gone" {
@@ -191,7 +192,7 @@ func TestPluginFailover(t *testing.T) {
 					mu.Lock()
 					tried = nil
 					mu.Unlock()
-					if _, _, seen := ask("fakeco/fake-1"); contains(seen, first) {
+					if _, _, seen := ask("fakeco/fake-1"); slices.Contains(seen, first) {
 						break
 					}
 					if again == 20 {
@@ -233,7 +234,7 @@ func TestPluginFailover(t *testing.T) {
 	for i := 0; i < 3; i++ {
 		reset(map[string]string{})
 		code, body, seen := ask("fakeco/fake-claude")
-		if code != 200 || !strings.Contains(body, "claude from") || contains(seen, "full") {
+		if code != 200 || !strings.Contains(body, "claude from") || slices.Contains(seen, "full") {
 			t.Fatalf("fake-claude with full@fake used up: %d %s (tried %v)", code, body, seen)
 		}
 	}
@@ -262,15 +263,6 @@ func TestPluginFailover(t *testing.T) {
 	if code != 200 || !strings.Contains(body, "from ko") || len(seen) != 3 {
 		t.Fatalf("with the plugin's accounts out: %d %s (tried %v, other %v)", code, body, seen, other.tried)
 	}
-}
-
-func contains(xs []string, x string) bool {
-	for _, y := range xs {
-		if y == x {
-			return true
-		}
-	}
-	return false
 }
 
 // A plugin answers with the status its built-in did and says apart what
