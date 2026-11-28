@@ -1,0 +1,61 @@
+# 架构治理：进度与任务池
+
+本文件是架构降熵工作的唯一进度来源（上下文压缩后以此恢复）。结构总览见
+[README.md](README.md)，决策见 [decisions/](decisions/)。
+
+## 做法
+
+每一批是一个闭环：扫描 → 列真实调用方 → 比较方案选总复杂度最低的 → 迁移全部调用方 →
+删除被替代的实现 → 独立复审 → 验证 → 加防回归守卫 → 在此记录。一批一个 commit（或一组相邻
+commit），不留新旧两套并存。需要产品决策、破坏性迁移或重大架构变更的，记到「待确认」，不动手。
+
+判断一层抽象是否保留用 Deletion Test：删掉它，复杂度是消失还是摊到调用方？只有后者才保留。
+语义不同的东西不为形式统一而合并（例如 `samePath` 有"跟随符号链接""大小写不敏感""纯字面"
+三种语义，各有理由）。
+
+## 进度
+
+| 批次 | 内容 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| 0 | 架构地图、分层、标准实现表、任务池 | 完成 | 本目录 |
+| 1 | 整体替换文件归一到 `steady.WriteFile`，AST 守卫 | 进行中 | ADR 0002 |
+| 2 | 依赖分层表 + testenv 逐包检查 | 进行中 | ADR 0003 |
+| 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
+| 4 | 文件夹类环境变量归一到 `appdir.Getenv`（相对路径、Windows 注册表、登录 shell 借来的变量）+ 守卫 | 进行中 | P18 |
+
+## 任务池
+
+按价值/风险排序。「证据」是发现时的扫描结果；动手前要重新核对。
+
+| # | 候选 | 价值 | 风险 | 证据 / 备注 |
+| --- | --- | --- | --- | --- |
+| P1 | 手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
+| P2 | 依赖方向无机器约束 | 高 | 低 | → 批次 2 |
+| P3 | `agent`/`library` 为几个地址常量导入整个 `gateway`：把"如何连到网关"（`URL` `Token` `TokenFor` `Port` `DefaultAddr` `AgentURL`）下沉为低层小包 | 中 | 中 | `agent` 用 `gateway.URL` 83 处、`Token` 23 处；但 `agent` 还用约 40 个模型/桌面相关符号，单独下沉地址不能断开依赖，需整体规划 |
+| P4 | 改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
+| P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
+| P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
+| P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
+| P9 | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
+| P10 | 前端 routing 插件 6 处绕过 `api()` 直接 fetch，其中 2 处不查 `res.ok` | 中 | 中 | plugins/routing/client.js:2885 3279 3559 3622 3649 5099；需给 `api()` 加 404/长轮询选项 |
+| P11 | localStorage 107 处直接读写、约 50 个 `owl.*` 键，`owl.lastView` 跨 3 文件 | 低-中 | 低 | 只有 plugins/gateway/client.js 有 lsGet/lsSet |
+| P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
+| P13 | 7 份"克隆 DefaultTransport→`Proxy=netproxy.Func`→`netproxy.Dispatch`"配方（bark、mcpauth、update、agent/installrun、pii、library/mcp_check、gateway/mcp） | 低-中 | 低 | 差别只在超时/TLS/外层包装 |
+| P14 | 45 个 `http.Client` 未设 Transport，绕过 `Dispatch`（按 provider 代理、HTTP/1 回退、IPv4 回退、客户端证书、probelog） | 中 | 中-高 | 例：provider/chatgpt_api.go:73、factory.go:44；需逐个判断是否有意，并用真实网络验证 |
+| P15 | Retry-After 解析 5 套（gateway/routing.go:2424 最全；davsync、otlp、provider/subscription_usage、ghtoken） | 中 | 中 | 可只统一"解析头"一步，放第 0 层 |
+| P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
+| P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
+| P18 | 文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
+| P19 | 按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
+
+已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
+
+## 待确认（需要用户决定）
+
+无。
+
+## 不做的（及理由）
+
+- 按行数拆 `gateway`、`provider`：它们对外接口窄，拆分只会产生浅模块与转发层；只在出现
+  可独立的职责+调用方+测试时拆。
+- 日志统一：标准库 `log` 已由 `applog` 接到同一出口，没有并行的日志体系。
