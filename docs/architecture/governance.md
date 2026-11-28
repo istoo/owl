@@ -24,6 +24,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`/`appdir.Home`（约 30 处，proc、agent、update、library、netproxy、plugin、daemon、gateway、gui、cli）；守卫 `TestFolderVarsReadThroughAppdir`，白名单只留缓存键（`settings.pathNow`） | 完成 | 4 个行为变化点（相对 XDG_CONFIG_HOME/PASEO_HOME/CLAUDE_CODE_TMPDIR/HOME 不再落到工作目录）各有旧代码上红的测试；13 个被改包整包绿（gateway 930s）；Windows 仅编译验证 |
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
+| 7 | 每个有测试的包都经 `testenv`（约 40 个包此前在真实 HOME 下跑测试、且不受逐包守卫覆盖；gateway 自隔离也跳过了逐包检查）+ 守卫 | 进行中 | 新发现 |
 
 ## 任务池
 
@@ -39,7 +40,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
 | P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
 | P9 | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
-| P10 | 前端 routing 插件 6 处绕过 `api()` 直接 fetch，其中 2 处不查 `res.ok` | 中 | 中 | plugins/routing/client.js:2885 3279 3559 3622 3649 5099；需给 `api()` 加 404/长轮询选项 |
+| P10 | （评估后不做）routing 插件 6 处直接 fetch：都是有意的——404 表示"已过期"、长轮询 `wait=1`、批量标题请求失败即放弃、历史加载整体包在 try 里静默；改走 `api()` 会带上状态栏报错，改变行为 | — | — | plugins/routing/client.js:2885 3279 3559 3622 3649 5099 |
 | P11 | localStorage 107 处直接读写、约 50 个 `owl.*` 键，`owl.lastView` 跨 3 文件 | 低-中 | 低 | 只有 plugins/gateway/client.js 有 lsGet/lsSet |
 | P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
 | P13 | 7 份"克隆 DefaultTransport→`Proxy=netproxy.Func`→`netproxy.Dispatch`"配方（bark、mcpauth、update、agent/installrun、pii、library/mcp_check、gateway/mcp） | 低-中 | 低 | 差别只在超时/TLS/外层包装 |
