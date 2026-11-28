@@ -22,7 +22,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 2 | 依赖分层表 + testenv 逐包检查 | 进行中 | ADR 0003 |
 | 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`（相对路径、Windows 注册表、登录 shell 借来的变量）+ 守卫 | 进行中 | P18 |
-| 5 | 前端未定义全局变量静态守卫（moejs `syntax` 作用域解析，Go 测试，CI 可跑） | 进行中 | P12 |
+| 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`；`contains` → `slices.Contains` | 进行中 | P16 P17 |
 
 ## 任务池
