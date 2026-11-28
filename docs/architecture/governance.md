@@ -78,7 +78,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 ## 已知问题（未处理）
 
 - `internal/provider` 的 `TestRevokedCodexRefreshedFirst` 在 9 包并发的高负载下红过一次（`its refresh refused, the account isn't marked`），单跑 50 次、`-race -count=5`、整包重跑均绿，未定位（批次 14 观察到，与其改动路径无关）。
-- 包级 `http.Client` 变量若在初始化时读 `http.DefaultClient.Transport` 会得到 nil（`netproxy.Install` 在运行时才调用），等于直连全局代理而不经 Dispatch；批次 14 修的两处正是此因。直接 `&http.Transport{Proxy: netproxy.Func}` 从零构造的三处（`gateway/draw_workbuddy.go`、`gateway/upstream_transport.go`、`otlp/otel.go`）不在守卫范围。
+- 包级 `http.Client` 变量若在初始化时读 `http.DefaultClient.Transport` 会得到 nil（`netproxy.Install` 在运行时才调用），等于直连全局代理而不经 Dispatch；批次 14 修的两处正是此因；修后 AST 扫描全仓库包级变量，已无此写法。直接 `&http.Transport{Proxy: netproxy.Func}` 从零构造的三处（`gateway/draw_workbuddy.go`、`gateway/upstream_transport.go`、`otlp/otel.go`）不在守卫范围。
 
 
 - `internal/gui/tests/mobile-web.test.cjs:353` Chromium zh「idle scripts cannot scroll」负载下偶发 `450 !== 300`（批次 3 观察到，单跑 30/30 绿），未定位根因、未开 issue。
