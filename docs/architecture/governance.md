@@ -18,10 +18,12 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 批次 | 内容 | 状态 | 证据 |
 | --- | --- | --- | --- |
 | 0 | 架构地图、分层、标准实现表、任务池 | 完成 | 本目录 |
-| 1 | 整体替换文件归一到 `steady.WriteFile`，AST 守卫 | 进行中 | ADR 0002 |
+| 1 | 整体替换文件归一到 `steady.WriteFile`（44 个函数），AST 守卫 `TestNoHandRolledAtomicWrite`，白名单 26 条带理由 | 完成 | ADR 0002；`843a23973` `ad210f5cd`；20 个被改包整包测试全绿（gateway 1144s）；守卫红/绿复核 |
 | 2 | 依赖分层表 + testenv 逐包检查 | 进行中 | ADR 0003 |
 | 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`（相对路径、Windows 注册表、登录 shell 借来的变量）+ 守卫 | 进行中 | P18 |
+| 5 | 前端未定义全局变量静态守卫（moejs `syntax` 作用域解析，Go 测试，CI 可跑） | 进行中 | P12 |
+| 6 | `proc.Detach` 取代 4 包 7 份 `detach`；`contains` → `slices.Contains` | 进行中 | P16 P17 |
 
 ## 任务池
 
@@ -46,6 +48,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
 | P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
 | P18 | 文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
+| P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | P19 | 按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
