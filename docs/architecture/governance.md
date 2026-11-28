@@ -21,7 +21,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 1 | 整体替换文件归一到 `steady.WriteFile`（44 个函数），AST 守卫 `TestNoHandRolledAtomicWrite`，白名单 26 条带理由 | 完成 | ADR 0002；`843a23973` `ad210f5cd`；20 个被改包整包测试全绿（gateway 1144s）；守卫红/绿复核 |
 | 2 | 依赖分层表 + testenv 逐包检查 | 进行中 | ADR 0003 |
 | 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
-| 4 | 文件夹类环境变量归一到 `appdir.Getenv`（相对路径、Windows 注册表、登录 shell 借来的变量）+ 守卫 | 进行中 | P18 |
+| 4 | 文件夹类环境变量归一到 `appdir.Getenv`/`appdir.Home`（约 30 处，proc、agent、update、library、netproxy、plugin、daemon、gateway、gui、cli）；守卫 `TestFolderVarsReadThroughAppdir`，白名单只留缓存键（`settings.pathNow`） | 完成 | 4 个行为变化点（相对 XDG_CONFIG_HOME/PASEO_HOME/CLAUDE_CODE_TMPDIR/HOME 不再落到工作目录）各有旧代码上红的测试；13 个被改包整包绿（gateway 930s）；Windows 仅编译验证 |
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
 
@@ -47,7 +47,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P15 | Retry-After 解析 5 套（gateway/routing.go:2424 最全；davsync、otlp、provider/subscription_usage、ghtoken） | 中 | 中 | 可只统一"解析头"一步，放第 0 层 |
 | P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
 | P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
-| P18 | 文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
+| ~~P18~~ | （批次 4 完成）文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
 | P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | P19 | 按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
 
