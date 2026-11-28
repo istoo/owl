@@ -52,6 +52,10 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P18~~ | （批次 4 完成）文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
 | P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | P19 | 按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
+| P21 | 设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
+| P22 | 网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
+| P23 | 新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
+| P24 | 默认值重复：`settings.normal()` 的 `UpdateEvery=360` 在 `app.js prefsKeep` 又写一遍，无一致性守卫 | 低-中 | 低 | 需全量盘点前端写死的默认值 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
