@@ -2719,6 +2719,13 @@ type holdWriter struct {
 	// takes; slow says it took longer, and was let go with nothing sent
 	firstWait time.Duration
 	slow      bool
+	// p is the try's provider, for a failure only its vendor's words
+	// make one another member may answer (wbModelState, #8096)
+	p provider.Provider
+	// modelState says the vendor's own body, before owl told it in the
+	// agent's shape, was WorkBuddy's 400 11133 (wbModelState): the told
+	// body no longer has the code (writeVendorErrorFrom)
+	modelState bool
 	// budgeted says firstWait was cut to what was left of the walk's
 	// total time (groupBudget), so its running out is the budget's end,
 	// not this member being slow (#5113)
@@ -3660,7 +3667,7 @@ func (h *holdWriter) failed() bool {
 	if h.refused {
 		return !h.passing
 	}
-	return !h.passing && h.code() >= 400 && retryable(h.code(), h.errBody())
+	return !h.passing && h.code() >= 400 && (retryable(h.code(), h.errBody()) || h.modelState || wbModelState(h.p, h.code(), h.errBody()))
 }
 
 // mayAskAgain tells whether a failure now is still held, for the request
