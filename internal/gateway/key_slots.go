@@ -23,8 +23,9 @@ import (
 //
 // Every route that asks a model is held, whichever way the request came
 // (the LAN, a Remote owl, a socket's turn): keySlots sits in Handler
-// beside keyLimited, which each of them passes. keySlotRoutes names those
-// routes; TestKeySlotEveryRoute fails on a route judged neither way.
+// beside keyLimited, which each of them passes. Each route says at its
+// registration (routeAccess) how it is held, so a new one is judged
+// where it is added; TestKeySlotEveryRoute checks the declaration.
 // count_tokens isn't held, as a provider's MaxConcurrency doesn't count
 // it, nor MCP, nor a GET (a poll, a list).
 //
@@ -39,58 +40,18 @@ import (
 type keySlotKind int
 
 const (
-	keySlotEager keySlotKind = iota + 1
+	// keySlotUnset is the zero value: an access that says nothing. It is
+	// refused at registration and never reaches a request.
+	keySlotUnset keySlotKind = iota
+	// keySlotNone: a key's MaxConcurrency doesn't hold the route.
+	keySlotNone
+	// keySlotEager: the request waits for its slot before its handler
+	// begins.
+	keySlotEager
+	// keySlotLazy: it waits in serve's try, so a stream is kept alive
+	// while it waits.
 	keySlotLazy
 )
-
-// keySlotRoutes are the routes, by pattern, whose requests are held to
-// their key's MaxConcurrency, and how; every other route of routes() is in
-// keySlotFree (key_slots_test.go).
-var keySlotRoutes = map[string]keySlotKind{
-	"POST /v1/chat/completions":     keySlotLazy,
-	"POST /chat/completions":        keySlotLazy,
-	"POST /v1/responses":            keySlotLazy,
-	"POST /responses":               keySlotLazy,
-	"POST /v1/messages":             keySlotLazy,
-	"POST /messages":                keySlotLazy,
-	"POST /api/chat":                keySlotLazy,
-	"POST /api/generate":            keySlotLazy,
-	"POST /v1beta/models/{call...}": keySlotLazy,
-	CodexPath + "/":                 keySlotLazy,
-	"POST /v1/systemone":            keySlotEager,
-	"POST /v1" + AlphaSearchPath:    keySlotEager,
-	"POST " + AlphaSearchPath:       keySlotEager,
-	"POST /v1/images/generations":   keySlotEager,
-	"POST /images/generations":      keySlotEager,
-	"POST /v1/images/edits":         keySlotEager,
-	"POST /images/edits":            keySlotEager,
-	"POST /v1/embeddings":           keySlotEager,
-	"POST /embeddings":              keySlotEager,
-	"POST /v1/rerank":               keySlotEager,
-	"POST /rerank":                  keySlotEager,
-	"POST /v1/decisions":            keySlotEager,
-	"POST /decisions":               keySlotEager,
-	"POST /v1/audio/transcriptions": keySlotEager,
-	"POST /audio/transcriptions":    keySlotEager,
-	"POST /v1/audio/translations":   keySlotEager,
-	"POST /audio/translations":      keySlotEager,
-	"POST /v1/audio/speech":         keySlotEager,
-	"POST /audio/speech":            keySlotEager,
-	"GET /v1/realtime":              keySlotEager, // a session holds its slot while it lasts
-	"GET /realtime":                 keySlotEager,
-	"POST /v1/videos":               keySlotEager,
-	"POST /videos":                  keySlotEager,
-	// DeepSeek's chat page: a turn's rounds go through the Messages
-	// route's tries inside it (chatInner keeps the hold), and its speech
-	// asks a model before its handler begins (chatpage.go)
-	"POST " + ChatPagePath + "/anthropic/v1/messages": keySlotLazy,
-	"POST " + ChatPagePath + "/v1/tools/asr":          keySlotEager,
-	"POST " + ChatPagePath + "/v1/tools/tts":          keySlotEager,
-	"POST " + NativePath + "{provider}/{path...}":     keySlotEager,
-	"PUT " + NativePath + "{provider}/{path...}":      keySlotEager,
-	"PATCH " + NativePath + "{provider}/{path...}":    keySlotEager,
-	"DELETE " + NativePath + "{provider}/{path...}":   keySlotEager,
-}
 
 // keyCapped says whether who's key, or the one it was issued under, has a
 // MaxConcurrency.
@@ -99,7 +60,7 @@ func keyCapped(who access.Identity) bool {
 }
 
 // keySlots holds each request of a key with a MaxConcurrency to it, on
-// the routes keySlotRoutes names.
+// the routes that declare a slot at their registration.
 func (s *Server) keySlots(mux *routeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		who := access.Caller(r.Context())
@@ -107,9 +68,8 @@ func (s *Server) keySlots(mux *routeMux, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		_, pattern := mux.Handler(r)
-		kind := keySlotRoutes[pattern]
-		if kind == 0 {
+		kind := mux.accessOf(r).slot
+		if kind != keySlotEager && kind != keySlotLazy {
 			next.ServeHTTP(w, r)
 			return
 		}

@@ -120,8 +120,8 @@ type Key struct {
 	Quotas bool `json:"quotas,omitempty"`
 	// ReadOnly holds the key to reading this owl's stats (Steven on
 	// Discord: a desk display polling quotas and usage, its key kept in
-	// a device's flash): the gateway answers it only the routes in its
-	// readOnlyRoutes and refuses it every other, every model, MCP and
+	// a device's flash): the gateway answers it only the routes registered
+	// readOnlyRoute and refuses it every other, every model, MCP and
 	// write route among them. Off, the key may do what its other limits let it.
 	ReadOnly bool `json:"readOnly,omitempty"`
 	// Browser holds the key to connecting the Owl Browser extension

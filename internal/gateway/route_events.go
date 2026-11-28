@@ -27,7 +27,7 @@ import (
 // route here is routeActivity, an allow list of fields, never a Route
 // with some taken out. They are told as the usage log is: to this
 // computer, and to another with an enabled gateway key while owl is
-// shared (a read-only key reads them too, readOnlyRoutes), never to a
+// shared (a read-only key reads them too, both registered readOnlyRoute), never to a
 // key held to a budget, models or accounts, which is told no one else's
 // requests.
 const (

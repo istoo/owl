@@ -17,51 +17,45 @@ import (
 	"github.com/istoo/owl/internal/provider"
 )
 
-// keySlotFree are the routes, other than a GET's or an OPTIONS' (never
-// held), that a key's MaxConcurrency doesn't hold: owl's own, MCP (a
-// tool call of a turn already held) and count_tokens. A route in neither
-// this nor keySlotRoutes fails TestKeySlotEveryRoute, so a new one is
-// judged.
-var keySlotFree = []string{
-	"POST /api/show", "POST /v1/owl/usage/requests", "POST " + provider.RemoteRefreshPath,
-	"POST " + provider.RemoteCodexResetPath, "POST " + StatuslinePath, "POST " + KeysPath,
-	"DELETE " + KeysPath + "/{id}", "POST " + OIDCKeysPath, "POST " + provider.RemoteProvePath,
-	"POST " + RestartPath, "POST " + provider.RemoteUpdatePath, "POST /v1/messages/count_tokens",
-	"POST " + claudeMCPPath + "{token}", "/mcp/{name}", "/mcp/run/{name}", SearchMCPPath, VisionMCPPath,
-	ImageMCPPath, BrowserMCPPath, MemoryMCPPath, SessionsMCPPath, ImageMCPFiles + "{name}", ToolsMCPPath, ToolsMCPOne + "{plugin}",
-	HubMCPPath + "{agent}", HubMCPAll, "/", "POST " + joinData, AdminPath,
-	// the chat page's files are kept in owl, never sent to a model
-	"POST " + ChatPagePath + "/anthropic/v1/files", "DELETE " + ChatPagePath + "/anthropic/v1/files/{id}",
-}
-
 // keySlotGets are the GETs that spend as a chat does, so a key's
 // MaxConcurrency holds them: a realtime session's upgrade, its slot held
 // while the session lasts.
 var keySlotGets = []string{"GET /v1/realtime", "GET /realtime"}
 
-// Every route is judged for a key's MaxConcurrency: held (keySlotRoutes)
-// or not (keySlotFree, or a GET's other than keySlotGets), never both, and
-// keySlotRoutes names only routes the router has.
+// Every route says at its registration how a key's MaxConcurrency holds
+// it, and the declaration agrees with what the request can spend: a
+// read-only key's route holds no slot, and a GET other than one of
+// keySlotGets or an OPTIONS is let through before the slot is looked at,
+// so it declares none.
 func TestKeySlotEveryRoute(t *testing.T) {
 	fresh(t)
 	mux := New().routes()
 	for _, p := range mux.patterns {
-		_, held := keySlotRoutes[p]
-		free := slices.Contains(keySlotFree, p) || strings.HasPrefix(p, "GET ") && !slices.Contains(keySlotGets, p) || strings.HasPrefix(p, "OPTIONS ")
-		if held == free {
-			t.Errorf("route %q is in neither keySlotRoutes nor keySlotFree, or in both: say whether a gateway key's MaxConcurrency holds it", p)
+		a := mux.access[p]
+		switch a.slot {
+		case keySlotNone, keySlotEager, keySlotLazy:
+		default:
+			t.Errorf("route %q says nothing about a key's MaxConcurrency", p)
+		}
+		if a.readOnly && a.slot != keySlotNone {
+			t.Errorf("route %q is answered a read-only key but declares a key slot", p)
+		}
+		if (strings.HasPrefix(p, "GET ") && !slices.Contains(keySlotGets, p) || strings.HasPrefix(p, "OPTIONS ")) && a.slot != keySlotNone {
+			t.Errorf("route %q never waits for a key slot, but declares one", p)
 		}
 	}
-	for p := range keySlotRoutes {
-		if !slices.Contains(mux.patterns, p) {
-			t.Errorf("keySlotRoutes names %q, which the router doesn't have", p)
+}
+
+// A route that doesn't say how a key's MaxConcurrency holds it doesn't
+// register, so a new one can't quietly skip the cap by saying nothing.
+func TestRouteRegistrationNeedsASlot(t *testing.T) {
+	mux := &routeMux{ServeMux: http.NewServeMux()}
+	defer func() {
+		if recover() == nil {
+			t.Fatal("a route registered with no slot did not panic")
 		}
-	}
-	for _, p := range keySlotFree {
-		if !slices.Contains(mux.patterns, p) {
-			t.Errorf("keySlotFree names %q, which the router doesn't have", p)
-		}
-	}
+	}()
+	mux.HandleFunc("GET /tmp", func(http.ResponseWriter, *http.Request) {}, routeAccess{})
 }
 
 // lanServer serves s as it is to another computer on the LAN.
@@ -285,7 +279,7 @@ func TestKeyConcurrencyEager(t *testing.T) {
 		ran = append(ran, tag)
 		mu.Unlock()
 		<-gate(tag)
-	})
+	}, eagerKeySlot)
 	s := New()
 	h := s.keySlots(mux, mux)
 	parent := access.Identity{KeyID: "p", KeyName: "Parent", MaxConcurrency: 1}

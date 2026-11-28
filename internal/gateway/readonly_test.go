@@ -14,61 +14,6 @@ import (
 	"github.com/istoo/owl/internal/provider"
 )
 
-// readOnlyRefused is every route a read-only key is refused, by the pattern
-// it is registered under. A route the router has that is neither here nor
-// in readOnlyRoutes fails TestReadOnlyKeyEveryRoute, so a new one is
-// classified before it ships: the guard refuses it until then.
-var readOnlyRefused = []string{
-	// the Library's skills and prompts: a held key is a display, not a client
-	"GET /v1/owl/library",
-	// the models this computer's agents are on: a client's picks to follow
-	"GET /v1/owl/agent-models",
-	// model lists and their Ollama spellings: what the key could use
-	"GET /v1/models", "GET /models", "GET /v1/models/{id...}", "GET /muse-code/models",
-	"GET /api/hello", "GET /api/version", "GET /api/tags",
-	"POST /api/show", "POST /api/chat", "POST /api/generate",
-	// writes, another key's routes, the whole trace, debugging
-	"POST /v1/owl/usage/requests", "POST " + provider.RemoteRefreshPath,
-	// the chat page's models, its chat, files and speech
-	"GET " + ChatPagePath + "/models",
-	"POST " + ChatPagePath + "/anthropic/v1/messages",
-	"POST " + ChatPagePath + "/anthropic/v1/files",
-	"DELETE " + ChatPagePath + "/anthropic/v1/files/{id}",
-	"POST " + ChatPagePath + "/v1/tools/asr",
-	"POST " + ChatPagePath + "/v1/tools/tts",
-	// a Codex reset, which can't be undone (#3850)
-	"POST " + provider.RemoteCodexResetPath,
-	// an update another owl asks for
-	"POST " + provider.RemoteUpdatePath,
-	"GET /v1/owl/route", "GET /v1/owl/trace",
-	"GET " + ClaudeRunsPath, "GET " + HeapPath, "GET " + CPUPath, "GET " + GoroutinesPath,
-	"POST " + RestartPath,
-	AdminPath, "POST " + KeysPath, "GET " + KeysPath, "DELETE " + KeysPath + "/{id}", "POST " + OIDCKeysPath,
-	"GET /v1/owl/omarchy", "OPTIONS /v1/owl/omarchy",
-	// models, a WebSocket's upgrade and count_tokens among them
-	"POST /v1/chat/completions", "POST /chat/completions",
-	"POST /v1/responses", "POST /responses", "GET /v1/responses", "GET /responses",
-	"POST /v1/messages", "POST /messages", "POST /v1/systemone",
-	"POST /v1" + AlphaSearchPath, "POST " + AlphaSearchPath, "POST /v1/messages/count_tokens",
-	"POST /v1/images/generations", "POST /images/generations", "POST /v1/images/edits", "POST /images/edits",
-	"POST /v1/embeddings", "POST /embeddings", "POST /v1/rerank", "POST /rerank",
-	"POST /v1/decisions", "POST /decisions",
-	"POST /v1/audio/transcriptions", "POST /audio/transcriptions",
-	"POST /v1/audio/translations", "POST /audio/translations",
-	"POST /v1/audio/speech", "POST /audio/speech",
-	"GET /v1/realtime", "GET /realtime",
-	"POST /v1/videos", "POST /videos", "GET /v1/videos/{id}", "GET /videos/{id}",
-	"GET /v1/videos/{id}/content", "GET /videos/{id}/content",
-	"POST " + NativePath + "{provider}/{path...}", "GET " + NativePath + "{provider}/{path...}", "DELETE " + NativePath + "{provider}/{path...}",
-	"PUT " + NativePath + "{provider}/{path...}", "PATCH " + NativePath + "{provider}/{path...}",
-	// MCP servers, plugins' and Codex's backends, Gemini, everything else
-	"POST " + claudeMCPPath + "{token}", "/mcp/{name}", "/mcp/run/{name}",
-	SearchMCPPath, VisionMCPPath, ImageMCPPath, ImageMCPFiles + "{name}",
-	BrowserMCPPath, MemoryMCPPath, SessionsMCPPath, "GET " + BrowserExtensionPath, "GET " + BrowserStatusPath, ToolsMCPPath, ToolsMCPOne + "{plugin}",
-	HubMCPPath + "{agent}", HubMCPAll, CodexPath + "/", "GET " + CodexCatalogPath,
-	"GET /v1beta/models", "POST /v1beta/models/{call...}", "/",
-}
-
 var wildcard = regexp.MustCompile(`\{[a-z]+(\.\.\.)?\}`)
 
 // requestsFor is a request a pattern is routed, one per method it takes.
@@ -123,13 +68,12 @@ func TestReadOnlyKeyEveryRoute(t *testing.T) {
 
 	mux := New().routes()
 	for _, p := range mux.patterns {
-		if readOnlyRoutes[p] == slices.Contains(readOnlyRefused, p) {
-			t.Errorf("route %q is in neither readOnlyRoutes nor readOnlyRefused, or in both: say whether a read-only key may reach it", p)
+		a := mux.access[p]
+		if a.slot == keySlotUnset {
+			t.Errorf("route %q says nothing about a key's MaxConcurrency", p)
 		}
-	}
-	for p := range readOnlyRoutes {
-		if !slices.Contains(mux.patterns, p) {
-			t.Errorf("readOnlyRoutes names %q, which the router doesn't have", p)
+		if a.readOnly && a.slot != keySlotNone {
+			t.Errorf("route %q is answered a read-only key but declares a key slot", p)
 		}
 	}
 
@@ -158,7 +102,10 @@ func TestReadOnlyKeyEveryRoute(t *testing.T) {
 	reached.Store(0)
 
 	for _, from := range []string{"192.168.1.9:5000", "127.0.0.1:5000"} {
-		for _, p := range readOnlyRefused {
+		for _, p := range mux.patterns {
+			if mux.access[p].readOnly {
+				continue
+			}
 			for _, mp := range requestsFor(p) {
 				c, b := do(mp[0], mp[1], from, display)
 				if c != http.StatusForbidden || !strings.Contains(b, ReadOnlyCode) {
@@ -180,11 +127,14 @@ func TestReadOnlyKeyEveryRoute(t *testing.T) {
 			t.Fatalf("read-only key from %s: the upstream was reached %d times", from, n)
 		}
 
-		for p := range readOnlyRoutes {
+		for _, p := range mux.patterns {
+			if !mux.access[p].readOnly {
+				continue
+			}
 			for _, mp := range requestsFor(p) {
 				c, b := do(mp[0], mp[1], from, display)
 				if c == http.StatusForbidden || c == http.StatusUnauthorized {
-					t.Errorf("read-only key from %s: %s %s refused: %d %.200s", from, mp[0], mp[1], c, b)
+					t.Errorf("read-only key from %s: %s %s (%s) refused: %d %.200s", from, mp[0], mp[1], p, c, b)
 				}
 				for _, s := range append(slices.Clone(secrets), "upstream-secret") {
 					if strings.Contains(b, s) {

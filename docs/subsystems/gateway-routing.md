@@ -779,23 +779,24 @@ reads this owl's stats and uses nothing: a desk display polling
 after `callerGuard`, so the key is known from loopback and from elsewhere,
 and before `withCaller` and `keyLimited`, so nothing is read, reserved or
 sent first. It judges the pattern `ServeMux.Handler` routes the request to
-against `readOnlyRoutes` (`GET /`, `/v1`, the quotas, their history and
+against what each route says where it is registered (`routeAccess`:
+`readOnlyRoute` for `GET /`, `/v1`, the quotas, their history and
 cards, the usage summary and its requests, the key's limit, the key
 page and its data, the concurrency, the route events' snapshot and
 stream, and the status line's `/v1/owl/statusline`) and refuses every other with 403 `gateway_key_read_only`:
 every model route, `count_tokens`, the Responses WebSocket's upgrade, every
 MCP server, Codex's and Gemini's backends, the catch-all and every write
 (`POST /v1/owl/usage/requests`, the quotas' refresh, a Codex reset). A route added later
-is refused it until it is put in that list. A read-only key is held to
+is refused it unless it is registered `readOnlyRoute`, so forgetting
+fails closed. A read-only key is held to
 nothing else, so `heldKey` leaves it alone and it reads the usage summary
 and every account's quotas as a key held to nothing does; none of those
 routes tells a key's secret. The sharing key can't be read-only: owl
 gives it to its own agents (`LANSecret`). A owl from before this field
 reads such a key as a full one. `TestReadOnlyKeyEveryRoute` in
-[`readonly_test.go`](../../internal/gateway/readonly_test.go) fails when a
-route the router has is in neither `readOnlyRoutes` nor its refused list,
-and sends each refused pattern, by each method it takes, from loopback and
-from the network.
+[`readonly_test.go`](../../internal/gateway/readonly_test.go) sends every
+pattern the router has, by each method it takes, from loopback and from the
+network, and checks it is answered or refused as its registration says.
 
 A browser key (`access.Key.Browser`) connects the Owl Browser extension
 and nothing else. The GUI writes one into the extension's zip
@@ -921,9 +922,11 @@ while it waits leaves the queue and sends nothing. A key issued under
 another (`access.Identity.Issuer`) waits for a slot of its own, then one of
 its issuer's. `keySlots` sits in `Handler` after `withCaller` and `keyLimited`, so the
 LAN, a remote owl and each turn of a Responses socket (sent through the
-handler again) all pass it; `keySlotRoutes` names the routes it holds, and
-`TestKeySlotEveryRoute` fails on a route judged neither held nor free
-(`keySlotFree`: GETs, count_tokens, MCP, owl's own). The routes that go
+handler again) all pass it; each route says at its registration
+(`routeAccess`: `noKeySlot`, `eagerKeySlot` or `lazyKeySlot`) whether and
+how it is held, and a route registered without saying so panics, so a new
+one can't slip past a cap. `TestKeySlotEveryRoute` checks the declaration
+against what the request can spend. The routes that go
 through `serve`'s tries (chat, Responses, Messages, Ollama, Gemini, the Codex
 backend) take the slot in the try, after `keepQueued`, so a waiting stream
 gets its 200 and keepalive comments as it does waiting for a provider's
@@ -1275,7 +1278,8 @@ OpenAI shape can't carry. GET, POST, PUT, PATCH and DELETE
 - **Keys.** It is behind the gateway's guards as every route is (a key
   beyond loopback, lanGuard's Host check against a rebound page,
   corsGuard: a foreign Origin, `null` and `*.localhost` without a key,
-  the key's rate), refused to a read-only key (`readOnlyRefused`), and
+  the key's rate), refused to a read-only key (registered to spend, not
+  `readOnlyRoute`), and
   refused (403, `nativeHeld`) to a key held to models, accounts or a
   spend limit, or issued by one: owl can't tie a path it doesn't read
   to a model, and prices no answer it doesn't read, so the OpenAI routes
@@ -1520,7 +1524,7 @@ anywhere else the key must be `AdminAny`. `Key.Admin` is set only by
 key. A key action through the API on another key that has `Admin`
 (`adminMayChangeKey`) is 403: rotating it would hand the caller its new
 secret, or set one the caller chose, so a `local` key would get an `any`
-one or take over a peer's. The caller's own key is its to change. The route is in `readOnlyRefused`, so a read-only key never reaches
+one or take over a peer's. The caller's own key is its to change. The route isn't `readOnlyRoute`, so a read-only key never reaches
 it. The handlers are built with no window, so a sign-in opens no browser.
 Routing Groups go to `/api/groups` (`adminGroupActions`; `found` and `skip`
 are left out, as they set this computer's agents), with
@@ -1594,7 +1598,7 @@ Who reads it is who reads the usage log (`routeEventsAllowed`, as
 `usageSummary`): this computer, and another machine with an enabled gateway
 key while owl is shared; never a key held to a budget, models or
 accounts (`refuseHeld`), which is told no one else's requests. A read-only
-key reads it (`readOnlyRoutes`), so a display is given
+key reads it (registered `readOnlyRoute`), so a display is given
 `owl gateway-key add Screen --read-only`: it can spend nothing. Every
 route's guards come first (`lanGuard`, `corsGuard`): a page sending
 `Origin: null`, a `*.localhost` page, a rebound name and a proxy's client
@@ -1702,7 +1706,7 @@ so the page calls the routes below at whatever address it was opened at.
 first as the page's default) and sent as the `owl_chat_model` cookie.
 
 - Files: the page's own files (GET and HEAD) are the only keyless routes,
-  in `readOnlyRoutes` and, while shared, `lanGuard`'s `chatPageOpen`, the
+  registered `readOnlyRoute`, and, while shared, `lanGuard`'s `chatPageOpen`, the
   same bytes for everyone like the key page. A strict CSP keeps it to its
   own origin and scripts. Every call it makes needs a key, which another
   computer's user types into the page.
@@ -1714,7 +1718,7 @@ first as the page's default) and sent as the `owl_chat_model` cookie.
   in its own shapes (`chatTurn`). Each round goes through the gateway's
   own Messages route, so routing, masking, limits and usage apply as to
   any agent. A gateway key's MaxConcurrency holds a turn as it holds an
-  agent's request (`keySlotRoutes`, lazy: the rounds' tries take the
+  agent's request (`lazyKeySlot`: the rounds' tries take the
   slot, which `chatInner`'s copy of the context carries), and the speech
   routes eagerly; the file routes are free. The page shows sources only
   from text blocks' `citations`; a model that names URLs in its text
@@ -2810,7 +2814,7 @@ Settings › Models › Web search with no search API leaves it out),
 a model draws (`drawer`, not Off), and `owl-tools` while plugins/tools
 serves and a plugin that is on gives a tool (`plugin.ToolsOn`; a note that
 can't be read lists it, and its `tools/list` tells). The list holds no
-secret, so a read-only gateway key may read it (`readOnlyRoutes`); the route is otherwise guarded as every `/v1/owl/*` route is, and a caller
+secret, so a read-only gateway key may read it (registered `readOnlyRoute`); the route is otherwise guarded as every `/v1/owl/*` route is, and a caller
 mounts each path with the same key it called with. `OwnMCPServers` is the
 fixed list `owl tool` walks; this one follows the switches. Covered by
 `TestOwnMCPNoneWhenNothingIsOn` and `TestOwnMCPLists*WhileOn`.

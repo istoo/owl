@@ -12,12 +12,12 @@ import (
 // and uses nothing (Steven on Discord: an ESP32 desk display polling
 // /v1/owl/quotas and /v1/owl/usage every 15s, its key kept in the
 // device's flash, which had to be a key that could spend every account).
-// It is answered the routes below alone, by the pattern the request is
-// routed to, so a route added later is refused it until it is put here:
-// every model route, count_tokens, a WebSocket's upgrade, every MCP
-// server, a plugin's backend and every write are refused, whatever
-// method or path spelling reaches them. TestReadOnlyKeyEveryRoute fails
-// when a route is neither here nor in its list of refused ones.
+// It is answered the routes registered readOnlyRoute alone, by the
+// pattern the request is routed to, so a route added later is refused it
+// unless it says otherwise where it is registered: every model route,
+// count_tokens, a WebSocket's upgrade, every MCP server, a plugin's
+// backend and every write are refused, whatever method or path spelling
+// reaches them.
 //
 // What it reads is what a key held to nothing reads: the usage summary,
 // every account's quotas (it is no one else's to spend, so heldKey
@@ -25,49 +25,61 @@ import (
 // well) and the routing as it happens, redacted (route_events.go,
 // joe21_eee's display, #3387). None of these routes tells a gateway
 // key's secret.
-var readOnlyRoutes = map[string]bool{
-	"GET /{$}":                        true,
-	"GET /v1":                         true,
-	"GET /v1/{$}":                     true,
-	"GET /v1/owl/quotas":              true,
-	"GET /v1/owl/quotas/history":      true,
-	"GET " + StatuslinePath:           true,
-	"POST " + StatuslinePath:          true,
-	"GET " + provider.RemoteCardsPath: true,
-	"GET /v1/owl/usage":               true,
-	"GET /v1/owl/usage/requests":      true,
-	"GET /v1/owl/limit":               true,
-	"GET /v1/owl/concurrency":         true,
-	"GET " + routeSnapshotPath:        true,
-	"GET " + routeEventsPath:          true,
-	"GET " + OwnMCPPath:               true,
-	"GET " + KeyPagePath:              true,
-	// the chat page's own files, answered without a key (chatpage.go)
-	"GET " + ChatPagePath:                true,
-	"GET " + ChatPagePath + "/{path...}": true,
-	"GET " + keyPageData:                 true,
-	// the join carries a password, not a key (join.go)
-	"GET " + JoinPagePath: true,
-	"GET " + joinData:     true,
-	"POST " + joinData:    true,
-	// owl's CA, answered without a key (https.go caFileOpen)
-	"GET " + CAPath: true,
-	// a proof carries no key, and answers none (remote_prove.go)
-	"POST " + provider.RemoteProvePath: true,
-}
 
 // ReadOnlyCode is the error code a read-only key is refused a route with.
 const ReadOnlyCode = provider.KeyReadOnlyCode
 
-// routeMux is a ServeMux that keeps the patterns it was given.
+// routeAccess is what a route says about itself where it is registered:
+// whether a read-only gateway key may reach it, and how a key's
+// MaxConcurrency holds it. A registration names one of the four below;
+// a slot left unset panics, so a route added without a word can't slip
+// past a key's cap. A read-only route holds no slot, as it spends
+// nothing, and the zero value refuses a read-only key: forgetting to say
+// so fails closed.
+type routeAccess struct {
+	readOnly bool
+	slot     keySlotKind
+}
+
+var (
+	// readOnlyRoute is answered a read-only key too: owl's stats, the key
+	// page, the join page, the chat page's files and a proof.
+	readOnlyRoute = routeAccess{readOnly: true, slot: keySlotNone}
+	// noKeySlot is a route a key's MaxConcurrency doesn't hold: a GET, a
+	// tool call, count_tokens, owl's own writes and pages.
+	noKeySlot = routeAccess{slot: keySlotNone}
+	// eagerKeySlot waits for its key's slot before its handler begins.
+	eagerKeySlot = routeAccess{slot: keySlotEager}
+	// lazyKeySlot waits for it in serve's try, so a stream is kept alive
+	// while it waits.
+	lazyKeySlot = routeAccess{slot: keySlotLazy}
+)
+
+// routeMux is a ServeMux that keeps the patterns and access it was given.
 type routeMux struct {
 	*http.ServeMux
 	patterns []string
+	access   map[string]routeAccess
 }
 
-func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.Request)) {
+func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.Request), access routeAccess) {
+	if access.slot == keySlotUnset {
+		panic("gateway: route " + pattern + " says nothing about a key's MaxConcurrency; register it noKeySlot, eagerKeySlot or lazyKeySlot")
+	}
+	if m.access == nil {
+		m.access = map[string]routeAccess{}
+	}
 	m.patterns = append(m.patterns, pattern)
+	m.access[pattern] = access
 	m.ServeMux.HandleFunc(pattern, h)
+}
+
+// accessOf is how the route a request is for says it is reached; the zero
+// value (a read-only key refused, no slot) when the mux has no pattern
+// for it.
+func (m *routeMux) accessOf(r *http.Request) routeAccess {
+	_, pattern := m.Handler(r)
+	return m.access[pattern]
 }
 
 // BrowserKeyCode is the error code the Owl Browser extension's key
@@ -81,8 +93,8 @@ const BrowserKeyCode = "gateway_key_browser_only"
 // included (TestBrowserKeyEveryRoute).
 const browserKeyRoute = "GET " + BrowserExtensionPath
 
-// readOnlyGuard refuses a read-only key every route of mux but
-// readOnlyRoutes, and the Owl Browser extension's key every route but
+// readOnlyGuard refuses a read-only key every route of mux but those
+// registered readOnlyRoute, and the Owl Browser extension's key every route but
 // browserKeyRoute, before anything is read, reserved or sent. Both are
 // judged here, after the key is known (callerGuard, lanGuard's
 // identifyCaller) and by the pattern the request is routed to, so no
@@ -104,7 +116,7 @@ func readOnlyGuard(mux *routeMux, next http.Handler) http.Handler {
 		if who.ReadOnly {
 			// a path that isn't clean is routed to a redirect under the
 			// pattern of where it goes, and judged again when it gets there
-			if _, pattern := mux.Handler(r); !readOnlyRoutes[pattern] {
+			if !mux.accessOf(r).readOnly {
 				log.Printf("refused %s %s: gateway key %q is read-only", r.Method, r.URL.Path, who.KeyName)
 				writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{
 					"message": "this gateway key is read-only: it may read owl's quotas and usage (GET /v1/owl/quotas, /v1/owl/quotas/history, /v1/owl/usage, /v1/owl/usage/requests, /v1/owl/limit, /v1/owl/route-events) and use no model, MCP server or write. Use a key with full access for that (Gateway → Gateway keys, or owl gateway-key access <id> full)",
