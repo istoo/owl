@@ -925,8 +925,11 @@ LAN, a remote owl and each turn of a Responses socket (sent through the
 handler again) all pass it; each route says at its registration
 (`routeAccess`: `noKeySlot`, `eagerKeySlot` or `lazyKeySlot`) whether and
 how it is held, and a route registered without saying so panics, so a new
-one can't slip past a cap. `TestKeySlotEveryRoute` checks the declaration
-against what the request can spend. The routes that go
+one can't slip past a cap. `TestKeySlotEveryRoute` checks that every route
+declares one; `TestKeySlotRoutesReachVendor` sends each a MaxConcurrency
+key's smallest request through `Handler` to a fake vendor and fails a route
+that reaches it while declaring `noKeySlot` (or declares a slot and reaches
+none), reading `slotExempt` for the requests no cap holds. The routes that go
 through `serve`'s tries (chat, Responses, Messages, Ollama, Gemini, the Codex
 backend) take the slot in the try, after `keepQueued`, so a waiting stream
 gets its 200 and keepalive comments as it does waiting for a provider's
