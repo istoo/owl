@@ -22,6 +22,7 @@ import (
 
 	"github.com/istoo/owl/internal/claudeseal"
 	"github.com/istoo/owl/internal/codexsummary"
+	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/settings"
@@ -328,7 +329,14 @@ func editRollout(ctx context.Context, home, path string, edits func() func(line 
 	if changed, err := eachEditedLine(ctx, path, edits(), nil); err != nil || !changed {
 		return false, err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".owl-"+filepath.Base(path)+"-*")
+	// a rollout the user keeps in a dotfiles repo and links to is the
+	// file at the end of the link: write that, not a file in the link's
+	// place (edit.WriteAtomic's Target)
+	target, err := edit.Target(path)
+	if err != nil {
+		return false, err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(target), ".owl-"+filepath.Base(target)+"-*")
 	if err != nil {
 		return false, err
 	}
@@ -403,7 +411,7 @@ func editRollout(ctx context.Context, home, path string, edits func() func(line 
 	if now, err := os.Stat(path); err != nil || now.Size() != fi.Size() || !now.ModTime().Equal(fi.ModTime()) {
 		return false, errRolloutHeld
 	}
-	if err := steady.Rename(tmp.Name(), path); err != nil {
+	if err := steady.Rename(tmp.Name(), target); err != nil {
 		return false, err
 	}
 	done = true

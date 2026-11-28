@@ -944,7 +944,14 @@ func rewriteCodexProvider(path, to string) (changed, kept bool, err error) {
 		return false, false, err
 	}
 	defer in.Close()
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".owl-"+filepath.Base(path)+"-*")
+	// a rollout the user keeps in a dotfiles repo and links to is the file
+	// at the end of the link: write that, not a file in the link's place
+	// (edit.WriteAtomic's Target)
+	target, err := edit.Target(path)
+	if err != nil {
+		return false, false, err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(target), ".owl-"+filepath.Base(target)+"-*")
 	if err != nil {
 		return false, false, err
 	}
@@ -1012,7 +1019,7 @@ func rewriteCodexProvider(path, to string) (changed, kept bool, err error) {
 	}
 	in.Close()
 	os.Chtimes(tmp.Name(), fi.ModTime(), fi.ModTime())
-	if err := os.Rename(tmp.Name(), path); err != nil {
+	if err := os.Rename(tmp.Name(), target); err != nil {
 		return false, false, err
 	}
 	done = true
