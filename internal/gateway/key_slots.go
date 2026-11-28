@@ -25,7 +25,8 @@ import (
 // (the LAN, a Remote owl, a socket's turn): keySlots sits in Handler
 // beside keyLimited, which each of them passes. Each route says at its
 // registration (routeAccess) how it is held, so a new one is judged
-// where it is added; TestKeySlotEveryRoute checks the declaration.
+// where it is added; TestKeySlotEveryRoute checks the declaration, and
+// TestKeySlotRoutesReachVendor checks it against what reaches a vendor.
 // count_tokens isn't held, as a provider's MaxConcurrency doesn't count
 // it, nor MCP, nor a GET (a poll, a list).
 //
@@ -59,12 +60,39 @@ func keyCapped(who access.Identity) bool {
 	return who.MaxConcurrency > 0 || who.Issuer != nil && who.Issuer.MaxConcurrency > 0
 }
 
+// slotExempt says a request is let through before its route's slot is
+// looked at, whatever the route declares: a GET (a poll, a list) that
+// isn't a realtime upgrade, a HEAD or OPTIONS, and a count_tokens, which a
+// provider's MaxConcurrency doesn't count either. It is the one rule
+// TestKeySlotRoutesReachVendor reads to tell a route that reaches a vendor
+// from one a key's cap never holds, so it is not written twice.
+//
+// A count is matched by the route as well as the path: Gemini's
+// models/{model}:countTokens and Anthropic's /v1/messages/count_tokens,
+// never a path that merely ends that way under a subtree route (native's
+// /v1/owl/native/<provider>/<path>, the Codex backend's), which would
+// otherwise reach its vendor without taking the slot.
+func slotExempt(mux *routeMux, r *http.Request) bool {
+	if r.Method == http.MethodGet && !realtimeUpgrade(r) ||
+		r.Method == http.MethodHead || r.Method == http.MethodOptions {
+		return true
+	}
+	_, pattern := mux.Handler(r)
+	switch pattern {
+	case "POST /v1beta/models/{call...}":
+		return strings.HasSuffix(r.URL.Path, ":countTokens")
+	case "POST /v1/messages/count_tokens":
+		return true
+	}
+	return false
+}
+
 // keySlots holds each request of a key with a MaxConcurrency to it, on
 // the routes that declare a slot at their registration.
 func (s *Server) keySlots(mux *routeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		who := access.Caller(r.Context())
-		if !keyCapped(who) || r.Method == http.MethodGet && !realtimeUpgrade(r) || r.Method == http.MethodHead || r.Method == http.MethodOptions || strings.HasSuffix(r.URL.Path, ":countTokens") {
+		if !keyCapped(who) || slotExempt(mux, r) {
 			next.ServeHTTP(w, r)
 			return
 		}
