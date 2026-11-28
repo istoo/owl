@@ -171,307 +171,61 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 
 // Merge is the settings body sets over cur: the page's own choices from
 // body, and everything else as cur has it. It writes nothing.
+//
+// in starts as cur. Only a key Keys names and body carries is written,
+// whole: the field is zeroed before body's value is read into it, so a map
+// or a slice is replaced, not merged, and an explicit null leaves its zero
+// value (which restores a default). Every other field, and every key body
+// leaves out, stays as cur has it, so a field added to settings.Settings
+// needs no line here to survive a save.
 func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, error) {
-	var in settings.Settings
-	dec := json.NewDecoder(bytes.NewReader(body))
-	var raw json.RawMessage
-	if err := dec.Decode(&raw); err != nil {
-		return in, err
-	}
-	if err := json.Unmarshal(raw, &in); err != nil {
-		return in, err
-	}
+	in := cur
 	var fields map[string]json.RawMessage
-	_ = json.Unmarshal(raw, &fields)
-	// the Settings page sends its own choices; how the agents are
-	// arranged is the Agents page's, and the window's size its own; both stay as they are.
-	// Older pages do not send fonts. An explicit null restores the
-	// default, while an omitted field (or a browser save) preserves it.
-	if _, sent := fields["uiFont"]; !sent || web {
-		in.UIFont = cur.UIFont
+	dec := json.NewDecoder(bytes.NewReader(body))
+	if err := dec.Decode(&fields); err != nil {
+		return in, err
 	}
-	if _, sent := fields["codeFont"]; !sent || web {
-		in.CodeFont = cur.CodeFont
+	// a page from before replyModel sends memberModel: it is read although
+	// Keys never writes it (the reply's model name is replyModel).
+	memberModel := false
+	if v, sent := fields["memberModel"]; sent {
+		if err := json.Unmarshal(v, &memberModel); err != nil {
+			return in, err
+		}
 	}
-	// and pages from before it do not send how often a refusal is asked
-	// again, which null sets back to every one left
-	if _, sent := fields["refusalRetries"]; !sent {
-		in.RefusalRetries = cur.RefusalRetries
+	for _, key := range Keys {
+		// a browser's fonts are another computer's, never taken from its page
+		if web && (key == "uiFont" || key == "codeFont") {
+			continue
+		}
+		raw, sent := fields[key]
+		if !sent {
+			continue
+		}
+		f, ok := Field(key)
+		if !ok {
+			continue // TestKeysAreWhatTheSaveWrites keeps Keys naming fields
+		}
+		v := reflect.ValueOf(&in).Elem().FieldByIndex(f.Index)
+		v.SetZero()
+		if err := json.Unmarshal(raw, v.Addr().Interface()); err != nil {
+			return in, fmt.Errorf("setting %s: %w", key, err)
+		}
 	}
-	// nor the longest wait an agent is told (#5371)
-	if _, sent := fields["retryAfterCap"]; !sent {
-		in.RetryAfterCap = cur.RetryAfterCap
-	}
-	// nor whether updates download by themselves (#2296)
-	if _, sent := fields["noAutoDownload"]; !sent {
-		in.NoAutoDownload = cur.NoAutoDownload
-	}
-	// nor the update channel (ssharpcc on X)
-	if _, sent := fields["updateChannel"]; !sent {
-		in.UpdateChannel = cur.UpdateChannel
-	}
-	// nor whether the masked words match in any case
-	if _, sent := fields["redactWordsAnyCase"]; !sent {
-		in.RedactWordsAnyCase = cur.RedactWordsAnyCase
-	}
-	// nor whether they match only as whole words
-	if _, sent := fields["redactWordsWhole"]; !sent {
-		in.RedactWordsWhole = cur.RedactWordsWhole
-	}
-	// nor whether a key goes as a made-up one of its form
-	if _, sent := fields["redactShape"]; !sent {
-		in.RedactShape = cur.RedactShape
-	}
-	// nor how long an image is given to be drawn
-	// nor the video model, picked in its own row
-	if _, sent := fields["videoGen"]; !sent {
-		in.VideoGen = cur.VideoGen
-	}
-	if _, sent := fields["imageTimeout"]; !sent {
-		in.ImageTimeout = cur.ImageTimeout
-	}
-	// nor how long a routing group's classifier is given (#2934)
-	if _, sent := fields["classifyTimeout"]; !sent {
-		in.ClassifyTimeout = cur.ClassifyTimeout
-	}
-	// nor what every routing group does that says nothing of its own,
-	// which the Routing groups page sets (jiezhengj on Discord)
-	if _, sent := fields["groupSink"]; !sent {
-		in.GroupSink = cur.GroupSink
-	}
-	if _, sent := fields["groupFirstToken"]; !sent {
-		in.GroupFirstToken = cur.GroupFirstToken
-	}
-	if _, sent := fields["groupPatience"]; !sent {
-		in.GroupPatience = cur.GroupPatience
-	}
-	// nor whether animations are stilled (#3813)
-	if _, sent := fields["reduceMotion"]; !sent {
-		in.ReduceMotion = cur.ReduceMotion
-	}
-	// nor the accent colour, which pages before it never sent
-	if _, sent := fields["accent"]; !sent {
-		in.Accent = cur.Accent
-	}
-	// nor what this owl is called, which pages before it never sent
-	// (starballl on X): a page that leaves it out keeps it
-	if _, sent := fields["name"]; !sent {
-		in.Name = cur.Name
-	}
-	// nor whether the loading bird is kept off
-	if _, sent := fields["noBird"]; !sent {
-		in.NoBird = cur.NoBird
-	}
-	// nor whether a Quit asks first while agents go through owl
-	// (zhujiu on Discord), which the Quit question sets too
-	if _, sent := fields["quitNoAsk"]; !sent {
-		in.QuitNoAsk = cur.QuitNoAsk
-	}
-	// nor whether a quit puts the agents back as they were
-	if _, sent := fields["restoreOnQuit"]; !sent {
-		in.RestoreOnQuit = cur.RestoreOnQuit
-	}
-	// nor what a reply's model name says, which they sent as memberModel:
-	// a change of it is that, and else the name stays as it is (vendor
-	// too, which they can't show). memberModel itself is only ever
-	// written beside replyModel (settings' normal).
-	if _, sent := fields["replyModel"]; sent {
-		in.MemberModel = false
-	} else {
-		in.ReplyModel = cur.ReplyModel
-		if _, sent := fields["memberModel"]; sent && in.MemberModel != (cur.ReplyModel == settings.ReplyMember) {
+	// what a reply's model name says: replyModel is the page's; a page from
+	// before it sends memberModel, which changes it only when that page's
+	// switch was moved, so its save keeps a vendor name it can't show.
+	// memberModel itself is only ever written beside replyModel (settings'
+	// normal), never saved from a page.
+	if _, sent := fields["replyModel"]; !sent {
+		if _, sent := fields["memberModel"]; sent && memberModel != (cur.ReplyModel == settings.ReplyMember) {
 			in.ReplyModel = settings.ReplyAsked
-			if in.MemberModel {
+			if memberModel {
 				in.ReplyModel = settings.ReplyMember
 			}
 		}
-		in.MemberModel = false
 	}
-	// nor whether a value masked for the first time is told (Must2333)
-	if _, sent := fields["maskAlert"]; !sent {
-		in.MaskAlert = cur.MaskAlert
-	}
-	in.AgentOrder, in.AgentsHidden, in.AgentsShown, in.AgentsHere = cur.AgentOrder, cur.AgentsHidden, cur.AgentsShown, cur.AgentsHere
-	in.Window, in.WindowMaximised, in.WindowAt = cur.Window, cur.WindowMaximised, cur.WindowAt // the window's own, as it was last resized and moved
-	in.OnTop = cur.OnTop                                                                       // and pinned on top, by its title bar's pin (window/ontop)
-	// and what other pages keep here: which models an agent is shown, and
-	// everything the user said of a model anywhere else in the app, set on
-	// its own. The per-model maps are carried whole rather than named one
-	// by one, so a map added later is not silently dropped here.
-	//
-	// HiddenModels, PickedModels and OrderedModels are the other way
-	// round — keyed by agent, not by "<provider>/<model>" — so they are
-	// not among them, and belong to the Agents page.
-	in.Visible, in.HiddenModels, in.OrderedModels = cur.Visible, cur.HiddenModels, cur.OrderedModels
-	in.PickedModels = cur.PickedModels       // "only models I pick" (#1337)
-	in.OwnModelsHidden = cur.OwnModelsHidden // an agent's own models left out (#1642)
-	in.FastPicks = cur.FastPicks             // switched in the agents' pickers (#954)
-	in.UltraPicks = cur.UltraPicks           // and sent Ultrafast (#1954)
-	in.AgentEfforts = cur.AgentEfforts       // picked in an agent's row (#1003)
-	in.PluginCheckins = cur.PluginCheckins   // set on its own (plugin-checkin)
-	in.PluginOptions = cur.PluginOptions     // set on its own (plugin-option)
-	in.CheckinOff = cur.CheckinOff           // set on its own (checkin-account)
-	settings.CarryPerModel(&in, &cur)
-	in.Wallpaper = cur.Wallpaper // set on its own (appearance/wallpaper)
-	in.LAN, in.LANKey = cur.LAN, cur.LANKey
-	in.LANKeyID = cur.LANKeyID
-	// Bark has its own route (bark); the page never sees its key
-	in.BarkServer, in.BarkKey, in.BarkDaily = cur.BarkServer, cur.BarkKey, cur.BarkDaily
-
-	in.Port = cur.Port                     // set on its own (port), which moves the gateway
-	in.CORSOrigins = cur.CORSOrigins       // set on its own (cors)
-	in.AllowIPs = cur.AllowIPs             // set on its own (allowips)
-	in.MTLS = cur.MTLS                     // set on its own (mtls)
-	in.HTTPS = cur.HTTPS                   // set on its own (https)
-	in.FetchPrivate = cur.FetchPrivate     // in settings.json only
-	in.RouterNote = cur.RouterNote         // set on its own (the Library's servers/hub-note)
-	in.RouterAllTools = cur.RouterAllTools // set on its own (the Library's servers/hub-tools)
-	in.GitHubToken = cur.GitHubToken       // set on its own (github-token), never sent to the page
-	// the currencies costs are shown in, the hour a day starts at and
-	// the proxies plugins and updates download through: v0.2.27's Settings
-	// page, which this backend also serves, sends none of them, and a
-	// save of it would otherwise clear them
-	if _, sent := fields["totalCurrency"]; !sent {
-		in.TotalCurrency = cur.TotalCurrency
-	}
-	if _, sent := fields["trayCurrency"]; !sent {
-		in.TrayCurrency = cur.TrayCurrency
-	}
-	if _, sent := fields["dayStart"]; !sent {
-		in.DayStart = cur.DayStart
-	}
-	if _, sent := fields["pluginProxy"]; !sent {
-		in.PluginProxy = cur.PluginProxy
-	}
-	if _, sent := fields["updateProxy"]; !sent {
-		in.UpdateProxy = cur.UpdateProxy
-	}
-	if _, sent := fields["updateSource"]; !sent {
-		in.UpdateSource = cur.UpdateSource
-	}
-	if _, sent := fields["checkinAt"]; !sent {
-		in.CheckinAt = cur.CheckinAt
-	}
-	if _, sent := fields["claudeNoExtraUsage"]; !sent {
-		in.ClaudeNoExtraUsage = cur.ClaudeNoExtraUsage
-	}
-	in.ProxyCustom = cur.ProxyCustom             // set by settings.Save from the proxy, never by the page
-	in.PluginProxyCustom = cur.PluginProxyCustom // and plugin downloads' from theirs
-	in.UpdateProxyCustom = cur.UpdateProxyCustom // and updates'
-	in.ProxyNames = cur.ProxyNames
-	in.Proxies = cur.Proxies                           // set on its own (proxies), the password never sent to the page
-	in.RequestArchive = cur.RequestArchive             // the Gateway page's, set on its own
-	in.RequestArchiveMaxMB = cur.RequestArchiveMaxMB   // in settings.json only
-	in.RequestArchiveMB = cur.RequestArchiveMB         // in settings.json only
-	in.ClaudeRunsMost = cur.ClaudeRunsMost             // owl claude-code runs, or settings.json (#2956)
-	in.GatewayConversations = cur.GatewayConversations // Sessions' explicit recording consent
-	in.RedactRules = cur.RedactRules                   // the masking rules, set on their own
-	in.RedactModel = cur.RedactModel                   // set on its own (privacy-model)
-	in.RedactModelName = cur.RedactModelName           // set on its own (privacy-model)
-	in.RedactModelScore = cur.RedactModelScore         // set on its own (privacy-model)
-	in.RedactModelOff = cur.RedactModelOff             // set on its own (privacy-model)
-	in.RedactModelAuto = cur.RedactModelAuto           // set on its own (masking)
-	in.RedactActions = cur.RedactActions               // set on their own (redact-actions)
-	in.RedactAllow = cur.RedactAllow                   // set on its own (redact-allow)
-	in.DisabledModels = cur.DisabledModels             // set on their own (disabled-models, #1867)
-	in.AgentTelemetryOff = cur.AgentTelemetryOff       // set on its own (agent-telemetry), which writes the agents' files
-	// the request archive on this computer: the archive's switch while no
-	// S3 bucket, and its size in settings.json only
-	in.RequestArchiveLocal, in.RequestArchiveLocalMB = cur.RequestArchiveLocal, cur.RequestArchiveLocalMB
-	// used or left is the Usage page's toggle as much as Settings', set on its own
-	in.QuotaLeft = cur.QuotaLeft
-	in.QuotaReads = cur.QuotaReads           // set on its own (quota-reads)
-	in.SearchAll = cur.SearchAll             // set on its own (search-all)
-	in.SearchCount = cur.SearchCount         // and so is this (search-count)
-	in.UsageOrder = cur.UsageOrder           // the Usage page's, dragged there
-	in.PluginPageOrder = cur.PluginPageOrder // the sidebar plugin pages, dragged there
-	// and what the tray panel's Allowances tab leaves out, set there
-	in.PanelUsageHidden = cur.PanelUsageHidden
-	// and the clients the Usage page's Agents list leaves out, set there
-	in.UsageAgentsHidden = cur.UsageAgentsHidden
-	// and the allowance cards the Usage page's Overview leaves out, set there
-	in.UsageCardsHidden = cur.UsageCardsHidden
-	// and the quota rows of a card it leaves out, set there too
-	in.UsageWindowsHidden = cur.UsageWindowsHidden
-	// and the names models' usage is counted under (owl model alias)
-	in.UsageAliases = cur.UsageAliases
-	// and the clears of usage made on the Usage page
-	in.UsageCleared = cur.UsageCleared
-	// and the clients it counts as agents, set there too (#1958)
-	in.ClientAgents = cur.ClientAgents
-	// how agents' lists name models, set on its own for the agents to be told
-	in.PlainNames, in.PlainOwnNames = cur.PlainNames, cur.PlainOwnNames
-	in.AgentSuffix = cur.AgentSuffix   // and each agent's own (agent-suffix)
-	in.BareModelIDs = cur.BareModelIDs // set on its own (bare-ids)
-	in.BareModelIDsOnly = cur.BareModelIDsOnly
-	in.BusyLoad = cur.BusyLoad // and so is this (busy-load)
-	in.CodexAgentsV1 = cur.CodexAgentsV1
-	in.FullContext = cur.FullContext     // set on its own (full-context)
-	in.CompactAt = cur.CompactAt         // and so is the threshold
-	in.AgentCompacts = cur.AgentCompacts // and each agent's own (agent-compact)
-	in.AgentContexts = cur.AgentContexts // and the windows each is told (agent-contexts)
-	in.ContextCap = cur.ContextCap       // and the longest window of every model (context-cap)
-	in.ContextCapAll = cur.ContextCapAll // and whether it holds the user's own windows
-	// Codex's background compaction, set on its own (codex-async-compact)
-	in.CodexAsyncCompact, in.CodexAsyncCompactPercent = cur.CodexAsyncCompact, cur.CodexAsyncCompactPercent
-	// Claude Desktop's list, set in its row on the Agents page
-	in.DesktopLongest = cur.DesktopLongest
-	// and whether it runs in a folder of its own, set there too (#5671)
-	in.DesktopIsolated = cur.DesktopIsolated
-	// and whether its Code tab has a Claude Code folder of its own (#6459)
-	in.DesktopIsolatedClaude = cur.DesktopIsolatedClaude
-	in.DesktopIsolatedClaudeChosen = cur.DesktopIsolatedClaudeChosen
-	// and the Get started card put away, from the card itself
-	in.GuideHidden = cur.GuideHidden
-
-	in.CodexTitles = cur.CodexTitles             // set on its own (codex-titles)
-	in.CodexDescriptions = cur.CodexDescriptions // set on its own (codex-descriptions)
-	in.CodexPredictions = cur.CodexPredictions   // and codex-predictions
-	in.CodexSuggestions = cur.CodexSuggestions   // and codex-suggestions
-	// and so is the model Codex's auto-review runs on (codex-auto-review)
-	in.CodexAutoReview = cur.CodexAutoReview
-	// and the models Codex's and Desktop's subagents are put on, set
-	// in their Agents rows
-	in.CodexSubagentModel = cur.CodexSubagentModel
-	in.CodexOpen = cur.CodexOpen // set on its own (codex-open)
-	in.DesktopSubagentModel = cur.DesktopSubagentModel
-	in.DesktopGateway = cur.DesktopGateway     // Desktop's address, set in its row
-	in.CodexServiceTier = cur.CodexServiceTier // codex-service-tier
-	in.CodexClient = cur.CodexClient           // codex-client
-	// and the model DeepSeek Harness compacts on, set in its row
-	in.DshCompactModel = cur.DshCompactModel
-	// and the model Codex compacts on, set in its row
-	in.CodexCompactModel = cur.CodexCompactModel
-	// and the model for requests masking would change (redact-route)
-	in.RedactRouteTo = cur.RedactRouteTo
-	in.DesktopSubagentEffort = cur.DesktopSubagentEffort
-	in.ChinaMirror = cur.ChinaMirror // the Plugins page's, set on its own
-	in.NPMRegistry = cur.NPMRegistry // and its npm registry
-	// which Codex accounts spend a reset by themselves, set on the Usage card
-	in.CodexAutoReset = cur.CodexAutoReset
-	in.CodexAutoResetOnly = cur.CodexAutoResetOnly // and at which of the two times
-	in.CodexResetLead = cur.CodexResetLead         // and how early before one expires (codex-reset-lead)
-	// and which of them spend their credits, set there too
-	in.CodexNoCredits = cur.CodexNoCredits
-	in.CodexCreditsLast = cur.CodexCreditsLast   // and which only after everything else
-	in.CodexCreditsFirst = cur.CodexCreditsFirst // and which before another account
-	// and each Codex account's own daily warm-up (codex-warm-at)
-	in.CodexWarmAtOf = cur.CodexWarmAtOf
-	// and the text size, which the keyboard changes too (text-size)
-	in.TextSize = cur.TextSize
-	// and the quick panel's shortcut, set on its own (panel-shortcut)
-	in.PanelShortcut = cur.PanelShortcut
-	// the Dock choice's reading, which the page never sets: the file's
-	// as read (settings.DockSettled), so a save from the page doesn't
-	// read its With window as an older file's Hide
-	in.DockSettled = cur.DockSettled
-	// the version the Update pill was hidden for, set from the pill
-	in.UpdateSkip = cur.UpdateSkip
-	// the GitHub mirror updates come through, set by owl update mirror
-	in.UpdateMirror = cur.UpdateMirror
-	// gateway mode, set on its own (gateway-mode)
-	in.GatewayMode = cur.GatewayMode
-	in.NoAccountDiscovery = cur.NoAccountDiscovery // set on its own (account-discovery, or the CLI)
+	in.MemberModel = false
 	if v := strings.TrimSpace(in.Vision); v != "" && v != "off" && v != cur.Vision {
 		if _, _, ok := provider.Resolve(v); !ok {
 			return in, fmt.Errorf("no model %s to describe images", v)
@@ -486,8 +240,8 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 		return in, fmt.Errorf("no model %s to make videos", v)
 	}
 	// the searchers after the one named, set in their own row: a save
-	// that doesn't send them (prefsKeep has none) keeps them, and an
-	// empty list clears them
+	// that doesn't send them (prefsKeep has none) keeps them, an empty
+	// list clears them, and null keeps them
 	if in.SearcherThen == nil {
 		in.SearcherThen = cur.SearcherThen
 	}

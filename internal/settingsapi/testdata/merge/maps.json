@@ -1,0 +1,362 @@
+{
+  "theme": "light",
+  "colorblind": true,
+  "noBird": true,
+  "accent": "#0d9488",
+  "lang": "en",
+  "tray": "window",
+  "panelShortcut": "Ctrl+Alt+K",
+  "sessionTerminal": "com.apple.Terminal",
+  "currency": "usd",
+  "totalCurrency": "usd",
+  "trayCurrency": "cny",
+  "chineseUnits": true,
+  "dayStart": 4,
+  "dockWindow": true,
+  "proxy": "http://127.0.0.1:7890",
+  "proxyCustom": "http://me:secret@proxy.example:8080",
+  "pluginProxy": "system",
+  "pluginProxyCustom": "http://me:secret@plugins.example:8080",
+  "updateProxy": "system",
+  "updateProxyCustom": "http://me:secret@updates.example:8080",
+  "updateSource": "github",
+  "proxies": [
+    {
+      "id": "p1",
+      "name": "Office",
+      "url": "http://proxy.example:8080"
+    }
+  ],
+  "proxyNames": {
+    "p1": "Office"
+  },
+  "otel": {
+    "enabled": true
+  },
+  "githubToken": "ghp_kept",
+  "redact": true,
+  "redactShape": true,
+  "redactPersonal": true,
+  "redactKinds": {
+    "PHONE": true
+  },
+  "redactWords": [
+    "acme"
+  ],
+  "redactWordsAnyCase": true,
+  "redactRules": [
+    {
+      "kind": "prefix",
+      "prefix": "oc_sk_"
+    }
+  ],
+  "redactActions": {
+    "API_KEY": "block"
+  },
+  "redactAllow": [
+    "team@kelvarn.io"
+  ],
+  "lan": true,
+  "lanKey": "sk-lan",
+  "corsOrigins": [
+    "http://localhost:3000"
+  ],
+  "allowIPs": [
+    "203.0.113.7"
+  ],
+  "fetchPrivate": [
+    "nas.lan"
+  ],
+  "name": "Tokyo box",
+  "port": 3591,
+  "lanKeyId": "lan-key-id",
+  "requestArchive": true,
+  "requestArchiveMaxMB": 64,
+  "requestArchiveMB": 2048,
+  "gatewayConversations": true,
+  "codexWarmup": "week",
+  "claudeWarmup": "all",
+  "codexWarmAt": "06:00",
+  "claudeWarmAt": "07:30",
+  "codexWarmAts": [
+    "06:00",
+    "18:00"
+  ],
+  "claudeWarmAts": [
+    "07:30"
+  ],
+  "codexWarmAtOf": {
+    "me@example.com": "09:00"
+  },
+  "codexAutoReset": [
+    "me@example.com"
+  ],
+  "codexResetLead": 180,
+  "workbuddyCheckin": true,
+  "minimaxCheckin": true,
+  "pluginCheckins": {
+    "fakeco": true
+  },
+  "pluginOptions": {
+    "fakeco": {
+      "auto": true
+    }
+  },
+  "checkinOff": [
+    "workbuddy|u1"
+  ],
+  "checkinAt": "09:00",
+  "replyModel": "member",
+  "noLoopGuard": true,
+  "claudeLeanPrompt": true,
+  "claudeNoExtraUsage": true,
+  "refusalRetries": 2,
+  "retryAfterCap": 3600,
+  "noAccountDiscovery": true,
+  "signInLinkOnly": true,
+  "noStats": true,
+  "noUpdatePill": true,
+  "updateSkip": "0.1.500",
+  "updateEvery": 720,
+  "autoRestart": true,
+  "updateMirror": "https://mirror.example/",
+  "updateChannel": "stable",
+  "vision": "off",
+  "visionEffort": "low",
+  "imageGen": "off",
+  "videoGen": "studio/clip-1",
+  "imageTimeout": 5,
+  "classifyTimeout": 20,
+  "groupSink": true,
+  "groupFirstToken": 30,
+  "groupPatience": 120,
+  "busyLoad": 150,
+  "searcher": "off",
+  "searcherEffort": "low",
+  "searchFirst": "model",
+  "searchAll": true,
+  "searchCount": 9,
+  "trayUsages": [
+    "codex",
+    "claude"
+  ],
+  "trayUsage": "codex",
+  "trayUsageEvery": 5,
+  "trayNoBird": true,
+  "trayPace": true,
+  "trayNoCost": true,
+  "trayWindows": {
+    "pi": [
+      "5h"
+    ]
+  },
+  "lightweight": true,
+  "restoreOnQuit": true,
+  "keepAwake": true,
+  "noWSLAgents": true,
+  "gatewayMode": "off",
+  "quotaLeft": true,
+  "quotaReads": "asked",
+  "usageAlert": 90,
+  "balanceAlert": 5.5,
+  "resetReminder": 24,
+  "turnDoneAlert": 60,
+  "maskAlert": true,
+  "barkServer": "https://bark.example.com",
+  "barkKey": "kept",
+  "barkDaily": "21:30",
+  "plainNames": true,
+  "plainOwnNames": true,
+  "agentSuffix": {
+    "pi": "off"
+  },
+  "bareModelIDs": true,
+  "bareModelIDsOnly": true,
+  "codexAgentsV1": true,
+  "codexTitles": "off",
+  "codexAutoReview": "fake/m1",
+  "fullContext": true,
+  "desktopLongest": true,
+  "desktopIsolated": true,
+  "desktopIsolatedClaude": true,
+  "desktopIsolatedClaudeChosen": true,
+  "guideHidden": true,
+  "compactAt": 400000,
+  "contextCap": 200000,
+  "contextCapAll": true,
+  "agentCompacts": {
+    "claude": {
+      "at": 600000
+    }
+  },
+  "agentContexts": {
+    "dsh": {
+      "p/m": 400000
+    }
+  },
+  "codexAsyncCompact": true,
+  "codexAsyncCompactPercent": 70,
+  "chinaMirror": true,
+  "npmRegistry": "https://npm.corp.example",
+  "textSize": 125,
+  "uiFont": {
+    "family": "Inter",
+    "name": "Regular",
+    "weight": 400,
+    "style": "normal",
+    "stretch": 100
+  },
+  "codeFont": {
+    "family": "Iosevka",
+    "name": "Medium",
+    "weight": 500,
+    "style": "normal",
+    "stretch": 100
+  },
+  "agentOrder": [
+    "codex"
+  ],
+  "agentsHidden": [
+    "goose"
+  ],
+  "agentsShown": [
+    "pi"
+  ],
+  "agentsHere": [
+    "codex"
+  ],
+  "usageOrder": [
+    "kimi",
+    "codex"
+  ],
+  "pluginPageOrder": [
+    "b",
+    "a"
+  ],
+  "panelUsageHidden": [
+    "deepseek"
+  ],
+  "usageAgentsHidden": [
+    "curl"
+  ],
+  "usageCardsHidden": [
+    "stepfun|balance"
+  ],
+  "usageWindowsHidden": [
+    "antigravity|x"
+  ],
+  "clientAgents": {
+    "bridge": "codex"
+  },
+  "usageCleared": [
+    {
+      "provider": "p",
+      "model": "m",
+      "at": 1761600000000
+    }
+  ],
+  "visible": {
+    "claude": [
+      "anthropic"
+    ]
+  },
+  "hiddenModels": {
+    "claude": [
+      "p/m"
+    ]
+  },
+  "disabledModels": [
+    "p/x"
+  ],
+  "pickedModels": {
+    "codex": [
+      "p/n"
+    ]
+  },
+  "ownModelsHidden": [
+    "dsh"
+  ],
+  "agentEfforts": {
+    "cursor-local": "high"
+  },
+  "orderedModels": {
+    "codex": [
+      "p/n"
+    ]
+  },
+  "fastPicks": {
+    "codex": [
+      "p/n"
+    ]
+  },
+  "ultraPicks": {
+    "codex": [
+      "p/u"
+    ]
+  },
+  "modelNames": {
+    "p/m": "Mine"
+  },
+  "modelEfforts": {
+    "p/m": [
+      "low"
+    ]
+  },
+  "modelReasonless": {
+    "p/n": true
+  },
+  "modelImages": {
+    "p/m": true
+  },
+  "modelPrices": {
+    "p/m": {
+      "input": 1.5,
+      "output": 3.5
+    }
+  },
+  "modelOutputs": {
+    "p/m": 131072
+  },
+  "modelCompacts": {
+    "p/*": 500000
+  },
+  "modelWires": {
+    "p/m": "vendor-c/m"
+  },
+  "modelIDs": {
+    "p/flash": "deepseek-v4.1-flash-1017"
+  },
+  "modelAPIs": {
+    "p/m": "anthropic"
+  },
+  "modelSameAs": {
+    "p/m": "deepseek-v4.1-flash"
+  },
+  "usageAliases": {
+    "deepseek-v4.1-flash": "deepseek-flash"
+  },
+  "modelHeaders": {
+    "p/m": {
+      "X-Endpoint": "ep-1"
+    }
+  },
+  "modelSystemPrompts": {
+    "p/m": "Answer in Chinese."
+  },
+  "modelTiers": {
+    "p/m": "ultrafast"
+  },
+  "modelKinds": {
+    "p/m": "video"
+  },
+  "window": [
+    900,
+    700
+  ],
+  "windowMaximised": true,
+  "windowAt": [
+    -1440,
+    120
+  ],
+  "onTop": true
+}
