@@ -151,7 +151,7 @@ func paimonAt(at place) *Agent {
 		return prune(made)
 	}
 	return atomic(&Agent{
-		ID: "paimon", Name: "Paimon", Icon: "paimon", Spelled: prefixed, NoNames: true,
+		ID: "paimon", Name: "Paimon", Icon: "paimon", NoLibrary: notLookedAt, Spelled: prefixed, NoNames: true,
 		// pydantic-ai's requests carry paimon/<version> (llm.user_agent)
 		UA:  []string{"paimon/"},
 		Bin: "paimon", Dir: dir, Path: path,

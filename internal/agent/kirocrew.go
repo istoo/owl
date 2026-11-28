@@ -528,7 +528,7 @@ func kiroCrew(home string) *Agent {
 		return hs[0], false, nil
 	}
 	return atomic(&Agent{
-		ID: "kirocrew", Name: "Kiro Crew", Icon: "generic", Aliases: []string{"kiro-crew", "crew"},
+		ID: "kirocrew", Name: "Kiro Crew", Icon: "generic", GenericIcon: true, NoLibrary: notLookedAt, Aliases: []string{"kiro-crew", "crew"},
 		Dir: dir, Path: path,
 		// its app, its command, or its home with its settings in it; never
 		// ~/.kiro alone, which is Kiro's and kiro-cli's

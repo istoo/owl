@@ -65,7 +65,7 @@ func avibe(home string) *Agent {
 	path := filepath.Join(dir, "config", "config.json")
 	wired := func() bool { _, ok := avibeOurs(dir, path); return ok }
 	return &Agent{
-		ID: "avibe", Name: "Avibe", Icon: "avibe", Aliases: []string{"vibe", "vibey", "avibe-os"},
+		ID: "avibe", Name: "Avibe", Icon: "avibe", NoLibrary: notLookedAt, Aliases: []string{"vibe", "vibey", "avibe-os"},
 		Dir: dir, Path: path,
 		detect:      func() bool { return isDir(dir) },
 		ListsModels: true,

@@ -142,7 +142,7 @@ func zooCodeAt(dir, exts string) *Agent {
 		return nil
 	}
 	return atomic(&Agent{
-		ID: "zoo-code", Name: "Zoo Code", Icon: "zoo-code", Spelled: prefixed,
+		ID: "zoo-code", Name: "Zoo Code", Icon: "zoo-code", NoLibrary: notLookedAt, Spelled: prefixed,
 		// its requests say "ZooCode/<version>" (DEFAULT_HEADERS,
 		// src/api/providers/constants.ts): usage names them by the word
 		// before the slash

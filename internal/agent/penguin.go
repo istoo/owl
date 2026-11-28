@@ -184,7 +184,7 @@ func penguinIn(at place) *Agent {
 		return false
 	}
 	return atomic(&Agent{
-		ID: "penguin", Name: "PenguinHarness", Icon: "penguin-color", Bin: "penguin",
+		ID: "penguin", Name: "PenguinHarness", Icon: "penguin-color", NoLibrary: notLookedAt, Bin: "penguin",
 		Aliases: []string{"penguin-harness", "penguinharness"}, Spelled: prefixed,
 		Dir: filepath.Dir(root), Path: path,
 		// the desktop app, on this machine (a distro has none): installed

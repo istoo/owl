@@ -140,7 +140,7 @@ func t3code(home string) *Agent {
 		return ok || claudeOn()
 	}
 	return &Agent{
-		ID: "t3code", Name: "T3 Code", Icon: "t3code", Aliases: []string{"t3", "t3-code"},
+		ID: "t3code", Name: "T3 Code", Icon: "t3code", NoLibrary: notLookedAt, Aliases: []string{"t3", "t3-code"},
 		Dir: base, Path: path,
 		// ~/.t3 is made at its first start; a Mac app never opened yet is
 		// found by its bundle. No command: `t3` is a common name.

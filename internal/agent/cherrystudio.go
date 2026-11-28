@@ -170,7 +170,7 @@ func cherryStudio(home string) *Agent {
 	dir := cherryUserData()
 	st := &cherryStatus{}
 	return &Agent{
-		ID: "cherrystudio", Name: "Cherry Studio", Icon: "cherrystudio-color",
+		ID: "cherrystudio", Name: "Cherry Studio", Icon: "cherrystudio-color", NoLibrary: notLookedAt,
 		Aliases: []string{"cherry-studio"},
 		Dir:     dir, Path: dir,
 		detect: func() bool {

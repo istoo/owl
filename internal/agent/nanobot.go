@@ -176,7 +176,7 @@ func nanobotAt(at place) *Agent {
 		return prune(made)
 	}
 	return atomic(&Agent{
-		ID: "nanobot", Name: "nanobot", Icon: "nanobot-color", Aliases: []string{"nanobot-ai"}, Spelled: prefixed, NoNames: true,
+		ID: "nanobot", Name: "nanobot", Icon: "nanobot-color", NoLibrary: notLookedAt, Aliases: []string{"nanobot-ai"}, Spelled: prefixed, NoNames: true,
 		UA: []string{nanobotUA},
 		// no Bin: nanobot is other tools' name too; ~/.nanobot is made by
 		// `nanobot onboard` and its first run

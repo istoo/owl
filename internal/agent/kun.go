@@ -275,7 +275,7 @@ func kun(home string) *Agent {
 		return nil
 	}
 	return &Agent{
-		ID: "kun", Name: "Kun", Icon: "kun",
+		ID: "kun", Name: "Kun", Icon: "kun", NoLibrary: notLookedAt,
 		Dir: dir, Path: path,
 		detect: func() bool {
 			return isDir(dir) || (&Agent{ID: "kun"}).HasApp()

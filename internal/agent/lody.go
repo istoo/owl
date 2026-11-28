@@ -112,7 +112,7 @@ func lody(home string) *Agent {
 		}
 	}
 	return &Agent{
-		ID: "lody", Name: "Lody", Icon: "lody", UA: []string{"lody"},
+		ID: "lody", Name: "Lody", Icon: "lody", NoLibrary: notLookedAt, UA: []string{"lody"},
 		detect: func() bool {
 			for _, dir := range homes {
 				for _, m := range lodyMarks {

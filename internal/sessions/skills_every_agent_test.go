@@ -18,7 +18,10 @@ import (
 // with the same parser as one that has such a test. An agent left out
 // here fails TestEveryAgentSaysItsSkills, so a new agent's skills are
 // either counted or written down as not counted (MaxMooreMy on X:
-// Droid's skills went uncounted, "感觉很多遗漏的").
+// Droid's skills went uncounted, "感觉很多遗漏的"). It stays here rather
+// than on agent.Agent: this is an internal test package and agent imports
+// sessions, so reading an agent field here would be an import cycle; and
+// each entry also names this package's tests and parsers.
 var skillsCounted = map[string]struct {
 	test   string // a test that counts this agent's skills
 	parser string // or: reads with this agent's parser

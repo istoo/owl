@@ -134,7 +134,7 @@ func obsidian(home, cfg string) *Agent {
 		return errors.Join(errs...)
 	}
 	return atomic(&Agent{
-		ID: "obsidian", Name: "Obsidian", Icon: "obsidian", Aliases: []string{"obsidian-copilot"},
+		ID: "obsidian", Name: "Obsidian", Icon: "obsidian", NoLibrary: notLookedAt, Aliases: []string{"obsidian-copilot"},
 		Dir: dir, Path: filepath.Join(dir, "obsidian.json"),
 		// Obsidian has no AI of its own: it is listed when a vault has
 		// Copilot (installed, or owl's provider already written), since

@@ -123,7 +123,7 @@ func paseo(home string) *Agent {
 		return false
 	}
 	return &Agent{
-		ID: "paseo", Name: "Paseo", Icon: "generic", Aliases: []string{"getpaseo"},
+		ID: "paseo", Name: "Paseo", Icon: "generic", GenericIcon: true, NoLibrary: notLookedAt, Aliases: []string{"getpaseo"},
 		Dir: dir, Path: path,
 		detect: func() bool { return isDir(dir) },
 		Notice: func() string {

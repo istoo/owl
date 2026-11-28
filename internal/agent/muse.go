@@ -76,7 +76,7 @@ func museAt(at place, cfg string) *Agent {
 		return edit.DelJSON(path, museTransport)
 	}
 	return atomic(&Agent{
-		ID: "muse", Name: "Muse Code", Icon: "meta-color", Aliases: []string{"muse-code", "musecode"},
+		ID: "muse", Name: "Muse Code", Icon: "meta-color", NoLibrary: notLookedAt, Aliases: []string{"muse-code", "musecode"},
 		// muse-build/1.4.2 (non-interactive; macos-aarch64; …)
 		UA:  []string{"muse-build", "muse-code"},
 		Bin: "muse", Dir: dir, Path: path,

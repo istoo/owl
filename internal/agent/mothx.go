@@ -63,7 +63,7 @@ func mothxIn(at place) *Agent {
 	// byte by Disconnect where it leaves it saying the same
 	before := beforeOwl{at.key("mothx.before.absent"), []string{path}}
 	return atomic(&Agent{
-		ID: "mothx", Name: "MothX", Icon: "mothx", Bin: "mothx", Dir: dir, Path: path, Spelled: prefixed,
+		ID: "mothx", Name: "MothX", Icon: "mothx", NoLibrary: notLookedAt, Bin: "mothx", Dir: dir, Path: path, Spelled: prefixed,
 		// the command and the package were vibecoding before (its npm
 		// vibecoding-installer still installs it under that name), and
 		// its requests still say "Vibecoding Client/<version>": usage

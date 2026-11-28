@@ -399,7 +399,7 @@ func vscodeKindAt(k vscodeKind, dir string) *Agent {
 		return nil
 	}
 	return atomic(&Agent{
-		ID: k.id, Name: k.name, Icon: "vscode", Aliases: k.aliases, Spelled: prefixed,
+		ID: k.id, Name: k.name, Icon: "vscode", NoLibrary: notLookedAt, Aliases: k.aliases, Spelled: prefixed,
 		Bin: k.bin, Dir: dir, Path: path,
 		UA: k.ua,
 		detect: func() bool {

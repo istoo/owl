@@ -109,7 +109,7 @@ func aionui() *Agent {
 	db := filepath.Join(dir, "aionui", "aionui-backend.db")
 	st := &dbStatus{has: aionuiHas}
 	return &Agent{
-		ID: "aionui", Name: "AionUi", Icon: "aionui",
+		ID: "aionui", Name: "AionUi", Icon: "aionui", NoLibrary: notLookedAt,
 		Dir: dir, Path: dir,
 		detect: func() bool { return dir != "" && isDir(filepath.Join(dir, "aionui")) },
 		Import: func() string { return AionUiLink(gateway.URL()) },

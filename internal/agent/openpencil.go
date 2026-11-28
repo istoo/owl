@@ -88,7 +88,7 @@ func openPencil(home, cfg string) *Agent {
 		return openPencilWire(path, openPencilEntry(gateway.URL()))
 	}
 	return atomic(&Agent{
-		ID: "openpencil", Name: "OpenPencil", Icon: "generic", Aliases: []string{"open-pencil", "openpencil-desktop"},
+		ID: "openpencil", Name: "OpenPencil", Icon: "generic", GenericIcon: true, NoLibrary: notLookedAt, Aliases: []string{"open-pencil", "openpencil-desktop"},
 		Dir: dir, Path: path,
 		// its settings folder once it has run, ~/.openpencil once its op
 		// CLI or MCP server has, else its app. No command: op is its CLI's

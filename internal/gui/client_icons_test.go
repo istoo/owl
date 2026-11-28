@@ -11,11 +11,6 @@ import (
 	"github.com/istoo/owl/internal/memdistill"
 )
 
-// genericIcon are the clients owl has no logo for yet, drawn with the
-// generic cube on purpose (#4487). Each leaves this list when its real
-// logo, from the app or its vendor, is added.
-var genericIcon = map[string]bool{"ante": true, "pencil": true, "paseo": true, "openpencil": true, "newmax": true, "kirocrew": true, "raft": true}
-
 // Every client a request can be recorded as is drawn by its own name and
 // icon in the Routing page's request list, Usage and Sessions, which all
 // look the request's client up in /api/state's clients (agent.Clients):
@@ -46,9 +41,11 @@ func TestEveryClientHasNameAndIcon(t *testing.T) {
 		}
 		switch {
 		case a.Icon == "generic":
-			if !genericIcon[a.ID] {
-				t.Errorf("%s is drawn with the generic cube: give it its real logo", a.ID)
+			if !a.GenericIcon {
+				t.Errorf("%s is drawn with the generic cube: give it its real logo, or set GenericIcon on the agent if owl has none of its own yet", a.ID)
 			}
+		case a.GenericIcon:
+			t.Errorf("%s says GenericIcon, but its icon is %q", a.ID, a.Icon)
 		case a.Icon == "" || strings.HasPrefix(a.Icon, "file:") || strings.ContainsAny(a.Icon, ":/"):
 			t.Errorf("%s's icon %q isn't one of owl's", a.ID, a.Icon)
 		case png[a.Icon]:
@@ -69,11 +66,6 @@ func TestEveryClientHasNameAndIcon(t *testing.T) {
 			} else {
 				t.Errorf("%s's icon %s has no file in icons/", a.ID, a.Icon)
 			}
-		}
-	}
-	for id := range genericIcon {
-		if !clients[id] {
-			t.Errorf("genericIcon names %s, which is no client", id)
 		}
 	}
 	// the ids the gateway gives a request by more than its User-Agent

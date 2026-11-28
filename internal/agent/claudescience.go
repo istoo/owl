@@ -615,7 +615,7 @@ func claudeScience() *Agent { return scienceAgent(scienceHere()) }
 // scienceAgent is the row of h's Claude Science.
 func scienceAgent(h *scienceHost) *Agent {
 	return &Agent{
-		ID: h.id, Name: scienceName, Icon: "claude-color", Aliases: []string{"operon", "science"},
+		ID: h.id, Name: scienceName, Icon: "claude-color", NoLibrary: notLookedAt, Aliases: []string{"operon", "science"},
 		// its picker lists the gateway's /v1/models as it is shown them
 		// (gateway/science.go), which the row's Models button picks
 		ListsModels: true,

@@ -199,7 +199,7 @@ func anteAt(at place) *Agent {
 		return set(anteModelKey, model)
 	}
 	return atomic(&Agent{
-		ID: "ante", Name: "Ante", Icon: "generic",
+		ID: "ante", Name: "Ante", Icon: "generic", GenericIcon: true, NoLibrary: notLookedAt,
 		Bin: "ante", Dir: dir, Path: path,
 		Notice: func() string {
 			if Running(`(^|/)ante( |$)`) {

@@ -139,7 +139,7 @@ func acpOpenCode(home, name, goos string) string {
 func air(home, cfg string) *Agent {
 	dir := airDir(home, cfg)
 	return airAt(home, &Agent{
-		ID: "air", Name: "JetBrains Air", Icon: "air", Aliases: []string{"jetbrains-air"},
+		ID: "air", Name: "JetBrains Air", Icon: "air", NoLibrary: notLookedAt, Aliases: []string{"jetbrains-air"},
 		// no Bin: air is other tools' name too (Go's live reloader); its
 		// requests are its OpenCode's, and counted as OpenCode's
 		Dir: dir,
@@ -171,7 +171,7 @@ func airIDE(home, cfg string) *Agent {
 	dir := filepath.Join(home, ".jetbrains")
 	path := filepath.Join(dir, "acp.json")
 	return airAt(home, &Agent{
-		ID: "air-ide", Name: "Air (JetBrains IDEs)", Icon: "air",
+		ID: "air-ide", Name: "Air (JetBrains IDEs)", Icon: "air", NoLibrary: notLookedAt,
 		Aliases: []string{"air-plugin", "air-in-ides", "jetbrains-acp"},
 		Dir:     dir,
 		// ~/.jetbrains is there for AI Assistant's agents too: an IDE of

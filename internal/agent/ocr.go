@@ -112,7 +112,7 @@ func ocrIn(at place) *Agent {
 		return nil
 	}
 	return atomic(&Agent{
-		ID: ocrID, Name: "Open Code Review", Icon: ocrID, Spelled: prefixed, NoNames: true,
+		ID: ocrID, Name: "Open Code Review", Icon: ocrID, NoLibrary: "a review CLI with its own fixed tools, not a coding agent; whether it reads skills or MCP not looked at", Spelled: prefixed, NoNames: true,
 		UA: []string{ocrID},
 		// `ocr` is other programs' name too: only one under a folder
 		// named for it (npm's) is taken for it; one the install script put

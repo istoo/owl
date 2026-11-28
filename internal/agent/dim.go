@@ -131,7 +131,7 @@ func dimIn(at place) *Agent {
 	}
 	launch := func() string { return dimCommand(gw(), key(), model(), runtime.GOOS == "windows") }
 	return &Agent{
-		ID: "dim", Name: "Dim", Icon: "dim-color", Aliases: []string{"dima", "dimcode-alpha"}, Spelled: prefixed, NoNames: true,
+		ID: "dim", Name: "Dim", Icon: "dim-color", NoLibrary: notLookedAt, Aliases: []string{"dima", "dimcode-alpha"}, Spelled: prefixed, NoNames: true,
 		Bin: "dima", Dir: dimDir(at), Path: file,
 		Launch: func() string {
 			if !on() {

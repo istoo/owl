@@ -438,7 +438,7 @@ func openClawAt(at place) *Agent {
 		return patch(set, del)
 	}
 	return atomic(&Agent{
-		ID: "openclaw", Name: "OpenClaw", Icon: "openclaw", Spelled: prefixed, NoNames: true,
+		ID: "openclaw", Name: "OpenClaw", Icon: "openclaw", NoLibrary: notLookedAt, Spelled: prefixed, NoNames: true,
 		Bin: "openclaw", Dir: dir, Path: path,
 		Notice:   func() string { return noticeOpenClaw.String() },
 		ListOnly: true,

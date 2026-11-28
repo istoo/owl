@@ -226,7 +226,7 @@ func miniqAt(at place) *Agent {
 		return nil
 	}
 	return atomic(&Agent{
-		ID: "miniq", Name: "miniQ", Icon: "miniq-color", Spelled: prefixed, NoNames: true,
+		ID: "miniq", Name: "miniQ", Icon: "miniq-color", NoLibrary: notLookedAt, Spelled: prefixed, NoNames: true,
 		Bin: "miniq", Dir: dir, Path: path,
 		// the daemon's provider, where one runs, is the one written: one
 		// that couldn't be told keeps what it started with

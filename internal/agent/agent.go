@@ -138,20 +138,33 @@ type Field struct {
 	Own bool
 }
 
+// notLookedAt is why a built-in agent has no Library target yet: whether it
+// reads skills, MCP servers or instructions was not looked into (#5897).
+const notLookedAt = "not looked at (#5897)"
+
 // Agent is one supported coding agent.
 type Agent struct {
-	ID      string
-	Name    string
-	Icon    string // bundled icon name (internal/gui/assets/icons)
-	Aliases []string
-	Bin     string // executable name, used for detection
-	Dir     string // config directory, used for detection
-	Path    string // config file owl edits
+	ID   string
+	Name string
+	Icon string // bundled icon name (internal/gui/assets/icons)
+	// GenericIcon: drawn with the generic cube on purpose, with no logo of
+	// its own yet (#4487). Each leaves it when its real logo, from the app
+	// or its vendor, is added.
+	GenericIcon bool
+	Aliases     []string
+	Bin         string // executable name, used for detection
+	Dir         string // config directory, used for detection
+	Path        string // config file owl edits
 	// Plugin is the spec of the plugin that adds this agent (plugged.go),
 	// "" for owl's own
 	Plugin string
-	Fields []Field
-	Native *NativeConnection
+	// NoLibrary says why the Library gives this agent nothing: no place
+	// for skills, MCP servers or instructions (internal/library's
+	// targetOf). Empty says it has a place; TestEveryAgentInLibrary fails
+	// a built-in agent with neither.
+	NoLibrary string
+	Fields    []Field
+	Native    *NativeConnection
 	// Notice, if set, is advice worth showing after a change: agents that
 	// read their config once at start-up need a restart to see it.
 	Notice func() string

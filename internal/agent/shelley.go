@@ -442,7 +442,7 @@ var noticeShelley = newNotice("New Shelley conversations start on this; an open 
 func shelley(home string) *Agent {
 	at := here(home)
 	return &Agent{
-		ID: "shelley", Name: "Shelley", Icon: "shelley-color", Spelled: prefixed, NoNames: true,
+		ID: "shelley", Name: "Shelley", Icon: "shelley-color", NoLibrary: notLookedAt, Spelled: prefixed, NoNames: true,
 		UA:  []string{"shelley"},
 		Bin: "shelley", Dir: shelleyDir(), Path: filepath.Join(shelleyDir(), "shelley.sock"),
 		Notice: func() string {
