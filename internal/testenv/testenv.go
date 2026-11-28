@@ -108,7 +108,8 @@ func RunIn(m *testing.M, setup func(home string)) int {
 }
 
 // CheckHere runs the per-package checks a test binary owes once its tests
-// are done: no package-level regexp (eagerHere), the docs index built
+// are done: no package-level regexp (eagerHere), no hook wired outside an
+// init unless listed (wiringHere), the docs index built
 // (docsIndexHere), and the package's imports at its tier or below
 // (layersHere). RunIn runs it after the tests; a TestMain that isolates
 // itself, as the gateway's does, calls it too, so its package meets the
