@@ -4,7 +4,13 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
+
+// The root package's tests run in a home of their own, and its source meets
+// the per-package checks when they are done (testenv.Run).
+func TestMain(m *testing.M) { testenv.Main(m) }
 
 // moejs compiles Intl's CLDR, Unicode, ICU and V8 material into every build
 // and asks a program that includes it to carry sections 1 to 4 of its
