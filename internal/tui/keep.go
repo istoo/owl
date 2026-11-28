@@ -116,7 +116,7 @@ func serveInBackground() (int, string, error) {
 	defer f.Close()
 	cmd := proc.Command(exe, "serve")
 	cmd.Stdout, cmd.Stderr = f, f
-	detach(cmd)
+	proc.Detach(cmd)
 	// reaped if it ends while this process runs: a released one stayed
 	// <defunct> until it quit
 	if err := proc.StartReaped(cmd); err != nil {

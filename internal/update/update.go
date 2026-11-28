@@ -720,7 +720,7 @@ func runAfterExit(pid int, command string) error {
 	script := fmt.Sprintf(`while kill -0 %d 2>/dev/null; do sleep 0.2; done; %s`, pid, command)
 	cmd := proc.Command("/bin/sh", "-c", script)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = nil, nil, nil
-	detach(cmd)
+	proc.Detach(cmd)
 	return proc.StartReaped(cmd)
 }
 
@@ -1739,7 +1739,7 @@ func Alive(pid int) bool { return alive(pid) }
 func OpenBeside(bundle string, window, quiet bool) error {
 	cmd := proc.Command("/bin/sh", "-c", retried(openBeside(bundle, window, quiet), openWaits))
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = nil, nil, nil
-	detach(cmd)
+	proc.Detach(cmd)
 	return proc.StartReaped(cmd)
 }
 

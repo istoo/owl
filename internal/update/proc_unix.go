@@ -4,7 +4,6 @@ package update
 
 import (
 	"os"
-	"os/exec"
 	"syscall"
 
 	"github.com/istoo/owl/internal/proc"
@@ -18,15 +17,6 @@ func alive(pid int) bool {
 		return syscall.Kill(pid, 0) == nil
 	}
 	return true
-}
-
-// detach keeps a relaunched owl out of this one's process group, so it
-// outlives it.
-func detach(cmd *exec.Cmd) {
-	if cmd.SysProcAttr == nil {
-		cmd.SysProcAttr = &syscall.SysProcAttr{}
-	}
-	cmd.SysProcAttr.Setsid = true
 }
 
 // Reexec runs exe in this process's place with args and env: the same

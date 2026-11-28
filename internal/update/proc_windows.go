@@ -2,19 +2,16 @@ package update
 
 import (
 	"os"
-	"os/exec"
 	"syscall"
 
 	"github.com/istoo/owl/internal/proc"
 )
 
 const (
-	synchronize  = 0x00100000
-	waitTimeout  = 0x00000102
-	detachedProc = 0x00000008
-	newProcGroup = 0x00000200
-	suspended    = 0x00000004
-	noWindow     = 0x08000000
+	synchronize = 0x00100000
+	waitTimeout = 0x00000102
+	suspended   = 0x00000004
+	noWindow    = 0x08000000
 )
 
 // alive reports whether pid is still running.
@@ -26,16 +23,6 @@ func alive(pid int) bool {
 	defer syscall.CloseHandle(h)
 	ev, _ := syscall.WaitForSingleObject(h, 0)
 	return ev == waitTimeout
-}
-
-// detach starts a relaunched owl outside this one's console, so it
-// outlives it. It gets no console at all, so Windows ignores the
-// CREATE_NO_WINDOW proc may have set.
-func detach(cmd *exec.Cmd) {
-	if cmd.SysProcAttr == nil {
-		cmd.SysProcAttr = &syscall.SysProcAttr{}
-	}
-	cmd.SysProcAttr.CreationFlags |= detachedProc | newProcGroup
 }
 
 // Reexec starts exe with args and env in this console and returns, for

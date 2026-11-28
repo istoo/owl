@@ -80,7 +80,7 @@ var launch = func(exe string, args, env []string) (<-chan struct{}, func(), erro
 	cmd := proc.Command(exe, args...)
 	cmd.Env = env
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = nil, nil, nil
-	detach(cmd)
+	proc.Detach(cmd)
 	if err := cmd.Start(); err != nil {
 		return nil, nil, err
 	}

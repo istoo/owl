@@ -84,7 +84,7 @@ func Start(addr string, pids []int) error {
 		ids[i] = strconv.Itoa(p)
 	}
 	cmd := proc.Command(exe, Command, "--addr", addr, "--pids", strings.Join(ids, ","))
-	detach(cmd)
+	proc.Detach(cmd)
 	// reaped when it ends while owl runs: a released one stayed
 	// <defunct> until owl quit
 	return proc.StartReaped(cmd)

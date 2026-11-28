@@ -385,7 +385,7 @@ func AfterExit(pid int, wait time.Duration) *Report {
 // tests put a fake in
 var startAfter = func(cmd *exec.Cmd) error {
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = nil, nil, nil
-	detach(cmd)
+	proc.Detach(cmd)
 	return proc.StartReaped(cmd)
 }
 
