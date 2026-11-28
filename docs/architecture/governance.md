@@ -25,7 +25,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
 | 7 | 每个有测试的包都经 `testenv`：37 个包新增 TestMain，`agentenv` 用外部测试包避环；`testenv.CheckHere` 集中逐包检查，gateway、claudetui、peeruid 等自隔离入口在 `m.Run()` 后调用；守卫 `TestEveryTestedPackageGoesThroughTestenv`（白名单为空） | 完成 | 39 个改动包整包绿（gateway 862s、claudetui 182s）；测试函数体零改动；新包无 TestMain 的探针复核为红 |
-| 8 | 设置保存 `settingsapi.Merge` 从手抄约 150 字段的黑名单改为以 `Keys` 为唯一来源的白名单合并（新字段结构上不可能被设置页保存清零） | 进行中 | P21 |
+| 8 | 设置保存 `settingsapi.Merge` 改为以 `Keys` 为唯一来源的白名单合并：332 → 86 行，删约 150 行逐字段手抄；页面没发的 Keys 字段保持原值（以前清零），显式 null 仍恢复默认 | 完成 | 9 个特征基线由旧代码生成、新代码逐字节通过；3 个新测试旧代码红；14 个设置相关 GUI 文件 272/272；便携沙箱 `owl settings set` 前后非页面字段不变；我注入「清零 Port」复核为红 |
 | 9 | 网关路由的只读 key 许可与 key 并发槽改为在注册处声明（槽位必须显式表态，零值非法），取代 `readOnlyRoutes`/`keySlotRoutes` 两张分离的表 | 进行中 | P22 |
 
 ## 任务池
@@ -53,7 +53,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P18~~ | （批次 4 完成）文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
 | P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | P19 | 按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
-| P21 | 设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
+| ~~P21~~ | （批次 8 完成）设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
 | P22 | 网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | P23 | 新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | P24 | 默认值重复：`settings.normal()` 的 `UpdateEvery=360` 在 `app.js prefsKeep` 又写一遍，无一致性守卫 | 低-中 | 低 | 需全量盘点前端写死的默认值 |
