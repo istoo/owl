@@ -103,7 +103,7 @@ function renderOTel(s, keep) {
           values[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
         }
         save({ headers: values });
-      } catch (e) { toast(e.message, true); }
+      } catch (e) { statusErr(e); }
     };
     row("otelHeadersRow", "OTLP headers", t("Comma-separated name=value pairs; percent-encode spaces and commas in values"), headers);
   }
@@ -147,7 +147,7 @@ function renderLangfuse(saved, config, save, row, field) {
     d.pk = d.pk.trim(); d.sk = d.sk.trim();
     lfDraft = { ...d };
     const host = langfuseHost(d.host);
-    if (!host) return void toast(t("Enter your Langfuse address, such as https://langfuse.example.com"), true);
+    if (!host) return void status(t("Enter your Langfuse address, such as https://langfuse.example.com"), "err");
     lfDraft.host = d.host = host;
     if (!d.pk || !d.sk) return;
     // a first setup: no Langfuse endpoint saved yet, or one with no sign-in.

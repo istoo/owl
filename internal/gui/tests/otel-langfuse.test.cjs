@@ -143,6 +143,44 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await context.close();
     });
 
+    // A field the page refuses is said on the status line, in the page's
+    // language: a header that isn't name=value, and Langfuse picked with an
+    // address that has no host (langfuseHost() is "" for it, as for an empty
+    // one). Neither throws: the page keeps running and nothing is saved.
+    for (const lang of ["en", "zh", "zh-TW", "ja", "de"]) {
+      await t.test(lang + ": a bad header is said, not thrown", async () => {
+        const { context, page, posts, errors } = await open(browser, lang, {});
+        const waitSaid = (want) => page.waitForFunction((text) => document.querySelector("#status").textContent === text, want, { timeout: 3000 });
+        const headers = page.locator("#otelHeadersRow input");
+        await headers.fill("missing-equals");
+        await headers.press("Enter");
+        await waitSaid(await page.evaluate(() => t("Use comma-separated name=value headers")));
+        assert.match(await page.locator("#status").getAttribute("class"), /\berr\b/);
+        assert.equal(posts.length, 0, "a bad header saves nothing");
+        assert.deepEqual(errors, []);
+        await context.close();
+      });
+      await t.test(lang + ": a cleared Langfuse address is said, not thrown", async () => {
+        const { context, page, posts, errors } = await open(browser, lang, {});
+        const said = (key) => page.evaluate((k) => t(k), key);
+        const waitSaid = (want) => page.waitForFunction((text) => document.querySelector("#status").textContent === text, want, { timeout: 3000 });
+        await page.locator("#otelKindRow .opt", { hasText: "Langfuse" }).click();
+        await page.locator("#otelLangfuseHostRow .opt", { hasText: await said("Self-hosted") }).click();
+        const host = page.locator("#otelLangfuseHostRow input");
+        // a valid address first: no keys yet, so nothing is saved and no error
+        await host.fill("langfuse.example.com");
+        await host.press("Enter");
+        // then the address cleared: no host is left to save
+        await host.fill("");
+        await host.press("Enter");
+        await waitSaid(await said("Enter your Langfuse address, such as https://langfuse.example.com"));
+        assert.match(await page.locator("#status").getAttribute("class"), /\berr\b/);
+        assert.equal(posts.length, 0, "a Langfuse with no address saves nothing");
+        assert.deepEqual(errors, []);
+        await context.close();
+      });
+    }
+
     const names = {
       zh: ["采集服务", "Langfuse 地址", "API 密钥", "Cloud 欧洲"],
       "zh-TW": ["採集服務", "Langfuse 位址", "API 金鑰", "Cloud 歐洲"],
