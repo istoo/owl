@@ -32,6 +32,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 12 | 跨包钩子接线归一：盘点 init 内 57 处、入口显式 43 处；依赖方向使"全部入口接线"不可行，标准方式定为**供应方包的 `init()` 注册**（同 `database/sql` 驱动），入口只留运行期/构建期值（18 处白名单带理由）；`cli.run()` 里 9 个纯钩子迁到 agent 的 init；守卫 `wiringHere`（逐包，经 `CheckHere`）+ 根包 `TestWiringIsInInitOrListed` + `TestLowerPackageHooksAreWired` | 完成 | 7 个包整包绿（gateway 906s、agent 262s）；沙箱 `owl library` 真实运行；我在 fx 注入非 init 跨包赋值复核为红 |
 | 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（bug，先核实是否仍可触达）；ChatGPT 登录/模型列表不进请求日志；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport` + 守卫 | 进行中 | P13 P14 |
+| 15 | `sessions` 改写 Codex 文件的三个函数（`editRollout`、`rewriteCodexProvider`、`rewriteHead`）对照 `edit` 语义评估并归一或修正理由 | 进行中 | P4 |
+| 16 | `mobile-web` GUI 测试偶发红：注入延迟定位根因并修复 | 进行中 | 已知问题 |
 
 ### 整合验证
 
@@ -59,7 +61,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
 | P13 | 7 份"克隆 DefaultTransport→`Proxy=netproxy.Func`→`netproxy.Dispatch`"配方（bark、mcpauth、update、agent/installrun、pii、library/mcp_check、gateway/mcp） | 低-中 | 低 | 差别只在超时/TLS/外层包装 |
 | P14 | （调研完成 → 批次 14）未设 Transport 的客户端：前提修正——`Func` 自己读 ctx 的代理选择，所以未设 Transport 不丢 provider 代理；丢的是按代理隔离连接池、HTTP/1 回退、IPv4 重试、probelog。真问题：devin_images.go:33（ctx 无代理标注，确认）、chatgpt_api.go:73（probelog 漏记）；factory.go:44 待确认。技能/RTK/CLI 更新下载不读 PluginProxy（设计不一致，待定） | 中 | 中 | |
-| P15 | Retry-After 解析 5 套（gateway/routing.go:2424 最全；davsync、otlp、provider/subscription_usage、ghtoken） | 中 | 中 | 可只统一"解析头"一步，放第 0 层 |
+| P15 | （评估后不做）Retry-After 解析 5 处：上限与范围各有用意（otlp 封顶 60s、gateway 另读厂商的 ratelimit-reset 头、ghtoken 读 X-RateLimit-Reset），合并会改变其中至少三处的行为；唯一缺口是 provider/subscription_usage.go 不认 HTTP 日期格式，目前无厂商这样发，未改 | — | — | |
 | P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
 | P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
 | ~~P18~~ | （批次 4 完成）文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
@@ -68,7 +70,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P21~~ | （批次 8 完成）设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
-| P24 | 默认值重复：`settings.normal()` 的 `UpdateEvery=360` 在 `app.js prefsKeep` 又写一遍，无一致性守卫 | 低-中 | 低 | 需全量盘点前端写死的默认值 |
+| P24 | 默认值前后端各写一份：`app.js prefsKeep` 的 `updateEvery || 360`、`trayUsageEvery || 3`、`currency || "usd"` 与 `settings.normal()`（settings.go:3029–3042）重复；方案：页面从 `/api/settings` 读到的已是 normal 之后的值，`||` 兜底可删，或由后端下发默认值。需逐个确认页面是否会在设置尚未加载时调用 prefsKeep | 低-中 | 低 | |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
