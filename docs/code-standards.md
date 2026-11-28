@@ -206,6 +206,7 @@ applies:
 
 - Write `any`, not `interface{}`.
 - Read environment variables that name a folder with `appdir.Getenv`, which ignores a relative path. A variable in `agentenv.Vars` that names no folder goes in `agentenv.NotPaths`. `TestFolderVarsReadThroughAppdir` (internal/appdir) enforces it; a read that means the raw value is listed in its `rawEnvReads` with why.
+- A package imports only packages at its own tier or below. The tiers are in [architecture/layers.txt](architecture/layers.txt); `internal/testenv` fails the run of a package that breaks it, and `TestLayersHold` checks the whole table.
 - A comment says what the code is for, in a sentence or two. Name functions instead of giving line numbers, which go stale.
 - Replace a whole file with `steady.WriteFile` (owl's own state and caches) or `edit.WriteAtomic` (another app's config), never a temp file and a rename by hand. `internal/steady`'s TestNoHandRolledAtomicWrite fails on a function that does, unless it is listed there with why.
 

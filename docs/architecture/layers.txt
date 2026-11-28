@@ -1,0 +1,168 @@
+# The layers of owl's packages.
+#
+# A package imports only packages at its own tier or below (a lower
+# number). This file is the one authority for that direction:
+# internal/testenv reads it, and both TestLayersHold and every package's
+# own test fail on a violation.
+#
+# Format: a `tier N name` line starts a tier; each following line is one
+# package path from the module root (`internal/steady`, `plugins/all`,
+# or `.` for the root package). A line starting with `#` is a comment.
+# Every package in `go list ./...` belongs to exactly one tier.
+#
+# To move a dependency up: move the shared code down into a lower tier.
+# To change a tier, edit this file, and say why in the commit.
+
+# Infrastructure with no owl domain knowledge: files, processes,
+# platforms, and the test sandbox. Every package may import these.
+tier 0 base
+internal/lazyre
+internal/steady
+internal/filelock
+internal/dirent
+internal/capre
+internal/stall
+internal/libc
+internal/h264
+internal/netguard
+internal/probelog
+internal/dayzone
+internal/sqlitedb
+internal/conptypair
+internal/mtls
+internal/fonts
+internal/beat
+internal/suggest
+internal/rosetta
+internal/winarm
+internal/webview2env
+internal/notices
+internal/upstream
+internal/iconproxy
+internal/handoff
+internal/gwtool
+internal/gwmw
+internal/gateway/peeruid
+internal/gui/windowshape
+build/assetpack
+build/darwin
+build/conpty
+internal/agentenv
+internal/appdir
+internal/filememo
+internal/lastgood
+internal/redact
+internal/testenv
+internal/edit
+internal/applog
+internal/fx
+internal/bridgesid
+internal/desktopdir
+internal/shortcut
+internal/pii/guard
+internal/pii/guard/coreml
+internal/update/launcher
+internal/qoder
+internal/codexsummary
+internal/claudeseal
+internal/claudelock
+internal/claudebridge
+
+# Settings, the model catalog, and platform services a package
+# configures rather than owns.
+tier 1 config
+internal/settings
+internal/catalog
+internal/maskrec
+internal/pluginrt
+internal/memory
+internal/autostart
+internal/proc
+internal/source
+internal/ghtoken
+internal/codexcat
+internal/browserext
+internal/awake
+internal/codexrelay
+internal/daemon
+internal/desktopiso
+internal/jsmod
+internal/netproxy
+internal/omarchy
+internal/uilang
+internal/wslrun
+internal/update
+internal/bark
+internal/claudecode
+internal/claudetui
+
+# The plugin runtime, and the privacy and auth machinery requests pass
+# through.
+tier 2 runtime
+internal/plugin
+internal/pii
+internal/masking
+internal/mcpauth
+internal/mcpauth/mcpauthtest
+internal/memembed
+internal/agentplug
+
+# owl's domain model: providers, accounts, sessions, usage, permissions
+# and the budget.
+tier 3 domain
+internal/provider
+internal/access
+internal/sessions
+internal/routes
+internal/usage
+internal/gwbudget
+internal/memdistill
+internal/oidc
+internal/oidc/oidctest
+internal/tune
+internal/budget
+internal/middleware
+internal/otlp
+internal/usageapi
+
+# The request gateway, which routes domain work to providers and
+# plugins.
+tier 4 gateway
+internal/gateway
+
+# Ties the domain and gateway into features: agents, Library, MCP
+# servers, profiles, backup and sync.
+tier 5 integration
+internal/agent
+internal/browsermcp
+internal/imagemcp
+internal/settingsapi
+internal/library
+internal/stats
+internal/profile
+internal/uninstall
+internal/backup
+internal/davsync
+
+# The entry points and built-in plugins: the surfaces a user runs.
+tier 6 shell
+internal/tui
+internal/gui
+internal/gui/genpurposes
+internal/cli
+.
+plugins/all
+plugins/usage
+plugins/sessions
+plugins/warmups
+plugins/tools
+plugins/groups
+plugins/routing
+plugins/search
+plugins/gateway
+plugins/redact
+plugins/rotation
+plugins/budget
+plugins/middleware
+plugins/otel
+plugins/library
