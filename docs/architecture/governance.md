@@ -24,7 +24,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`/`appdir.Home`（约 30 处，proc、agent、update、library、netproxy、plugin、daemon、gateway、gui、cli）；守卫 `TestFolderVarsReadThroughAppdir`，白名单只留缓存键（`settings.pathNow`） | 完成 | 4 个行为变化点（相对 XDG_CONFIG_HOME/PASEO_HOME/CLAUDE_CODE_TMPDIR/HOME 不再落到工作目录）各有旧代码上红的测试；13 个被改包整包绿（gateway 930s）；Windows 仅编译验证 |
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
-| 7 | 每个有测试的包都经 `testenv`（约 40 个包此前在真实 HOME 下跑测试、且不受逐包守卫覆盖；gateway 自隔离也跳过了逐包检查）+ 守卫 | 进行中 | 新发现 |
+| 7 | 每个有测试的包都经 `testenv`：37 个包新增 TestMain，`agentenv` 用外部测试包避环；`testenv.CheckHere` 集中逐包检查，gateway、claudetui、peeruid 等自隔离入口在 `m.Run()` 后调用；守卫 `TestEveryTestedPackageGoesThroughTestenv`（白名单为空） | 完成 | 39 个改动包整包绿（gateway 862s、claudetui 182s）；测试函数体零改动；新包无 TestMain 的探针复核为红 |
 | 8 | 设置保存 `settingsapi.Merge` 从手抄约 150 字段的黑名单改为以 `Keys` 为唯一来源的白名单合并（新字段结构上不可能被设置页保存清零） | 进行中 | P21 |
 
 ## 任务池
