@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 	"time"
 )
@@ -132,7 +133,7 @@ func wslHowInstalled(d distro, spec cliSpec, bin, real string) *updater {
 			return u
 		}
 	}
-	if m := brewPath.FindStringSubmatch(real); m != nil && contains(spec.brew, m[2]) {
+	if m := brewPath.FindStringSubmatch(real); m != nil && slices.Contains(spec.brew, m[2]) {
 		prefix := real[:strings.Index(real, m[0])]
 		brew := prefix + "/bin/brew"
 		if !wslTest(d, "-x", brew) {

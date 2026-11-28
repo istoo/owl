@@ -2,6 +2,7 @@ package agent
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -338,7 +339,7 @@ func TestWSLClaudeStoppedEfforts(t *testing.T) {
 			t.Fatalf("no %s", key)
 		}
 		for _, o := range f.Options(cur) {
-			if !contains(provider.MemberEfforts, o.Value) {
+			if !slices.Contains(provider.MemberEfforts, o.Value) {
 				t.Fatalf("%s offers %q, not an effort: %v", key, o.Value, f.Options(cur))
 			}
 		}

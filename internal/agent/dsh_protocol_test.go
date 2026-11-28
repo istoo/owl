@@ -2,6 +2,7 @@ package agent
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -102,7 +103,7 @@ func TestDshRoutesAModelOnItsNativeAPI(t *testing.T) {
 		}
 		got := dshRouteModelIDs(r)
 		for _, id := range want.models {
-			if !contains(got, id) {
+			if !slices.Contains(got, id) {
 				t.Errorf("%s lacks %s: %v", key, id, got)
 			}
 		}
@@ -112,7 +113,7 @@ func TestDshRoutesAModelOnItsNativeAPI(t *testing.T) {
 				continue
 			}
 			for _, id := range want.models {
-				if contains(dshRouteModelIDs(o), id) {
+				if slices.Contains(dshRouteModelIDs(o), id) {
 					t.Errorf("%s is on %s too", id, other)
 				}
 			}
@@ -180,7 +181,7 @@ func TestDshSyncMovesAStartToItsModelsRoute(t *testing.T) {
 		t.Fatalf("the start lost owl's mark:\n%s", s)
 	}
 	ps := dshPiProviders(t, web)
-	if contains(dshRouteModelIDs(ps["owl"]), "resp/gpt-5.5") || !contains(dshRouteModelIDs(ps["owl-responses"]), "resp/gpt-5.5") {
+	if slices.Contains(dshRouteModelIDs(ps["owl"]), "resp/gpt-5.5") || !slices.Contains(dshRouteModelIDs(ps["owl-responses"]), "resp/gpt-5.5") {
 		t.Fatalf("routes:\n%s", s)
 	}
 	if !strings.Contains(s, "reasoning: high") || a.Field("model").Get() != "owl/resp/gpt-5.5" || a.Check() != "" {

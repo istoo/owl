@@ -280,13 +280,13 @@ var claudeTopEffort = []string{
 
 func claudeReadsTop(model string) bool {
 	n := claudeName(model)
-	return n == "" || contains(claudeTopEffort, n)
+	return n == "" || slices.Contains(claudeTopEffort, n)
 }
 
 // claudeClamp is the level Claude Code runs a model at when set to v: the
 // highest the model takes at or below it, "" when it takes none.
 func claudeClamp(v string, levels []string) string {
-	if v == "" || len(levels) == 0 || contains(levels, v) {
+	if v == "" || len(levels) == 0 || slices.Contains(levels, v) {
 		if len(levels) == 0 {
 			return ""
 		}
@@ -457,12 +457,12 @@ const claudeCapsMax = 8000
 // effort for any, xhigh_effort and max_effort for those levels.
 func claudeCaps(levels []string) string {
 	var caps []string
-	if slices.ContainsFunc(levels, func(l string) bool { return contains(claudeEfforts, l) }) {
+	if slices.ContainsFunc(levels, func(l string) bool { return slices.Contains(claudeEfforts, l) }) {
 		caps = append(caps, "effort")
-		if contains(levels, "xhigh") {
+		if slices.Contains(levels, "xhigh") {
 			caps = append(caps, "xhigh_effort")
 		}
-		if contains(levels, "max") {
+		if slices.Contains(levels, "max") {
 			caps = append(caps, "max_effort")
 		}
 	}
@@ -484,11 +484,11 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 		if id == "" || strings.ContainsAny(id, ";=,") || strings.HasSuffix(id, "*") {
 			return
 		}
-		levels = slices.DeleteFunc(slices.Clone(levels), func(l string) bool { return !contains(claudeEffortsFor(id), l) })
+		levels = slices.DeleteFunc(slices.Clone(levels), func(l string) bool { return !slices.Contains(claudeEffortsFor(id), l) })
 		// one that reaches max without xhigh runs xhigh at max (the
 		// gateway's fitEffort), and Claude Code's Ultracode needs
 		// xhigh_effort (2.1.299: "Ultracode isn't available on …")
-		if contains(levels, "max") && !contains(levels, "xhigh") && contains(claudeEffortsFor(id), "xhigh") {
+		if slices.Contains(levels, "max") && !slices.Contains(levels, "xhigh") && slices.Contains(claudeEffortsFor(id), "xhigh") {
 			levels = append(levels, "xhigh")
 		}
 		if c := claudeCaps(levels); c != "" && !slices.ContainsFunc(segs, func(s seg) bool { return s.id == id }) {
@@ -683,7 +683,7 @@ func tierEfforts(model string) []string {
 	id := strings.TrimSuffix(model, "[1m]")
 	for _, m := range sharedModels("claude") {
 		if m.ID == id && len(m.Efforts) > 0 {
-			return slices.DeleteFunc(slices.Clone(m.Efforts), func(l string) bool { return !contains(provider.MemberEfforts, l) })
+			return slices.DeleteFunc(slices.Clone(m.Efforts), func(l string) bool { return !slices.Contains(provider.MemberEfforts, l) })
 		}
 	}
 	return claudeEffortsFor(model)
@@ -710,7 +710,7 @@ func claudeIn(at place) *Agent {
 	rawEnv := func(k string) string { v, _ := edit.GetJSON(path, "env."+k); return v }
 	env := func(k string) string {
 		v := rawEnv(k)
-		if contains(claudeModelEnv, k) {
+		if slices.Contains(claudeModelEnv, k) {
 			v = claudeReadOwn(v)
 		}
 		return v
@@ -879,7 +879,7 @@ func claudeIn(at place) *Agent {
 	// picked since stands for another model, or none of owl's
 	wroteAlias := func() bool {
 		m, _ := edit.GetJSON(path, "model")
-		if at.id != "" || !contains(claudeTiers, strings.TrimSuffix(m, "[1m]")) {
+		if at.id != "" || !slices.Contains(claudeTiers, strings.TrimSuffix(m, "[1m]")) {
 			return false
 		}
 		was := strings.TrimSuffix(stashShared()[mainKey], "[1m]")
@@ -1787,7 +1787,7 @@ func claudeIn(at place) *Agent {
 			// one the user set again since is theirs as it is
 			// one of owl's kept by an older owl as the user's is no
 			// model of their endpoint's (roswellcsy on X)
-			if v := peeked[at.key("claude.env."+k)]; v != "" && rawEnv(k) == "" && !(contains(claudeModelEnv, k) && claudeOwlModel(v)) {
+			if v := peeked[at.key("claude.env."+k)]; v != "" && rawEnv(k) == "" && !(slices.Contains(claudeModelEnv, k) && claudeOwlModel(v)) {
 				back = append(back, edit.KV{Path: "env." + k, Value: v})
 			}
 		}
@@ -1865,7 +1865,7 @@ func claudeIn(at place) *Agent {
 						// (roswellcsy on X: it came back as their
 						// ANTHROPIC_MODEL with every Disconnect)
 						v := rawEnv(k)
-						if contains(claudeModelEnv, k) && claudeOwlModel(v) {
+						if slices.Contains(claudeModelEnv, k) && claudeOwlModel(v) {
 							v = ""
 						}
 						kept[at.key("claude.env."+k)] = v
@@ -2155,7 +2155,7 @@ func claudeIn(at place) *Agent {
 		},
 		Set: func(v string) error {
 			m := get()
-			if v != "" && !contains(claudeEfforts, v) {
+			if v != "" && !slices.Contains(claudeEfforts, v) {
 				if v == "ultra" || v == "ultracode" {
 					return fmt.Errorf("ultracode is a switch of Claude Code's beside its effort: owl claude ultracode on")
 				}
@@ -2215,7 +2215,7 @@ func claudeIn(at place) *Agent {
 		Key: "ultracode", Label: "ultracode", Quiet: true,
 		// shown off for a model without it, which Claude Code runs so
 		Get: func() string {
-			if v, _ := edit.GetJSON(path, "ultracode"); v == "true" && contains(claudeEffortsFor(get()), "xhigh") {
+			if v, _ := edit.GetJSON(path, "ultracode"); v == "true" && slices.Contains(claudeEffortsFor(get()), "xhigh") {
 				return "on"
 			}
 			return ""
@@ -2226,7 +2226,7 @@ func claudeIn(at place) *Agent {
 				stale = "ultracode"
 				return edit.DelJSON(path, "ultracode")
 			case "on":
-				if m := get(); !contains(claudeEffortsFor(m), "xhigh") {
+				if m := get(); !slices.Contains(claudeEffortsFor(m), "xhigh") {
 					return fmt.Errorf("Claude Code has ultracode only on a model that takes xhigh effort, and %s doesn't", orDefault(m))
 				}
 				stale = "ultracode"
@@ -2235,7 +2235,7 @@ func claudeIn(at place) *Agent {
 			return fmt.Errorf("ultracode is on or off, not %q", v)
 		},
 		Options: func(cur map[string]string) []Option {
-			if !contains(claudeEffortsFor(cur["model"]), "xhigh") {
+			if !slices.Contains(claudeEffortsFor(cur["model"]), "xhigh") {
 				return nil
 			}
 			return []Option{{Value: "on", Note: "Claude plans a workflow for each substantive task"}}
@@ -2366,7 +2366,7 @@ func claudeIn(at place) *Agent {
 					}
 					return fmt.Errorf("pick a model through owl for Claude Code first; %s can then have an effort of its own", who)
 				}
-				if v != "" && !contains(provider.MemberEfforts, v) {
+				if v != "" && !slices.Contains(provider.MemberEfforts, v) {
 					return fmt.Errorf("%s: an effort is one of %s, not %q", label, strings.Join(provider.MemberEfforts, ", "), v)
 				}
 				m, _ := at()
@@ -2424,7 +2424,7 @@ func claudeIn(at place) *Agent {
 			if v != "" && !isOwl(v) {
 				return fmt.Errorf("auto mode: %q is not a model owl serves", v)
 			}
-			if contains(claudeNoClassifier, claudeName(v)) {
+			if slices.Contains(claudeNoClassifier, claudeName(v)) {
 				return fmt.Errorf("auto mode: Claude Code doesn't run its classifier on %s, and would take its own pick instead", v)
 			}
 			if v == "" {
@@ -2440,7 +2440,7 @@ func claudeIn(at place) *Agent {
 				return nil
 			}
 			return slices.DeleteFunc(claudeViaOwl(false), func(o Option) bool {
-				return contains(claudeNoClassifier, claudeName(o.Value))
+				return slices.Contains(claudeNoClassifier, claudeName(o.Value))
 			})
 		},
 	})
@@ -2782,7 +2782,7 @@ var claudeRunning = func() bool { return runtime.GOOS == "windows" || Running(`(
 // claudeTakes says why Claude Code can't run model at effort v.
 func claudeTakes(model, v string) error {
 	levels := claudeEffortsFor(model)
-	if v == "" || contains(levels, v) {
+	if v == "" || slices.Contains(levels, v) {
 		return nil
 	}
 	if len(levels) == 0 {
@@ -2796,13 +2796,13 @@ func claudeTakes(model, v string) error {
 // "model": "ultra" over the model.
 func claudeModelWord(v, model string) error {
 	w := strings.TrimSuffix(v, "[1m]")
-	if contains(claudeAliases, w) || strings.ContainsAny(w, "-./:_0123456789") {
+	if slices.Contains(claudeAliases, w) || strings.ContainsAny(w, "-./:_0123456789") {
 		return nil
 	}
 	switch {
 	case w == "ultra" || w == "ultracode":
 		return fmt.Errorf("ultracode is a switch of Claude Code's, not a model: owl claude ultracode on")
-	case contains(claudeEfforts, w):
+	case slices.Contains(claudeEfforts, w):
 		if err := claudeTakes(model, w); err != nil {
 			return err
 		}
@@ -2895,7 +2895,7 @@ func claudeDated(opts []Option) []Option {
 func claudeAliasOption(v string, ms []catalog.Model, tier func(string) string) (Option, bool) {
 	const mark = "[1m]"
 	w := strings.TrimSuffix(v, mark)
-	if w == "" || !contains(claudeAliases, w) {
+	if w == "" || !slices.Contains(claudeAliases, w) {
 		return Option{}, false
 	}
 	// latest is the model a tier's alias stands for, and its name
@@ -3334,7 +3334,7 @@ func claudeAsk(at place, path, u string) {
 func claudeMain(path string) string {
 	env := func(k string) string { v, _ := edit.GetJSON(path, "env."+k); return v }
 	m, _ := edit.GetJSON(path, "model")
-	if t := strings.TrimSuffix(m, "[1m]"); contains(claudeTiers, t) {
+	if t := strings.TrimSuffix(m, "[1m]"); slices.Contains(claudeTiers, t) {
 		m = env(tierEnv(t))
 	}
 	if m == "" {

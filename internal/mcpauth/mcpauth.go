@@ -1194,7 +1194,7 @@ func discover(ctx context.Context, serverURL string) (meta, error) {
 	}
 	switch {
 	case got:
-		if len(as.Challenges) > 0 && !contains(as.Challenges, "S256") {
+		if len(as.Challenges) > 0 && !slices.Contains(as.Challenges, "S256") {
 			return meta{}, errors.New("the server's sign-in doesn't offer PKCE (S256), which owl needs")
 		}
 		// every endpoint owl is sent to must be safe for a server on the
@@ -1254,19 +1254,10 @@ func turnedAway(resp *http.Response) bool {
 // it by, #615); the MCP spec lets a client add it. A sign-in that names no
 // scope is left as the server's default.
 func withOffline(scope string, supported []string) string {
-	if scope == "" || !contains(supported, "offline_access") || contains(strings.Fields(scope), "offline_access") {
+	if scope == "" || !slices.Contains(supported, "offline_access") || slices.Contains(strings.Fields(scope), "offline_access") {
 		return scope
 	}
 	return scope + " offline_access"
-}
-
-func contains(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // register makes owl a client of the authorization server, sent back to
@@ -1283,13 +1274,13 @@ func register(ctx context.Context, m meta, redirect string) (id, secret, method 
 		return "", "", "", err
 	}
 	method = "none"
-	if len(m.AuthMethods) > 0 && !contains(m.AuthMethods, "none") {
+	if len(m.AuthMethods) > 0 && !slices.Contains(m.AuthMethods, "none") {
 		// the metadata's order is no preference: one listing private_key_jwt
 		// first, which owl can't do, may take a secret too
 		switch {
-		case contains(m.AuthMethods, "client_secret_post"):
+		case slices.Contains(m.AuthMethods, "client_secret_post"):
 			method = "client_secret_post"
-		case contains(m.AuthMethods, "client_secret_basic"):
+		case slices.Contains(m.AuthMethods, "client_secret_basic"):
 			method = "client_secret_basic"
 		default:
 			return "", "", "", fmt.Errorf("the server's token endpoint takes only %s, which owl can't do", strings.Join(m.AuthMethods, ", "))
@@ -1344,7 +1335,7 @@ func register(ctx context.Context, m meta, redirect string) (id, secret, method 
 		// supports than the one asked for (RFC 7591's registration
 		// response): one owl can't send would fail the code exchange
 		// after the browser round trip, so it is said here instead
-		if !contains([]string{"none", "client_secret_post", "client_secret_basic"}, out.Method) {
+		if !slices.Contains([]string{"none", "client_secret_post", "client_secret_basic"}, out.Method) {
 			return "", "", "", fmt.Errorf("the server's sign-in registered owl for %s, which owl can't do", out.Method)
 		}
 		method = out.Method
@@ -1363,7 +1354,7 @@ func appMethod(m meta, secret string) string {
 	switch {
 	case secret == "":
 		return "none"
-	case contains(m.AuthMethods, "client_secret_basic") && !contains(m.AuthMethods, "client_secret_post"):
+	case slices.Contains(m.AuthMethods, "client_secret_basic") && !slices.Contains(m.AuthMethods, "client_secret_post"):
 		return "client_secret_basic"
 	}
 	return "client_secret_post"

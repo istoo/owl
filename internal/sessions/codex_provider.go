@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -311,7 +312,7 @@ func MoveCodexProvider(id, to string) (CodexMove, error) {
 	var paths []string
 	for _, f := range fs {
 		for _, p := range []string{f.path, rolloutTwin(f.path)} {
-			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() && !contains(paths, p) {
+			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() && !slices.Contains(paths, p) {
 				paths = append(paths, p)
 			}
 		}
@@ -332,7 +333,7 @@ func moveCodexPaths(id, to string, paths []string, now time.Time) (CodexMove, er
 	}
 	var homes []string
 	for _, p := range paths {
-		if h := codexHomeOf(p); !contains(homes, h) {
+		if h := codexHomeOf(p); !slices.Contains(homes, h) {
 			homes = append(homes, h)
 		}
 	}
@@ -385,7 +386,7 @@ func moveCodexPaths(id, to string, paths []string, now time.Time) (CodexMove, er
 	// the files changed so far go back as they were
 	putBack := func() {
 		for _, it := range items {
-			if contains(mv.Files, it.From) {
+			if slices.Contains(mv.Files, it.From) {
 				keptCopy(filepath.Join(dir, "files", it.Name), it.From)
 			}
 		}
@@ -526,7 +527,7 @@ func CodexThreadProviders(home string) []string {
 		if err == nil {
 			for rows.Next() {
 				var s sql.NullString
-				if rows.Scan(&s) == nil && codexProviderRe.MatchString(s.String) && !contains(out, s.String) {
+				if rows.Scan(&s) == nil && codexProviderRe.MatchString(s.String) && !slices.Contains(out, s.String) {
 					out = append(out, s.String)
 				}
 			}
@@ -555,7 +556,7 @@ func codexThreadsOn(home, p string) []string {
 		if err == nil {
 			for rows.Next() {
 				var id string
-				if rows.Scan(&id) == nil && safeID.MatchString(id) && !contains(out, id) {
+				if rows.Scan(&id) == nil && safeID.MatchString(id) && !slices.Contains(out, id) {
 					out = append(out, id)
 				}
 			}
@@ -741,7 +742,7 @@ func MoveCodexThreadIDs(home, from, to string, ids []string) ([]CodexMove, error
 	on := codexThreadsOn(home, from)
 	var still []string
 	for _, id := range ids {
-		if contains(on, id) {
+		if slices.Contains(on, id) {
 			still = append(still, id)
 		}
 	}
@@ -857,7 +858,7 @@ func moveRecentCodexThreads(home, from, to string, since time.Time, budget int64
 		if err == nil {
 			for rs.Next() {
 				var id, path string
-				if rs.Scan(&id, &path) != nil || !safeID.MatchString(id) || contains(ids, id) {
+				if rs.Scan(&id, &path) != nil || !safeID.MatchString(id) || slices.Contains(ids, id) {
 					continue
 				}
 				path = filepath.Clean(path)
@@ -881,15 +882,6 @@ func moveRecentCodexThreads(home, from, to string, since time.Time, budget int64
 		db.Close()
 	}
 	return moveCodexThreadIDs(home, from, to, ids, budget)
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // keptCopy copies a file, keeping its mode and time.
@@ -1367,7 +1359,7 @@ func retagPaged(home, path, from, to string, only []string) ([]string, error) {
 	}
 	for rs.Next() {
 		var r row
-		if rs.Scan(&r.id, &r.path) == nil && safeID.MatchString(r.id) && (only == nil || contains(only, r.id)) {
+		if rs.Scan(&r.id, &r.path) == nil && safeID.MatchString(r.id) && (only == nil || slices.Contains(only, r.id)) {
 			rows = append(rows, r)
 		}
 	}

@@ -149,7 +149,7 @@ func TestAccountsAreProviders(t *testing.T) {
 	for _, e := range Catalog() {
 		ids = append(ids, e.ID)
 	}
-	if !contains(ids, "codex/gpt-5.5") {
+	if !slices.Contains(ids, "codex/gpt-5.5") {
 		t.Fatalf("catalog: %v", ids)
 	}
 	p, model, ok := Resolve("codex/gpt-5.5")
@@ -395,7 +395,7 @@ func TestClaudeAccountIsProvider(t *testing.T) {
 	for _, e := range Catalog() {
 		ids = append(ids, e.ID)
 	}
-	if !contains(ids, "claude/claude-opus-5-5") {
+	if !slices.Contains(ids, "claude/claude-opus-5-5") {
 		t.Fatalf("catalog: %v", ids)
 	}
 	if rp, model, ok := Resolve("claude/claude-opus-5-5"); !ok || rp.ID != "claude" || model != "claude-opus-5-5" {

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -180,7 +181,7 @@ func probeOrigins(p Provider) []string {
 			continue
 		}
 		o := u.Scheme + "://" + strings.ToLower(u.Host)
-		if !contains(out, o) {
+		if !slices.Contains(out, o) {
 			out = append(out, o)
 		}
 	}
@@ -194,7 +195,7 @@ func notProbed(host string) bool {
 	if !probeLocal && (isLoopback(host) || strings.HasSuffix(host, ".localhost")) {
 		return true
 	}
-	if contains(noProbeHosts, host) {
+	if slices.Contains(noProbeHosts, host) {
 		return true
 	}
 	return presetHosts()[host]

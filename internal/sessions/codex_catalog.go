@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -287,7 +288,7 @@ func keys(m map[string]bool) []string {
 func restoreCodexCatalog(rows []codexCatalogRow) error {
 	by := map[string][]codexCatalogRow{}
 	for _, r := range rows {
-		if len(r.Cols) == 0 || len(r.Cols) != len(r.Vals) || !filepath.IsAbs(r.DB) || !contains(codexCatalogNames, filepath.Base(r.DB)) {
+		if len(r.Cols) == 0 || len(r.Cols) != len(r.Vals) || !filepath.IsAbs(r.DB) || !slices.Contains(codexCatalogNames, filepath.Base(r.DB)) {
 			continue
 		}
 		by[r.DB] = append(by[r.DB], r)

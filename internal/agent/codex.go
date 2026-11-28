@@ -591,7 +591,7 @@ func codexIn(at place) *Agent {
 		}
 		ms := models()
 		model, effort := get("model"), get("model_reasoning_effort")
-		if e := catalog.Efforts(ms, model); len(e) > 0 && effort != "" && !contains(e, effort) {
+		if e := catalog.Efforts(ms, model); len(e) > 0 && effort != "" && !slices.Contains(e, effort) {
 			to := codexcat.ModelDefault(e, effort)
 			if err := edit.SetTOMLTop(path, edit.KV{Path: "model_reasoning_effort", Value: to}); err != nil {
 				return err
@@ -1492,7 +1492,7 @@ func codexIn(at place) *Agent {
 		if err != nil || e == "" {
 			return err
 		}
-		if l := subEfforts(); len(l) > 0 && !contains(l, e) {
+		if l := subEfforts(); len(l) > 0 && !slices.Contains(l, e) {
 			return edit.DelTOMLKey(path, "agents", "default_subagent_reasoning_effort")
 		}
 		return nil
@@ -2519,7 +2519,7 @@ func codexIn(at place) *Agent {
 					if v == "" {
 						return edit.DelTOMLKey(path, "agents", "default_subagent_reasoning_effort")
 					}
-					if l := subEfforts(); len(l) > 0 && !contains(l, v) {
+					if l := subEfforts(); len(l) > 0 && !slices.Contains(l, v) {
 						return fmt.Errorf("Codex runs %s at %s, not %q: it would refuse to start a subagent", subModel(), strings.Join(l, ", "), v)
 					}
 					return edit.SetTOMLKey(path, "agents", "default_subagent_reasoning_effort", v)
@@ -2653,15 +2653,6 @@ var ccSwitchProvider = lazyre.New(`^(custom|cc-switch(-[0-9]+)?)$`)
 var codexBuiltinProvider = map[string]bool{
 	"openai": true, "amazon-bedrock": true, "amazon-bedrock-runtime": true,
 	"ollama": true, "lmstudio": true, "ollama-chat": true,
-}
-
-func contains(xs []string, x string) bool {
-	for _, v := range xs {
-		if v == x {
-			return true
-		}
-	}
-	return false
 }
 
 // The reasoning efforts the Codex app knows, in its order (the enum of its

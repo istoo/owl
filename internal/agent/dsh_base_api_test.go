@@ -2,6 +2,7 @@ package agent
 
 import (
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
@@ -57,7 +58,7 @@ func TestDshCustomResponsesProvider(t *testing.T) {
 		} else if got != want {
 			t.Errorf("%s named %q, want %q", id, got, want)
 		}
-		if contains(dshRouteModelIDs(ps["owl"]), id) {
+		if slices.Contains(dshRouteModelIDs(ps["owl"]), id) {
 			t.Errorf("%s is on the Chat route", id)
 		}
 	}

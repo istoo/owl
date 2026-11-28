@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -51,7 +52,7 @@ func codexSavedProvider(home, id, path string) string {
 // codexProviderKnown says whether the Codex of a folder can run on the
 // provider p: a table of config.toml's [model_providers], or a built-in.
 func codexProviderKnown(home, p string) bool {
-	if contains(codexBuiltinProviders, p) {
+	if slices.Contains(codexBuiltinProviders, p) {
 		return true
 	}
 	_, ok := readCodexConfig(home).Providers[p]

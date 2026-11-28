@@ -362,7 +362,7 @@ func t3Capabilities(id string, efforts []string) map[string]any {
 	var descriptors []map[string]any
 	var options []map[string]any
 	for _, l := range claudeEffortsFor(id) {
-		if contains(efforts, l) {
+		if slices.Contains(efforts, l) {
 			options = append(options, map[string]any{"id": l, "label": t3EffortLabels[l]})
 		}
 	}

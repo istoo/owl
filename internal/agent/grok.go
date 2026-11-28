@@ -75,7 +75,7 @@ func grokModelTables(v1 string, had grokHad, wrote, wrotePct map[string]int) ([]
 		}
 		var efforts []string
 		for _, e := range grokEfforts { // in Grok's order
-			if contains(m.Efforts, e) {
+			if slices.Contains(m.Efforts, e) {
 				efforts = append(efforts, strconv.Quote(e))
 			}
 		}
@@ -387,8 +387,8 @@ func grokIn(at place) *Agent {
 						// nearest one (a tie goes up), not at Grok's default:
 						// switching to a group of low/medium/high from xhigh
 						// keeps high (Creat.wu on Discord)
-						if es := efforts(v); es != nil && !contains(es, e) {
-							if n := catalog.NearestEffort(e, es); contains(es, n) {
+						if es := efforts(v); es != nil && !slices.Contains(es, e) {
+							if n := catalog.NearestEffort(e, es); slices.Contains(es, n) {
 								if err := edit.SetTOMLKey(path, "models", "default_reasoning_effort", n); err != nil {
 									return err
 								}

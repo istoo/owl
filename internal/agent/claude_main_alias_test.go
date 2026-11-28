@@ -3,6 +3,7 @@ package agent
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -45,7 +46,7 @@ func TestClaudeMainModelIsAnAlias(t *testing.T) {
 			t.Fatal(err)
 		}
 		m, _ := edit.GetJSON(path, "model")
-		if strings.Contains(m, "/") || !contains(claudeAliases, strings.TrimSuffix(m, "[1m]")) {
+		if strings.Contains(m, "/") || !slices.Contains(claudeAliases, strings.TrimSuffix(m, "[1m]")) {
 			t.Fatalf("%s: settings.json model is %q, which Anthropic's API doesn't know", main, m)
 		}
 		if got, _ := edit.GetJSON(path, "env."+tierEnv(strings.TrimSuffix(m, "[1m]"))); strings.TrimSuffix(got, "[1m]") != main {
@@ -103,7 +104,7 @@ func TestClaudeMainModelIsAnAlias(t *testing.T) {
 // alias owl wrote resolved through its tier's env, anything else as is.
 func writtenModel(path string) string {
 	m, _ := edit.GetJSON(path, "model")
-	if t := strings.TrimSuffix(m, "[1m]"); contains(claudeTiers, t) {
+	if t := strings.TrimSuffix(m, "[1m]"); slices.Contains(claudeTiers, t) {
 		v, _ := edit.GetJSON(path, "env."+tierEnv(t))
 		return v
 	}

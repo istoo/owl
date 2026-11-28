@@ -21,6 +21,7 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -316,7 +317,7 @@ func howInstalled(spec cliSpec, bin string) *updater {
 	// node_modules/@google/gemini-cli/…), where npm install -g --prefix
 	// would change the keg behind brew's back
 	m := brewPath.FindStringSubmatch(slash)
-	if m != nil && contains(spec.brew, m[2]) {
+	if m != nil && slices.Contains(spec.brew, m[2]) {
 		return fromBrew(slash, m)
 	}
 	// otherwise a package manager's before Homebrew's: npm under Homebrew's
@@ -386,7 +387,7 @@ func brewBin(spec cliSpec) string {
 	if err != nil {
 		return ""
 	}
-	if m := brewPath.FindStringSubmatch(filepath.ToSlash(real)); m == nil || !contains(spec.brew, m[2]) {
+	if m := brewPath.FindStringSubmatch(filepath.ToSlash(real)); m == nil || !slices.Contains(spec.brew, m[2]) {
 		return ""
 	}
 	if abs, err := filepath.Abs(bin); err == nil {

@@ -1830,7 +1830,7 @@ func dshSetFile(path, v string, modern bool, models []catalog.Model, gw string) 
 		route := dshRouteFor(ref, models)
 		// a route with a level of the user's own starts on it, not on
 		// owl's effort carried over (dshRouteLevel)
-		if !contains(dshLevels(dshListFor(path), ref), effort) || dshLevelFor(path, items, route) != "" {
+		if !slices.Contains(dshLevels(dshListFor(path), ref), effort) || dshLevelFor(path, items, route) != "" {
 			effort = ""
 		}
 		put("agent-default-model", dshDefaultLines(route, ref, effort))
@@ -1842,7 +1842,7 @@ func dshSetFile(path, v string, modern bool, models []catalog.Model, gw string) 
 			return err
 		}
 		items = dshPutSearch(items, dshProfileHome(path), "", gw)
-		if !contains(dshEfforts, effort) {
+		if !slices.Contains(dshEfforts, effort) {
 			effort = ""
 		}
 		put("agent-default-model", dshDefaultLines("deepseek-official", v, effort))
@@ -2174,7 +2174,7 @@ func dshRouteFor(id string, models []catalog.Model) string {
 // 接管) — and the route's own otherwise, none or one the gateway has no
 // endpoint for.
 func dshAPI(cur, own string) string {
-	if contains(dshAPIs, cur) {
+	if slices.Contains(dshAPIs, cur) {
 		return cur
 	}
 	return own
@@ -3353,7 +3353,7 @@ func dshSetEffort(dir, v, gw, lead string) error {
 		if v != "" && len(levels) == 0 {
 			return fmt.Errorf("DeepSeek Harness has no thinking levels for %s: owl knows of none the model takes", ref)
 		}
-		if v != "" && !contains(levels, v) {
+		if v != "" && !slices.Contains(levels, v) {
 			return fmt.Errorf("DeepSeek Harness takes an effort of %s for this model, not %q", strings.Join(levels, ", "), v)
 		}
 		if model == "" {
@@ -3411,7 +3411,7 @@ func dshSetEffort(dir, v, gw, lead string) error {
 		return nil
 	}
 
-	if v != "" && !contains(dshEfforts, v) {
+	if v != "" && !slices.Contains(dshEfforts, v) {
 		return fmt.Errorf("DeepSeek Harness takes an effort of %s, not %q", strings.Join(dshEfforts, ", "), v)
 	}
 	f := filepath.Join(dir, "config.yaml")
