@@ -33,6 +33,13 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（bug，先核实是否仍可触达）；ChatGPT 登录/模型列表不进请求日志；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport` + 守卫 | 进行中 | P13 P14 |
 
+### 整合验证
+
+| 头 | 覆盖 | 结果 |
+| --- | --- | --- |
+| `da6056516` | 批次 1–8、10 | `go test ./...` 106 包 ok，EXIT=0（gateway 1034s） |
+| `e490ead79` | 批次 1–13 | `go test ./...` 106 包 ok，EXIT=0（gateway 1019s、agent 354s、provider 248s）；gofmt 空；`go vet` 与 linux/windows 的 vet、build 均 0 |
+
 ## 任务池
 
 按价值/风险排序。「证据」是发现时的扫描结果；动手前要重新核对。
