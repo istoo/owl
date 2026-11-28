@@ -77,7 +77,7 @@ func cursorLocalRoots() []string {
 		// LOCALAPPDATA is the user's (a test's lies under its home);
 		// ProgramFiles is the machine's, so it goes through SystemDirs
 		var out []string
-		for _, d := range append([]string{os.Getenv("LOCALAPPDATA")}, proc.SystemDirs(os.Getenv("ProgramFiles"))...) {
+		for _, d := range append([]string{appdir.Getenv("LOCALAPPDATA")}, proc.SystemDirs(os.Getenv("ProgramFiles"))...) {
 			if d != "" {
 				out = append(out, filepath.Join(d, "Programs"), d)
 			}

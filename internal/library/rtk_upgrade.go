@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/source"
@@ -417,7 +418,7 @@ const rtkCargoCmd = "cargo install --git https://github.com/rtk-ai/rtk --branch 
 // to D:\Rust\.cargo), and ~/.cargo/bin, its default.
 func cargoBins() []string {
 	var dirs []string
-	if h := os.Getenv("CARGO_HOME"); filepath.IsAbs(h) {
+	if h := appdir.Getenv("CARGO_HOME"); h != "" {
 		dirs = append(dirs, filepath.Join(h, "bin"))
 	}
 	return append(dirs, filepath.Join(home(), ".cargo", "bin"))

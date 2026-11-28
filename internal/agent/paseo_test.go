@@ -11,6 +11,16 @@ import (
 	"github.com/istoo/owl/internal/provider"
 )
 
+// A relative PASEO_HOME names no folder: Paseo keeps its config under the
+// home, not under the working folder.
+func TestPaseoHomeIgnoresRelative(t *testing.T) {
+	home := syncHome(t)
+	t.Setenv("PASEO_HOME", "relative/paseo")
+	if got, want := paseo(home).Dir, filepath.Join(home, ".paseo"); got != want {
+		t.Fatalf("Paseo folder %s, want %s", got, want)
+	}
+}
+
 // Paseo lists only settings.json's model and tiers, so owl writes its
 // models into ~/.paseo/config.json's agents.providers.claude.additionalModels
 // (ProviderProfileModelSchema: id, label, description), leaves the user's own

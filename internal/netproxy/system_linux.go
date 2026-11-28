@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -54,7 +55,7 @@ func gnome() (Proxy, bool) {
 }
 
 func configDir() string {
-	if d := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(d) {
+	if d := appdir.Getenv("XDG_CONFIG_HOME"); d != "" {
 		return d
 	}
 	home, _ := os.UserHomeDir()

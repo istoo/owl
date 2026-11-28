@@ -11,6 +11,17 @@ import (
 	"github.com/istoo/owl/internal/testenv"
 )
 
+// A relative HOME names no folder: no shell profile is named for it, so
+// nothing is written under the working folder.
+func TestCLIProfileIgnoresRelativeHome(t *testing.T) {
+	t.Setenv("HOME", "relative/home")
+	for _, sh := range []string{"zsh", "bash", "fish"} {
+		if p := cliProfile(sh); p != "" {
+			t.Errorf("%s profile %q, want none with a relative HOME", sh, p)
+		}
+	}
+}
+
 // Settings' Command line (PAMI on Discord): which owl each shell runs,
 // and this app's put there — a link in the folder on PATH, over another
 // copy that ran first, or in ~/.local/bin with the one shell's profile the

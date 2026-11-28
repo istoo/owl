@@ -178,6 +178,20 @@ func TestClaudeRewrittenTurnResumesItsSession(t *testing.T) {
 	}
 }
 
+// A relative CLAUDE_CODE_TMPDIR names no folder: Claude Code's passing
+// files go under /tmp, not under the working folder.
+func TestClaudeTempDirIgnoresRelativeRoot(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Claude Code names its temp folder by the uid")
+	}
+	t.Setenv("CLAUDE_CODE_TMPDIR", "relative/tmp")
+	dir := "/work/sessions/project"
+	want := filepath.Join("/tmp", fmt.Sprintf("claude-%d", os.Getuid()), "project")
+	if got := claudeTempDir(dir); got != want {
+		t.Fatalf("temp folder %s, want %s", got, want)
+	}
+}
+
 // Claude Code keeps the images a session was given in a folder of its
 // own under /tmp (#912), which goes with the session: when its run ends or
 // its saved session is discarded, and, left by a gateway that stopped,

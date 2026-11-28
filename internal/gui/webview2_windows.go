@@ -61,7 +61,7 @@ func webView2Box(title, body string) int {
 // webView2Dir is the profile folder WebView2 will use.
 func webView2Dir() string {
 	exe, _ := os.Executable()
-	return webView2Folder(appdir.WebView(), os.Getenv("AppData"), exe)
+	return webView2Folder(appdir.WebView(), appdir.Getenv("APPDATA"), exe)
 }
 
 // webView2Free says whether no other process holds the profile folder.

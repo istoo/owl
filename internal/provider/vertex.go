@@ -437,7 +437,7 @@ func (p Provider) vertexAccessToken(ctx context.Context) (string, error) {
 			return "", fmt.Errorf("Google credentials: %w", err)
 		case v.Credentials != "":
 			return "", fmt.Errorf("no Google credentials at %s: correct the provider's credentials file, or clear it to use Application Default Credentials", file)
-		case os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "":
+		case appdir.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "":
 			// as Google's libraries, which look no further; gcloud's
 			// file isn't read while the variable is set
 			return "", fmt.Errorf("GOOGLE_APPLICATION_CREDENTIALS names %s, which isn't there: correct or unset it, or give the provider a credentials file", file)

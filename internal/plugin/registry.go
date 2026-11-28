@@ -13,6 +13,7 @@ import (
 
 	toml "github.com/pelletier/go-toml/v2"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -112,7 +113,7 @@ type registryFile struct {
 // folder's (where it installs) before the user's.
 func registryFiles() []registryFile {
 	out := []registryFile{{filepath.Join(Dir(), "bunfig.toml"), true}, {filepath.Join(Dir(), ".npmrc"), false}}
-	if x := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(x) {
+	if x := appdir.Getenv("XDG_CONFIG_HOME"); x != "" {
 		out = append(out, registryFile{filepath.Join(x, ".bunfig.toml"), true})
 	}
 	if home, err := os.UserHomeDir(); err == nil && home != "" {

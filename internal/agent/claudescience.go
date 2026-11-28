@@ -83,7 +83,7 @@ func findScience(home string) string {
 			at = append(at, filepath.Join(d, scienceName+".app", "Contents", "Resources", "bin", "claude-science"))
 		}
 	case "windows":
-		if d := os.Getenv("LOCALAPPDATA"); d != "" {
+		if d := appdir.Getenv("LOCALAPPDATA"); d != "" {
 			at = append(at, filepath.Join(d, "Programs", "ClaudeScience", "claude-science.exe"))
 		}
 		at = append(at, filepath.Join(home, "AppData", "Local", "Programs", "ClaudeScience", "claude-science.exe"))

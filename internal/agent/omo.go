@@ -12,9 +12,10 @@ package agent
 // Pi's, and a folder both share is Pi's row's to edit.
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/istoo/owl/internal/appdir"
 )
 
 func omo(home string) *Agent { return omoIn(here(home)) }
@@ -31,7 +32,7 @@ func omoIn(at place) *Agent {
 func omoDir(at place) string {
 	if at.spell == nil {
 		for _, k := range []string{"OMO_CODING_AGENT_DIR", "SENPI_CODING_AGENT_DIR"} {
-			if d := strings.TrimSpace(os.Getenv(k)); filepath.IsAbs(d) {
+			if d := strings.TrimSpace(appdir.Getenv(k)); d != "" {
 				return filepath.Clean(d)
 			}
 		}

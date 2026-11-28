@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agentenv"
+	"github.com/istoo/owl/internal/appdir"
 )
 
 // UserPath gives the desktop app the PATH a terminal of the user's has. One
@@ -200,7 +201,7 @@ func userDirs(everyNode bool) []string {
 		known = append(known, filepath.Join(home, ".local/share/pnpm"), npmPrefix(home))
 		known = append(known, nodeBins(filepath.Join(home, ".local/share/mise/installs/node"))...)
 		fnm := []string{filepath.Join(home, ".local/share/fnm"), filepath.Join(home, "Library/Application Support/fnm")}
-		if d := os.Getenv("FNM_DIR"); filepath.IsAbs(d) {
+		if d := appdir.Getenv("FNM_DIR"); d != "" {
 			fnm = append([]string{d}, fnm...)
 		}
 		for _, d := range slices.Compact(fnm) {
@@ -285,8 +286,8 @@ func loginShell() string {
 // config folder is there (each makes it on its first run).
 func termShells(sh string) []string {
 	home, _ := os.UserHomeDir()
-	cfg := os.Getenv("XDG_CONFIG_HOME")
-	if !filepath.IsAbs(cfg) && home != "" {
+	cfg := appdir.Getenv("XDG_CONFIG_HOME")
+	if cfg == "" && home != "" {
 		cfg = filepath.Join(home, ".config")
 	}
 	confs := map[string][]string{

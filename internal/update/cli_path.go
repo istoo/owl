@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 )
@@ -174,7 +175,11 @@ func addCLI(shell string) (*CLI, error) {
 	if sh == nil || prof == "" {
 		return nil, fmt.Errorf("%s isn't a shell owl can add the command to", shell)
 	}
-	dir := filepath.Join(os.Getenv("HOME"), ".local", "bin")
+	home, err := appdir.Home()
+	if err != nil {
+		return nil, err
+	}
+	dir := filepath.Join(home, ".local", "bin")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -323,8 +328,8 @@ func cliProfile(shell string) string {
 	if runtime.GOOS == "windows" {
 		return ""
 	}
-	home := os.Getenv("HOME")
-	if home == "" {
+	home, err := appdir.Home()
+	if err != nil {
 		return ""
 	}
 	switch shell {
@@ -341,8 +346,8 @@ func cliProfile(shell string) string {
 		}
 		return filepath.Join(home, ".bashrc")
 	case "fish":
-		cfg := os.Getenv("XDG_CONFIG_HOME")
-		if !filepath.IsAbs(cfg) {
+		cfg := appdir.Getenv("XDG_CONFIG_HOME")
+		if cfg == "" {
 			cfg = filepath.Join(home, ".config")
 		}
 		return filepath.Join(cfg, "fish", "config.fish")
@@ -351,7 +356,11 @@ func cliProfile(shell string) string {
 }
 
 func tildeHome(p string) string {
-	if h := os.Getenv("HOME"); h != "" && strings.HasPrefix(p, h+string(filepath.Separator)) {
+	h, err := appdir.Home()
+	if err != nil {
+		return p
+	}
+	if strings.HasPrefix(p, h+string(filepath.Separator)) {
 		return "~" + p[len(h):]
 	}
 	return p

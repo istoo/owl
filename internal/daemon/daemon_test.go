@@ -208,6 +208,22 @@ func TestSystemdStatus(t *testing.T) {
 	}
 }
 
+// A relative XDG_CONFIG_HOME names no folder, as the XDG spec and appdir
+// have it: the unit goes under the home's .config, not under the working
+// folder.
+func TestSystemdUnitFileIgnoresRelativeXDGConfig(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the home is USERPROFILE there, and XDG_CONFIG_HOME is not read")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", "relative/config")
+	want := filepath.Join(home, ".config", "systemd", "user", unit)
+	if got := (systemd{}).file(); got != want {
+		t.Fatalf("unit file %s, want %s", got, want)
+	}
+}
+
 // A shell without the user's bus (su, sudo) or with no systemd says
 // what to do instead, and writes nothing.
 func TestSystemdUnreachable(t *testing.T) {

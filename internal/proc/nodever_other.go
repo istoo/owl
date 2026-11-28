@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/istoo/owl/internal/appdir"
 )
 
 // A Node version manager keeps one folder per version, and a terminal runs
@@ -21,7 +23,7 @@ import (
 
 // nvmDir is nvm's folder: $NVM_DIR as the profile sets it, else ~/.nvm.
 func nvmDir(home string) string {
-	if d := os.Getenv("NVM_DIR"); filepath.IsAbs(d) {
+	if d := appdir.Getenv("NVM_DIR"); d != "" {
 		return d
 	}
 	if home == "" {

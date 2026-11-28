@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -55,7 +56,11 @@ func lookRex() string {
 		return p
 	}
 	var apps []string
-	for _, dir := range []string{"/Applications", filepath.Join(os.Getenv("HOME"), "Applications")} {
+	dirs := []string{"/Applications"}
+	if home, err := appdir.Home(); err == nil {
+		dirs = append(dirs, filepath.Join(home, "Applications"))
+	}
+	for _, dir := range dirs {
 		m, _ := filepath.Glob(filepath.Join(dir, "Rex*.app"))
 		apps = append(apps, m...)
 	}

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -43,7 +44,7 @@ func cliDir(exe string, dirs []string, cmd string) string {
 		return ""
 	}
 	var cands []string
-	if h := os.Getenv("HOME"); filepath.IsAbs(h) {
+	if h, err := appdir.Home(); err == nil {
 		cands = append(cands, filepath.Join(h, ".local", "bin"), filepath.Join(h, "bin"))
 	}
 	home := len(cands)

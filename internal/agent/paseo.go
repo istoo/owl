@@ -19,11 +19,11 @@ package agent
 import (
 	"cmp"
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -108,7 +108,7 @@ func paseoWrite(path string, on bool) error {
 }
 
 func paseo(home string) *Agent {
-	dir := os.Getenv("PASEO_HOME")
+	dir := appdir.Getenv("PASEO_HOME")
 	if dir == "" {
 		dir = filepath.Join(home, ".paseo")
 	}

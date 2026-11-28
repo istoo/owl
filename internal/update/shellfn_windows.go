@@ -8,6 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -75,8 +76,8 @@ func policy(root registry.Key, path string) string {
 // documents is the user's Documents folder, where PowerShell's profiles
 // are; under a home that isn't the user's own (a test's), Documents in it.
 func documents() string {
-	home := os.Getenv("USERPROFILE")
-	if home == "" {
+	home, err := appdir.Home()
+	if err != nil {
 		return ""
 	}
 	own, _ := windows.KnownFolderPath(windows.FOLDERID_Profile, 0)

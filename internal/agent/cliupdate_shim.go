@@ -57,7 +57,7 @@ func shimAt(bin string) *shim {
 			if m := asdfExec.FindSubmatch(b); m != nil {
 				mgr := string(m[1])
 				if !filepath.IsAbs(mgr) || !isFile(mgr) {
-					mgr = lookTool("asdf", filepath.Join(os.Getenv("ASDF_DIR"), "bin", "asdf"), filepath.Join(filepath.Dir(filepath.Dir(bin)), "bin", "asdf"))
+					mgr = lookTool("asdf", filepath.Join(appdir.Getenv("ASDF_DIR"), "bin", "asdf"), filepath.Join(filepath.Dir(filepath.Dir(bin)), "bin", "asdf"))
 				}
 				if mgr != "" {
 					return &shim{kind: "asdf", mgr: mgr, name: name}
@@ -81,7 +81,7 @@ func miseShim(bin string) *shim {
 		return nil
 	}
 	ours := strings.EqualFold(filepath.Base(filepath.Dir(dir)), "mise") || isFile(filepath.Join(dir, ".mode"))
-	if d := os.Getenv("MISE_DATA_DIR"); d != "" && sameFolder(filepath.Join(d, "shims"), dir) {
+	if d := appdir.Getenv("MISE_DATA_DIR"); d != "" && sameFolder(filepath.Join(d, "shims"), dir) {
 		ours = true
 	}
 	if !ours {

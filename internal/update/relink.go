@@ -57,8 +57,8 @@ func CopiedCLI() string {
 	}
 	bin := appdir.Getenv("OWL_BIN_DIR")
 	if bin == "" {
-		home := os.Getenv("HOME")
-		if home == "" {
+		home, err := appdir.Home()
+		if err != nil {
 			return ""
 		}
 		bin = filepath.Join(home, ".local", "bin")

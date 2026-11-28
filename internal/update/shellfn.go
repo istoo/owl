@@ -6,10 +6,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 )
 
@@ -44,10 +44,11 @@ type ShellProfile struct {
 var (
 	fnProfiles = shellProfiles
 	fnHome     = func() string {
-		if runtime.GOOS == "windows" {
-			return os.Getenv("USERPROFILE")
+		h, err := appdir.Home()
+		if err != nil {
+			return ""
 		}
-		return os.Getenv("HOME")
+		return h
 	}
 )
 

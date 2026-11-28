@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/istoo/owl/internal/appdir"
 )
 
 // systemd runs the service as a user unit: systemctl --user, no root.
@@ -17,7 +19,7 @@ type systemd struct{}
 const unit = Name + ".service"
 
 func (systemd) file() string {
-	dir := os.Getenv("XDG_CONFIG_HOME")
+	dir := appdir.Getenv("XDG_CONFIG_HOME")
 	if dir == "" {
 		home, _ := os.UserHomeDir()
 		dir = filepath.Join(home, ".config")

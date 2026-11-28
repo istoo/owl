@@ -75,7 +75,7 @@ func exeVersion(path string) uint64 {
 // webViewDefault is where WebView2 keeps the profile of the program at
 // exe when owl names none: %APPDATA%\<exe name> (Wails' default).
 func webViewDefault(exe string) string {
-	a := os.Getenv("AppData")
+	a := appdir.Getenv("APPDATA")
 	if a == "" {
 		return ""
 	}

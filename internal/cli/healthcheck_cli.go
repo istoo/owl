@@ -8,11 +8,11 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/gateway"
 )
 
@@ -95,9 +95,15 @@ func addrFlag(args []string) (rest []string, base string, err error) {
 // none of them: whatever writes there first must not find its parent
 // missing.
 func makeDirs() {
-	for _, k := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"} {
-		d := os.Getenv(k)
-		if d == "" || !filepath.IsAbs(d) {
+	var dirs []string
+	if h, err := appdir.Home(); err == nil {
+		dirs = append(dirs, h)
+	}
+	for _, k := range []string{"XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"} {
+		dirs = append(dirs, appdir.Getenv(k))
+	}
+	for _, d := range dirs {
+		if d == "" {
 			continue
 		}
 		if _, err := os.Stat(d); errors.Is(err, os.ErrNotExist) {

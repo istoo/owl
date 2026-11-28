@@ -3459,7 +3459,7 @@ func claudeTempDir(dir string) string {
 	if runtime.GOOS == "windows" {
 		return ""
 	}
-	root := os.Getenv("CLAUDE_CODE_TMPDIR")
+	root := appdir.Getenv("CLAUDE_CODE_TMPDIR")
 	if root == "" {
 		root = "/tmp"
 	}
