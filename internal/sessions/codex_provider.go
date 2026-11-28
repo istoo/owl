@@ -1019,7 +1019,7 @@ func rewriteCodexProvider(path, to string) (changed, kept bool, err error) {
 	}
 	in.Close()
 	os.Chtimes(tmp.Name(), fi.ModTime(), fi.ModTime())
-	if err := os.Rename(tmp.Name(), target); err != nil {
+	if err := steady.Rename(tmp.Name(), target); err != nil {
 		return false, false, err
 	}
 	done = true
