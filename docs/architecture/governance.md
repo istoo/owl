@@ -26,6 +26,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
 | 7 | 每个有测试的包都经 `testenv`：37 个包新增 TestMain，`agentenv` 用外部测试包避环；`testenv.CheckHere` 集中逐包检查，gateway、claudetui、peeruid 等自隔离入口在 `m.Run()` 后调用；守卫 `TestEveryTestedPackageGoesThroughTestenv`（白名单为空） | 完成 | 39 个改动包整包绿（gateway 862s、claudetui 182s）；测试函数体零改动；新包无 TestMain 的探针复核为红 |
 | 8 | 设置保存 `settingsapi.Merge` 从手抄约 150 字段的黑名单改为以 `Keys` 为唯一来源的白名单合并（新字段结构上不可能被设置页保存清零） | 进行中 | P21 |
+| 9 | 网关路由的只读 key 许可与 key 并发槽改为在注册处声明（槽位必须显式表态，零值非法），取代 `readOnlyRoutes`/`keySlotRoutes` 两张分离的表 | 进行中 | P22 |
 
 ## 任务池
 
