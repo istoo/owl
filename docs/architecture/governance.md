@@ -19,7 +19,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | --- | --- | --- | --- |
 | 0 | 架构地图、分层、标准实现表、任务池 | 完成 | 本目录 |
 | 1 | 整体替换文件归一到 `steady.WriteFile`（44 个函数），AST 守卫 `TestNoHandRolledAtomicWrite`，白名单 26 条带理由 | 完成 | ADR 0002；`843a23973` `ad210f5cd`；20 个被改包整包测试全绿（gateway 1144s）；守卫红/绿复核 |
-| 2 | 依赖分层表 + testenv 逐包检查 | 进行中 | ADR 0003 |
+| 2 | 依赖分层表 `layers.txt`（127 包 7 层，三种 GOOS 下与 `go list` 一致）+ testenv 逐包检查（≈0.35ms/包）+ `TestLayersHold` | 完成 | ADR 0003；与批次 1/4/6 新增的导入合并后仍全绿；上行导入探针复核为红 |
 | 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`/`appdir.Home`（约 30 处，proc、agent、update、library、netproxy、plugin、daemon、gateway、gui、cli）；守卫 `TestFolderVarsReadThroughAppdir`，白名单只留缓存键（`settings.pathNow`） | 完成 | 4 个行为变化点（相对 XDG_CONFIG_HOME/PASEO_HOME/CLAUDE_CODE_TMPDIR/HOME 不再落到工作目录）各有旧代码上红的测试；13 个被改包整包绿（gateway 930s）；Windows 仅编译验证 |
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
@@ -31,8 +31,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 | # | 候选 | 价值 | 风险 | 证据 / 备注 |
 | --- | --- | --- | --- | --- |
-| P1 | 手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
-| P2 | 依赖方向无机器约束 | 高 | 低 | → 批次 2 |
+| ~~P1~~ | （批次 1 完成）手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
+| ~~P2~~ | （批次 2 完成）依赖方向无机器约束 | 高 | 低 | |
 | P3 | `agent`/`library` 为几个地址常量导入整个 `gateway`：把"如何连到网关"（`URL` `Token` `TokenFor` `Port` `DefaultAddr` `AgentURL`）下沉为低层小包 | 中 | 中 | `agent` 用 `gateway.URL` 83 处、`Token` 23 处；但 `agent` 还用约 40 个模型/桌面相关符号，单独下沉地址不能断开依赖，需整体规划 |
 | P4 | 改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
