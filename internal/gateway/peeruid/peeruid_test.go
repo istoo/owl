@@ -3,9 +3,28 @@ package peeruid
 import (
 	"net"
 	"net/netip"
+	"os"
 	"runtime"
 	"testing"
+	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
+
+// The child mode of TestSameRefusesAnotherUser: dial, stay open, leave.
+// It runs before any home is made, since it opens no owl file.
+func TestMain(m *testing.M) {
+	if addr := os.Getenv("OWL_PEERUID_DIAL"); addr != "" {
+		c, err := net.Dial("tcp", addr)
+		if err != nil {
+			os.Exit(1)
+		}
+		time.Sleep(3 * time.Second)
+		c.Close()
+		os.Exit(0)
+	}
+	testenv.Main(m)
+}
 
 // TestSameOwnConnection: a loopback connection this process made is this
 // user's, and the platform can say so.

@@ -19,6 +19,8 @@ import (
 	"testing"
 	"time"
 	"unicode/utf8"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // The test binary is also the shim (OWL_TUI_TEST=shim) and a fake
@@ -41,7 +43,7 @@ func TestMain(m *testing.M) {
 		fakeClaude(os.Args[1:])
 		os.Exit(0)
 	}
-	os.Exit(m.Run())
+	testenv.Main(m)
 }
 
 // fakeTrust asks whether to trust the folder as Claude Code 2.1.314 does:

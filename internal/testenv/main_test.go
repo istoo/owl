@@ -1,6 +1,7 @@
 package testenv
 
 import (
+	"fmt"
 	"os"
 	"testing"
 )
@@ -11,5 +12,12 @@ import (
 // models.dev through it.
 func TestMain(m *testing.M) {
 	ClearProxy()
-	os.Exit(m.Run())
+	code := m.Run()
+	// This package's tests make their own homes; it still meets the same
+	// per-package checks as a package that goes through Run.
+	if err := CheckHere(); err != nil {
+		fmt.Fprintln(os.Stderr, "testenv:", err)
+		code = 1
+	}
+	os.Exit(code)
 }

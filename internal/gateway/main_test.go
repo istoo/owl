@@ -39,6 +39,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		code = 1
 	}
+	// The package isolates itself instead of through testenv.Run, so it
+	// runs the per-package checks the others get from there.
+	if err := testenv.CheckHere(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		code = 1
+	}
 	os.Exit(code)
 }
 

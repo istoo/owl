@@ -13,20 +13,6 @@ import (
 	"time"
 )
 
-// The child mode of TestSameRefusesAnotherUser: dial, stay open, leave.
-func TestMain(m *testing.M) {
-	if addr := os.Getenv("OWL_PEERUID_DIAL"); addr != "" {
-		c, err := net.Dial("tcp", addr)
-		if err != nil {
-			os.Exit(1)
-		}
-		time.Sleep(3 * time.Second)
-		c.Close()
-		os.Exit(0)
-	}
-	os.Exit(m.Run())
-}
-
 // A row of /proc/net/tcp from a Linux 5.15 aarch64 machine: 127.0.0.1,
 // an established connection from port 52074 to 8001, owned by uid 0.
 const realRow = `  38: 0100007F:CB6A 0100007F:1F41 01 00000000:00000000 00:00000000 00000000     0        0 80170 1 ffff00011d258000 20 4 26 10 -1`

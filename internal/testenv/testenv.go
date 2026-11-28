@@ -100,13 +100,26 @@ func RunIn(m *testing.M, setup func(home string)) int {
 		setup(home)
 	}
 	code := m.Run()
-	for _, check := range []func() error{eagerHere, docsIndexHere, layersHere} {
-		if err := check(); err != nil {
-			fmt.Fprintln(os.Stderr, "testenv:", err)
-			return 1
-		}
+	if err := CheckHere(); err != nil {
+		fmt.Fprintln(os.Stderr, "testenv:", err)
+		return 1
 	}
 	return code
+}
+
+// CheckHere runs the per-package checks a test binary owes once its tests
+// are done: no package-level regexp (eagerHere), the docs index built
+// (docsIndexHere), and the package's imports at its tier or below
+// (layersHere). RunIn runs it after the tests; a TestMain that isolates
+// itself, as the gateway's does, calls it too, so its package meets the
+// same checks as one that goes through Run.
+func CheckHere() error {
+	for _, check := range []func() error{eagerHere, docsIndexHere, layersHere} {
+		if err := check(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Isolate points the home and the config, cache and data folders into a
