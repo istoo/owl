@@ -99,6 +99,30 @@ func init() {
 		a := codex(home)
 		return a.HoldMatters != nil && a.HoldMatters()
 	}
+	// and the gateway asks this package what an agent's own models are:
+	// a model an agent names that owl doesn't serve goes to the one it is
+	// set to use for that tier
+	gateway.StandIn = StandIn
+	// a bare name an agent asks for goes to its own subscription, unless
+	// owl set the agent to the group owl found by that name
+	gateway.SetToGroup = SetToGroup
+	// the auto mode classifier, on a sonnet tier that follows a main model
+	// /model has moved, goes to the model it moved to
+	gateway.ClassifierStandIn = ClassifierStandIn
+	// a Codex that reaches owl for account failover alone is handed only
+	// its own models (#1385)
+	gateway.CodexOwnOnly = CodexOwnOnly
+	// the Codex app's titles, descriptions and summaries, which it asks for
+	// on a model of its own, go on the model owl's picked beside its
+	// ChatGPT sign-in rather than on that account (atom_Ray on X)
+	gateway.CodexSideModel = CodexSideModel
+	gateway.CodexModelNow = CodexModelNow
+	gateway.CodexSideSet = CodexSideSet
+	// the list the Codex app reads from a file beside the ChatGPT sign-in,
+	// its picker showing owl's models only so (laddieyao on Discord),
+	// written again when the backend's list changes
+	CodexDesktopList = gateway.CodexDesktopCatalog
+	gateway.CodexDesktopChanged = SyncCatalogSoon
 }
 
 // codexAppRoute is where Codex's config sends it, as the app-server reads

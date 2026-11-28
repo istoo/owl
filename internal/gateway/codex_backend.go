@@ -2657,7 +2657,7 @@ func modelsEtag(h http.Header) {
 // CodexOwnOnly reports whether the Codex asking for its model list at
 // CodexPath reaches owl for account failover alone, not connected to
 // it (agent.CodexOwnOnly): it is then handed only its own models (#1385).
-// Set by main; nil, every Codex gets owl's models too.
+// Wired by agent's init; nil, every Codex gets owl's models too.
 var CodexOwnOnly func() bool
 
 // CodexModelNow is the model this machine's Codex is set to

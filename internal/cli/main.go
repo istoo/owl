@@ -486,32 +486,12 @@ func run(args []string) error {
 	// the model lists agents keep in files of their own, behind the save
 	// that changed it (agent.SyncCatalogSoon)
 	syncAgentsOnChange()
-	// a model Claude Code names that owl doesn't serve goes to the one
-	// it is set to use for that tier
-	gateway.StandIn = agent.StandIn
-	// a bare name an agent asks for goes to its own subscription, unless
-	// owl set the agent to the group owl found by that name
-	gateway.SetToGroup = agent.SetToGroup
-	// and its auto mode classifier, on a sonnet tier that follows a main
-	// model /model has moved, to the model it moved to
-	gateway.ClassifierStandIn = agent.ClassifierStandIn
-	// a Codex that reaches owl for account failover alone is handed
-	// only its own models (#1385)
-	gateway.CodexOwnOnly = agent.CodexOwnOnly
+	// what the gateway asks this package for — a stand-in model, a
+	// found group, Codex's side models and the app's list — is wired in
+	// internal/agent's init, beside the functions it calls up.
 	// what owl writes into an agent's TOML, YAML or dotenv config says
 	// so in a comment, for whoever reads it once owl is gone
 	agent.MarkWritten()
-	// the Codex app's titles, descriptions and summaries, which it asks
-	// for on a model of its own, on the model of owl's picked beside
-	// its ChatGPT sign-in rather than on that account (atom_Ray on X)
-	gateway.CodexSideModel = agent.CodexSideModel
-	gateway.CodexModelNow = agent.CodexModelNow
-	gateway.CodexSideSet = agent.CodexSideSet
-	// the list the Codex app reads from a file beside the ChatGPT sign-in,
-	// its picker showing owl's models only so (laddieyao on Discord),
-	// written again when the backend's list changes
-	agent.CodexDesktopList = gateway.CodexDesktopCatalog
-	gateway.CodexDesktopChanged = agent.SyncCatalogSoon
 	// the setup kept the same on every computer, by whichever serves
 	gateway.WhileServing = append(gateway.WhileServing, davsync.Run)
 	// and the setup backed up into a folder here by itself (jwaitq)

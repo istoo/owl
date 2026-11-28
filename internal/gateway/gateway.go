@@ -151,14 +151,14 @@ func startedByAgent(r *http.Request, agent string) bool {
 // owl doesn't serve it: Claude Code asks for claude-haiku-… by name for
 // its small tasks, whatever its haiku tier is set to, and that goes to the
 // tier's model rather than to some provider that happens to list the name.
-// "" leaves the model as asked. Set by main.
+// "" leaves the model as asked. Wired by agent's init (agent.StandIn).
 var StandIn func(agent, model string) string
 
 // SetToGroup reports whether owl set one of agent's fields to the
 // routing group gid ("group/<id>"): the user picked that found group for
 // the agent, so a bare model's name it asks for by (#750) stays on the
-// group rather than going to the agent's own subscription (ownFirst). Set
-// by main; nil reads as no.
+// group rather than going to the agent's own subscription (ownFirst).
+// Wired by agent's init; nil reads as no.
 var SetToGroup func(agent, gid string) bool
 
 // ownFirst is where a bare model's id agent asks for goes when the agent's

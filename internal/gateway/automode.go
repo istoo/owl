@@ -260,8 +260,8 @@ func autoModeClassifierAsk(body []byte) bool {
 
 // ClassifierStandIn is the model Claude Code's auto mode classifier goes
 // to in place of the tier's it named, while that tier follows a main model
-// /model has moved since owl wrote it; "" leaves it as asked. Set by
-// main (agent.ClassifierStandIn).
+// /model has moved since owl wrote it; "" leaves it as asked. Wired by
+// agent's init (agent.ClassifierStandIn).
 var ClassifierStandIn func(agent, model string) string
 
 // classifierStandIn is ClassifierStandIn for a request Claude Code sent,
