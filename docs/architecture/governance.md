@@ -30,7 +30,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 10 | 按字节截断会切断 UTF-8 的 `clip` 两处（oidc 错误/日志、gateway 里 Claude Code 回复的报错）改为退到字符起点；其余 8 个截断函数核对均已按字符 | 完成 | `da6056516`；两个新测试旧代码红（`\xe7\xad…`） |
 | 11 | 测试里的 agent 豁免清单收进 `agent.Agent` 声明：`noLibrary` 42 项 → `NoLibrary`、`genericIcon` 7 项 → `GenericIcon`；守卫改读 `agent.All()`/`Clients()`。无 Library 目标且用通用图标的新 agent 从改 3 处变为 1 处 | 完成 | 前后集合逐项相等（42/7）；我对 agent 非测试改动做规范化增删比对，仅新增字段与赋值；agent 239s、library 161s、gui 177s、sessions 71s 整包绿 |
 | 12 | 跨包钩子接线归一：盘点 init 内 57 处、入口显式 43 处；依赖方向使"全部入口接线"不可行，标准方式定为**供应方包的 `init()` 注册**（同 `database/sql` 驱动），入口只留运行期/构建期值（18 处白名单带理由）；`cli.run()` 里 9 个纯钩子迁到 agent 的 init；守卫 `wiringHere`（逐包，经 `CheckHere`）+ 根包 `TestWiringIsInInitOrListed` + `TestLowerPackageHooksAreWired` | 完成 | 7 个包整包绿（gateway 906s、agent 262s）；沙箱 `owl library` 真实运行；我在 fx 注入非 init 跨包赋值复核为红 |
-| 13 | 网关并发槽声明的行为校验：到达上游的路由不得声明 `noKeySlot` | 进行中 | 批次 9 后发现的守卫缺口 |
+| 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
 
 ## 任务池
 
@@ -66,7 +66,6 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 已知问题（未处理）
 
-- 并发槽的守卫只要求每条路由**表态**，不校验表态是否正确：把 `POST /v1/embeddings` 从 `eagerKeySlot` 改成 `noKeySlot`，所有测试仍绿（迁移前的两表方案同样如此，不是本轮引入）。可补一个行为测试：带 MaxConcurrency 的 key 对每条模型路由并发两次，第二次必须等待。
 
 - `internal/gui/tests/mobile-web.test.cjs:353` Chromium zh「idle scripts cannot scroll」负载下偶发 `450 !== 300`（批次 3 观察到，单跑 30/30 绿），未定位根因、未开 issue。
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
