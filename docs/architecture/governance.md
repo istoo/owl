@@ -26,7 +26,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
 | 7 | 每个有测试的包都经 `testenv`：37 个包新增 TestMain，`agentenv` 用外部测试包避环；`testenv.CheckHere` 集中逐包检查，gateway、claudetui、peeruid 等自隔离入口在 `m.Run()` 后调用；守卫 `TestEveryTestedPackageGoesThroughTestenv`（白名单为空） | 完成 | 39 个改动包整包绿（gateway 862s、claudetui 182s）；测试函数体零改动；新包无 TestMain 的探针复核为红 |
 | 8 | 设置保存 `settingsapi.Merge` 改为以 `Keys` 为唯一来源的白名单合并：332 → 86 行，删约 150 行逐字段手抄；页面没发的 Keys 字段保持原值（以前清零），显式 null 仍恢复默认 | 完成 | 9 个特征基线由旧代码生成、新代码逐字节通过；3 个新测试旧代码红；14 个设置相关 GUI 文件 272/272；便携沙箱 `owl settings set` 前后非页面字段不变；我注入「清零 Port」复核为红 |
-| 9 | 网关路由的只读 key 许可与 key 并发槽改为在注册处声明（槽位必须显式表态，零值非法），取代 `readOnlyRoutes`/`keySlotRoutes` 两张分离的表 | 进行中 | P22 |
+| 9 | 网关路由的只读 key 许可与 key 并发槽改为在注册处声明（`readOnlyRoute`/`noKeySlot`/`eagerKeySlot`/`lazyKeySlot`，槽位零值注册时 panic），删除 `readOnlyRoutes`/`keySlotRoutes` 与两个测试清单；新增路由从改 5 处变为 1 处 | 完成 | 122 条路由迁移前后逐条相等（24 只读、40 占槽）；gateway 整包 858s、`-race` 子集绿；合入后守卫 14 项绿 |
 | 10 | 按字节截断会切断 UTF-8 的 `clip` 两处（oidc 错误/日志、gateway 里 Claude Code 回复的报错）改为退到字符起点；其余 8 个截断函数核对均已按字符 | 完成 | `da6056516`；两个新测试旧代码红（`\xe7\xad…`） |
 
 ## 任务池
@@ -55,13 +55,15 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | ~~P19~~ | （批次 10 完成）按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
 | ~~P21~~ | （批次 8 完成）设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
-| P22 | 网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
+| ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | P23 | 新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | P24 | 默认值重复：`settings.normal()` 的 `UpdateEvery=360` 在 `app.js prefsKeep` 又写一遍，无一致性守卫 | 低-中 | 低 | 需全量盘点前端写死的默认值 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
 ## 已知问题（未处理）
+
+- 并发槽的守卫只要求每条路由**表态**，不校验表态是否正确：把 `POST /v1/embeddings` 从 `eagerKeySlot` 改成 `noKeySlot`，所有测试仍绿（迁移前的两表方案同样如此，不是本轮引入）。可补一个行为测试：带 MaxConcurrency 的 key 对每条模型路由并发两次，第二次必须等待。
 
 - `internal/gui/tests/mobile-web.test.cjs:353` Chromium zh「idle scripts cannot scroll」负载下偶发 `450 !== 300`（批次 3 观察到，单跑 30/30 绿），未定位根因、未开 issue。
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
