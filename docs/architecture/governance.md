@@ -20,7 +20,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 0 | 架构地图、分层、标准实现表、任务池 | 完成 | 本目录 |
 | 1 | 整体替换文件归一到 `steady.WriteFile`（44 个函数），AST 守卫 `TestNoHandRolledAtomicWrite`，白名单 26 条带理由 | 完成 | ADR 0002；`843a23973` `ad210f5cd`；20 个被改包整包测试全绿（gateway 1144s）；守卫红/绿复核 |
 | 2 | 依赖分层表 `layers.txt`（127 包 7 层，三种 GOOS 下与 `go list` 一致）+ testenv 逐包检查（≈0.35ms/包）+ `TestLayersHold` | 完成 | ADR 0003；与批次 1/4/6 新增的导入合并后仍全绿；上行导入探针复核为红 |
-| 3 | otel 未定义 `toast` 修复；前端报错展示归一到 `statusErr`/`statusTErr` + 守卫 | 进行中 | P6 |
+| 3 | otel 未定义 `toast` 修复（用户填错 OTLP headers 或清空 Langfuse 地址时页面抛 ReferenceError、无提示）；96 处内联报错归一到 `statusErr`/`statusTErr`，守卫 `statuserr_test.go`；app.js 代码 −168B | 完成 | 新 GUI 测试旧代码 22/38 红、修后 38/38 绿（双引擎 × 五语言）；14 个 GUI 文件 305/307，2 红为 `mobile-web` Chromium zh 计时（单跑 30/30），见「已知」；`internal/gui` 整包绿 |
 | 4 | 文件夹类环境变量归一到 `appdir.Getenv`/`appdir.Home`（约 30 处，proc、agent、update、library、netproxy、plugin、daemon、gateway、gui、cli）；守卫 `TestFolderVarsReadThroughAppdir`，白名单只留缓存键（`settings.pathNow`） | 完成 | 4 个行为变化点（相对 XDG_CONFIG_HOME/PASEO_HOME/CLAUDE_CODE_TMPDIR/HOME 不再落到工作目录）各有旧代码上红的测试；13 个被改包整包绿（gateway 930s）；Windows 仅编译验证 |
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
@@ -58,6 +58,12 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P24 | 默认值重复：`settings.normal()` 的 `UpdateEvery=360` 在 `app.js prefsKeep` 又写一遍，无一致性守卫 | 低-中 | 低 | 需全量盘点前端写死的默认值 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
+
+## 已知问题（未处理）
+
+- `internal/gui/tests/mobile-web.test.cjs:353` Chromium zh「idle scripts cannot scroll」负载下偶发 `450 !== 300`（批次 3 观察到，单跑 30/30 绿），未定位根因、未开 issue。
+- `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
+- 本机 testenv 沙箱 PATH 无 bun，gateway 依赖 Bun 的插件测试在本机跳过。
 
 ## 待确认（需要用户决定）
 
