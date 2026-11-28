@@ -534,10 +534,15 @@ func claudeTUIWarmArgs(model string) []string {
 }
 
 func clip(s string) string {
-	if len(s) > 300 {
-		return s[:300] + "…"
+	if len(s) <= 300 {
+		return s
 	}
-	return s
+	// cut at a character's start, so a multi-byte one isn't split in two
+	n := 300
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n] + "…"
 }
 
 // claudeBypassEnv lets the shim accept Claude Code's Bypass Permissions

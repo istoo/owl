@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // Client fetches the issuers' keys; a variable for the tests, which serve
@@ -131,10 +132,15 @@ func decodePart(s string, v any) error {
 
 // clip keeps an unverified value short in a reply and the log.
 func clip(s string) string {
-	if len(s) > 100 {
-		return s[:100] + "…"
+	if len(s) <= 100 {
+		return s
 	}
-	return s
+	// cut at a character's start, so a multi-byte one isn't split in two
+	n := 100
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n] + "…"
 }
 
 func claimTime(c Claims, name string) (time.Time, bool) {
