@@ -70,7 +70,13 @@ const (
 	SIWCUsageURL = "https://chatgpt.com/settings/usage"
 )
 
-var siwcClient = &http.Client{Timeout: 30 * time.Second, CheckRedirect: KeepsCredentials}
+// siwcHTTP is the sign-in's client. Its transport is read when the client
+// is made: netproxy.Install sets http.DefaultClient's after this package
+// loads, and through it the sign-in's requests get their proxy and their
+// row in the request log (a model list's, probelog).
+func siwcHTTP() *http.Client {
+	return &http.Client{Timeout: 30 * time.Second, CheckRedirect: KeepsCredentials, Transport: http.DefaultClient.Transport}
+}
 
 // siwcNoUsage is what a ChatGPT API account's usage line says: OpenAI's
 // API tells no plan usage, and the account added as ChatGPT (Codex's
@@ -334,7 +340,7 @@ func siwcPostToken(ctx context.Context, form url.Values) (siwcTokenReply, error)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
-	res, err := siwcClient.Do(req)
+	res, err := siwcHTTP().Do(req)
 	if err != nil {
 		return siwcTokenReply{}, err
 	}
@@ -493,7 +499,7 @@ func siwcRevoke(ctx context.Context, c siwcCreds) error {
 	if err != nil {
 		return err
 	}
-	res, err := siwcClient.Do(req)
+	res, err := siwcHTTP().Do(req)
 	if err != nil {
 		return err
 	}
@@ -511,7 +517,7 @@ func siwcRevoke(ctx context.Context, c siwcCreds) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	if res, err = siwcClient.Do(req); err != nil {
+	if res, err = siwcHTTP().Do(req); err != nil {
 		return err
 	}
 	res.Body.Close()
@@ -535,7 +541,7 @@ func siwcFetchModels(ctx context.Context, user string) ([]catalog.Model, error) 
 		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Access)
-	res, err := siwcClient.Do(req)
+	res, err := siwcHTTP().Do(req)
 	if err != nil {
 		return nil, err
 	}

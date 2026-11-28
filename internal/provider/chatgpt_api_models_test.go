@@ -4,7 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/probelog"
 )
 
 // #933: a ChatGPT API account lists, beside the models its catalog lists,
@@ -43,5 +46,36 @@ func TestChatGPTAPIListsCodexModels(t *testing.T) {
 	if ms[0].Name != "GPT-5.5" || ms[2].Provider != "openai" || len(ms[2].APIs) != 1 || ms[2].APIs[0] != string(Responses) ||
 		len(ms[2].Efforts) != 2 {
 		t.Errorf("models %+v", ms)
+	}
+}
+
+// A ChatGPT API account's model list is a request owl sends on its own, so
+// it belongs in the request log as a model list. Its client had no
+// transport, so it skipped probelog (and netproxy's per-proxy pools): the
+// list was fetched but left no row (neiko, gys619 on Discord: a test left
+// no trace).
+func TestChatGPTAPIModelListIsWrittenDown(t *testing.T) {
+	probeHome(t)
+	rows := probeRows(t)
+	f := newFakeOpenAI(t)
+	if st := signInVia(t, f, "oaiapp_1", same); st.State != "done" {
+		t.Fatalf("sign-in %+v", st)
+	}
+	p, ok := siwcAccount()
+	if !ok {
+		t.Fatal("no account")
+	}
+	before := len(rows())
+	if _, err := p.Fetch(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	var found bool
+	for _, r := range rows()[before:] {
+		if r.Kind == probelog.KindList && strings.HasSuffix(r.Endpoint, "/v1/models") && r.Status == 200 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("the model list left no row: %+v", rows()[before:])
 	}
 }
