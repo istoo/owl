@@ -1,0 +1,4 @@
+# Bugs the guard knows about but another change owns. One "file name # why"
+# per line. An entry must still match a finding: once the bug is fixed the
+# test fails and the entry goes, so the list cannot hide a later one.
+plugins/otel/page.js toast # the plugin page's error toast, fixed by the plugins batch

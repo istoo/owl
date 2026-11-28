@@ -215,6 +215,12 @@ applies:
 - Use no native `<select>`. Dropdowns use the app's own menu (`openProtoMenu`).
 - A click never scrolls the page (`scrollOnPurpose`).
 - Don't use colored left-border stripes. Mark state with a dot or a swatch.
+- Every global name a script reads is defined: a classic script's top-level
+  declaration, a `window.X` assignment, or a real browser/JavaScript built-in
+  in `internal/gui/testdata/jsglobals.txt`.
+  `TestAssetsReferenceNoUndefinedGlobal` fails on any other, because CI runs
+  Go tests and not the GUI suite. Report an error with `status`/`statusErr`,
+  as the other pages do.
 
 ## Commits
 
