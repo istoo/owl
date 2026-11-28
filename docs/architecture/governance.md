@@ -25,6 +25,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 5 | 前端未定义全局变量静态守卫 `TestAssetsReferenceNoUndefinedGlobal`（moejs 作用域解析 73 个脚本，0.15s，CI 可跑）；浏览器全局白名单 80 个，防腐烂 | 完成 | 初扫只发现 `toast` 一个真 bug（批次 3 修）；`internal/gui` 整包 167s 绿；注入未定义调用复核为红 |
 | 6 | `proc.Detach` 取代 4 包 7 份 `detach`（6 个调用点，删 4 个文件）；5 份 `contains` → `slices.Contains`（74 处调用） | 完成 | 9 个被改包整包测试全绿（agent 241s、provider 174s）；Windows 常量数值逐一核对（仅编译验证） |
 | 7 | 每个有测试的包都经 `testenv`（约 40 个包此前在真实 HOME 下跑测试、且不受逐包守卫覆盖；gateway 自隔离也跳过了逐包检查）+ 守卫 | 进行中 | 新发现 |
+| 8 | 设置保存 `settingsapi.Merge` 从手抄约 150 字段的黑名单改为以 `Keys` 为唯一来源的白名单合并（新字段结构上不可能被设置页保存清零） | 进行中 | P21 |
 
 ## 任务池
 
