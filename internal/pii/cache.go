@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/redact"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // What Find learned is kept on disk too, so that a restart doesn't ask the
@@ -142,25 +143,7 @@ func (bk *backend) saveCache() error {
 	cache.mu.Lock()
 	b := encodeCache(cache)
 	cache.mu.Unlock()
-	p := bk.path()
-	f, err := os.CreateTemp(filepath.Dir(p), "found-*.tmp")
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(b)
-	if err == nil {
-		err = f.Sync()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err == nil {
-		err = os.Rename(f.Name(), p)
-	}
-	if err != nil {
-		os.Remove(f.Name())
-	}
-	return err
+	return steady.WriteFile(bk.path(), b, 0o600)
 }
 
 // encodeCache is c, oldest first: the magic, a count, then each entry's

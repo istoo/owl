@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // The heatmap's settled days are kept on disk between runs (heat-v1.json).
@@ -82,19 +83,7 @@ func heatDiskWrite(key string, cut, since time.Time, days []Day) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	out, err := os.CreateTemp(filepath.Dir(path), ".heat-*.json")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(out.Name())
-	_, err = out.Write(b)
-	if closeErr := out.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(out.Name(), path)
+	return steady.WriteFile(path, b, 0o600)
 }
 
 // heatSettledKey names what the days before cut were counted of: each

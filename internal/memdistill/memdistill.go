@@ -34,6 +34,7 @@ import (
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/memory"
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Complete sends one request to model, asked to reason at effort ("" the
@@ -181,11 +182,7 @@ func save(s State) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	if err := os.Rename(tmp, p); err != nil {
+	if err := steady.WriteFile(p, b, 0o600); err != nil {
 		return err
 	}
 	return lastgood.Keep(p, lastgood.Into[State], 0o600)

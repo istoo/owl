@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Codex's effort before the last few days is kept as the heatmap's days
@@ -122,19 +123,7 @@ func effortDiskWrite(key string, cut, since time.Time, sums map[string][]session
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	out, err := os.CreateTemp(filepath.Dir(path), ".effort-*.json")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(out.Name())
-	_, err = out.Write(b)
-	if closeErr := out.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(out.Name(), path)
+	return steady.WriteFile(path, b, 0o600)
 }
 
 // effortSplit adds p's Codex effort at now into sums, from the effort

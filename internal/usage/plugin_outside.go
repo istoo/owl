@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A plugin that lists its accounts' calls made outside owl
@@ -62,11 +63,7 @@ func writeOutsideMarks(m map[string]time.Time) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, p)
+	return steady.WriteFile(p, b, 0o600)
 }
 
 // lastThrough is the time of the newest call owl's gateway sent to

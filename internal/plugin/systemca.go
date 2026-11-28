@@ -13,6 +13,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // caEnv has Bun trust what this machine trusts. Bun checks TLS against
@@ -199,14 +200,7 @@ func writeCAFile(b []byte) string {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return ""
 	}
-	tmp, err := os.CreateTemp(dir, ".system-ca-*")
-	if err != nil {
-		return ""
-	}
-	_, werr := tmp.Write(b)
-	cerr := tmp.Close()
-	if werr != nil || cerr != nil || os.Rename(tmp.Name(), p) != nil {
-		os.Remove(tmp.Name())
+	if steady.WriteFile(p, b, 0o600) != nil {
 		return ""
 	}
 	return p

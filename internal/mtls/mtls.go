@@ -37,6 +37,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Store is the CA kept in Dir: ca.pem, ca-key.pem and clients.json, the
@@ -437,25 +439,5 @@ func WriteFile(path string, b []byte, mode os.FileMode) error { return writeFile
 // writeFile writes b to path through a temp file renamed over it, so a
 // reader never sees half of one.
 func writeFile(path string, b []byte, mode os.FileMode) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	if err := tmp.Chmod(mode); err != nil {
-		tmp.Close()
-		return err
-	}
-	if _, err := tmp.Write(b); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Sync(); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
+	return steady.WriteFile(path, b, mode)
 }

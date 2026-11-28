@@ -21,6 +21,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Quiet is how long a dismissal of the pill holds: the Stable channel's
@@ -66,13 +67,7 @@ func writeBehind(b Behind) {
 	if os.MkdirAll(filepath.Dir(f), 0o755) != nil {
 		return
 	}
-	tmp := f + ".tmp"
-	if os.WriteFile(tmp, data, 0o600) != nil {
-		return
-	}
-	if os.Rename(tmp, f) != nil {
-		os.Remove(tmp)
-	}
+	_ = steady.WriteFile(f, data, 0o600)
 }
 
 // ReadBehind is the note for current.

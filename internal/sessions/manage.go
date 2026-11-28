@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Managing sessions: every session of one agent, to look through and pick
@@ -704,11 +705,7 @@ func writeManifest(dir string, t Trashed) error {
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(dir, manifest+".tmp")
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, filepath.Join(dir, manifest))
+	return steady.WriteFile(filepath.Join(dir, manifest), b, 0o600)
 }
 
 // undoDelete is Delete's way back after a move or its note failed. It

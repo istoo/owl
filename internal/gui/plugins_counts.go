@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/stats"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Discover's counts, from usemagpie.ai (stats): each plugin's users and
@@ -54,11 +55,7 @@ func saveLiked(l []string) error {
 	if err := os.MkdirAll(settings.Dir(), 0o755); err != nil {
 		return err
 	}
-	tmp := likedPath() + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, likedPath())
+	return steady.WriteFile(likedPath(), b, 0o644)
 }
 
 // pluginCounts is the counts held, asked again when an hour old; a failed

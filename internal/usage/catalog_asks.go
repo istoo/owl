@@ -11,6 +11,7 @@ import (
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // The request index's rows hold what the catalog said of each call: its
@@ -194,19 +195,7 @@ func writeAsks(p string, b []byte) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	out, err := os.CreateTemp(filepath.Dir(p), ".catalog-asks-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(out.Name())
-	_, err = out.Write(b)
-	if cerr := out.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(out.Name(), p)
+	return steady.WriteFile(p, b, 0o600)
 }
 
 // The questions: a price (p) and a listed name (l), each its fields

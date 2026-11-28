@@ -194,13 +194,7 @@ func (st *dsFileStore) save() {
 	if err != nil {
 		return
 	}
-	tmp := target + ".owl-tmp"
-	if os.WriteFile(tmp, b, 0o600) != nil {
-		return
-	}
-	if steady.Rename(tmp, target) != nil {
-		os.Remove(tmp)
-	}
+	_ = steady.WriteFile(target, b, 0o600)
 }
 
 // forget lets the images keys named go, after DeepSeek said it has no

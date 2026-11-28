@@ -42,6 +42,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // FeedKeep is how long a tombstone is kept, and so how long a client may be
@@ -494,22 +495,7 @@ func feedRewrite() error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	out, err := os.CreateTemp(filepath.Dir(path), ".usage-feed-*.jsonl")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(out.Name())
-	_, err = out.Write(buf.Bytes())
-	if err == nil {
-		err = out.Sync()
-	}
-	if closeErr := out.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	if err := os.Rename(out.Name(), path); err != nil {
+	if err := steady.WriteFile(path, buf.Bytes(), 0o600); err != nil {
 		return err
 	}
 	feed.lines = len(feed.entries) + 1

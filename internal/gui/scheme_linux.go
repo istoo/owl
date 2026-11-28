@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // desktopIcon is the entry's Icon=owl, put in the user's icon theme: the
@@ -121,11 +122,7 @@ func installIcon(data string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	tmp := path + ".new"
-	if err := os.WriteFile(tmp, desktopIcon, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return steady.WriteFile(path, desktopIcon, 0o644)
 }
 
 // keepWebData moves WebKitGTK's data (the pages' localStorage, which holds

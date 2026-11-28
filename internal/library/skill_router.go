@@ -46,6 +46,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/tidwall/jsonc"
 )
 
@@ -390,11 +391,7 @@ func writeRouter(dir, skills string, routed map[string]bool) (bool, error) {
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return false, err
 	}
-	tmp := md + ".tmp"
-	if err := os.WriteFile(tmp, []byte(b.String()), 0o644); err != nil {
-		return false, err
-	}
-	return true, os.Rename(tmp, md)
+	return true, steady.WriteFile(md, []byte(b.String()), 0o644)
 }
 
 // routerDesc is the router's description: what it is, then each skill's

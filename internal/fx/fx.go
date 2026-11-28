@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // rateURL is a free, no-key endpoint that gives every currency's rate
@@ -272,25 +273,5 @@ func writeCache(p string, r Rate) {
 	// written beside and renamed over: another owl reading the cache while
 	// this one writes it reads the old rate or the new one, never a file
 	// cut short (#M20)
-	f, err := os.CreateTemp(dir, ".fxrate-*")
-	if err != nil {
-		return
-	}
-	name := f.Name()
-	fail := func() {
-		f.Close()
-		os.Remove(name)
-	}
-	if _, err := f.Write(b); err != nil {
-		fail()
-		return
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(name)
-		return
-	}
-	_ = os.Chmod(name, 0o644)
-	if err := os.Rename(name, p); err != nil {
-		os.Remove(name)
-	}
+	_ = steady.WriteFile(p, b, 0o644)
 }

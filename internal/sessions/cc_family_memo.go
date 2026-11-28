@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A group of Claude Code files that start alike is judged (ccFamily) by
@@ -167,17 +169,7 @@ func writeFileAtomic(p string, b []byte) {
 	if os.MkdirAll(dir, 0o755) != nil {
 		return
 	}
-	tmp, err := os.CreateTemp(dir, filepath.Base(p)+"-*")
-	if err != nil {
-		return
-	}
-	_, err = tmp.Write(b)
-	if cerr := tmp.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil || os.Rename(tmp.Name(), p) != nil {
-		os.Remove(tmp.Name())
-	}
+	_ = steady.WriteFile(p, b, 0o600)
 }
 
 // ccFamiliesForget lets what was read of the kept groups and rests go,

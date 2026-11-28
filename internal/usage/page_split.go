@@ -12,6 +12,7 @@ import (
 	"unique"
 
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A page's cells of the rows before its last few days are kept as the
@@ -415,17 +416,5 @@ func pageDiskWrite(key string, cut, since time.Time, part *chunkPart) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	out, err := os.CreateTemp(filepath.Dir(path), ".page-*.json")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(out.Name())
-	_, err = out.Write(b)
-	if closeErr := out.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(out.Name(), path)
+	return steady.WriteFile(path, b, 0o600)
 }

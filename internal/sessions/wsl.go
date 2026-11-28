@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Sessions in WSL. On Windows an agent installed in a WSL distro keeps its
@@ -353,11 +354,8 @@ func wslList(gen uint64, done chan struct{}) {
 		if err := lastgood.KeepUnparsed(p, lastgood.Into[map[string]*wslListing]); err != nil {
 			log.Printf("sessions-wsl.json wasn't written over: %v", err)
 		} else if os.MkdirAll(filepath.Dir(p), 0o755) == nil {
-			tmp := p + ".tmp"
-			if os.WriteFile(tmp, b, 0o644) == nil && os.Rename(tmp, p) == nil {
+			if steady.WriteFile(p, b, 0o644) == nil {
 				wslSess.kept = b
-			} else {
-				os.Remove(tmp)
 			}
 		}
 	}

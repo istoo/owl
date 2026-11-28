@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/browserext"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Owl Browser: the agents owl serves use the user's own browser,
@@ -252,11 +253,7 @@ func SetOwnBrowserKey(id string) error {
 	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
 		return err
 	}
-	tmp := ownBrowserKeyFile() + ".tmp"
-	if err := os.WriteFile(tmp, []byte(id+"\n"), 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, ownBrowserKeyFile())
+	return steady.WriteFile(ownBrowserKeyFile(), []byte(id+"\n"), 0o600)
 }
 
 // ScopeOwnBrowserKey makes the key the extension's zip was given

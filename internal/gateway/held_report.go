@@ -15,6 +15,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A request owl holds too long before routing it is stopped with a 504
@@ -76,19 +77,7 @@ func writeHeld(report string) (string, error) {
 	}
 	heldLast = now
 	name := fmt.Sprintf("held-%s-%09d.txt", now.Format("20060102-150405"), now.Nanosecond())
-	tmp, err := os.CreateTemp(dir, ".held-*")
-	if err != nil {
-		return "", err
-	}
-	_, err = tmp.WriteString(report)
-	if cerr := tmp.Close(); err == nil {
-		err = cerr
-	}
-	if err == nil {
-		err = os.Rename(tmp.Name(), filepath.Join(dir, name))
-	}
-	if err != nil {
-		os.Remove(tmp.Name())
+	if err := steady.WriteFile(filepath.Join(dir, name), []byte(report), 0o600); err != nil {
 		return "", err
 	}
 	if es, err := os.ReadDir(dir); err == nil {

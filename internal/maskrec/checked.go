@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A record is made only for a request masking changed, so an agent whose
@@ -142,21 +144,7 @@ func flushChecked() {
 // writeWhole writes b to path through a temp file renamed over it, so a
 // reader never has half of it.
 func writeWhole(path string, b []byte) error {
-	f, err := os.CreateTemp(filepath.Dir(path), ".checked-*")
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(b)
-	if e := f.Close(); err == nil {
-		err = e
-	}
-	if err == nil {
-		err = os.Rename(f.Name(), path)
-	}
-	if err != nil {
-		os.Remove(f.Name())
-	}
-	return err
+	return steady.WriteFile(path, b, 0o600)
 }
 
 // pruneChecked drops the days' counts older than keepDays.

@@ -21,6 +21,7 @@ import (
 
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // hubCard is what the router last learnt of one server, for the server as
@@ -162,14 +163,7 @@ func writeCards(m map[string]hubCard) {
 	if os.MkdirAll(filepath.Dir(p), 0o755) != nil {
 		return
 	}
-	tmp := p + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) != nil {
-		os.Remove(tmp)
-		return
-	}
-	if os.Rename(tmp, p) != nil {
-		os.Remove(tmp)
-	}
+	_ = steady.WriteFile(p, b, 0o600)
 }
 
 // hubServerOf is s as an agent is told of it: what the market says it is

@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A session file's chunk is named in the heatmap's key by a digest of its
@@ -234,17 +235,5 @@ func writeFileRenamed(p string, b []byte) bool {
 	if os.MkdirAll(dir, 0o700) != nil {
 		return false
 	}
-	tmp, err := os.CreateTemp(dir, ".heat-digests-*")
-	if err != nil {
-		return false
-	}
-	_, err = tmp.Write(b)
-	if cerr := tmp.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil || os.Rename(tmp.Name(), p) != nil {
-		os.Remove(tmp.Name())
-		return false
-	}
-	return true
+	return steady.WriteFile(p, b, 0o600) == nil
 }

@@ -196,11 +196,5 @@ func (c *codexSpawns) save(path string, now time.Time) {
 	if err != nil {
 		return
 	}
-	tmp := path + ".owl-tmp"
-	if os.WriteFile(tmp, b, 0o600) != nil {
-		return
-	}
-	if steady.Rename(tmp, path) != nil {
-		os.Remove(tmp)
-	}
+	_ = steady.WriteFile(path, b, 0o600)
 }

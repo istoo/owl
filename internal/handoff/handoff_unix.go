@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/steady"
 	"golang.org/x/sys/unix"
 )
 
@@ -74,31 +75,7 @@ func Open(dir, exe string) (*Offer, error) {
 	b, _ := json.Marshal(pointer{PID: os.Getpid(), Sock: sock, Exe: exe, At: time.Now()})
 	// a name of its own: two Opens at once (a restart racing another) must
 	// not write each other's pointer through one fixed .tmp (#M41)
-	f, err := os.CreateTemp(filepath.Dir(o.pointer), filepath.Base(o.pointer)+".tmp-*")
-	if err != nil {
-		o.Close()
-		return nil, err
-	}
-	part := f.Name()
-	if _, err := f.Write(b); err != nil {
-		f.Close()
-		os.Remove(part)
-		o.Close()
-		return nil, err
-	}
-	if err := f.Chmod(0o600); err != nil {
-		f.Close()
-		os.Remove(part)
-		o.Close()
-		return nil, err
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(part)
-		o.Close()
-		return nil, err
-	}
-	if err := os.Rename(part, o.pointer); err != nil {
-		os.Remove(part)
+	if err := steady.WriteFile(o.pointer, b, 0o600); err != nil {
 		o.Close()
 		return nil, err
 	}

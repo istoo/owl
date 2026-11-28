@@ -23,6 +23,7 @@ import (
 	"github.com/istoo/owl/internal/ghtoken"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/source"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/update"
 )
 
@@ -155,10 +156,7 @@ func saveNPM() {
 		return
 	}
 	_ = os.MkdirAll(filepath.Dir(npmCacheFile()), 0o755)
-	tmp := npmCacheFile() + ".tmp"
-	if os.WriteFile(tmp, b, 0o644) == nil {
-		_ = os.Rename(tmp, npmCacheFile())
-	}
+	_ = steady.WriteFile(npmCacheFile(), b, 0o644)
 }
 
 // InfoCached is what npm said last of each package it was asked of, however

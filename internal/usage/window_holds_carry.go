@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/steady"
 )
 
 type carried struct {
@@ -60,14 +61,7 @@ func carrySave(now time.Time) {
 		return
 	}
 	_ = os.MkdirAll(filepath.Dir(carry.path), 0o700)
-	tmp, err := os.CreateTemp(filepath.Dir(carry.path), ".window-holds-*")
-	if err != nil {
-		return
-	}
-	_, werr := tmp.Write(b)
-	cerr := tmp.Close()
-	if werr != nil || cerr != nil || os.Rename(tmp.Name(), carry.path) != nil {
-		os.Remove(tmp.Name())
+	if steady.WriteFile(carry.path, b, 0o600) != nil {
 		return
 	}
 	carry.dirty, carry.wroteAt = false, now

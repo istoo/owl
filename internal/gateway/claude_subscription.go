@@ -72,6 +72,7 @@ import (
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/wslrun"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
@@ -1852,32 +1853,7 @@ func (r *subscriptionRun) tellGuard(safeguards json.RawMessage, effort string) e
 // writeGuard replaces the guard file with body whole: the tap reads it as
 // Claude Code makes a request, never half-written.
 func writeGuard(path, body string) error {
-	f, err := os.CreateTemp(filepath.Dir(path), "guard-*.tmp")
-	if err != nil {
-		return err
-	}
-	_, err = f.WriteString(body)
-	if err == nil {
-		err = f.Sync()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		_ = os.Remove(f.Name())
-		return err
-	}
-	// on Windows a rename over a file being read fails a moment
-	for i := 0; ; i++ {
-		if err = os.Rename(f.Name(), path); err == nil || i == 20 {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	if err != nil {
-		_ = os.Remove(f.Name())
-	}
-	return err
+	return steady.WriteFile(path, []byte(body), 0o600)
 }
 
 // tuiCommand is the interactive mode's helper (claudetui) running this

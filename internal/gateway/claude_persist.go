@@ -129,24 +129,7 @@ func (b *subscriptionBridge) keepShelf() {
 	}
 	// a name of its own: two gateways writing the one path + ".owl-tmp"
 	// wrote each other's half file (#18)
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".owl-shelf-*.tmp")
-	if err != nil {
-		return
-	}
-	name := tmp.Name()
-	defer os.Remove(name) // gone with the rename; left when one failed
-	if tmp.Chmod(0o600) != nil {
-		tmp.Close()
-		return
-	}
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		return
-	}
-	if tmp.Close() != nil {
-		return
-	}
-	if steady.Rename(name, path) != nil {
+	if steady.WriteFile(path, data, 0o600) != nil {
 		return
 	}
 	log.Printf("claude: %d saved session(s) kept for the next start", len(entries))

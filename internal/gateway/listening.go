@@ -5,10 +5,10 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"strconv"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // ListeningFile is the file in owl's config folder where the process
@@ -52,13 +52,7 @@ func recordListening(addr net.Addr) {
 	if os.MkdirAll(filepath.Dir(p), 0o700) != nil {
 		return
 	}
-	tmp := p + "." + strconv.Itoa(os.Getpid()) + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) != nil {
-		return
-	}
-	if os.Rename(tmp, p) != nil {
-		os.Remove(tmp)
-	}
+	_ = steady.WriteFile(p, b, 0o600)
 }
 
 // forgetListening removes the file when it is this process's: one that took
