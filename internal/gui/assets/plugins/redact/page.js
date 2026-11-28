@@ -542,7 +542,7 @@ async function maskClear() {
     status(t("Masking records cleared"), "ok", 1500);
   } catch (e) {
     // what could not be deleted is still listed below
-    status(t(e.message), "err");
+    statusTErr(e);
   }
   maskClearing = false;
   if (maskO) maskOneClose();
@@ -790,7 +790,7 @@ function maskBlocked(r) {
       (prefs ? Promise.resolve() : loadSettings())
         .then(() => writingPrefs(api("settings/redact-actions", { actions: { ...(prefs.redactActions || {}), ...Object.fromEntries(kinds.map((k) => [k, "mask"])) } })))
         .then((ns) => { prefs = ns; if (state) state.settings = ns; b.textContent = t("Masked from now on"); status(t("Saved"), "ok", 1500); })
-        .catch((e) => { b.disabled = false; status(t(e.message), "err"); });
+        .catch((e) => { b.disabled = false; statusTErr(e); });
     };
     tools.append(b);
   }

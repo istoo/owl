@@ -134,11 +134,11 @@ owl.plugin("usage", (ctx) => {
   </div>
 `,
     mount() { mountUsageFolds(); },
-    open() { return loadUsage(true).catch((e) => status(e.message, "err")); },
+    open() { return loadUsage(true).catch((e) => statusErr(e)); },
     refresh(again) {
       // on the Overview, where the allowances are, coming back is opening them (#1588)
       if (again && usageTab === "usage") quotasOpened();
-      return (again && usageDrawn() ? refreshUsage() : loadUsage()).catch((e) => status(e.message, "err"));
+      return (again && usageDrawn() ? refreshUsage() : loadUsage()).catch((e) => statusErr(e));
     },
     reload() { return refreshUsage(true); },
     costs() { renderCosts(); },

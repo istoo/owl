@@ -84,7 +84,7 @@ function renderBareIds(s) {
   renderBusyLoad(s); // the row under it
   $("#bareIdsSegs").replaceChildren(segs([[false, t("Off")], [true, t("On")]], !!s.bareModelIDs, (on) =>
     writingPrefs(api("settings/bare-ids", { on })).then((ns) => { prefs = state.settings = ns; renderSettings(); })
-      .catch((e) => { status(t(e.message), "err"); renderSettings(); })));
+      .catch((e) => { statusTErr(e); renderSettings(); })));
 }
 
 // renderBusyLoad: the load past which a model its plugin says is busy
@@ -96,7 +96,7 @@ const BUSY_CUSTOM = -1;
 function renderBusyLoad(s) {
   const at = s.busyLoad || 0, sub = $("#busyLoadRow .sub"), d = busyDraft;
   const put = (n) => writingPrefs(api("settings/busy-load", { at: n })).then((ns) => { busyDraft = null; prefs = state.settings = ns; renderSettings(); })
-    .catch((e) => { status(t(e.message), "err"); renderSettings(); });
+    .catch((e) => { statusTErr(e); renderSettings(); });
   sub.dataset.en ??= sub.textContent; // its English, as translateStatic keeps it
   sub.classList.toggle("err", !!d?.err);
   sub.textContent = d ? d.err || t("A load is in percent, as the plugin reports it: 100 is all its vendor serves at once, and past 100 requests queue (200 is twice that). Type 1 to 9999") : t(sub.dataset.en);
@@ -343,7 +343,7 @@ function renderLAN(s) {
     if (gwSeen()) gwRead(); else api("providers").then((r) => renderSideGw(r?.gateway), () => {});
     if (ns.rekeyed) status(ns.rekeyed, "err");
   })
-    .catch((e) => { status(t(e.message), "err"); renderSettings(); });
+    .catch((e) => { statusTErr(e); renderSettings(); });
   row(t("Share on local network"), t("Agents on other computers on this network, or through a tunnel to this one such as Cloudflare Tunnel, can use owl’s models with a gateway key from Gateway"), "",
     segs([["off", t("Off")], ["on", t("On")]], s.lan ? "on" : "off", (v) => set({ on: v === "on" })));
   if (!s.lan) return;
@@ -402,7 +402,7 @@ function renderLAN(s) {
       try {
         const out = await api("caller-keys/copy-key", { key: s.lanKeyId });
         await copy(out.secret, t("Password"), cp);
-      } catch (e) { status(t(e.message), "err"); }
+      } catch (e) { statusTErr(e); }
     };
     const tools = [cp];
     if (!lanNewAsk) {
@@ -448,7 +448,7 @@ function renderWebPage(asked) {
   if (!s) return;
   const set = (body) => writingPrefs(api("web-page", body))
     .then((r) => { webPageState = r; webPagePort = null; renderWebPage(true); })
-    .catch((e) => { status(t(e.message), "err"); webPageState = null; renderWebPage(); });
+    .catch((e) => { statusTErr(e); webPageState = null; renderWebPage(); });
   const rows = [];
   const row = (name, sub, ...tools) => {
     const r = el("div", "row pref");

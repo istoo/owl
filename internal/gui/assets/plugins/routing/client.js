@@ -3253,7 +3253,7 @@ function routingPage(part) {
     };
     if (window.bootPrefs?.web) return [cp];
     const open = el("button", "link", t("Open Folder"));
-    open.onclick = () => api("gateway/held/reveal", {}).catch((e) => status(e.message, "err"));
+    open.onclick = () => api("gateway/held/reveal", {}).catch((e) => statusErr(e));
     return [cp, " ", open];
   }
 
@@ -5283,7 +5283,7 @@ function routingPage(part) {
       status(t("Routing groups are on"), "ok", 1500);
       loadGroups();
     } catch (err) {
-      status(t(err.message), "err");
+      statusTErr(err);
     } finally {
       gOn.disabled = false;
     }
@@ -5441,7 +5441,7 @@ function routingPage(part) {
       }
       if (ok) status(ok, "ok");
       load(); // the gateway's model list, the agents' pickers
-    } catch (e) { status(e.message, "err"); }
+    } catch (e) { statusErr(e); }
   }
   // a member may be a model at an effort of its own, "provider/model:low" —
   // unless the whole is a model's own id (a :free, a :7b); see
@@ -5840,7 +5840,7 @@ function routingPage(part) {
     try {
       const st = await api("groups/share", { id: g.id });
       await copy(st.shared, g.name, null, t("{name} copied: paste it into Import on another owl's Routing page", { name: g.name }));
-    } catch (e) { status(e.message, "err"); }
+    } catch (e) { statusErr(e); }
   }
   async function openImport() {
     if (groupDirty() && !(await confirmDiscard())) return;
@@ -5901,7 +5901,7 @@ function routingPage(part) {
           status(t(groups.imported.replaced ? "Replaced {name}" : "Added {name}", { name: groups.imported.name }), "ok");
           renderGroups();
           load(); // the gateway's model list, the agents' pickers
-        } catch (e) { go.disabled = false; status(e.message, "err"); }
+        } catch (e) { go.disabled = false; statusErr(e); }
       };
       const no = el("button", "text", t("Cancel"));
       no.type = "button";
@@ -6052,7 +6052,7 @@ function routingPage(part) {
         load(); // the gateway's model list, the agents' pickers
       } catch (e) {
         sync();
-        status(e.message, "err");
+        statusErr(e);
       }
     };
     bar.append(all, n, el("span", "grow"), rm, done);
@@ -6133,7 +6133,7 @@ function routingPage(part) {
       saidMoved(t("Found groups changed"), groups.moved);
       load(); // the gateway's model list, the agents' pickers
     } catch (e) {
-      status(e.message, "err");
+      statusErr(e);
     }
   }
   function drawNames() {
@@ -6157,7 +6157,7 @@ function routingPage(part) {
     } catch (e) {
       s.classList.toggle("on", !on);
       s.setAttribute("aria-checked", String(!on));
-      status(e.message, "err");
+      statusErr(e);
     }
   }
   function groupRow(g) {
@@ -6361,7 +6361,7 @@ function routingPage(part) {
       status(t("Group order saved"), "ok");
     } catch (e) {
       next = prev;
-      status(e.message, "err");
+      statusErr(e);
     }
     // a later move, made while this one was saved, has the last word
     if (seq !== groupArrangeSeq) return;
@@ -7718,7 +7718,7 @@ function routingPage(part) {
         : t(p.kind === "account" ? "{n} accounts" : "{n} keys", { n: p.who.length })));
       const ctl = el("div", "ctl");
       const set = async (what, body, ok) => {
-        try { await api("provider/" + what, body); status(ok, "ok"); groups = groupsFrom(await api("groups")); load(); } catch (e) { status(e.message, "err"); }
+        try { await api("provider/" + what, body); status(ok, "ok"); groups = groupsFrom(await api("groups")); load(); } catch (e) { statusErr(e); }
       };
       const lab = (s, c) => { const w = el("span", "lab"); w.append(el("small", "", s), c); return w; };
       // by weight: each key's or account's share (#841), set beside it in the provider's editor
@@ -8191,7 +8191,7 @@ function routingPage(part) {
             groups = groupsFrom(await api("groups/pick", { id: g.id, pick: id }));
             renderPanel();
             load(); // the gateway's model list, the agents' pickers
-          } catch (err) { status(err.message, "err"); }
+          } catch (err) { statusErr(err); }
         }, "Model every request goes to", "", "right");
       };
       row.append(el("span", "pr-gname", g.name), b);

@@ -80,7 +80,7 @@ async function downloadArchive(name, b) {
     const r = await api("archive/export?" + q, {});
     status(t("Saved to {path}", { path: r.path }), "ok");
   } catch (e) {
-    status(t(e.message), "err");
+    statusTErr(e);
   } finally {
     b.classList.remove("busy");
     b.disabled = false;
@@ -259,7 +259,7 @@ function renderPeriod(loading) {
 
 function pickPeriod(id) {
   period = id; ledDay = ""; ledOffset = 0;
-  loadUsage().catch((e) => status(e.message, "err"));
+  loadUsage().catch((e) => statusErr(e));
 }
 
 const dayKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -894,7 +894,7 @@ async function clearUsage(g) {
     ledger = null;
     await loadUsage();
   } catch (e) {
-    status(e.message, "err");
+    statusErr(e);
   }
 }
 
@@ -921,7 +921,7 @@ async function countClientAs(client, as) {
     status(as ? t("{client} is counted as {agent}", { client, agent: (state.clients || []).find((a) => a.id === as)?.name || as }) : t("{client} is counted on its own", { client }), "ok");
     await loadUsage();
   } catch (e) {
-    status(e.message, "err");
+    statusErr(e);
   }
 }
 
@@ -959,7 +959,7 @@ async function hideUsageAgent(id, hide) {
   } catch (e) {
     state.settings = prev;
     again();
-    status(e.message, "err");
+    statusErr(e);
   }
 }
 
@@ -1121,7 +1121,7 @@ async function hideQuotaCards(keys, hide) {
   } catch (e) {
     state.settings = prev;
     again();
-    status(e.message, "err");
+    statusErr(e);
   }
 }
 
@@ -1392,7 +1392,7 @@ function ledDetail(r, cols) {
   // (with the Routing page switched off there is nowhere to see it)
   if (r.route_id && !featuresOff.has("routing")) {
     const go = el("button", "text led-route-link", t("View routing"));
-    go.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t).catch((err) => status(err.message, "err")); };
+    go.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t).catch((err) => statusErr(err)); };
     const dd = el("dd");
     dd.append(go);
     dl.append(el("dt", "", t("Routing")), dd);
@@ -1595,7 +1595,7 @@ function ledShowStatus(to) {
   ledFailed = to === "failed";
   ledRetried = to === "retried";
   ledOffset = 0;
-  loadLedger().catch((e) => status(e.message, "err"));
+  loadLedger().catch((e) => statusErr(e));
 }
 
 function renderLedgerDash(l) {
@@ -1798,7 +1798,7 @@ function drawLedTrend() {
     ledDay = ledDay === day ? "" : day;
     ledLent.add("day");
     ledOffset = 0;
-    loadLedger().catch((e) => status(e.message, "err"));
+    loadLedger().catch((e) => statusErr(e));
   });
   rank.chart = chart;
   if (!rank.rail) ledRail($("#ledRail"), rank);
@@ -1818,7 +1818,7 @@ function drawLedTrend() {
     else if (ledSplit === "callerKey") { ledCallerKey = ledCallerKey === x.id ? "" : x.id; ledLent.add("callerKey"); }
     else { const q = $("#ledQ"); ledModel = ledModel === x.id ? "" : x.id; ledQuery = ledModel; q.value = ledQuery; ledLent.add("model"); }
     ledOffset = 0;
-    loadLedger().catch((e) => status(e.message, "err"));
+    loadLedger().catch((e) => statusErr(e));
   }, false);
 }
 // ---------- the heatmap (#1369) ----------
@@ -2228,7 +2228,7 @@ function ledProviderMore(p) {
           ledOwn("provider");
           await reload();
           status(t("{name}'s requests are listed on their own again", { name: m.name }));
-        } catch (err) { status(err.message, "err"); }
+        } catch (err) { statusErr(err); }
       }, "Merged providers", "sess-menu", "right");
       return;
     }
@@ -2240,7 +2240,7 @@ function ledProviderMore(p) {
   // a provider there is now, picked from a menu of them
   const mergeInto = async () => {
     let into;
-    try { into = await api("usage/deleted/into"); } catch (err) { return status(err.message, "err"); }
+    try { into = await api("usage/deleted/into"); } catch (err) { return statusErr(err); }
     const opts = into.map((x) => ({ v: x.id, name: x.name, literalName: true, note: x.name === x.id ? "" : x.id }));
     if (!opts.length) return status(t("No provider to merge into"), "err");
     openProtoMenu(b, opts, "", async (id) => {
@@ -2251,7 +2251,7 @@ function ledProviderMore(p) {
         ledOwn("provider");
         await reload();
         status(t("{from}'s requests are listed under {to} now", { from: p.name, to: to.name }));
-      } catch (err) { status(err.message, "err"); }
+      } catch (err) { statusErr(err); }
     }, "Merge into", "sess-menu", "right", false, opts.length > 8 ? "Search providers…" : "");
   };
   // the filter's own button takes the name, as a key's row does
@@ -2271,7 +2271,7 @@ function ledProviderMore(p) {
       try {
         await send({ name: i.value });
         await reload();
-      } catch (err) { status(err.message, "err"); }
+      } catch (err) { statusErr(err); }
     };
     i.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") done(true); else if (e.key === "Escape") done(false); };
     i.onblur = () => done(true);
@@ -2305,7 +2305,7 @@ function renderLedger() {
     if (missingCaller) ledCallerKey = "";
     ledOffset = 0;
     // Reload the rows too: this response still belongs to the missing filters.
-    loadLedger().catch((e) => status(e.message, "err"));
+    loadLedger().catch((e) => statusErr(e));
     return;
   }
   const view = $("#view-usage");
@@ -2317,19 +2317,19 @@ function renderLedger() {
   costHead(fmtCost(l), l.unpriced ? unpricedCalls(l.unpriced) : "", unpricedCallsWhy(l.unpriced));
 
   // the filters: choices seen in the period, and failures alone
-  sessPick($("#ledPurpose"), "All purposes", ledPurpose, purposeOptions(l.purposes || [], ledPurpose), "Purpose", (v) => { ledPurpose = v; ledOwn("purpose"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
+  sessPick($("#ledPurpose"), "All purposes", ledPurpose, purposeOptions(l.purposes || [], ledPurpose), "Purpose", (v) => { ledPurpose = v; ledOwn("purpose"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
   $("#ledPurpose").title = t("Purpose");
-  sessPick($("#ledComputer"), "All computers", ledComputer, computers, "Computer", (v) => { ledComputer = v; ledOwn("computer"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
-  sessPick($("#ledAgent"), "All agents", ledAgent, l.agents.map((a) => ({ v: a.id, name: a.name, note: "" })), "Agent", (v) => { ledAgent = v; ledOwn("agent"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
-  sessPick($("#ledProvider"), "All providers", ledProvider, providers.map((p) => ({ v: p.id, name: t(p.name), note: p.deleted ? t("Deleted {date}", { date: new Date(p.deleted).toLocaleDateString(intlLang(), { year: "numeric", month: "short", day: "numeric" }) }) : "" })), "Provider", (v) => { ledProvider = v; ledOwn("provider"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
+  sessPick($("#ledComputer"), "All computers", ledComputer, computers, "Computer", (v) => { ledComputer = v; ledOwn("computer"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
+  sessPick($("#ledAgent"), "All agents", ledAgent, l.agents.map((a) => ({ v: a.id, name: a.name, note: "" })), "Agent", (v) => { ledAgent = v; ledOwn("agent"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
+  sessPick($("#ledProvider"), "All providers", ledProvider, providers.map((p) => ({ v: p.id, name: t(p.name), note: p.deleted ? t("Deleted {date}", { date: new Date(p.deleted).toLocaleDateString(intlLang(), { year: "numeric", month: "short", day: "numeric" }) }) : "" })), "Provider", (v) => { ledProvider = v; ledOwn("provider"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
   ledProviderMore(providers.find((p) => p.id === ledProvider));
   // a model beside the provider (OHHHHHH05 on X): the models the other filters keep, by tokens;
   // the page's totals, cells and chart are then that model's, gateway and session-log calls alike
-  sessPick($("#ledModel"), "All models", ledModel, (l.by?.model || []).filter((s) => s.id).map((s) => ({ v: s.id, name: s.id, note: t("{n} tokens", { n: fmtN(allTokens(s)) }) })), "Model", (v) => { ledModel = v; ledQuery = ""; $("#ledQ").value = ""; ledOwn("model"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
-  sessPick($("#ledAccount"), "All accounts", ledAccount, accounts.map((a) => ({ v: a.id, name: a.name || a.id, note: [a.name && a.id, ...(a.providers || []).map((p) => t(p))].filter(Boolean).join(" · ") })), "Account", (v) => { ledAccount = v; ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
+  sessPick($("#ledModel"), "All models", ledModel, (l.by?.model || []).filter((s) => s.id).map((s) => ({ v: s.id, name: s.id, note: t("{n} tokens", { n: fmtN(allTokens(s)) }) })), "Model", (v) => { ledModel = v; ledQuery = ""; $("#ledQ").value = ""; ledOwn("model"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
+  sessPick($("#ledAccount"), "All accounts", ledAccount, accounts.map((a) => ({ v: a.id, name: a.name || a.id, note: [a.name && a.id, ...(a.providers || []).map((p) => t(p))].filter(Boolean).join(" · ") })), "Account", (v) => { ledAccount = v; ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
   sessPick($("#ledKey"), "All gateway keys", ledCallerKey, callers.map((k) => ({
     v: k.id, name: k.name, note: "",
-  })).concat(noKey ? [{ v: "none", name: t("No gateway key"), note: "" }] : []), "Gateway keys", (v) => { ledCallerKey = v; ledOwn("callerKey"); ledOffset = 0; loadLedger().catch((e) => status(e.message, "err")); });
+  })).concat(noKey ? [{ v: "none", name: t("No gateway key"), note: "" }] : []), "Gateway keys", (v) => { ledCallerKey = v; ledOwn("callerKey"); ledOffset = 0; loadLedger().catch((e) => statusErr(e)); });
   const seg = $("#ledStatus");
   seg.replaceChildren();
   // every request, those the agent got an error for, and those answered
@@ -2389,7 +2389,7 @@ function renderLedger() {
         ledVia = next;
         ledOwn("via");
         ledOffset = 0;
-        loadLedger().catch((e) => status(e.message, "err"));
+        loadLedger().catch((e) => statusErr(e));
       };
       return b;
     };
@@ -2421,7 +2421,7 @@ function renderLedger() {
   $("#ledRouteClear").setAttribute("aria-label", t("Clear filter"));
   $("#ledRouteClear").onclick = () => {
     ledRouteOff();
-    loadLedger().catch((e) => status(e.message, "err"));
+    loadLedger().catch((e) => statusErr(e));
   };
   renderLedgerDash(l);
   drawLedHeat();
@@ -2468,7 +2468,7 @@ function renderLedger() {
     if (routed) {
       when.title = t("View routing");
       // the link opens the route, not the row's details as well
-      when.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t).catch((err) => status(err.message, "err")); };
+      when.onclick = (e) => { e.stopPropagation(); window.openRoute(r.route_id, r.t).catch((err) => statusErr(err)); };
     }
     td(when, "when", new Date(r.t).toLocaleString(intlLang()));
     const who = el("span", "who");
@@ -2650,8 +2650,8 @@ function renderLedger() {
     const next = el("button", "text", t("Older"));
     prev.disabled = l.offset <= 0;
     next.disabled = l.offset + l.rows.length >= l.total;
-    prev.onclick = () => { ledOffset = Math.max(0, l.offset - LED_PAGE); loadLedger().catch((e) => status(e.message, "err")); };
-    next.onclick = () => { ledOffset = l.offset + LED_PAGE; loadLedger().catch((e) => status(e.message, "err")); };
+    prev.onclick = () => { ledOffset = Math.max(0, l.offset - LED_PAGE); loadLedger().catch((e) => statusErr(e)); };
+    next.onclick = () => { ledOffset = l.offset + LED_PAGE; loadLedger().catch((e) => statusErr(e)); };
     pager.append(prev, el("span", "", t("{a}–{b} of {n}", { a: ledNum(l.offset + 1), b: ledNum(l.offset + l.rows.length), n: ledNum(l.total) })), next);
   }
   $("#ledNote").textContent = t("Each request's tokens as its provider reported them; the cost estimated using effective model prices, including custom prices. Export CSV saves every page.");
@@ -2664,10 +2664,10 @@ function renderLedger() {
     ledModel = "";
     ledOwn("model");
     clearTimeout(typing);
-    typing = setTimeout(() => { ledOffset = 0; loadLedger().catch((err) => status(err.message, "err")); }, 250);
+    typing = setTimeout(() => { ledOffset = 0; loadLedger().catch((err) => statusErr(err)); }, 250);
   };
   $("#ledQ").onkeydown = (e) => {
-    if (e.key === "Escape" && e.target.value) { e.stopPropagation(); e.target.value = ""; ledQuery = ""; ledModel = ""; ledOwn("model"); ledOffset = 0; loadLedger().catch((err) => status(err.message, "err")); }
+    if (e.key === "Escape" && e.target.value) { e.stopPropagation(); e.target.value = ""; ledQuery = ""; ledModel = ""; ledOwn("model"); ledOffset = 0; loadLedger().catch((err) => statusErr(err)); }
   };
   $("#ledExport").onclick = async () => {
     const b = $("#ledExport");
@@ -2684,7 +2684,7 @@ function renderLedger() {
       const r = await api("usage/requests/export?" + ledParams(), {});
       status(t(r.rows === 1 ? "Saved {n} request to {path}" : "Saved {n} requests to {path}", { n: ledNum(r.rows), path: r.path }), "ok");
     } catch (e) {
-      status(e.message, "err");
+      statusErr(e);
     } finally {
       b.classList.remove("busy");
     }
@@ -2847,7 +2847,7 @@ function renderUsageTab() {
       try { localStorage.setItem("owl.usageTab", id); } catch {}
       $("#usageCost").replaceChildren();
       // to the Overview is to the allowances (#1588)
-      loadUsage(id === "usage").catch((e) => status(e.message, "err"));
+      loadUsage(id === "usage").catch((e) => statusErr(e));
     };
     seg.append(b);
   }
@@ -2912,7 +2912,7 @@ function loadSessOverview() {
     sessOver = o;
     sessOverAt = q;
     if (view === "usage" && usageTab === "sessions" && sessions && sessStats) renderSessions();
-  }, (e) => { done(); status(e.message, "err"); });
+  }, (e) => { done(); statusErr(e); });
 }
 
 function renderSessionsLoading() {
@@ -3172,7 +3172,7 @@ function renderSessRange(loading) {
       sessRange = id;
       try { localStorage.setItem("owl.sessRange", id); } catch {}
       sessStats = null;
-      loadSessions().catch((e) => status(e.message, "err"));
+      loadSessions().catch((e) => statusErr(e));
     };
     seg.append(b);
   }
@@ -3287,7 +3287,7 @@ function renderSessions() {
         sessRange = "all";
         try { localStorage.setItem("owl.sessRange", sessRange); } catch {}
         sessStats = null;
-        loadSessions().catch((e) => status(e.message, "err"));
+        loadSessions().catch((e) => statusErr(e));
       };
       stats.append(history);
     }

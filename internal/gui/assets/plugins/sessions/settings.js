@@ -54,7 +54,7 @@ function renderSessionReads(s) {
     const n = ++sessionReadsSeq;
     writingPrefs(api("sessions/reads", body))
       .then((got) => { if (n === sessionReadsSeq) { sessionReads = got; renderSessionReads(prefs); } })
-      .catch((e) => { status(t(e.message), "err"); renderSessionReads(prefs); });
+      .catch((e) => { statusTErr(e); renderSessionReads(prefs); });
   };
   const row = (name, sub, on, fn) => {
     const rw = el("div", "row pref");

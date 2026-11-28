@@ -336,7 +336,7 @@ owl.plugin("sessions", (ctx) => {
       try {
         const result = await api("sessions/recording", { on: !on });
         data.recording = result.recording;
-      } catch (err) { status(err.message, "err"); }
+      } catch (err) { statusErr(err); }
       finally { recordingBusy = false; draw(); }
     };
     card.append(sw, words);
@@ -351,7 +351,7 @@ owl.plugin("sessions", (ctx) => {
         recordingBusy = true;
         clear.disabled = true;
         try { await api("sessions/recording", { clear: true }); talks.clear(); await load(); }
-        catch (err) { status(err.message, "err"); }
+        catch (err) { statusErr(err); }
         finally { recordingBusy = false; draw(); }
       };
       card.append(clear);
@@ -416,7 +416,7 @@ owl.plugin("sessions", (ctx) => {
         await api("sessions/reads", { all, agents });
         consentPicked.clear();
         await load();
-      } catch (err) { status(err.message, "err"); }
+      } catch (err) { statusErr(err); }
       finally { consentBusy = false; draw(); }
     };
     // Not now puts the card away for this visit and shows the empty page;
@@ -611,7 +611,7 @@ owl.plugin("sessions", (ctx) => {
     try {
       out = await api("sessions/codex-provider", { moves });
     } catch (err) {
-      status(err.message, "err");
+      statusErr(err);
       return null;
     }
     if (out.refused.length) {
@@ -1019,7 +1019,7 @@ owl.plugin("sessions", (ctx) => {
         term.append(svg(TERM, 13, 1.6));
         term.onclick = (e) => {
           e.stopPropagation();
-          api("sessions/terminal", { agent: s.agent, id: s.id }).then(() => status(t("Opening in session terminal"), "ok"), (err) => status(err.message, "err"));
+          api("sessions/terminal", { agent: s.agent, id: s.id }).then(() => status(t("Opening in session terminal"), "ok"), (err) => statusErr(err));
         };
         r.append(term);
       }
@@ -1225,7 +1225,7 @@ owl.plugin("sessions", (ctx) => {
         const r = await api("sessions/export?" + q, {});
         status(t("Saved to {path}", { path: r.path }), "ok");
       } catch (err) {
-        status(err.message, "err");
+        statusErr(err);
       } finally {
         b.disabled = false;
         b.classList.remove("busy");
@@ -1268,7 +1268,7 @@ owl.plugin("sessions", (ctx) => {
         if (!c) return;
         if (c.convert) carryOver(s, to, how === "term");
         else if (how === "copy") copy(c.command, t("Command"));
-        else api("sessions/terminal", { agent: s.agent, id: s.id, in: to }).then(() => status(t("Opening in session terminal"), "ok"), (err) => status(err.message, "err"));
+        else api("sessions/terminal", { agent: s.agent, id: s.id, in: to }).then(() => status(t("Opening in session terminal"), "ok"), (err) => statusErr(err));
       }, "Continue in another agent", "sess-carry-menu", "right");
       iconItems(opts);
     };
@@ -1283,7 +1283,7 @@ owl.plugin("sessions", (ctx) => {
     api("sessions/carry", { agent: s.agent, id: s.id, to, open }).then((r) => {
       if (open) status(t("Made a new {agent} session from this one, opening in session terminal", { agent }), "ok");
       else copy(r.command, t("Command"), btn, t("Made a new {agent} session from this one, and copied the command that opens it", { agent }));
-    }, (err) => status(err.message, "err"));
+    }, (err) => statusErr(err));
   }
 
   // drawTalk fills box with what was said in a session, read from the
@@ -1433,7 +1433,7 @@ owl.plugin("sessions", (ctx) => {
       } catch (err) {
         go.disabled = false;
         go.classList.remove("busy");
-        status(err.message, "err");
+        statusErr(err);
         return;
       }
       closeConfirmAsk();
@@ -1485,7 +1485,7 @@ owl.plugin("sessions", (ctx) => {
       } catch (err) {
         go.disabled = false;
         go.classList.remove("busy");
-        status(err.message, "err");
+        statusErr(err);
         return;
       }
       closeConfirmAsk();
@@ -1546,7 +1546,7 @@ owl.plugin("sessions", (ctx) => {
             status(t("{title} restored", { title: x.title || x.id }), "ok");
           } catch (err) {
             b.disabled = false;
-            status(err.message, "err");
+            statusErr(err);
             return;
           }
           await load();

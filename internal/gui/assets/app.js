@@ -1305,7 +1305,7 @@ function connectSwitch(a) {
         openAgentModels(a, s, e);
         return;
       }
-      status(t(err.message), "err");
+      statusTErr(err);
     }
   };
   return s;
@@ -1990,7 +1990,7 @@ async function guideConnect(a, ev) {
       openAgentModels(a, chip, ev);
       return;
     }
-    status(t(err.message), "err");
+    statusTErr(err);
   }
 }
 
@@ -2008,7 +2008,7 @@ async function guideTemplate(tp, name) {
   } catch (err) {
     guideBusy = "";
     guideRedraw();
-    status(t(err.message), "err");
+    statusTErr(err);
   }
 }
 
@@ -2024,7 +2024,7 @@ async function hideGuide() {
   } catch (err) {
     guideBusy = "";
     guideRedraw();
-    status(t(err.message), "err");
+    statusTErr(err);
   }
 }
 
@@ -2063,7 +2063,7 @@ function desktopLongestLine() {
       renderAgents();
     } catch (err) {
       b.disabled = false;
-      status(t(err.message), "err");
+      statusTErr(err);
     }
   };
   return l;
@@ -2512,7 +2512,7 @@ function askDisconnect(a) {
         cancel.focus(NO_SCROLL);
         return;
       }
-      status(t(err.message), "err");
+      statusTErr(err);
     }
   };
   const cancel = el("button", "text", t("Cancel"));
@@ -5877,11 +5877,11 @@ async function setPick(agent, field, value, opt) {
         save.onclick = async () => {
           save.disabled = true;
           try { state = await api("agents/stage/" + agent.id, { field: field.key, value }); closeConfirmAsk(); renderAgents(); }
-          catch (err) { save.disabled = false; status(t(err.message), "err"); }
+          catch (err) { save.disabled = false; statusTErr(err); }
         };
         bar.append(cancel, save); ed.append(bar); confirmAsk = ed; openModal(ed);
         cancel.focus(NO_SCROLL);
-      } else status(t(err.message), "err");
+      } else statusTErr(err);
     }
     return;
   }
@@ -20778,7 +20778,7 @@ function libWay(name, label, cls) {
       renderSettings();
     } catch (err) {
       go.disabled = false;
-      status(t(err.message), "err");
+      statusTErr(err);
     }
   };
   const line = el("div", "sub lib-way");
@@ -21880,7 +21880,7 @@ function checkinAccountRows(s, by) {
         prefs = await writingPrefs(api("settings/checkin-account", { key: a.key, on: v === "on" }));
         state.settings = prefs;
       } catch (err) {
-        status(t(err.message), "err");
+        statusTErr(err);
       }
       renderSettings();
     }));
@@ -22608,7 +22608,7 @@ function renderBuiltins(box, list, done) {
         status(t("Saved"), "ok", 1500);
       } catch (err) {
         b.disabled = false;
-        status(t(err.message), "err");
+        statusTErr(err);
       }
     };
     r.append(who, b);
@@ -22621,7 +22621,7 @@ function renderBuiltins(box, list, done) {
         done(next);
         status(t("Saved"), "ok", 1500);
       } catch (err) {
-        status(t(err.message), "err");
+        statusTErr(err);
         done(list);
       }
     });

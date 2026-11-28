@@ -134,8 +134,8 @@ owl.plugin("library", (ctx) => {
   }
   function fileManager() { return /^Mac/.test(navigator.platform) ? "Finder" : /^Win/.test(navigator.platform) ? "Explorer" : t("the file manager"); }
   // the app's webview opens no new windows: a link goes to the system browser
-  function browse(u) { api("open", { url: u }).catch((e) => status(e.message, "err")); }
-  function reveal(p) { api("library/reveal", { path: p }).catch((e) => status(e.message, "err")); }
+  function browse(u) { api("open", { url: u }).catch((e) => statusErr(e)); }
+  function reveal(p) { api("library/reveal", { path: p }).catch((e) => statusErr(e)); }
 
   // A switch: on or off, nothing between.
   function toggle(on, label, onChange) {
@@ -532,7 +532,7 @@ owl.plugin("library", (ctx) => {
       rtk = null; // asked again when its tab is drawn: an agent may have been installed since
       render();
     } catch (e) {
-      status(e.message, "err");
+      statusErr(e);
     }
   }
   // the library as the page shows it: what a change did is said once, not shown
@@ -933,7 +933,7 @@ owl.plugin("library", (ctx) => {
     try {
       rtk = await api("library/rtk");
     } catch (e) {
-      status(e.message, "err");
+      statusErr(e);
     }
     rtkLoading = false;
     if (tab === "rtk" && rtk) render();
@@ -2046,7 +2046,7 @@ owl.plugin("library", (ctx) => {
             try {
               await api("library/servers/hub-open", { app: a.id });
               status(t("{app} asks you to confirm adding owl", { app: a.name }));
-            } catch (e) { status(e.message, "err"); }
+            } catch (e) { statusErr(e); }
             go.disabled = false;
           });
           go.title = t("Add to {app}", { app: a.name });
@@ -2338,7 +2338,7 @@ owl.plugin("library", (ctx) => {
       report(v, t("Tools of {name} saved", { name }));
     } catch (e) {
       toolsSending.delete(name);
-      status(e.message, "err");
+      statusErr(e);
       // the switches go back to what the library has
       for (const box of page.querySelectorAll(`.lib-tools[data-server="${CSS.escape(name)}"]`)) {
         const off = toolsOffOf(name);
@@ -5294,7 +5294,7 @@ owl.plugin("library", (ctx) => {
     checking = false;
     // drawn after the await, a page that can't be drawn says why, as one
     // loaded does, not left blank without a word (#1217)
-    try { render(); } catch (e) { status(e.message, "err"); }
+    try { render(); } catch (e) { statusErr(e); }
   }
 
   // Group again: each repository the library has skills from is fetched,
@@ -5313,7 +5313,7 @@ owl.plugin("library", (ctx) => {
       status(e.message, "err", 6000);
     }
     regrouping = false;
-    try { render(); } catch (e) { status(e.message, "err"); }
+    try { render(); } catch (e) { statusErr(e); }
   }
 
   // why a skill couldn't be checked: GitHub's rate limit used up said in
@@ -6398,7 +6398,7 @@ owl.plugin("library", (ctx) => {
       try {
         draw(await api("library/browser/setup", {}));
         steps.hidden = false;
-      } catch (e) { status(e.message, "err"); }
+      } catch (e) { statusErr(e); }
       go.disabled = false;
     });
     const draw = (b) => {
@@ -6430,7 +6430,7 @@ owl.plugin("library", (ctx) => {
     folder.addEventListener("pointermove", (e) => {
       if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 4) return;
       from = null;
-      api("library/browser/drag", {}).catch((err) => status(err.message, "err"));
+      api("library/browser/drag", {}).catch((err) => statusErr(err));
     });
     for (const ev of ["pointerup", "pointercancel"]) folder.addEventListener(ev, () => { from = null; });
     folder.addEventListener("dragstart", (e) => e.preventDefault());

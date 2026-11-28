@@ -49,7 +49,7 @@ async function selectConnectKey(id) {
     if (connectKeyID !== id || gatewayKeys?.find((k) => k.id === id) !== key) return;
     connectSecret = { id, secret: out.secret };
     if (gwHere()) renderConnect();
-  } catch (e) { status(t(e.message), "err"); }
+  } catch (e) { statusTErr(e); }
 }
 async function loadGatewayKeys() {
   const read = ++gatewayKeysRead;
@@ -65,7 +65,7 @@ async function loadGatewayKeys() {
   } catch (e) {
     if (read !== gatewayKeysRead) return;
     // a list read before stays: only one never read is said unreadable
-    if (gatewayKeys !== null) return status(t(e.message), "err");
+    if (gatewayKeys !== null) return statusTErr(e);
     gatewayKeysErr = e.message;
     renderGatewayKeys();
   }
@@ -125,7 +125,7 @@ async function gatewayKeyAction(action, body) {
     if (gwHere() && providers) selectConnectKey(connectKeyID);
     return out;
   } catch (e) {
-    status(t(e.message), "err");
+    statusTErr(e);
     return null;
   } finally {
     gatewayKeysBusy = false;
@@ -192,7 +192,7 @@ function copyCallerKeyBtn(k) {
     try {
       const out = await api("caller-keys/copy-key", { key: k.id });
       await copy(out.secret, t("Gateway key"), cp);
-    } catch (e) { status(t(e.message), "err"); }
+    } catch (e) { statusTErr(e); }
   };
   return cp;
 }
@@ -505,7 +505,7 @@ function gatewayModelsBadge(k) {
     let models = [], accounts = [];
     try { ({ models, accounts } = await api("caller-keys/models")); } catch (err) {
       if (keyModelsLoading === loading) keyModelsLoading = null;
-      status(t(err.message), "err");
+      statusTErr(err);
       return;
     }
     if (keyModelsLoading !== loading) return;

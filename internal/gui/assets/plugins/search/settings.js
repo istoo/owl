@@ -30,7 +30,7 @@ function renderSearch(s, keep) {
   };
   const set = (body, done) => writingPrefs(api("settings/search-api", body))
     .then((ns) => { prefs = ns; searchDraft.err = ""; done?.(); renderSettings(); status(t("Saved"), "ok", 1500); })
-    .catch((e) => { searchDraft.err = e.message; status(e.message, "err"); renderSettings(); });
+    .catch((e) => { searchDraft.err = e.message; statusErr(e); renderSettings(); });
   const vendors = s.searchVendors || [];
   const d = searchDraft;
   if (!vendors.some((v) => v.id === d.vendor)) d.vendor = vendors[0]?.id || "";
@@ -115,7 +115,7 @@ function renderSearch(s, keep) {
       eye.onclick = async () => {
         const sub = r.querySelector(".sub");
         if (eye.textContent === t("Show")) {
-          try { sub.textContent = [(await api("settings/search-key", { vendor: a.vendor })).key, a.url].filter(Boolean).join(" · "); } catch (e) { status(e.message, "err"); return; }
+          try { sub.textContent = [(await api("settings/search-key", { vendor: a.vendor })).key, a.url].filter(Boolean).join(" · "); } catch (e) { statusErr(e); return; }
           sub.classList.add("revealed");
           eye.textContent = t("Hide");
         } else {
@@ -126,7 +126,7 @@ function renderSearch(s, keep) {
       };
       const cp = el("button", "text search-copy", t("Copy"));
       cp.onclick = async () => {
-        try { copy((await api("settings/search-key", { vendor: a.vendor })).key, t("API key"), cp); } catch (e) { status(e.message, "err"); }
+        try { copy((await api("settings/search-key", { vendor: a.vendor })).key, t("API key"), cp); } catch (e) { statusErr(e); }
       };
       tools.unshift(eye, cp);
     }
