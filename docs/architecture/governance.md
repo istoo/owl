@@ -29,7 +29,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 9 | 网关路由的只读 key 许可与 key 并发槽改为在注册处声明（`readOnlyRoute`/`noKeySlot`/`eagerKeySlot`/`lazyKeySlot`，槽位零值注册时 panic），删除 `readOnlyRoutes`/`keySlotRoutes` 与两个测试清单；新增路由从改 5 处变为 1 处 | 完成 | 122 条路由迁移前后逐条相等（24 只读、40 占槽）；gateway 整包 858s、`-race` 子集绿；合入后守卫 14 项绿 |
 | 10 | 按字节截断会切断 UTF-8 的 `clip` 两处（oidc 错误/日志、gateway 里 Claude Code 回复的报错）改为退到字符起点；其余 8 个截断函数核对均已按字符 | 完成 | `da6056516`；两个新测试旧代码红（`\xe7\xad…`） |
 | 11 | 测试里的 agent 豁免清单收进 `agent.Agent` 声明：`noLibrary` 42 项 → `NoLibrary`、`genericIcon` 7 项 → `GenericIcon`；守卫改读 `agent.All()`/`Clients()`。无 Library 目标且用通用图标的新 agent 从改 3 处变为 1 处 | 完成 | 前后集合逐项相等（42/7）；我对 agent 非测试改动做规范化增删比对，仅新增字段与赋值；agent 239s、library 161s、gui 177s、sessions 71s 整包绿 |
-| 12 | 跨包钩子接线方式（`init()` 隐式赋值 vs `cli/main.go` 显式接线）盘点并归一 + 守卫 | 进行中 | P3 阶段 0 |
+| 12 | 跨包钩子接线归一：盘点 init 内 57 处、入口显式 43 处；依赖方向使"全部入口接线"不可行，标准方式定为**供应方包的 `init()` 注册**（同 `database/sql` 驱动），入口只留运行期/构建期值（18 处白名单带理由）；`cli.run()` 里 9 个纯钩子迁到 agent 的 init；守卫 `wiringHere`（逐包，经 `CheckHere`）+ 根包 `TestWiringIsInInitOrListed` + `TestLowerPackageHooksAreWired` | 完成 | 7 个包整包绿（gateway 906s、agent 262s）；沙箱 `owl library` 真实运行；我在 fx 注入非 init 跨包赋值复核为红 |
 | 13 | 网关并发槽声明的行为校验：到达上游的路由不得声明 `noKeySlot` | 进行中 | 批次 9 后发现的守卫缺口 |
 
 ## 任务池
@@ -40,7 +40,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | --- | --- | --- | --- | --- |
 | ~~P1~~ | （批次 1 完成）手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
 | ~~P2~~ | （批次 2 完成）依赖方向无机器约束 | 高 | 低 | |
-| P3 | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0：agent/library 在 `init()` 里给 gateway 赋值（`remote_picks.go:33`、`mcp_hub.go:55`、`mcp_run.go:110`、`borrow.go:24`）改为 cli 显式接线 | 高 | 中-高 | 见「待确认」1、2；阶段 0 可先做 |
+| P3 | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
 | P4 | 改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
 | P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
@@ -78,7 +78,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
    本轮各批都是局部改动，但批次 9 重写了 `gateway.go` 的 `routes()` 注册（117 处加一个参数）、批次 3/6 机械替换了
    约 170 处调用：之后从上游 cherry-pick 碰到这些行会有冲突（可机械解决，例如上游新增路由时补上访问声明）。
    P3 的大部分阶段（把 `gateway.URL` 等契约搬到新包，约 65 个文件改导入；把 MCP hub 契约搬到新包，约 20 个文件）
-   会让上游对 agent/library 的修改更难直接套用。建议：做 P3 阶段 0（隐式 `init()` 接线改为 cli 显式接线，约 5 个文件），
+   会让上游对 agent/library 的修改更难直接套用。阶段 0 的接线问题已由批次 12 定案（init 注册为标准、守卫强制），
    阶段 1–6 等你决定"更看重解耦还是更看重跟上游"。设计全文见下方 P3。
 2. **P3 阶段 5–6**（网关策略查询改为启动时注入；抽出 Claude Desktop 模型目录包）属重大架构变更，无论上题如何都需确认。
 3. **P8 前端数字格式统一**：7 个实现的显示各不相同（K/k、小数位、是否用万/亿），统一会改变用户看到的数字样式，属产品决定。
