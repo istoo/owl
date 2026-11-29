@@ -42,6 +42,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 22 | Retry-After 解析归一：7 份手写（davsync dav/s3/github、gateway routing/cap/search_keys、otlp、provider、ghtoken）→ 第 0 层 `retryafter.Parse`（RFC 9110：非负浮点秒或 HTTP-date；NaN/Inf 拒绝；超大秒数饱和），上限与钳零留在调用方；修 otlp 日期形式不封顶、provider 与 ghtoken 不认日期、旧 `capRetryAfter` 超大值溢出为负；守卫 `TestRetryAfterHasOneParser`（白名单 3 条，均为同函数解析 X-RateLimit-Reset） | 完成 | `f33dc00b2`、`9b366855c`；三缺陷各一测试注入旧行为红；守卫探针红/绿；gateway 919s、provider 191s、davsync 81s、cli、gui、根包、testenv 整包绿；三平台 vet 0；合入后 retryafter/otlp/ghtoken/根包/testenv 复跑绿 |
 | 23 | 跨包完全相同副本（AST 按函数体哈希扫描）：① "home 写成 ~" 7 份 → `appdir.Tilde`（改以 `Home` 为准、在分隔符处截止，修 `/Users/xy` 显示成 `~y`、相对 HOME 也缩写），守卫 `TestHomeWrittenTildeThroughAppdir`（白名单仅 piext 的远端 home）；② cli `closeMatches`+`editDistance` 是 `suggest.Close` 的逐行副本且只剩测试调用 → 删；③ WSL 输出解码 3 份 + `agent.parseDistros`（`wslrun.Distros` 副本）→ `proc.DecodeWSL`，修首字非 ASCII 的无 BOM UTF-16LE 被当 UTF-8 | 完成 | `b8cba98e7`、`d000eadc3`、`2f36cd7a2`；Tilde 两测试与 `TestDistros` 旧代码红（`~y/a`；`["KmՋ" …]`）；守卫探针红/绿；appdir、tui、update、cli、suggest、wslrun、proc 整包绿，agent WSL 子集 119 ok；三平台 vet 0 |
 | 24 | SSE 事件切分归一：redact 与 middleware 的 `commentLines`/`eventEnd`/`splitEvent` 逐字相同，gateway 另有 `eventEnd` 变体，library `sseEvents` | 进行中 | P37 |
+| 25 | 跨进程镜像文件"先记 mtime 再读"：provider `readRetired`、gateway `stickOf`、native_compaction 检查点读失败（Windows 替换中拒绝访问、坏文件）后同一 mtime 永不重读 → 读与解析成功后才记、读走 steady | 进行中 | P29 |
 
 ### 整合验证
 
@@ -85,7 +86,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P26 | 手写的 mtime/size 解析缓存 8 处（codex_request `promptFile`、access `ownSecrets`、mtls `cachedClients`、agent `bundleInfo`、sessions `ombCached`、backup `autoSeen`、catalog `fileKey`、proc wrapper），本可用 `filememo`；其中 `promptFile` 把失败读取缓存成空（违反"失败即未知"） | 中-高 | 低-中 | `promptFile` → 批次 17；access/mtls 是安全路径，另批 |
 | P27 | 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
 | ~~P28~~ | ~~安全状态文件读写~~ → 批次 19（lastgood 明确不引入，理由见进度表） | | | |
-| P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异 |
+| P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异；缺陷类：先记 mtime 再读 → 批次 25 |
 | ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
 | ~~P31~~ | ~~`os.WriteFile` 原地覆盖守卫盲区~~ → 批次 20 | | | |
 | P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
