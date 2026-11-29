@@ -49,8 +49,8 @@ func EventEnd(b []byte) int {
 
 // SplitEvent finds the one data line of an event that has JSON in it:
 // what comes before the JSON, the JSON, and what comes after it. JSON is
-// an object or an array; this is what a caller restores values in, not
-// what a client parses.
+// an object or an array; a caller that takes objects only checks the
+// value's first byte itself.
 func SplitEvent(ev []byte) (name string, data, pre, post []byte, ok bool) {
 	lines := bytes.SplitAfter(ev, []byte("\n"))
 	at := -1

@@ -60,10 +60,11 @@ func TestEventEnd(t *testing.T) {
 	}
 }
 
-// SplitEvent takes an event's one data line apart only when it begins a
-// JSON value: an object, or an array (a caller restoring values reads
-// either). Everything else, a data line over more than one line included,
-// is one piece with nothing to split.
+// SplitEvent takes an event's one data line apart only when its value is
+// JSON: an object, or an array (a caller restoring values reads either),
+// after any whitespace the protocol leaves in the value. Everything else,
+// a data line over more than one line included, is one piece with nothing
+// to split.
 func TestSplitEvent(t *testing.T) {
 	type want struct {
 		name            string

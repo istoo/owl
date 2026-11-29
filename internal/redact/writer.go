@@ -306,7 +306,7 @@ func rebuild(pre, data, post []byte) []byte {
 	return append(append(append(out, pre...), data...), post...)
 }
 
-// restoreEvent puts the values back in an event splitEvent can't take
+// restoreEvent puts the values back in an event sse.SplitEvent can't take
 // apart: data over more than one line, a data line that isn't JSON, or
 // what a stream left at Finish with no blank line after it.
 //
