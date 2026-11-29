@@ -298,8 +298,8 @@ func TestReloadOnChange(t *testing.T) {
 	}
 }
 
-// sse is a stream as Anthropic's API sends it.
-const sse = "event: message_start\ndata: {\"type\":\"message_start\"}\n\n" +
+// anthropicStream is a stream as Anthropic's API sends it.
+const anthropicStream = "event: message_start\ndata: {\"type\":\"message_start\"}\n\n" +
 	"event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"text\":\"secret here\"}}\n\n" +
 	"event: ping\ndata: {\"type\":\"ping\"}\n\n" +
 	"event: content_block_delta\r\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"text\":\"more\"}}\r\n\r\n" +
@@ -325,8 +325,8 @@ export function onEvent(ev, ctx) {
 	w.Header().Set("Content-Length", "999")
 	w.WriteHeader(200)
 	// written in pieces that split events and lines
-	for i := 0; i < len(sse); i += 7 {
-		w.Write([]byte(sse[i:min(i+7, len(sse))]))
+	for i := 0; i < len(anthropicStream); i += 7 {
+		w.Write([]byte(anthropicStream[i:min(i+7, len(anthropicStream))]))
 		w.(http.Flusher).Flush()
 	}
 	done()

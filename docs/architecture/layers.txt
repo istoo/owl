@@ -52,6 +52,7 @@ internal/appdir
 internal/filememo
 internal/lastgood
 internal/redact
+internal/sse
 internal/testenv
 internal/edit
 internal/applog

@@ -11,6 +11,7 @@ import (
 	"github.com/MoeForge/moejs"
 
 	"github.com/istoo/owl/internal/gwmw"
+	"github.com/istoo/owl/internal/sse"
 )
 
 func jsonMarshal(v any) ([]byte, error) { return json.Marshal(v) }
@@ -335,7 +336,7 @@ func (rw *writer) Write(p []byte) (int, error) {
 		// comes, as no onEvent sees it: held for the event after it, an
 		// agent behind a proxy heard nothing while its vendor reasoned
 		// silently, and the proxy hung up (#2402)
-		if c := commentLines(b); c > 0 {
+		if c := sse.CommentLines(b); c > 0 {
 			_, err := rw.w.Write(b[:c])
 			rw.buf.Next(c)
 			if err != nil {
@@ -343,13 +344,13 @@ func (rw *writer) Write(p []byte) (int, error) {
 			}
 			continue
 		}
-		i, n := eventEnd(b)
-		if i < 0 {
+		end := sse.EventEnd(b)
+		if end < 0 {
 			break
 		}
-		ev := b[:i+n]
+		ev := b[:end]
 		err := rw.event(ev)
-		rw.buf.Next(i + n)
+		rw.buf.Next(end)
 		if err != nil {
 			return len(p), err
 		}
@@ -400,8 +401,10 @@ func (rw *writer) finish() {
 // event runs each onEvent that wants it on one event of the stream, and
 // writes it, or nothing when one dropped it.
 func (rw *writer) event(ev []byte) error {
-	name, data, pre, post, ok := splitEvent(ev)
-	if !ok {
+	name, data, pre, post, ok := sse.SplitEvent(ev)
+	// a hook takes a JSON object: an event's data that is an array (the
+	// chat end marker [DONE]) is no event of its own, and goes as it came
+	if !ok || data[0] != '{' {
 		_, err := rw.w.Write(ev)
 		return err
 	}
@@ -427,72 +430,4 @@ func (rw *writer) event(ev []byte) error {
 	out := make([]byte, 0, len(pre)+len(data)+len(post))
 	_, err := rw.w.Write(append(append(append(out, pre...), data...), post...))
 	return err
-}
-
-// commentLines is how long the whole comment lines (": keepalive") and
-// blank lines at the start of b are: b starts where an event does, so none
-// of them is part of one.
-func commentLines(b []byte) int {
-	n := 0
-	for n < len(b) && (b[n] == ':' || b[n] == '\n' || b[n] == '\r') {
-		i := bytes.IndexByte(b[n:], '\n')
-		if i < 0 || b[n] == '\r' && i != 1 {
-			break
-		}
-		n += i + 1
-	}
-	return n
-}
-
-// eventEnd is where the first complete event in b ends, and the length of
-// the blank line that ends it.
-func eventEnd(b []byte) (int, int) {
-	i := bytes.Index(b, []byte("\n\n"))
-	j := bytes.Index(b, []byte("\r\n\r\n"))
-	switch {
-	case i < 0 && j < 0:
-		return -1, 0
-	case j >= 0 && (i < 0 || j < i):
-		return j, 4
-	default:
-		return i, 2
-	}
-}
-
-// splitEvent finds the one data line of an event that has JSON in it:
-// what comes before the JSON, the JSON, and what comes after it.
-func splitEvent(ev []byte) (name string, data, pre, post []byte, ok bool) {
-	at, off, atOff := -1, 0, 0
-	var line []byte
-	for rest := ev; len(rest) > 0; {
-		l := rest
-		if k := bytes.IndexByte(rest, '\n'); k >= 0 {
-			l = rest[:k+1]
-		}
-		rest = rest[len(l):]
-		t := bytes.TrimRight(l, "\r\n")
-		switch {
-		case bytes.HasPrefix(t, []byte("event:")):
-			name = strings.TrimSpace(string(t[6:]))
-		case bytes.HasPrefix(t, []byte("data:")):
-			if at >= 0 {
-				return "", nil, nil, nil, false // data over more than one line
-			}
-			at, atOff, line = off, off, t
-		}
-		off += len(l)
-	}
-	if at < 0 {
-		return "", nil, nil, nil, false
-	}
-	start := 5
-	if len(line) > 5 && line[5] == ' ' {
-		start = 6
-	}
-	// an event's JSON is an object in every API; data: [DONE] isn't JSON
-	d := line[start:]
-	if len(d) == 0 || d[0] != '{' {
-		return "", nil, nil, nil, false
-	}
-	return name, d, ev[:atOff+start], ev[atOff+len(line):], true
 }
