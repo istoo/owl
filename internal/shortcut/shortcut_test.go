@@ -1,6 +1,53 @@
 package shortcut
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestRememberReplacesTheFileWhole checks that the state is replaced as a
+// whole: a reader opening it while remember runs sees the old text or the
+// new one, never the empty file an in-place write leaves between the
+// truncate and the write.
+func TestRememberReplacesTheFileWhole(t *testing.T) {
+	dir := t.TempDir()
+	state := filepath.Join(dir, "shortcut")
+	if err := os.WriteFile(state, []byte("/old/owl\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.Stat(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := remember(state, "/new/owl"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := os.Stat(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.SameFile(before, after) {
+		t.Error("remember wrote the file in place; a reader can see it half-written")
+	}
+	b, err := os.ReadFile(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "/new/owl\n" {
+		t.Errorf("state = %q, want %q", b, "/new/owl\n")
+	}
+	if perm := after.Mode().Perm(); perm != 0o644 {
+		t.Errorf("mode = %o, want 644", perm)
+	}
+	temps, err := filepath.Glob(filepath.Join(dir, ".shortcut.*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(temps) != 0 {
+		t.Errorf("temp files left behind: %v", temps)
+	}
+}
 
 func TestTarget(t *testing.T) {
 	for in, want := range map[string]string{
