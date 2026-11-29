@@ -806,8 +806,8 @@ function renderUsage() {
     // of its own; the agent counting one has it put back on its own
     const counted = Object.entries(state.settings?.clientAgents || {}).filter(([, as]) => as === g.id).map(([c]) => c);
     const menu = () => {
-      const again = agentMenu?.anchor === b;
-      closeAgentMenu();
+      const again = protoMenu?.anchor === b;
+      closeProtoMenu();
       if (again) return;
       openRowMenu(b, [
         ...(countable(g.id) ? [{ name: "Count as an agent…", icon: COUNT_AS, run: () => pickCountAs(b, g) }] : []),
@@ -851,8 +851,8 @@ function renderUsage() {
     b.setAttribute("aria-label", t("Actions for {name}", { name: g.name || g.model }));
     b.append(svg(DOTS, 14, 2.2));
     const menu = () => {
-      const again = agentMenu?.anchor === b;
-      closeAgentMenu();
+      const again = protoMenu?.anchor === b;
+      closeProtoMenu();
       if (again) return;
       openRowMenu(b, [{ name: "Clear usage…", icon: USAGE_CLEAR, run: () => clearUsage(g) }]);
     };
@@ -1000,7 +1000,7 @@ function overviewCards(list) {
 let quotaPressed = -Infinity;
 // the mouse events a phone makes up once the finger lifts don't close it,
 // nor press what the finger was on
-const quotaPressing = () => !!agentMenu && performance.now() - quotaPressed < 1000;
+const quotaPressing = () => !!protoMenu && performance.now() - quotaPressed < 1000;
 for (const k of ["mousedown", "click"]) addEventListener(k, (e) => { if (quotaPressing() && !e.target.closest?.(".row-menu")) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function quotaCardMenus(card, subs) {
   let press = null;
@@ -1041,8 +1041,8 @@ function quotaCardMenu(target, card, subs, from) {
   const who = part?.classList.contains("subscription-account") && subs.find((q) => trayCardID(q) === part.dataset.card);
   const of = who ? [who] : subs;
   const anchor = from || card.querySelector(".us-handle") || card.querySelector(".subscription-head");
-  const again = agentMenu?.anchor === anchor;
-  closeAgentMenu();
+  const again = protoMenu?.anchor === anchor;
+  closeProtoMenu();
   if (again) return;
   const one = of.length === 1 && of[0];
   // a card shown though hidden, a menu bar cell having asked for it

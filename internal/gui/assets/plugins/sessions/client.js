@@ -923,7 +923,7 @@ owl.plugin("sessions", (ctx) => {
       more.append(svg(DOTS, 14, 2));
       more.onclick = (e) => {
         e.stopPropagation();
-        if (more.classList.contains("open")) return closeAgentMenu();
+        if (more.classList.contains("open")) return closeProtoMenu();
         openRowMenu(more, acts);
       };
       r.append(more);

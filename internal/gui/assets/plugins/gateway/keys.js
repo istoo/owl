@@ -283,7 +283,7 @@ function gatewayKeysArrange(list, rows) {
     };
     row.onpointerdown = (e) => {
       if (gatewayKeysArranging || gatewayKeysBusy || e.target.closest("input, textarea, select, a, button, .key-limit-ed")) return;
-      gatewayKeysArranging = dragRows(e, row, row, list, rows, (to) => move(row, to), () => { closeProtoMenu(); closeAgentMenu(); },
+      gatewayKeysArranging = dragRows(e, row, row, list, rows, (to) => move(row, to), closeProtoMenu,
         gatewayKeysArranged);
     };
   }
@@ -315,7 +315,7 @@ function gatewayKeyMore(k) {
   more.append(svg(DOTS, 14, 2));
   more.onclick = (e) => {
     e.stopPropagation();
-    if (more.classList.contains("open")) return closeAgentMenu();
+    if (more.classList.contains("open")) return closeProtoMenu();
     // off and on again here too, by name, beside Remove (wei_VC on X:
     // the tick alone wasn't seen as a switch, so a key was removed and
     // added again)

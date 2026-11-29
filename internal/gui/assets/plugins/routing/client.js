@@ -5720,8 +5720,8 @@ function routingPage(part) {
       b.title = t("owl doesn't make them again. Click to bring one back.");
       b.onclick = (e) => {
         e.stopPropagation();
-        const again = agentMenu?.anchor === b;
-        closeAgentMenu();
+        const again = protoMenu?.anchor === b;
+        closeProtoMenu();
         if (again) return;
         openRowMenu(b, hidden.map((g) => ({ name: g.id.replace(/^auto-/, ""), icon: REAPPLY, tip: t("Bring it back"),
           run: () => groupAction("show", { id: g.id }, t("{name} is back", { name: g.id })) })));
@@ -6002,8 +6002,8 @@ function routingPage(part) {
     b.append(el("span", "", t("Templates")), svg(CHEV, 11, 1.6));
     b.onclick = (e) => {
       e.stopPropagation();
-      const again = agentMenu?.anchor === b;
-      closeAgentMenu();
+      const again = protoMenu?.anchor === b;
+      closeProtoMenu();
       if (again) return;
       openRowMenu(b, tpls.map((tp) => tp.need
         ? { name: tplName(tp), icon: PLUS, off: true, why: tplNeed(tp), run: () => {} }
@@ -6309,13 +6309,13 @@ function routingPage(part) {
       // dragged among are the cards, and where one is let go is named by
       // the card it lands on
       const rows = [...gList.children].filter((r) => r.classList.contains("rt-group"));
-      groupArranging = dragRows(e, b, row, gList, rows, (to) => moveGroup(g.id, shownGroups().indexOf(rows[to].dataset.id)), closeAgentMenu, arranged);
+      groupArranging = dragRows(e, b, row, gList, rows, (to) => moveGroup(g.id, shownGroups().indexOf(rows[to].dataset.id)), closeProtoMenu, arranged);
     };
     return b;
   }
   function groupMenu(anchor, g) {
-    const again = agentMenu?.anchor === anchor;
-    closeAgentMenu();
+    const again = protoMenu?.anchor === anchor;
+    closeProtoMenu();
     if (again) return;
     const up = nextTo(g.id, -1), down = nextTo(g.id, 1);
     openRowMenu(anchor, [
@@ -7477,8 +7477,8 @@ function routingPage(part) {
         more.append(svg(DOTS, 14, 2.2));
         const move = (to) => moveRule(i, to, ".rt-rmore");
         more.onclick = () => {
-          const again = agentMenu?.anchor === more;
-          closeAgentMenu();
+          const again = protoMenu?.anchor === more;
+          closeProtoMenu();
           if (again) return;
           openRowMenu(more, [
             { name: "Move up", icon: MOVE_UP, off: i === 0, run: () => move(i - 1) },

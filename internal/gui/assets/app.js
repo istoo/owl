@@ -3222,7 +3222,7 @@ function dragAgent(e, handle, row) {
     agentArranging = false;
     if (agentRenderPending) { agentRenderPending = false; renderAgents(); }
   };
-  agentArranging = mode == "panel" ? dragRows(e, handle, row, list, rows, to, closeAgentMenu, idle) : dragCards(e, handle, row, list, rows, to, idle);
+  agentArranging = mode == "panel" ? dragRows(e, handle, row, list, rows, to, closeProtoMenu, idle) : dragCards(e, handle, row, list, rows, to, idle);
 }
 
 // dragScroll: the box a drag scrolls, and how fast a pointer at y scrolls it
@@ -4007,21 +4007,10 @@ async function openAgentModels(a, anchor, ev) {
   q.focus(NO_SCROLL);
 }
 
-let agentMenu = null;
-function closeAgentMenu() {
-  if (!agentMenu) return;
-  agentMenu.anchor.classList.remove("open");
-  agentMenu.box.remove();
-  document.removeEventListener("mousedown", agentMenu.outside, true);
-  document.removeEventListener("keydown", agentMenu.keys, true);
-  document.removeEventListener("scroll", agentMenu.scroll, true);
-  removeEventListener("resize", closeAgentMenu);
-  agentMenu = null;
-}
 function openAgentMenu(anchor, a, inFold) {
   if (!anchor) return;
-  const again = agentMenu?.anchor === anchor;
-  closeAgentMenu();
+  const again = protoMenu?.anchor === anchor;
+  closeProtoMenu();
   if (again) return;
   const { shown } = arrangeAgents();
   const i = shown.findIndex((x) => x.id === a.id);
@@ -4051,8 +4040,10 @@ function openAgentMenu(anchor, a, inFold) {
   openRowMenu(anchor, acts);
 }
 // openRowMenu: a small menu of acts under anchor, the one an agent row's
-// right-click opens, and a model chip's
+// right-click opens, and a model chip's. It is the app's one menu slot, as
+// a proto menu is (holdMenu): opening it puts away whichever menu was open
 function openRowMenu(anchor, acts) {
+  closeProtoMenu();
   const box = el("div", "pop row-menu");
   box.setAttribute("role", "menu");
   const items = [];
@@ -4070,7 +4061,7 @@ function openRowMenu(anchor, acts) {
     if (o.why) { b.classList.add("has-why"); b.title = o.why; b.querySelector(".rm-name").append(el("span", "rm-why", o.why)); }
     // the click goes along, so an item that opens something below can
     // bring it into view (scrollOnPurpose)
-    b.onclick = (e) => { e.stopPropagation(); closeAgentMenu(); o.run(e); };
+    b.onclick = (e) => { e.stopPropagation(); closeProtoMenu(); o.run(e); };
     hoverFocus(b);
     box.append(b);
     if (!o.off) items.push(b);
@@ -4078,22 +4069,17 @@ function openRowMenu(anchor, acts) {
   document.body.append(box);
   placeMenu(box, anchor, "left", -4);
   anchor.classList.add("open");
-  const outside = (e) => { if (!box.contains(e.target) && !anchor.contains(e.target)) closeAgentMenu(); };
-  // a long menu scrolls inside itself; only a scroll outside it closes it
-  const scroll = (e) => { if (scrollCloses(box, e)) closeAgentMenu(); };
+  // its own keys: Tab closes it (Escape is holdMenu's), the arrows walk it
   const keys = (e) => {
     const k = items.indexOf(document.activeElement);
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeAgentMenu(); anchor.focus(NO_SCROLL); }
-    else if (e.key === "Tab") closeAgentMenu();
+    if (e.key === "Tab") closeProtoMenu();
     else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && items.length) {
       stepFocus(e, items, k);
     }
   };
-  document.addEventListener("mousedown", outside, true);
-  document.addEventListener("keydown", keys, true);
-  document.addEventListener("scroll", scroll, true);
-  addEventListener("resize", closeAgentMenu);
-  agentMenu = { box, anchor, outside, keys, scroll };
+  // a long menu scrolls inside itself; only a scroll outside it closes it
+  const scroll = (e) => { if (scrollCloses(box, e)) closeProtoMenu(); };
+  holdMenu(box, anchor, keys, scroll);
   items[0]?.focus(NO_SCROLL);
 }
 
@@ -6470,7 +6456,7 @@ function providerHandle(p, row) {
     // takes the place of the one it is dropped on (shownToOn)
     const rows = [...list.children].filter((r) => r.classList.contains("provider") && !r.hidden);
     providerArranging = dragRows(e, b, row, list, rows,
-      (to) => arrangeProvider(p.id, shownToOn(rows[to]?.dataset.id)), () => { closeProtoMenu(); closeAgentMenu(); }, () => {
+      (to) => arrangeProvider(p.id, shownToOn(rows[to]?.dataset.id)), closeProtoMenu, () => {
         providerArranging = false;
         if (accountRenderPending && !accountArranging) { accountRenderPending = false; renderProviders(); }
       });
@@ -6497,8 +6483,8 @@ function stepProvider(id, by, keyboard) {
 // down, each with its keys.
 function openProviderMenu(anchor, p) {
   if (!anchor) return;
-  const again = agentMenu?.anchor === anchor;
-  closeAgentMenu();
+  const again = protoMenu?.anchor === anchor;
+  closeProtoMenu();
   if (again) return;
   const on = onProviderIds(), shown = shownProviderIds();
   const i = on.indexOf(p.id), k = shown.indexOf(p.id);
@@ -10418,8 +10404,7 @@ function renderModels(p) {
     if (!noTest) c.title = (c.title ? c.title + "\n" : "") + t("Right-click to test just this model");
     c.oncontextmenu = (e) => {
       e.preventDefault();
-      const again = agentMenu?.anchor === c || protoMenu?.anchor === c;
-      closeAgentMenu();
+      const again = protoMenu?.anchor === c;
       closeProtoMenu();
       if (again) return;
       const acts = [noTest ? { name: "Test this model", icon: "M5.5 3.75v8.5L12.25 8z", off: true, why: noTest, run() {} }
@@ -10490,7 +10475,7 @@ function renderModels(p) {
     });
   };
   const draw = () => {
-    if (agentMenu && chips.contains(agentMenu.anchor)) closeAgentMenu();
+    if (protoMenu && chips.contains(protoMenu.anchor)) closeProtoMenu();
     if (draft.chosen.length) draft.picking = false;
     chips.replaceChildren();
     const f = (q?.value || "").trim().toLowerCase();
@@ -14280,9 +14265,11 @@ function stepFocus(e, list, i) {
   if (n) list[((i < 0 ? (down ? n - 1 : 0) : i) + (down ? 1 : n - 1)) % n].focus();
 }
 // holdMenu makes box the app menu: Escape, a click outside it, a resize
-// or the scroll it is given closes it, and done runs once it is closed
+// or the scroll it is given closes it, and done runs once it is closed.
+// It is the one menu slot, a row menu's too (openRowMenu): opening a menu
+// puts away whichever was open, so two are never up together
 function holdMenu(box, anchor, own, scroll, done) {
-  const keys = (e) => { if (e.key !== "Escape") return own(e); e.preventDefault(); e.stopPropagation(); closeProtoMenu(); anchor.focus(); };
+  const keys = (e) => { if (e.key !== "Escape") return own(e); e.preventDefault(); e.stopPropagation(); closeProtoMenu(); anchor.focus(NO_SCROLL); };
   const outside = (e) => { if (!box.contains(e.target) && !anchor.contains(e.target)) closeProtoMenu(); };
   document.addEventListener("mousedown", outside, true);
   document.addEventListener("keydown", keys, true);
@@ -22641,7 +22628,6 @@ function openSettings() {
   if (mode !== "window") { api("window/main?view=settings", {}).catch(() => {}); return; }
   // a pick list or a menu open over the page is put away with it
   closeProtoMenu();
-  closeAgentMenu();
   show("settings");
 }
 // openSettingsAt: Settings at a row, in sight and lit; e is the click, or
@@ -22649,7 +22635,6 @@ function openSettings() {
 async function openSettingsAt(e, tab, row) {
   const go = e === true ? (readerScrolls(3000), true) : scrollOnPurpose(e, 3000);
   closeProtoMenu();
-  closeAgentMenu();
   if (!await show("settings")) return;
   if (setQuery) { $("#setQ").value = ""; searchSettings(""); }
   setSetTab(tab, true);
