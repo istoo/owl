@@ -59,11 +59,17 @@ func TestAlmaProvidersSeenDecodeOnce(t *testing.T) {
 	// the same answer asked for again, past the time one is kept, is not
 	// decoded again either
 	almaReadFor = 0
+	// 400 models decoded once; -race instruments every allocation, and the
+	// same look measured 807 allocations there on 2026-11-29
+	bound := 400.0
+	if raceOn {
+		bound = 1000
+	}
 	if n := leastAllocs(5, func() {
 		if ps, err := almaProvidersSeen(); err != nil || len(ps) != 1 {
 			t.Fatal(err, ps)
 		}
-	}); n > 400 {
+	}); n > bound {
 		t.Errorf("a look at the same answer asked again allocates %v times", n)
 	}
 	if g := asked(); g < 6 {
