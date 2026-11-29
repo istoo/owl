@@ -22,7 +22,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf16"
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
@@ -672,7 +671,7 @@ func (t Tool) proxy(v string) string {
 // Distros reads wsl.exe -l -q: UTF-16LE (with or without a BOM), or UTF-8
 // under WSL_UTF8. Docker Desktop's own distros are left out.
 func Distros(b []byte) []string {
-	s := decode(b)
+	s := proc.DecodeWSL(b)
 	var out []string
 	for _, l := range strings.Split(s, "\n") {
 		l = strings.TrimSpace(strings.Trim(l, "\x00\ufeff\r"))
@@ -682,21 +681,6 @@ func Distros(b []byte) []string {
 		out = append(out, l)
 	}
 	return out
-}
-
-func decode(b []byte) string {
-	utf16le := len(b) >= 2 && (b[0] == 0xff && b[1] == 0xfe || b[1] == 0 && b[0] != 0)
-	if !utf16le {
-		return string(b)
-	}
-	if b[0] == 0xff && b[1] == 0xfe {
-		b = b[2:]
-	}
-	u := make([]uint16, len(b)/2)
-	for i := range u {
-		u[i] = uint16(b[2*i]) | uint16(b[2*i+1])<<8
-	}
-	return string(utf16.Decode(u))
 }
 
 // Exe is owl's own executable as a run in the distro starts it (a

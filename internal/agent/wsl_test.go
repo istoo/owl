@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -24,24 +23,6 @@ func utf16le(s string, bom bool) []byte {
 		b = append(b, byte(u), byte(u>>8))
 	}
 	return b
-}
-
-// wsl.exe -l -q speaks UTF-16LE, a BOM or not, or UTF-8 under WSL_UTF8.
-func TestParseDistros(t *testing.T) {
-	list := "Ubuntu-24.04\r\ndocker-desktop\r\nDebian\r\n\r\n"
-	want := []string{"Ubuntu-24.04", "Debian"}
-	for name, b := range map[string][]byte{
-		"utf16":     utf16le(list, false),
-		"utf16 bom": utf16le(list, true),
-		"utf8":      []byte(list),
-	} {
-		if got := parseDistros(b); !reflect.DeepEqual(got, want) {
-			t.Errorf("%s: %q", name, got)
-		}
-	}
-	if got := parseDistros(nil); len(got) != 0 {
-		t.Errorf("none: %q", got)
-	}
 }
 
 func TestWSLMirrored(t *testing.T) {

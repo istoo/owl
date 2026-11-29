@@ -176,12 +176,16 @@ func wslWantsUpdate(out []byte, err error) bool {
 func wslText(out []byte, err error) string {
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
-		return decodeWSL(out) + "\n" + decodeWSL(ee.Stderr)
+		return DecodeWSL(out) + "\n" + DecodeWSL(ee.Stderr)
 	}
-	return decodeWSL(out)
+	return DecodeWSL(out)
 }
 
-func decodeWSL(b []byte) string {
+// DecodeWSL is text wsl.exe wrote: UTF-16LE, with a BOM or not (as it
+// writes unless WSL_UTF8 is set), or UTF-8. UTF-8 text has no NUL, and
+// UTF-16LE text has one in every ASCII character's high byte, a line
+// break's included, whatever its first letter is.
+func DecodeWSL(b []byte) string {
 	// UTF-8 text has no NUL: one says UTF-16
 	if !bytes.HasPrefix(b, []byte{0xff, 0xfe}) && bytes.IndexByte(b, 0) < 0 {
 		return string(b)

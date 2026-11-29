@@ -31,7 +31,7 @@ func TestWSLRegistryLive(t *testing.T) {
 		t.Fatalf("wsl.exe -l -q: %v", err)
 	}
 	var listed []string
-	for _, l := range strings.Split(decodeWSL(out), "\n") {
+	for _, l := range strings.Split(DecodeWSL(out), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			listed = append(listed, l)
 		}

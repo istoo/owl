@@ -2040,7 +2040,7 @@ func wslList(args ...string) (names []string, ok bool) {
 	if err != nil {
 		return nil, false
 	}
-	return parseDistros(b), true
+	return wslrun.Distros(b), true
 }
 
 // wslProbeVersion is that of wslProbeScript(): 2 says where each command is,
@@ -2283,36 +2283,6 @@ func onWindowsDrive(path string, win []string) bool {
 		(rest[0] >= 'a' && rest[0] <= 'z' || rest[0] >= 'A' && rest[0] <= 'Z')
 }
 
-// parseDistros reads wsl.exe -l -q: UTF-16LE (with or without a BOM), or
-// UTF-8 under WSL_UTF8. Docker Desktop's own distros are left out.
-func parseDistros(b []byte) []string {
-	s := decodeWSL(b)
-	var out []string
-	for _, l := range strings.Split(s, "\n") {
-		l = strings.TrimSpace(strings.Trim(l, "\x00\ufeff\r"))
-		if l == "" || strings.HasPrefix(strings.ToLower(l), "docker-desktop") {
-			continue
-		}
-		out = append(out, l)
-	}
-	return out
-}
-
-func decodeWSL(b []byte) string {
-	utf16le := len(b) >= 2 && (b[0] == 0xff && b[1] == 0xfe || b[1] == 0 && b[0] != 0)
-	if !utf16le {
-		return string(b)
-	}
-	if b[0] == 0xff && b[1] == 0xfe {
-		b = b[2:]
-	}
-	u := make([]uint16, len(b)/2)
-	for i := range u {
-		u[i] = uint16(b[2*i]) | uint16(b[2*i+1])<<8
-	}
-	return string(utf16.Decode(u))
-}
-
 // wslConfig is %UserProfile%\.wslconfig, "" if there is none: UTF-8, or
 // UTF-16 as Notepad's "Unicode" saves it, which WSL reads as well.
 func wslConfig() string {
@@ -2331,7 +2301,7 @@ func decodeText(b []byte) string {
 		}
 		return string(utf16.Decode(u))
 	}
-	return decodeWSL(b)
+	return proc.DecodeWSL(b)
 }
 
 // wslMirrored reports whether a .wslconfig puts WSL 2 in mirrored
