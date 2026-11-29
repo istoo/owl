@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -53,7 +54,7 @@ func AddWidget(exe string) error {
 		return err
 	}
 	for name, b := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+		if err := edit.WriteAtomic(filepath.Join(dir, name), b); err != nil {
 			return err
 		}
 	}
