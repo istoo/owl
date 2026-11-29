@@ -1,6 +1,7 @@
 package mtls
 
 import (
+	"bytes"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/pem"
@@ -235,5 +236,59 @@ func TestUnreadableClientsListRefusesAndIsKept(t *testing.T) {
 	}
 	if fi, err := os.Stat(st.clientsFile()); err != nil || !fi.IsDir() {
 		t.Fatalf("an unreadable list was replaced: %v", err)
+	}
+}
+
+// A clients.json written to zeroes or cut short is unknown: every
+// certificate is refused, issuing fails, and the file is left as it is. A
+// .bak from before the revocation is not read, or the certificate revoked
+// in the last good write would come back with it.
+func TestCorruptClientsListRefusesAndIsNotOverwritten(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	old, err := st.Issue("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := st.Issue("kept")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(st.clientsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Revoke("old"); err != nil {
+		t.Fatal(err)
+	}
+	good, err := os.ReadFile(st.clientsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// what lastgood would have kept: the generation before the revocation
+	if err := os.WriteFile(st.clientsFile()+".bak", before, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lold, lkept := leafOf(t, old.Cert), leafOf(t, kept.Cert)
+	for name, bad := range map[string][]byte{
+		"zeroes":    bytes.Repeat([]byte{0}, len(good)),
+		"truncated": good[:len(good)-2],
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := os.WriteFile(st.clientsFile(), bad, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := st.Admits(lold); err == nil {
+				t.Fatal("a revoked certificate came back through the bad list's .bak")
+			}
+			if err := st.Admits(lkept); err == nil {
+				t.Fatal("a corrupt list admitted the certificate it held")
+			}
+			if _, err := st.Issue("x"); err == nil {
+				t.Fatal("issuing over a corrupt list reported as done")
+			}
+			if got, err := os.ReadFile(st.clientsFile()); err != nil || !bytes.Equal(got, bad) {
+				t.Fatalf("the corrupt list was overwritten: %v", err)
+			}
+		})
 	}
 }
