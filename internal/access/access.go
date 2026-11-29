@@ -951,6 +951,15 @@ func save(keys []Key) error {
 	if err := os.MkdirAll(filepath.Dir(Path()), 0o755); err != nil {
 		return err
 	}
+	// A store the user made read-only is theirs to unlock: steady renames
+	// over a file, which its mode doesn't stop, so ask first, and refuse
+	// with the permission error (backup's restore keeps settings and keys
+	// together on it).
+	if f, err := os.OpenFile(Path(), os.O_WRONLY, 0); err == nil {
+		f.Close()
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	return steady.WriteFile(Path(), append(b, '\n'), 0o600)
 }
 
