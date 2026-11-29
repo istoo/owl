@@ -156,6 +156,7 @@ func TestWSLFirewalledFindsAnotherWay(t *testing.T) {
 	t.Cleanup(func() { wslViaCandidates, wslViaListening = oldC, oldL })
 	// inside the distro: only the LAN address answers
 	answers := map[string]string{nat: "no", lan: "ok", "http://10.0.0.99:" + gateway.Port(): "no"}
+	wslSettle() // a listing an earlier test started may still be in wslRun
 	was := wslRun
 	wslRun = func(_ time.Duration, args ...string) ([]byte, error) {
 		mu.Lock()
@@ -165,7 +166,9 @@ func TestWSLFirewalledFindsAnotherWay(t *testing.T) {
 		}
 		return nil, nil
 	}
-	t.Cleanup(func() { wslRun = was })
+	// a background probe and the listing's goroutine read wslRun: let both
+	// end before it is put back
+	t.Cleanup(func() { reachForget(); wslSettle(); wslRun = was })
 	d := fakeDistro(home, false)
 	wsl.Lock()
 	seen := wsl.seen

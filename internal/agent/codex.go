@@ -3073,6 +3073,10 @@ func codexThreadsLater(dir, p string) {
 		codexThreadsMu.Unlock()
 	}
 	wait := codexThreadsWait
+	// again is read here, before the goroutine starts: a test puts
+	// codexThreadsAgain back when its wait has let go, and the goroutine
+	// must not read the var after that (it was a data race under -race)
+	again := codexThreadsAgain
 	go func() {
 		for start := time.Now(); time.Since(start) < time.Duration(codexThreadsFor.Load()); {
 			time.Sleep(wait)
@@ -3080,7 +3084,7 @@ func codexThreadsLater(dir, p string) {
 				// let go first: the Sync it asks for may find another
 				// thread busy and ask again
 				done()
-				codexThreadsAgain()
+				again()
 				return
 			}
 		}
