@@ -44,16 +44,20 @@ func sweepKept(t *testing.T, p string, bad []byte, v any) {
 
 func TestSaveSticksKeepsUnparsedFile(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	// what the package holds is put back as it was: the code writes
+	// into sticks.m without checking it, and a nil one left behind
+	// panicked a later test under the lock (a CI timeout, 2026-11-29)
 	sticks.Lock()
-	sticks.m = nil
+	wasM, wasFrom, wasMod := sticks.m, sticks.from, sticks.mod
+	wasFailedFrom, wasFailedAt := sticks.failedFrom, sticks.failedAt
+	sticks.m = map[string]stick{}
 	sticks.from, sticks.mod = "", time.Time{}
 	sticks.failedFrom, sticks.failedAt = "", time.Time{}
 	sticks.Unlock()
 	t.Cleanup(func() {
 		sticks.Lock()
-		sticks.m = nil
-		sticks.from, sticks.mod = "", time.Time{}
-		sticks.failedFrom, sticks.failedAt = "", time.Time{}
+		sticks.m, sticks.from, sticks.mod = wasM, wasFrom, wasMod
+		sticks.failedFrom, sticks.failedAt = wasFailedFrom, wasFailedAt
 		sticks.Unlock()
 	})
 	p := sticksPath()
@@ -71,16 +75,20 @@ func TestSaveSticksKeepsUnparsedFile(t *testing.T) {
 
 func TestSaveCheckpointsKeepsUnparsedFile(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	// what the package holds is put back as it was: the code writes
+	// into checkpoints.m without checking it, and a nil one left behind
+	// panicked a later test under the lock (a CI timeout, 2026-11-29)
 	checkpoints.Lock()
-	checkpoints.m = nil
+	wasM, wasFrom, wasMod := checkpoints.m, checkpoints.from, checkpoints.mod
+	wasFailedFrom, wasFailedAt := checkpoints.failedFrom, checkpoints.failedAt
+	checkpoints.m = map[string]checkpointWriter{}
 	checkpoints.from, checkpoints.mod = "", time.Time{}
 	checkpoints.failedFrom, checkpoints.failedAt = "", time.Time{}
 	checkpoints.Unlock()
 	t.Cleanup(func() {
 		checkpoints.Lock()
-		checkpoints.m = nil
-		checkpoints.from, checkpoints.mod = "", time.Time{}
-		checkpoints.failedFrom, checkpoints.failedAt = "", time.Time{}
+		checkpoints.m, checkpoints.from, checkpoints.mod = wasM, wasFrom, wasMod
+		checkpoints.failedFrom, checkpoints.failedAt = wasFailedFrom, wasFailedAt
 		checkpoints.Unlock()
 	})
 	p := checkpointsPath()
