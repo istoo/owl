@@ -6,15 +6,24 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
+	"io/fs"
 	"math"
-	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/steady"
 )
+
+// cacheLookRetry is how long a cache file that couldn't be read or parsed
+// is left alone before it is tried again, so a failed read is retried and
+// a broken one doesn't cost a read on every request meanwhile. Atomic, as
+// a test sets it while requests read it.
+var cacheLookRetry atomic.Int64
+
+func init() { cacheLookRetry.Store(int64(time.Second)) }
 
 // What Find learned is kept on disk too, so that a restart doesn't ask the
 // model about every history again: after one, each request's whole
@@ -52,9 +61,13 @@ var saveEvery = 30 * time.Second
 type diskState struct {
 	mu     sync.Mutex
 	loaded string // the file read into cache, once
-	timer  *time.Timer
-	last   time.Time // when the last write began
-	saving sync.Mutex
+	// a read or parse that failed is unknown, not an empty file: it is
+	// tried again after cacheLookRetry
+	failed   string
+	failedAt time.Time
+	timer    *time.Timer
+	last     time.Time // when the last write began
+	saving   sync.Mutex
 	// saves counts a timer's write from when it is set until it is
 	// done, so a test's cleanup can wait for one under way.
 	saves sync.WaitGroup
@@ -71,15 +84,25 @@ func (bk *backend) loadCache() {
 	if disk.loaded == p {
 		return
 	}
-	disk.loaded = p
-	b, err := os.ReadFile(p)
-	if err != nil {
+	if disk.failed == p && time.Since(disk.failedAt) < time.Duration(cacheLookRetry.Load()) {
 		return
+	}
+	b, err := steady.ReadFile(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		// nothing kept yet, not a read that failed
+		disk.loaded = p
+		return
+	}
+	if err != nil {
+		disk.failed, disk.failedAt = p, time.Now()
+		return // what was read before stands
 	}
 	es, err := decodeCache(b)
 	if err != nil {
+		disk.failed, disk.failedAt = p, time.Now()
 		return // a file cut short or not ours: nothing is kept, the model asked again
 	}
+	disk.loaded, disk.failed, disk.failedAt = p, "", time.Time{}
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
 	for _, e := range es {
