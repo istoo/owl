@@ -755,11 +755,13 @@ func TestBuildChatResumePrefillMarks(t *testing.T) {
 // a relay that serves a reply whole and dawdles over the hangup (#5936):
 // the client reads the reply, then waits on the translated reply's end,
 // which only the hangup said, and gives up first. held closes once the
-// reply is over and the connection held.
+// first reply is over and its connection held; a later call holds too
+// (closing held again panicked, and net/http hung up that call for it).
 type doneHold struct {
 	mu   sync.Mutex
 	n    int
 	held chan struct{}
+	once sync.Once
 }
 
 func (f *doneHold) serve(t *testing.T, w http.ResponseWriter, r *http.Request) {
@@ -778,7 +780,7 @@ func (f *doneHold) serve(t *testing.T, w http.ResponseWriter, r *http.Request) {
 	write(chatStop("glm-5.2"))
 	write("[DONE]")
 	if f.held != nil {
-		close(f.held)
+		f.once.Do(func() { close(f.held) })
 	}
 	<-r.Context().Done() // the hangup never comes while the client waits
 }
