@@ -16,7 +16,7 @@
 
 | 层 | 名称 | 职责 | 代表包 |
 | --- | --- | --- | --- |
-| 0 | base | 不含 owl 领域知识的基础设施：文件、锁、路径、正则、编辑别的应用的配置 | `steady` `edit` `appdir` `filelock` `lazyre` `redact` `testenv` |
+| 0 | base | 不含 owl 领域知识的基础设施：文件、锁、路径、正则、编辑别的应用的配置 | `steady` `edit` `appdir` `filelock` `lazyre` `redact` `retryafter` `sse` `testenv` |
 | 1 | config | 设置、模型目录、平台服务（进程、代理、WSL、更新） | `settings` `catalog` `proc` `netproxy` `update` `wslrun` |
 | 2 | runtime | 插件运行时与隐私脱敏 | `plugin` `pii` `masking` `mcpauth` |
 | 3 | domain | provider、账号、会话、用量、权限、预算 | `provider` `access` `sessions` `usage` `budget` `middleware` |
@@ -32,14 +32,22 @@
 
 | 事情 | 标准实现 | 不要做 | 强制方式 |
 | --- | --- | --- | --- |
-| 整体替换 owl 自己的文件 | `steady.WriteFile` | 手写临时文件 + `os.Rename` | `internal/steady` 的 AST 守卫（[ADR 0002](decisions/0002-whole-file-writes.md)） |
+| 整体替换 owl 自己的文件 | `steady.WriteFile` | 手写临时文件 + `os.Rename`；`os.WriteFile` 原地覆盖已有文件 | `internal/steady` 的 `TestNoHandRolledAtomicWrite`、`TestNoPlainWholeFileWrite`（[ADR 0002](decisions/0002-whole-file-writes.md)） |
 | 修改别的应用的配置文件 | `edit.WriteAtomic` / `edit.WriteAtomicMode` | 直接 `os.WriteFile` 覆盖 | 同上 |
 | 读别的进程可能正在替换的文件 | `steady.ReadFile` / `steady.Stat` | `os.ReadFile`（Windows 上会读到"拒绝访问"） | 评审 |
 | 启动子进程 | `proc.Command` | `exec.Command` | `TestNoCommandBypassesProc` |
 | 包级正则 | `lazyre.New` | 包级 `regexp.MustCompile` | testenv 逐包检查 |
-| 指向文件夹的环境变量 | `appdir.Getenv` | `os.Getenv` | 评审 |
+| 指向文件夹的环境变量 | `appdir.Getenv` | `os.Getenv` | `TestFolderVarsReadThroughAppdir` |
+| 显示路径时把 home 写成 `~` | `appdir.Tilde` | 各自 `"~" + p[len(home):]` | `TestHomeWrittenTildeThroughAppdir` |
 | agent 的环境变量 | 登记在 `agentenv.Vars` | 散落的名字 | `TestFolderVarsAreListed` |
 | 日志 | 标准库 `log`，由 `applog` 接到文件 | 自建日志器 | 评审 |
+| 读 `Retry-After` 头 | `retryafter.Parse`（上限、钳零留在调用方） | 各自 `strconv`/`http.ParseTime` | `TestRetryAfterHasOneParser` |
+| 切分 SSE 事件（边界、注释行、单行 JSON data） | `sse.CommentLines` / `EventEnd` / `SplitEvent` | 各包手写 `eventEnd` 等 | `TestNoHandWrittenEventSplitters` |
+| 按 `provider.StampNow` 缓存构建结果 | `provider.Cache[K,V]` | 各包自建 stamp+TTL map | 评审 |
+| 按 mtime/size 缓存一个文件的解析结果 | `filememo.Read`（鉴权路径用 `ReadNow`）；失败保留上次好结果用 provider 的 `readKeepingGood` | 手写 stat+mtime 缓存 | 评审 |
+| 解码 wsl.exe 的输出 | `proc.DecodeWSL` | 各自判断 UTF-16 | 评审 |
+| 出站 HTTP 代理 | `netproxy.Transport` / `Dispatch` | 包级变量里读 `http.DefaultClient.Transport` | `TestNoHandBuiltTransport` |
+| HTTP 网关路由的访问属性 | 注册时声明 `routeAccess`（只读、并发槽） | 事后在中间件里按路径猜 | 零值 panic；`TestKeySlotRoutesReachVendor` |
 | 前端可见文字 | `t()` + `i18n.js` | 硬编码 | GUI 测试 `i18n-keys` |
 | 前端下拉菜单 | `openProtoMenu` | 原生 `<select>` | 评审 |
 

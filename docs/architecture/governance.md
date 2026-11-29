@@ -41,7 +41,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 21 | 鉴权路径剩余：`readJoin`、`loadGroups`、`mtls.ca()`/`HasCA` 读改 steady；`account-groups.json` 写改 `steady.WriteFile(…,0o600)`（原 edit，新文件 0644→0600）；`access.ownSecrets` 与 `mtls.cachedClients` 两个手写缓存改 `filememo.ReadNow`（删 `own`、`cache`、`saves` 代数），修掉同 tick 同大小重写后已撤销值仍被认的缺口 | 完成 | 新测试旧代码红（`a value taken away is still named`、`a revoked certificate: <nil>`、groups 0644）；去掉 filememo 字节比较注入再红；access/mtls/steady/filememo ok、gateway 915s、cli 54s、gui 171s、根包 ok；access/mtls `-race -count=3` ok；windows vet、linux nogui vet 0 |
 | 22 | Retry-After 解析归一：7 份手写（davsync dav/s3/github、gateway routing/cap/search_keys、otlp、provider、ghtoken）→ 第 0 层 `retryafter.Parse`（RFC 9110：非负浮点秒或 HTTP-date；NaN/Inf 拒绝；超大秒数饱和），上限与钳零留在调用方；修 otlp 日期形式不封顶、provider 与 ghtoken 不认日期、旧 `capRetryAfter` 超大值溢出为负；守卫 `TestRetryAfterHasOneParser`（白名单 3 条，均为同函数解析 X-RateLimit-Reset） | 完成 | `f33dc00b2`、`9b366855c`；三缺陷各一测试注入旧行为红；守卫探针红/绿；gateway 919s、provider 191s、davsync 81s、cli、gui、根包、testenv 整包绿；三平台 vet 0；合入后 retryafter/otlp/ghtoken/根包/testenv 复跑绿 |
 | 23 | 跨包完全相同副本（AST 按函数体哈希扫描）：① "home 写成 ~" 7 份 → `appdir.Tilde`（改以 `Home` 为准、在分隔符处截止，修 `/Users/xy` 显示成 `~y`、相对 HOME 也缩写），守卫 `TestHomeWrittenTildeThroughAppdir`（白名单仅 piext 的远端 home）；② cli `closeMatches`+`editDistance` 是 `suggest.Close` 的逐行副本且只剩测试调用 → 删；③ WSL 输出解码 3 份 + `agent.parseDistros`（`wslrun.Distros` 副本）→ `proc.DecodeWSL`，修首字非 ASCII 的无 BOM UTF-16LE 被当 UTF-8 | 完成 | `b8cba98e7`、`d000eadc3`、`2f36cd7a2`；Tilde 两测试与 `TestDistros` 旧代码红（`~y/a`；`["KmՋ" …]`）；守卫探针红/绿；appdir、tui、update、cli、suggest、wslrun、proc 整包绿，agent WSL 子集 119 ok；三平台 vet 0 |
-| 24 | SSE 事件切分归一：redact 与 middleware 的 `commentLines`/`eventEnd`/`splitEvent` 逐字相同，gateway 另有 `eventEnd` 变体，library `sseEvents` | 进行中 | P37 |
+| 24 | SSE 事件切分归一：redact 与 middleware 逐字相同的 `commentLines`/`eventEnd`/`splitEvent` 与 gateway 的 `eventEnd`（8 个调用点）→ 第 0 层 `internal/sse`；Reader 系解析器（`readSSE`、`library.sseEvents`、search_glm、mcp_key、sniff、sseTap）在多行 data、EOF 末事件、注释存活信号上语义不同，保留并写明；修 `data:` 后多于一个空白的 JSON 被 middleware 钩子漏掉；守卫 `TestNoHandWrittenEventSplitters` | 完成 | `724a4f150` 基线（旧树绿）…`df7b03a47`；缺陷测试旧代码红（middleware 2、sse 2）；50,000 条随机串差分一致（共享版只多认合法的 `\n\r\n`）；redact 4s、middleware 1s、gateway 918s、library 141s 整包绿；redact/middleware -race 绿；守卫两种探针红；三平台 vet 0；合入后 sse/redact/middleware/retryafter/根包/testenv 复跑绿 |
 | 25 | 跨进程镜像文件"先记 mtime 再读"：provider `readRetired`、gateway `stickOf`、native_compaction 检查点读失败（Windows 替换中拒绝访问、坏文件）后同一 mtime 永不重读 → 读与解析成功后才记、读走 steady | 进行中 | P29 |
 
 ### 整合验证
@@ -94,8 +94,9 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P34~~ | ~~Retry-After 解析~~ → 批次 22 | | | |
 | P35 | "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 低 | 中 | 批次 20 发现；中间态是合法的最小模板文档而非空文件，风险低于初判 |
 | P36 | 路径包含判断 lexical 版 8 份（library、uninstall、plugin、jsmod、appdir×2、testenv、dirent、backup），在"含自身""大小写折叠"上各异；realpath 版（plugin/page、library/plugin）另一语义 | 低-中 | 中 | 无已知缺陷，合并需按语义分两个标准实现 |
-| P37 | SSE 事件切分多份 | 中 | 中 | → 批次 24 |
+| ~~P37~~ | ~~SSE 事件切分~~ → 批次 24 | | | |
 | P38 | 其余跨包相同小函数：cli/tui `fmtTokens`、`pad`；`codexrelay.alive`/`update.alive`；`library`/`update` `settingChanged`；`agent`/`library` `dshDocStart`；`daemon.sameFile`/`sessions.sameFolder`；`library.isDigits`/`provider.allDigits`；`cli`/`gateway` `fileURI`；`agentplug`/`middleware` `errText` | 低 | 低 | 多为 3–10 行，合并多半引入跨层导出，收益小 |
+| P39 | SSE 的 Reader 系解析器在截断流上的结果各异（`library.sseEvents` 丢弃无空行收尾的末事件，`readSSE`、search_glm 在 EOF 送出）；CR-only 行结束、流首 BOM 均未实现 | 低 | 中 | 批次 24 发现；无已知厂商触发 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
