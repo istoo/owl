@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -179,6 +180,9 @@ func readPartnerCounts() partnerCounts {
 }
 
 func writePartnerCounts(c partnerCounts) {
+	if lastgood.KeepUnparsed(partnerCountFile(), lastgood.Into[partnerCounts]) != nil {
+		return
+	}
 	b, err := json.Marshal(c)
 	if err != nil {
 		return

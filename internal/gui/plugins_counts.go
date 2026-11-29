@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/stats"
@@ -52,6 +53,9 @@ func liked() []string {
 
 func saveLiked(l []string) error {
 	b, _ := json.Marshal(l)
+	if err := lastgood.KeepUnparsed(likedPath(), lastgood.Into[[]string]); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(settings.Dir(), 0o755); err != nil {
 		return err
 	}

@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
@@ -192,6 +193,9 @@ func saveAsks() {
 }
 
 func writeAsks(p string, b []byte) error {
+	if err := lastgood.KeepUnparsed(p, lastgood.Into[catalogAsks]); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}

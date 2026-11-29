@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/lastgood"
 )
 
 // A relay added by hand, with no Balance URL, is asked where relays tell a
@@ -89,6 +91,9 @@ func saveProbedLocked() {
 	}
 	b, err := json.Marshal(saved)
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(probesPath(), lastgood.Into[map[string]probeSaved]) != nil {
 		return
 	}
 	_ = os.MkdirAll(filepath.Dir(probesPath()), 0o700)

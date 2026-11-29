@@ -40,6 +40,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/steady"
@@ -390,6 +391,9 @@ func saveSticks() {
 	}
 	path, err = edit.Target(path) // a symlink stays, its target written
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]savedStick]) != nil {
 		return
 	}
 	if steady.WriteFile(path, b, 0o600) != nil {

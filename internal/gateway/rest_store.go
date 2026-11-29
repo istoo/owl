@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -95,6 +96,9 @@ func saveRests() {
 	}
 	target, err := edit.Target(path) // a symlink stays, its target written
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(target, lastgood.Into[map[string]savedRest]) != nil {
 		return
 	}
 	if steady.WriteFile(target, b, 0o600) != nil {

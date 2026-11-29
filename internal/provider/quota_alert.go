@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -252,6 +253,9 @@ func checkAlerts(path string, qs []SubscriptionQuota, pct int, bal float64, lead
 	out := dueAlerts(qs, marks, pct, bal, now)
 	out = append(out, dueReminders(qs, marks, lead, now)...)
 	if after, _ := json.Marshal(marks); string(after) != string(before) {
+		if lastgood.KeepUnparsed(path, lastgood.Into[map[string]alertMark]) != nil {
+			return out
+		}
 		os.MkdirAll(filepath.Dir(path), 0o755)
 		// written beside and renamed over: a crash mid-write leaves the
 		// marks as they were rather than losing them and saying every

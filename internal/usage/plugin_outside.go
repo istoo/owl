@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/steady"
@@ -60,6 +61,9 @@ func writeOutsideMarks(m map[string]time.Time) error {
 		return err
 	}
 	p := outsidePath()
+	if err := lastgood.KeepUnparsed(p, lastgood.Into[map[string]time.Time]); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}

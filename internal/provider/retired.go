@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -106,6 +107,9 @@ func writeRetired() {
 		return
 	}
 	path := retiredPath()
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]time.Time]) != nil {
+		return
+	}
 	if os.MkdirAll(filepath.Dir(path), 0o700) != nil || writeFileAtomic(path, b) != nil {
 		return
 	}

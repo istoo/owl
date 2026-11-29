@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -57,6 +58,17 @@ type effortDiskEntry struct {
 // a time again, ~100 MB of a warm start's live heap and seconds of CPU
 // (#2278).
 const effortDiskPeriods = 4
+
+// effortDiskParses is what effortDiskEntries reads: the list, or the one
+// entry releases before wrote it as.
+func effortDiskParses(b []byte) bool {
+	var all []effortDiskEntry
+	if json.Unmarshal(b, &all) == nil {
+		return true
+	}
+	var e effortDiskEntry
+	return json.Unmarshal(b, &e) == nil
+}
 
 // effortDiskEntries is the file's entries; a file of one entry, as
 // releases before wrote it, is that one.
@@ -120,6 +132,9 @@ func effortDiskWrite(key string, cut, since time.Time, sums map[string][]session
 		return err
 	}
 	path := effortDiskPath()
+	if err := lastgood.KeepUnparsed(path, effortDiskParses); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}

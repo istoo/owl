@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/update"
@@ -82,6 +83,9 @@ func writeBunState(s bunState) error {
 		return err
 	}
 	if err := os.MkdirAll(bunRoot(), 0o755); err != nil {
+		return err
+	}
+	if err := lastgood.KeepUnparsed(bunStatePath(), lastgood.Into[bunState]); err != nil {
 		return err
 	}
 	return writeWhole(bunStatePath(), b)

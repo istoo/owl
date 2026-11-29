@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 
 	"github.com/istoo/owl/internal/filememo"
+	"github.com/istoo/owl/internal/lastgood"
 )
 
 // A relay can serve only the agents its plan is sold for, and tell them by
@@ -160,6 +161,9 @@ func SawClient(client string, h http.Header) {
 	m[client] = shape
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]http.Header]) != nil {
 		return
 	}
 	os.MkdirAll(filepath.Dir(path), 0o700)

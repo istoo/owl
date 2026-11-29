@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
@@ -322,6 +323,9 @@ func readBiliState() map[string][]biliFile {
 func writeBiliState(m map[string][]biliFile) error {
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
+		return err
+	}
+	if err := lastgood.KeepUnparsed(biliStateFile(), lastgood.Into[map[string][]biliFile]); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(biliStateFile()), 0o700); err != nil {

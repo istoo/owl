@@ -34,6 +34,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -87,6 +88,19 @@ func readWarmState(path string) warmState {
 		json.Unmarshal(b, &st)
 	}
 	return st
+}
+
+// writeWarmState writes st to path, a file it can't parse kept aside
+// first: its reader takes such a file as no windows.
+func writeWarmState(path string, st warmState) {
+	if lastgood.KeepUnparsed(path, lastgood.Into[warmState]) != nil {
+		return
+	}
+	if b, err := json.MarshalIndent(st, "", "  "); err == nil {
+		if err := writePrivate(path, append(b, '\n')); err != nil {
+			log.Printf("codex warm-up: %v", err)
+		}
+	}
 }
 
 // CodexWarm is what came of looking at one account: the windows it was
@@ -283,11 +297,7 @@ func (c codexWarmer) warmNow(ctx context.Context, which string, dayAts []string)
 		}
 	}
 	if changed {
-		if b, err := json.MarshalIndent(st, "", "  "); err == nil {
-			if err := writePrivate(c.path, append(b, '\n')); err != nil {
-				log.Printf("codex warm-up: %v", err)
-			}
-		}
+		writeWarmState(c.path, st)
 	}
 	return out
 }

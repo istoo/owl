@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -131,7 +132,13 @@ func flushChecked() {
 	}
 	for d := range checked.dirty {
 		b, err := json.Marshal(checked.days[d])
-		if err == nil && writeWhole(checkedPath(dir, d), b) == nil {
+		if err != nil {
+			continue
+		}
+		if lastgood.KeepUnparsed(checkedPath(dir, d), lastgood.Into[map[string]*tally]) != nil {
+			continue
+		}
+		if writeWhole(checkedPath(dir, d), b) == nil {
 			delete(checked.dirty, d)
 		}
 	}

@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -95,6 +96,9 @@ func (c *cliIdentity) keep() {
 		return
 	}
 	m[c.name] = k
+	if lastgood.KeepUnparsed(identityPath(), lastgood.Into[map[string]keptIdentity]) != nil {
+		return
+	}
 	if b, err := json.MarshalIndent(m, "", "  "); err == nil {
 		_ = writePrivate(identityPath(), append(b, '\n'))
 	}

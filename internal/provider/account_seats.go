@@ -19,6 +19,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/istoo/owl/internal/lastgood"
 )
 
 // seat is the signed-in account a key's plan was found to be.
@@ -51,6 +53,9 @@ func seatsLocked() map[string]seat {
 }
 
 func writeSeatsLocked() {
+	if lastgood.KeepUnparsed(seatMemo.path, lastgood.Into[map[string]seat]) != nil {
+		return
+	}
 	b, err := json.MarshalIndent(seatMemo.m, "", "  ")
 	if err != nil {
 		return

@@ -20,6 +20,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -160,6 +161,9 @@ func writeCards(m map[string]hubCard) {
 		return
 	}
 	p := cardsPath()
+	if lastgood.KeepUnparsed(p, lastgood.Into[map[string]hubCard]) != nil {
+		return
+	}
 	if os.MkdirAll(filepath.Dir(p), 0o755) != nil {
 		return
 	}

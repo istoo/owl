@@ -34,6 +34,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/lastgood"
 )
 
 // walletSpend is one wallet window's count for its period.
@@ -103,6 +105,9 @@ func noteWalletSpend(key string, w QuotaWindow, now time.Time) walletSpend {
 		}
 	}
 	if raw, err := json.Marshal(c.m); err == nil {
+		if lastgood.KeepUnparsed(path, lastgood.Into[map[string]walletSpend]) != nil {
+			return s
+		}
 		os.MkdirAll(filepath.Dir(path), 0o700)
 		writeFileAtomic(path, raw)
 	}

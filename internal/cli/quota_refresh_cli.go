@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -146,6 +147,9 @@ func noteRefreshed(id, user string, now time.Time) {
 	m[refreshStampKey(id, user)] = now
 	b, _ := json.Marshal(m)
 	path := refreshStampsPath()
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]time.Time]) != nil {
+		return
+	}
 	if os.MkdirAll(filepath.Dir(path), 0o755) != nil {
 		return
 	}

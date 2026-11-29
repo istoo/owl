@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/filememo"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/steady"
@@ -249,6 +250,9 @@ func saveCodexPrompts(b []byte) {
 		all[k] = v
 	}
 	out, _ := json.Marshal(all)
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]string]) != nil {
+		return
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return
 	}

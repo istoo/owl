@@ -11,6 +11,7 @@ import (
 	"time"
 	"unique"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/steady"
@@ -414,6 +415,9 @@ func pageDiskWrite(key string, cut, since time.Time, part *chunkPart) error {
 		return err
 	}
 	path := pageDiskPath()
+	if err := lastgood.KeepUnparsed(path, lastgood.Into[[]pageDiskEntry]); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}

@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -158,6 +159,9 @@ func ccFamiliesSave() {
 	}
 	b, err := json.Marshal(ccFamilyFile{Version: ccFamilyVersion, Groups: ccFamilies.groups})
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(ccFamilies.path, lastgood.Into[ccFamilyFile]) != nil {
 		return
 	}
 	ccFamilyWrites.write(ccFamilies.path, b)

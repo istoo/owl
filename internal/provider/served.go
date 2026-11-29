@@ -17,6 +17,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/lastgood"
 )
 
 // servedKeep is how long an answer is remembered: a key or account gone
@@ -181,6 +183,9 @@ func flushServed(path string) {
 		if now.Sub(t) > servedKeep {
 			delete(m, k)
 		}
+	}
+	if lastgood.KeepUnparsed(path, lastgood.Into[map[string]time.Time]) != nil {
+		return
 	}
 	if b, err := json.Marshal(m); err == nil && os.MkdirAll(filepath.Dir(path), 0o700) == nil {
 		writeFileAtomic(path, b)

@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -58,6 +59,9 @@ func carrySave(now time.Time) {
 	}
 	b, err := json.Marshal(carry.m)
 	if err != nil {
+		return
+	}
+	if lastgood.KeepUnparsed(carry.path, lastgood.Into[map[string]carried]) != nil {
 		return
 	}
 	_ = os.MkdirAll(filepath.Dir(carry.path), 0o700)
