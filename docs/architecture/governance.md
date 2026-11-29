@@ -133,7 +133,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 待确认（需要用户决定）
 
-1. **治理深度与上游 backport 成本的取舍。** owl 持续从上游 yetone/magpie 挑提交 backport（`UPSTREAM`、`scripts/upstream-sync`）。
+1. **治理深度与上游 backport 成本的取舍。**（2026-11-30 澄清：agent、library 位于第 5 层，gateway 位于第 4 层，agent/library → gateway 是分层表允许的向下依赖，并由 testenv 的 `layersHere` 在每个包的测试运行里强制，目前没有跨层违规，Go 也不允许循环导入。P3 处理的是依赖粒度：agent 用到 `URL`/`Token` 这类契约时，依赖的是整个 gateway。其中"纯模型知识挪到 catalog"这一项单独看并不消除任何重复，也不减少耦合，单独做就是目录搬迁，所以只和阶段 1 一起考虑。） owl 持续从上游 yetone/magpie 挑提交 backport（`UPSTREAM`、`scripts/upstream-sync`）。
    本轮各批都是局部改动，但批次 9 重写了 `gateway.go` 的 `routes()` 注册（117 处加一个参数）、批次 3/6 机械替换了
    约 170 处调用：之后从上游 cherry-pick 碰到这些行会有冲突（可机械解决，例如上游新增路由时补上访问声明）。
    P3 的大部分阶段（把 `gateway.URL` 等契约搬到新包，约 65 个文件改导入；把 MCP hub 契约搬到新包，约 20 个文件）
