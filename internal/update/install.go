@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // The Windows app is one exe with no installer, and the site's download
@@ -350,7 +351,7 @@ func keepWebView(exe, to string) {
 	if old == "" || now == "" || samePath(old, now) || exists(now) || !exists(old) {
 		return
 	}
-	if err := os.WriteFile(filepath.Join(filepath.Dir(to), appdir.WebViewNote), []byte(old+"\n"), 0o644); err != nil {
+	if err := steady.WriteFile(filepath.Join(filepath.Dir(to), appdir.WebViewNote), []byte(old+"\n"), 0o644); err != nil {
 		log.Println("install: the webview profile:", err)
 	}
 }

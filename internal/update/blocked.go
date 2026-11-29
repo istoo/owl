@@ -21,6 +21,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // BlockedError is a new version that couldn't be started on this computer.
@@ -193,7 +194,7 @@ func NoteBlocked(version string, err error) Blocked {
 	}
 	if data, merr := json.Marshal(b); merr == nil {
 		os.MkdirAll(filepath.Dir(blockedFile()), 0o755)
-		os.WriteFile(blockedFile(), data, 0o644)
+		steady.WriteFile(blockedFile(), data, 0o644)
 	}
 	return b
 }
