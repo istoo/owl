@@ -178,6 +178,38 @@ func TestClientCertRefusesHTTPSProxy(t *testing.T) {
 	}
 }
 
+// A certificate whose first load fails (a file being replaced, as on
+// Windows) is read again at the next handshake, not kept as failed for the
+// transport's life; and a load that fails fails the handshake, so no
+// request is sent without the certificate.
+func TestClientCertLoadRetriedAfterAFailedRead(t *testing.T) {
+	st := mtls.Store{Dir: t.TempDir()}
+	dir := t.TempDir()
+	cert, key := filepath.Join(dir, "client.pem"), filepath.Join(dir, "client-key.pem")
+	tr := &http.Transport{}
+	clientTLS(tr, cert+"\x00"+key+"\x00\x00")
+	show := func() (*tls.Certificate, error) {
+		return tr.TLSClientConfig.GetClientCertificate(&tls.CertificateRequestInfo{})
+	}
+	if c, err := show(); err == nil || c != nil {
+		t.Fatalf("read before the files were there: %v, %v", c, err)
+	}
+	// the files are written now, where the transport reads them
+	from, fromKey, _ := device(t, st, "later")
+	for _, f := range []struct{ from, to string }{{from, cert}, {fromKey, key}} {
+		b, err := os.ReadFile(f.from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f.to, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if c, err := show(); err != nil || c == nil {
+		t.Fatalf("a failed read stood as the result for good: %v, %v", c, err)
+	}
+}
+
 func TestCheckClientCert(t *testing.T) {
 	st := mtls.Store{Dir: t.TempDir()}
 	cert, key, ca := device(t, st, "x")
