@@ -11,6 +11,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/provider"
+	ssewire "github.com/istoo/owl/internal/sse"
 )
 
 // refusalHandover is a try's stream let through on its reasoning, or on what
@@ -81,7 +82,7 @@ func (h *holdWriter) passOver(b []byte) {
 			o.pending = p[i+1:]
 			continue
 		}
-		end := eventEnd(p)
+		end := ssewire.EventEnd(p)
 		if end < 0 {
 			if len(p) > holdMost {
 				o.spoke = true // no events to read: let it go as it comes
@@ -298,7 +299,7 @@ func (s *splicedWriter) Write(b []byte) (int, error) {
 			s.pending = p[i+1:]
 			continue
 		}
-		end := eventEnd(p)
+		end := ssewire.EventEnd(p)
 		if end < 0 {
 			if len(p) > holdMost {
 				// not events: as it comes

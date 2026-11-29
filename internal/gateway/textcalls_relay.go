@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/tidwall/gjson"
+
+	ssewire "github.com/istoo/owl/internal/sse"
 )
 
 // responsesTextCalls does what textCallTidy does in a Responses reply
@@ -104,7 +106,7 @@ func (t *responsesTextCalls) numbered(out []byte) []byte {
 	}
 	var res []byte
 	for rest := out; len(rest) > 0; {
-		n := eventEnd(rest)
+		n := ssewire.EventEnd(rest)
 		if n < 0 {
 			n = len(rest)
 		}

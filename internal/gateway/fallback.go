@@ -37,6 +37,7 @@ import (
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	ssewire "github.com/istoo/owl/internal/sse"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -3195,7 +3196,7 @@ func (s *Server) thoughtRefused(c candidate) {
 func (h *holdWriter) scan() {
 	for {
 		rest := h.held.Bytes()[h.scanned:]
-		end := eventEnd(rest)
+		end := ssewire.EventEnd(rest)
 		if end < 0 {
 			break
 		}
@@ -3483,7 +3484,7 @@ func (h *holdWriter) refusalAfter(b []byte) {
 	at := len(buf) - len(b) // where this write's bytes begin in buf
 	gone := 0               // how much of buf whole events have taken
 	for {
-		end := eventEnd(buf[gone:])
+		end := ssewire.EventEnd(buf[gone:])
 		if end < 0 {
 			break
 		}
@@ -3942,22 +3943,6 @@ func endedIncomplete(ev []byte) (string, bool) {
 // incompleteReply opens what a reply wanted whole that ended incomplete
 // failed with (endedIncomplete).
 const incompleteReply = "the reply ended incomplete"
-
-// eventEnd is where the first whole event in b ends, or -1.
-func eventEnd(b []byte) int {
-	for i := 0; i+1 < len(b); i++ {
-		if b[i] != '\n' {
-			continue
-		}
-		if b[i+1] == '\n' {
-			return i + 2
-		}
-		if b[i+1] == '\r' && i+2 < len(b) && b[i+2] == '\n' {
-			return i + 3
-		}
-	}
-	return -1
-}
 
 const (
 	eventContent = iota

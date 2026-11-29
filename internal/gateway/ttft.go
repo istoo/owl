@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	ssewire "github.com/istoo/owl/internal/sse"
 )
 
 // firstMost is the most of a stream read for its first tokens: a reply
@@ -74,7 +75,7 @@ func (f *firstToken) see(b []byte) {
 	f.pend = append(f.pend, b...)
 	d := max(time.Since(f.start), time.Millisecond)
 	for !f.off {
-		end := eventEnd(f.pend)
+		end := ssewire.EventEnd(f.pend)
 		if end < 0 {
 			break
 		}
