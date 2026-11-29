@@ -46,6 +46,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 26 | 读失败缓存到路径变更：gateway `loadPicked`（Desktop）、science、`codex_resume`，provider `loadPlugIcons`、`lastQuotas.load`，library `cachedAbout`，pii `loadCache` 共 7 处 → 成功才记已读、读走 steady、ENOENT 视为尚无内容、失败按路径 1s 限频重试 | 完成 | `4cd363101`…`1d74e4503`；7 个测试改回旧顺序即红；gateway 917s、provider 166s、library 153s、pii 22s 整包绿；gateway 整包 -race 1670s 绿；三平台 vet 0；同类未改并写明理由（wsl 会话派生缓存自愈、gui 上次状态、cli_identity 会重问）；安全相关两处 → P42 |
 | 27 | provider `-race` 三处 DATA RACE（main 单跑也红）：① plugin_checkin 测试改 `time.Local` 而被测代码根本不读它 → 删赋值；② `catalog.Changed`/`Forget` 包级函数变量被测试写、被插件协程读 → `atomic.Pointer` + `SetChanged`/`SetForget`（返回 restore），迁 123 处；③ 测试替换 `http.DefaultClient.Transport` → provider TestMain 装一次 `testRoute`（原子切换假服务器、仍包 probelog），迁 41 处；守卫 `globalSwapHere`（testenv 逐包检查：测试不得写 `time.Local`、`http.DefaultClient.Transport`，白名单 12 条）；顺带 catalog `TestListedByReadsAnIndex` 在 -race 下的分配界限按 `raceOn` 放宽（base 上实测 50224B） | 完成 | `e817975f4`、`e4c394d16`；provider 203s、catalog 6s `-race` 零竞争；三测试 -race -count=3 绿；provider、catalog、plugin、probelog、gateway 956s、agent、cli、profile、settings、testenv 整包绿；`go test -run ^$ ./...` 108 包逐包检查绿；守卫探针红；我改掉了编造的 issue 号 `#M27`；缺口：批次 12 的 wiring 守卫只看赋值，`SetChanged` 调用对它不可见（cli 是组合根，风险低） |
 | 28 | 安全路径读失败须拒绝：① 共享读取器加 `readLoginsKnown`（文件在但自身与 .bak 都读不出 → unknown），`revokedLoad` 未知时不置 loaded、1s 限频重试，未知期间 `RevokedSignIn` 拒发（401，说明原因）、`SignInMarked` 视为已标记；只在本进程从未成功读过 logins.json 时出现；② netproxy `clientTLS` 由 `sync.Once` 改为锁 + 只缓存成功，失败下次握手重试，仍不退化为无证书发送 | 完成 | `629ef92fb`、`09feb43a5`；两测试改回旧代码红；provider 157s、netproxy 11s、gateway 915s 整包绿；三者 -race 绿（gateway 1671s）；逐包检查绿；三平台 vet 0；providers-accounts.md 补失败语义；用户可见变化（未知期拒发）按"失败关闭"标准采纳 |
+| 29 | 全仓库 -race 的既有红（main 上同样红）：`testenv.Zone` 换 `time.Local` 对 provider `sweepStale`（#4360 一类）；cli `endProbesOnSignal`、`serveFollow`；sessions `appendBinary`、WSL 首等；agent Codex 线程；gui `Version`；-race 下分配界限（`TestAlmaProvidersSeenDecodeOnce`、`TestStaticFilesHashedOnce`）；以及 P43 的同类 | 进行中 | P43 |
 
 ### 整合验证
 
@@ -57,6 +58,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `b7d16b201` | 批次 1–21 | EXIT=1：105 包 ok（gateway 1104s、agent 466s、library 377s、provider 327s、gui 286s、cli 123s），唯一红 backup `readonly-store`（批次 19 丢掉只读检查）→ `0a78aebd0` 修，access 与 backup 整包复跑绿 |
 | `cc04ac8e9` | 批次 1–25 | `go test ./...` EXIT=0，108 包 ok（gateway 1027.281s、agent 372.212s、library 288.566s、provider 266.974s、gui 239.528s、cli 114.056s；backup、access 绿）；gateway/provider/access/mtls -race 另跑。`-race`：gateway 1656s ok、access ok；provider 三处 DATA RACE，main 上对照同样红 → 批次 27 |
 | `e134ad8e9` | 批次 1–27 | `go test ./...` EXIT=0，108 包 ok（gateway 1022s、agent 372s、library 294s、gui 276s、provider 252s、cli 121s）；provider/catalog -race 在批次 27 分支零竞争，gateway -race 在批次 26 分支绿 |
+| `47ed6f660` | 批次 1–28，全仓库 `-race` | EXIT=1：104 包 ok；agent、cli、gui、sessions 红（14 处 DATA RACE + 2 个 -race 下的分配界限）。main `fffe354ff` 同 4 包对照同样全红（15 处）；逐类核对：Zone 对 sweepStale、endProbesOnSignal、serveFollow、appendBinary、WSL 首等、Codex 线程在两边都有，gui `Version` 一处只在本次出现但代码未被本轮触及、同一类 → 无本轮回归；→ 批次 29 |
 
 ## 任务池
 
