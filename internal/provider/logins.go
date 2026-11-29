@@ -252,6 +252,16 @@ func readLogins() []savedLogin {
 	return slices.Clone(sharedLogins()) // callers change theirs
 }
 
+// readLoginsKnown is readLogins and whether the accounts were read: false
+// when logins.json is there but neither it nor its last good generation
+// reads, so the empty list is "unknown", never "no accounts". A caller
+// whose answer guards something (the revoked marks) fails closed on false.
+func readLoginsKnown() ([]savedLogin, bool) {
+	loginsCopied.Add(1)
+	ls, known := sharedLoginsKnown()
+	return slices.Clone(ls), known // callers change theirs
+}
+
 // loginsCopied counts readLogins' copies, for a test.
 var loginsCopied atomic.Int64
 
@@ -260,8 +270,16 @@ var loginsCopied atomic.Int64
 // a copy of the whole list for each was 61 MB of what twenty window polls
 // allocated.
 func sharedLogins() []savedLogin {
+	ls, _ := sharedLoginsKnown()
+	return ls
+}
+
+// sharedLoginsKnown is sharedLogins with whether the file was read, so a
+// reader can tell its "unknown" from its "none": a first read that fails
+// with no last good generation is not "no accounts".
+func sharedLoginsKnown() ([]savedLogin, bool) {
 	if settings.AccountDiscoveryOff() {
-		return nil
+		return nil, true
 	}
 	// parsed once until the file changes: a state of the page asks for it
 	// dozens of times (every agent's drift and models), and with the
@@ -273,23 +291,25 @@ func sharedLogins() []savedLogin {
 	switch {
 	case err == nil:
 		lastLogins, loginsKnown = ls, true
+		return slices.Clip(ls), true // an append makes the caller's own
 	case errors.Is(err, fs.ErrNotExist):
 		lastLogins, loginsKnown = nil, true
+		return nil, true
 	case loginsKnown:
 		log.Printf("logins.json: %v; the accounts read before are kept", err)
-		ls = lastLogins
+		return slices.Clip(lastLogins), true
 	default:
 		// owl just started on a file that doesn't read (all zero after
 		// a crash, #1505): the accounts are its last good generation's
-		ls = nil
-		if b, ferr := lastgood.Fallback(loginsPath(), unreadBytes(loginsPath()), validLogins); ferr == nil {
-			ls, _ = parseLogins(b)
-			lastLogins, loginsKnown = ls, true
-		} else {
+		b, ferr := lastgood.Fallback(loginsPath(), unreadBytes(loginsPath()), validLogins)
+		if ferr != nil {
 			log.Printf("logins.json: %v; %v", err, ferr)
+			return nil, false // unknown: neither file nor backup reads
 		}
+		ls, _ = parseLogins(b)
+		lastLogins, loginsKnown = ls, true
+		return slices.Clip(ls), true
 	}
-	return slices.Clip(ls) // an append makes the caller's own
 }
 
 // unreadBytes are a file's bytes, nil when it can't be read: for the log

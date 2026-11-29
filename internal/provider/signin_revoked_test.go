@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -102,6 +104,47 @@ func TestRevokedSideLoginMarkedTillSignedInAgain(t *testing.T) {
 	}
 	if got := sideLapsed(t, "zcode", "u@example.com"); got != "" {
 		t.Fatalf("signed in again, still said signed out: %q", got)
+	}
+}
+
+// A logins.json that can't be read is unknown, never "nobody revoked": a
+// credential that may have been revoked isn't sent as though it weren't,
+// and the file is read again once it does read.
+func TestRevokedUnknownWhenLoginsUnreadable(t *testing.T) {
+	providerFailedReadHome(t)
+	resetRevoked()
+	t.Cleanup(resetRevoked)
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false
+	lastLoginsMu.Unlock()
+	path := loginsPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// a directory where the file belongs: a read that fails, as a file
+	// being renamed over on Windows does
+	if err := os.Mkdir(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	a := &Account{Agent: "zcode", User: "u@example.com"}
+	req := revokedReq(t, "a")
+	if why, ok := RevokedSignIn(a, req); !ok || !strings.Contains(why, "unknown") {
+		t.Fatalf("a read that failed was taken as \"not revoked\": %q %v", why, ok)
+	}
+	if !SignInMarked(a) {
+		t.Fatal("a read that failed was taken as \"not marked\"")
+	}
+
+	// the file reads now, holding this credential revoked
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	saveLogins(t, savedLogin{
+		Agent: "zcode", User: "u@example.com", Auth: json.RawMessage(`{"token":"a"}`),
+		Lapsed: revokedText("u@example.com"), Refused: revokedPrefix + bearerMark("a"),
+	})
+	if why, ok := RevokedSignIn(a, req); !ok || !strings.Contains(why, "sign in again") {
+		t.Fatalf("logins.json was never read again: %q %v", why, ok)
 	}
 }
 

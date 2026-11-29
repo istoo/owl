@@ -11,6 +11,11 @@ package provider
 // changed since (refreshed, or the account signed in again) is not the
 // one refused, and a request it serves clears the mark.
 //
+// The marks live in logins.json. A read of it that fails means the marks
+// are unknown, not that there are none: a credential that may have been
+// revoked isn't sent as though it weren't, and the file is read again
+// (after fileLookRetry) instead of standing as read for good.
+//
 // Claude's sign-ins keep their own mark (claude_auth.go), as do Copilot's
 // (copilot_lapsed.go); a plugin's account is its plugin's to mark.
 
@@ -69,35 +74,58 @@ func credentialMark(h http.Header) string {
 // request clears. Loaded from logins.json the first time either is asked.
 var revoked = struct {
 	sync.Mutex
-	loaded   bool
+	loaded bool
+	// failedAt is when a read of logins.json failed: it is tried again
+	// after fileLookRetry, and until then its marks are unknown, never
+	// "none".
+	failedAt time.Time
 	marks    map[string]string
 	accounts map[string]string
 }{marks: map[string]string{}, accounts: map[string]string{}}
 
 func revokedKey(agent, user string) string { return agent + "\x00" + strings.ToLower(user) }
 
-// revokedLoad reads the marks kept in logins.json; revoked is held.
-func revokedLoad() {
+// revokedLoad reads the marks kept in logins.json; revoked is held. It
+// says whether they were read: when neither logins.json nor its last good
+// generation reads, the marks are unknown, and it stays unloaded to be
+// read again after fileLookRetry rather than standing as "no marks".
+func revokedLoad() bool {
 	if revoked.loaded {
-		return
+		return true
 	}
-	revoked.loaded = true
+	if !revoked.failedAt.IsZero() && time.Since(revoked.failedAt) < time.Duration(fileLookRetry.Load()) {
+		return false
+	}
 	loginsMu.Lock()
-	ls := readLogins()
+	ls, known := readLoginsKnown()
 	loginsMu.Unlock()
+	if !known {
+		revoked.failedAt = time.Now()
+		return false
+	}
+	revoked.failedAt = time.Time{}
+	revoked.loaded = true
 	for _, l := range ls {
 		if m, ok := strings.CutPrefix(l.Refused, revokedPrefix); ok && l.Lapsed != "" && m != "" {
 			revoked.marks[m] = l.Lapsed
 			revoked.accounts[revokedKey(l.Agent, l.User)] = m
 		}
 	}
+	return true
+}
+
+// revokedUnknownText is why a request isn't sent while logins.json can't
+// be read: whether its credential was revoked is unknown, and one that
+// may have been revoked isn't sent as though it weren't.
+func revokedUnknownText(user string) string {
+	return user + "'s sign-ins can't be read (logins.json), so whether its sign-in was revoked is unknown; the request wasn't sent"
 }
 
 // resetRevoked forgets what is known, to be read from logins.json again.
 func resetRevoked() {
 	revoked.Lock()
 	defer revoked.Unlock()
-	revoked.loaded = false
+	revoked.loaded, revoked.failedAt = false, time.Time{}
 	revoked.marks, revoked.accounts = map[string]string{}, map[string]string{}
 }
 
@@ -118,7 +146,10 @@ func RevokedSignIn(a *Account, req *http.Request) (why string, ok bool) {
 	}
 	revoked.Lock()
 	defer revoked.Unlock()
-	revokedLoad()
+	if !revokedLoad() {
+		// unknown: possibly revoked, so not sent as though it weren't
+		return revokedUnknownText(a.User), true
+	}
 	why, ok = revoked.marks[m]
 	return why, ok
 }
@@ -131,7 +162,9 @@ func SignInMarked(a *Account) bool {
 	}
 	revoked.Lock()
 	defer revoked.Unlock()
-	revokedLoad()
+	if !revokedLoad() {
+		return true // unknown: passed over as a marked account is
+	}
 	_, ok := revoked.accounts[revokedKey(a.Agent, a.User)]
 	return ok
 }

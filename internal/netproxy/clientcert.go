@@ -106,8 +106,10 @@ var ErrClientCertOverHTTPSProxy = errors.New("a provider with a client certifica
 
 // clientTLS has t, a clone kept for one TLS identity (clientRoute), show
 // its certificate when a server asks for one and take a server's signed
-// by its CA. The files are read here, when the transport is made; one
-// that doesn't load fails each handshake with why.
+// by its CA. The files are read at the first handshake; a load that fails
+// (a file being replaced, as on Windows) is tried again at the next one,
+// not kept as the transport's answer for good, and that handshake fails so
+// no request is sent without the certificate.
 func clientTLS(t *http.Transport, route string) {
 	parts := strings.Split(route, "\x00")
 	file := func(i int) string {
@@ -123,19 +125,23 @@ func clientTLS(t *http.Transport, route string) {
 	}
 	cfg := t.TLSClientConfig
 	if cert != "" {
-		var once sync.Once
+		var mu sync.Mutex
 		var pair *tls.Certificate
-		var perr error
 		cfg.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-			once.Do(func() {
-				c, err := tls.LoadX509KeyPair(cert, key)
-				if err != nil {
-					perr = fmt.Errorf("the client certificate %s and key %s don't load: %w", cert, key, err)
-					return
-				}
-				pair = &c
-			})
-			return pair, perr
+			mu.Lock()
+			defer mu.Unlock()
+			if pair != nil {
+				return pair, nil
+			}
+			c, err := tls.LoadX509KeyPair(cert, key)
+			if err != nil {
+				// the failure isn't kept: the next handshake reads them
+				// again, so a file replaced while it was read (Windows)
+				// doesn't cost the certificate until a restart
+				return nil, fmt.Errorf("the client certificate %s and key %s don't load: %w", cert, key, err)
+			}
+			pair = &c
+			return pair, nil
 		}
 	}
 	if pin != "" {
