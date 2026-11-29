@@ -50,6 +50,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 31 | P41：读不懂就当空的四个写者（library `about.json`、pii 缓存、provider 插件图标缓存与 `quotas.json`）覆盖前先 `lastgood.KeepUnparsed`（与另 22 个调用方一致；解析不了的旧文件存为 `.bad-<time>`，读错误则不写）；`b0bfd9355` | 完成 | 4 个新测试，逐处把调用换成返回 nil 的桩后各自变红；`.`、library、pii、provider 整包绿；gofmt 空；darwin、windows、linux(`-tags nogui`) vet 均 0。未做：全仓库同类写者的再扫描 |
 | 32 | 批次 31 的全仓库扫描：另 26 个"读不懂即当空、再整体写回"的 owl 自有状态写者补 `lastgood.KeepUnparsed`（provider 11 处、gateway affinity/compactions/rests、usage 5 处缓存、library mcp-hub-cards/bili、sessions cc-families、gui plugin-likes、maskrec checked、plugin bun state、cli quota-refresh）；排除清单（读失败即返回、写入与旧内容无关、别的应用配置、已有 .bak）逐项写理由；`56b18ef9e` | 完成 | 26 个 `Test*KeepsUnparsedFile`，把 KeepUnparsed 换成桩后全部变红；改动包整包绿（gateway 913s、provider 158s、plugin 171s、gui 182s…）；三平台 vet 0。热路径核对：`SawClient`、partner 计数等本来就先读同一文件、只在变化时写，多一次小文件读远小于既有 fsync。未写 AST 守卫：读者与写者跨函数、经路径 helper 相连，语法匹配误报多到只能靠白名单 |
 | 33 | P45：usage 包与 usageapi、gui 的 Context/会话统计改读 `localzone.Local()`，缓存键不再依赖 `time.Local` 的指针身份；`zoneNamed` 的名字缓存以（名字, 本机时区）为键；两个 usage 测试改用 `testenv.Zone`，globalSwap 白名单删掉两条。gui `quota_alert` 保留 `time.Local`（只格式化厂商重置时刻，与 `provider.ResetClock` 同源，不参与按天切分）；`47ff7d321` | 完成 | 新 `zone_cache_test.go`：把 summary 缓存键改成常量、把 `Filter.loc()` 改回 `time.Local`，都会变红；usage、usageapi、gui、testenv 和根包在 TZ=UTC 与 Asia/Shanghai 下整包绿，usage 与 gui 的 -race 也绿 |
+| 34 | P9：行菜单与应用菜单合成一个菜单槽位：`openRowMenu` 经 `holdMenu` 登记（Tab/方向键作为 `own` 传入），删除 `agentMenu`/`closeAgentMenu`，app.js 与 4 个插件的 23 处 `closeAgentMenu` 归零，连续两次关闭合并；Escape 回焦点统一带 `NO_SCROLL`；app.js −963B；`d917daa47` | 完成 | 新 `one-menu.test.cjs` 在基线两引擎都红（两个菜单同时打开：2 !== 1）、新代码 10/0，去掉 `openRowMenu` 首行的关闭后变红；35 个菜单相关 GUI 文件与基线逐个对照，没有新增红（menu-scroll 两边都是 18/6，issue #32）；gui、cli 整包绿 |
 
 ### 整合验证
 
@@ -63,6 +64,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `e134ad8e9` | 批次 1–27 | `go test ./...` EXIT=0，108 包 ok（gateway 1022s、agent 372s、library 294s、gui 276s、provider 252s、cli 121s）；provider/catalog -race 在批次 27 分支零竞争，gateway -race 在批次 26 分支绿 |
 | `47ed6f660` | 批次 1–28，全仓库 `-race` | EXIT=1：104 包 ok；agent、cli、gui、sessions 红（14 处 DATA RACE + 2 个 -race 下的分配界限）。main `fffe354ff` 同 4 包对照同样全红（15 处）；逐类核对：Zone 对 sweepStale、endProbesOnSignal、serveFollow、appendBinary、WSL 首等、Codex 线程在两边都有，gui `Version` 一处只在本次出现但代码未被本轮触及、同一类 → 无本轮回归；→ 批次 29 |
 | `cb08fb44a` | 批次 1–30（最终） | `go test ./...` EXIT=0，108 包 ok（gateway 1013s）；全仓库 `go test -race ./...` EXIT=0，108 包 ok，零 DATA RACE（gateway 1844s、provider 319s、usage 219s）——main 上既有的 4 包 -race 红已清零 |
+| `56b18ef9e`/`733a388ff` | 批次 1–33 | 本机全量 EXIT=0（108 包）；本机全仓库 -race 红在 provider `TestClaudeAllSignedOutStaysListed`（`isolate` 在后台读取结束前就还原了它设的假值，main 上既有、偶发）→ `0b96a8288` 修，新测试在旧代码上 -race 红。CI 在 `55b38f566` 上 gateway 超时 20m（ubuntu 与 macOS gateway 分片）：批次 32 的两个测试清理时把 `sticks.m`/`checkpoints.m` 置 nil，下一个被应答的请求持锁 panic，`opened()` 死锁——本机全量的测试顺序没有把它们排在同一进程里，所以没撞上；→ `733a388ff` 改为保存并还原原值，旧测试配对运行能复现挂起。`733a388ff` 的 CI Test 一次通过 10/10（含 race），发布为 v0.2.45 |
 
 ## 任务池
 
@@ -77,7 +79,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
 | P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
 | P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
-| P9 | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
+| ~~P9~~ | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
 | P10 | （评估后不做）routing 插件 6 处直接 fetch：都是有意的——404 表示"已过期"、长轮询 `wait=1`、批量标题请求失败即放弃、历史加载整体包在 try 里静默；改走 `api()` 会带上状态栏报错，改变行为 | — | — | plugins/routing/client.js:2885 3279 3559 3622 3649 5099 |
 | ~~P11~~ | ~~localStorage~~ → 不做，见下 | | | |
 | P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
