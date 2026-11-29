@@ -297,13 +297,7 @@ func StandIns(bin string, names []string) error {
 		}
 		if runtime.GOOS == "darwin" {
 			warming.Add(1)
-			go func() {
-				defer warming.Done()
-				if proc, err := os.StartProcess(p, []string{p}, &os.ProcAttr{}); err == nil {
-					proc.Wait()
-					record(p)
-				}
-			}()
+			go warm(p)
 		}
 	}
 	return nil
@@ -313,14 +307,67 @@ func StandIns(bin string, names []string) error {
 // waits out the stand-ins' first runs: they os.Stat what ran, which reads
 // time.Local, so a test that swaps it while they are under way races them.
 func Zone(t testing.TB, loc *time.Location) {
-	warming.Wait()
+	settleWarming(warmLimit)
 	old := time.Local
 	time.Local = loc
 	t.Cleanup(func() { time.Local = old })
 }
 
-// warming is the stand-ins' first runs under way.
-var warming sync.WaitGroup
+// warming is the stand-ins' first runs under way, and warmers each one's
+// process and path.
+var (
+	warming sync.WaitGroup
+	warmers = struct {
+		sync.Mutex
+		m map[*os.Process]string
+	}{m: map[*os.Process]string{}}
+)
+
+// warm runs the program at p once, for StandIns, and notes it as run
+// unless settleWarming had to kill it.
+func warm(p string) {
+	defer warming.Done()
+	proc, err := os.StartProcess(p, []string{p}, &os.ProcAttr{})
+	if err != nil {
+		return
+	}
+	warmers.Lock()
+	warmers.m[proc] = p
+	warmers.Unlock()
+	st, _ := proc.Wait()
+	warmers.Lock()
+	delete(warmers.m, proc)
+	warmers.Unlock()
+	if st != nil && st.Exited() {
+		record(p)
+	}
+}
+
+// warmLimit bounds the wait for the stand-ins' first runs. A first run
+// takes well under a second, and seconds on a loaded machine.
+const warmLimit = 30 * time.Second
+
+// settleWarming waits out the stand-ins' first runs, at most limit. A run
+// macOS's first-run check never lets go of is killed then and named on
+// stderr: on 11-29 internal/routes' nine stand-ins sat at _dyld_start for
+// 49 minutes after its tests had passed, RemovePrograms waited on them,
+// and the package died at the suite's timeout with the nine left running.
+func settleWarming(limit time.Duration) {
+	done := make(chan struct{})
+	go func() { warming.Wait(); close(done) }()
+	select {
+	case <-done:
+		return
+	case <-time.After(limit):
+	}
+	warmers.Lock()
+	for proc, p := range warmers.m {
+		fmt.Fprintf(os.Stderr, "testenv: %s's first run took over %s; killed\n", p, limit)
+		proc.Kill()
+	}
+	warmers.Unlock()
+	<-done
+}
 
 // within says whether path lies in dir.
 func within(path, dir string) bool {

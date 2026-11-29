@@ -83,7 +83,7 @@ func WriteProgram[S ~string | ~[]byte](path string, script S) error {
 // RemovePrograms deletes the pool, after the tests: Run does it, and a
 // TestMain of its own calls it.
 func RemovePrograms() {
-	warming.Wait()
+	settleWarming(warmLimit)
 	pool.Lock()
 	defer pool.Unlock()
 	if pool.dir != "" {
