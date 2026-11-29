@@ -44,6 +44,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 24 | SSE 事件切分归一：redact 与 middleware 逐字相同的 `commentLines`/`eventEnd`/`splitEvent` 与 gateway 的 `eventEnd`（8 个调用点）→ 第 0 层 `internal/sse`；Reader 系解析器（`readSSE`、`library.sseEvents`、search_glm、mcp_key、sniff、sseTap）在多行 data、EOF 末事件、注释存活信号上语义不同，保留并写明；修 `data:` 后多于一个空白的 JSON 被 middleware 钩子漏掉；守卫 `TestNoHandWrittenEventSplitters` | 完成 | `724a4f150` 基线（旧树绿）…`df7b03a47`；缺陷测试旧代码红（middleware 2、sse 2）；50,000 条随机串差分一致（共享版只多认合法的 `\n\r\n`）；redact 4s、middleware 1s、gateway 918s、library 141s 整包绿；redact/middleware -race 绿；守卫两种探针红；三平台 vet 0；合入后 sse/redact/middleware/retryafter/根包/testenv 复跑绿 |
 | 25 | 跨进程镜像文件"先记 mtime 再读"：provider `readRetired`、gateway `stickOf`、native_compaction `checkpointFor`、claude_persist `loadShelf`（grep 新发现）读或解析失败后同一 mtime 永不重读 → 成功后才记、读走 `steady.ReadFile`、失败按路径 1s 限频重试（`retiredLook` 原节流只在读成功过时生效） | 完成 | `d115f5e0a`、`5dfbea21b`；4 个测试把顺序改回即红（"never read again"）；provider 161s、gateway 923s 整包绿；gateway 整包 -race 1658s 绿；取舍：`stickOf` 在 sticks 锁内，Windows 上 steady 遇共享冲突会等待（只在对方 rename 的毫秒窗口），接受；同类未改：desktop `loadPicked`、science、plugin_icon、codex_resume 失败后缓存到路径变更（无 mtime 门控，另一机制）→ P40 |
 | 26 | 读失败缓存到路径变更：desktop `loadPicked`、science、plugin_icon `loadPlugIcons`、codex_resume `keep` 及全仓库 `sync.Once` 包住的文件读 → 失败不算已读、保留上次好值、限频重试 | 进行中 | P40 |
+| 27 | provider `-race` 三处 DATA RACE（main `fffe354ff` 上单跑也红）：测试替换 `time.Local`、`catalog.Changed`、`http.DefaultClient.Transport`，后台插件协程同时在读 → 被测代码用自己的 zone 变量、函数变量改并发安全、测试不写全局 Transport；加守卫 | 进行中 | 第五次整合的 -race 发现 |
 
 ### 整合验证
 
@@ -53,7 +54,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `e490ead79` | 批次 1–13 | `go test ./...` 106 包 ok，EXIT=0（gateway 1019s、agent 354s、provider 248s）；gofmt 空；`go vet` 与 linux/windows 的 vet、build 均 0 |
 | `4c0ee7713` | 批次 1–16 | EXIT=1：105 包 ok，`internal/routes` 2970s 超时（批次 18 的根因）；其余含 gateway 1033s、agent 356s、provider 254s 均 ok |
 | `b7d16b201` | 批次 1–21 | EXIT=1：105 包 ok（gateway 1104s、agent 466s、library 377s、provider 327s、gui 286s、cli 123s），唯一红 backup `readonly-store`（批次 19 丢掉只读检查）→ `0a78aebd0` 修，access 与 backup 整包复跑绿 |
-| `cc04ac8e9` | 批次 1–25 | `go test ./...` EXIT=0，108 包 ok（gateway 1027.281s、agent 372.212s、library 288.566s、provider 266.974s、gui 239.528s、cli 114.056s；backup、access 绿）；gateway/provider/access/mtls -race 另跑 |
+| `cc04ac8e9` | 批次 1–25 | `go test ./...` EXIT=0，108 包 ok（gateway 1027.281s、agent 372.212s、library 288.566s、provider 266.974s、gui 239.528s、cli 114.056s；backup、access 绿）；gateway/provider/access/mtls -race 另跑。`-race`：gateway 1656s ok、access ok；provider 三处 DATA RACE，main 上对照同样红 → 批次 27 |
 
 ## 任务池
 
