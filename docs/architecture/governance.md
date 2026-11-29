@@ -56,6 +56,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `4c0ee7713` | 批次 1–16 | EXIT=1：105 包 ok，`internal/routes` 2970s 超时（批次 18 的根因）；其余含 gateway 1033s、agent 356s、provider 254s 均 ok |
 | `b7d16b201` | 批次 1–21 | EXIT=1：105 包 ok（gateway 1104s、agent 466s、library 377s、provider 327s、gui 286s、cli 123s），唯一红 backup `readonly-store`（批次 19 丢掉只读检查）→ `0a78aebd0` 修，access 与 backup 整包复跑绿 |
 | `cc04ac8e9` | 批次 1–25 | `go test ./...` EXIT=0，108 包 ok（gateway 1027.281s、agent 372.212s、library 288.566s、provider 266.974s、gui 239.528s、cli 114.056s；backup、access 绿）；gateway/provider/access/mtls -race 另跑。`-race`：gateway 1656s ok、access ok；provider 三处 DATA RACE，main 上对照同样红 → 批次 27 |
+| `e134ad8e9` | 批次 1–27 | `go test ./...` EXIT=0，108 包 ok（gateway 1022s、agent 372s、library 294s、gui 276s、provider 252s、cli 121s）；provider/catalog -race 在批次 27 分支零竞争，gateway -race 在批次 26 分支绿 |
 
 ## 任务池
 
