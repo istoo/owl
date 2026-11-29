@@ -25,8 +25,14 @@ func TestKeyBalancesCarryTheirTrend(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"data":{"total_available":1000000}}`))
 	}))

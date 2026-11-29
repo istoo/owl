@@ -9,7 +9,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -60,23 +59,23 @@ func TestCodexVersion(t *testing.T) {
 	exe := filepath.Join(t.TempDir(), "codex")
 	testenv.Program(t, exe, "#!/bin/sh\necho codex-cli 0.161.1\n")
 	old := codexExecutable
-	t.Cleanup(func() { codexExecutable = old; codexVersionCache.at = time.Time{}; codexSeen = seenVersion{} })
-	codexSeen = seenVersion{}
+	t.Cleanup(func() { codexExecutable = old; ForgetCodexClientsForTest() })
+	ForgetCodexClientsForTest()
 	for _, c := range []struct{ exe, want string }{{exe, "0.161.1"}, {"", "0.160.0"}} {
 		codexExecutable = func() string { return c.exe }
-		codexVersionCache.at = time.Time{}
+		ForgetCodexClientsForTest()
 		if got := codexVersion(); got != c.want {
 			t.Errorf("with %q: %s, want %s", c.exe, got, c.want)
 		}
 	}
 	// Codex CLI's state under CODEX_HOME, when that is set
 	t.Setenv("CODEX_HOME", t.TempDir())
-	codexVersionCache.at = time.Time{}
+	ForgetCodexClientsForTest()
 	if got := codexVersion(); got != codexClientVersion {
 		t.Errorf("CODEX_HOME with no cache: %s", got)
 	}
 	writeFile(t, filepath.Join(os.Getenv("CODEX_HOME"), "models_cache.json"), map[string]any{"client_version": "0.160.2"})
-	codexVersionCache.at = time.Time{}
+	ForgetCodexClientsForTest()
 	if got := codexVersion(); got != "0.160.2" {
 		t.Errorf("CODEX_HOME's cache: %s", got)
 	}
@@ -92,9 +91,8 @@ func TestCodexVersionSeen(t *testing.T) {
 	t.Setenv("CODEX_HOME", "")
 	old := codexExecutable
 	codexExecutable = func() string { return "" }
-	codexSeen = seenVersion{}
-	codexVersionCache.at = time.Time{}
-	t.Cleanup(func() { codexExecutable = old; codexVersionCache.at = time.Time{}; codexSeen = seenVersion{} })
+	ForgetCodexClientsForTest()
+	t.Cleanup(func() { codexExecutable = old; ForgetCodexClientsForTest() })
 	if got := codexVersion(); got != codexClientVersion {
 		t.Fatalf("nothing seen: %s", got)
 	}
@@ -193,11 +191,11 @@ func TestCodexVersionNotRerun(t *testing.T) {
 	exe := filepath.Join(dir, "codex")
 	testenv.Program(t, exe, "#!/bin/sh\necho x >> '"+runs+"'\nexit 137\n")
 	old := codexExecutable
-	t.Cleanup(func() { codexExecutable = old; codexVersionCache.at = time.Time{}; codexSeen = seenVersion{} })
-	codexSeen = seenVersion{}
+	t.Cleanup(func() { codexExecutable = old; ForgetCodexClientsForTest() })
+	ForgetCodexClientsForTest()
 	codexExecutable = func() string { return exe }
 	for range 3 { // ten minutes apart
-		codexVersionCache.at = time.Time{}
+		ForgetCodexClientsForTest()
 		if got := codexVersion(); got != codexClientVersion {
 			t.Fatalf("got %s", got)
 		}
@@ -214,7 +212,7 @@ func TestCodexVersionNotRerun(t *testing.T) {
 	os.MkdirAll(filepath.Dir(link), 0o755)
 	os.Symlink(filepath.Join(pkg, "bin", "codex.js"), link)
 	codexExecutable = func() string { return link }
-	codexVersionCache.at = time.Time{}
+	ForgetCodexClientsForTest()
 	if got := codexVersion(); got != "0.199.0" {
 		t.Fatalf("npm codex: %s", got)
 	}

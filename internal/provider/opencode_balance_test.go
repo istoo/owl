@@ -37,8 +37,14 @@ func TestOpenCodeZenSaysItTellsNoBalance(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 	var asked []string
 	routeTo(t, noVendor{&asked})
 

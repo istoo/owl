@@ -205,8 +205,14 @@ func TestKeyBalances(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Org") != "acme" {
@@ -529,8 +535,14 @@ func TestBalanceURLNamesTheKey(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Key") != r.URL.Query().Get("apikey") {
@@ -835,8 +847,14 @@ func TestDeepSeekBalanceSplit(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != "api.deepseek.com" || r.URL.Path != "/user/balance" {

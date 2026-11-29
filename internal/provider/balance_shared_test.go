@@ -30,8 +30,14 @@ func TestKeysOfOneAccountShareItsBalance(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 
 	// the replies as sub2api's /v1/usage gives them (gateway_handler.go's
 	// usageUnrestricted and usageQuotaLimited), and new-api's

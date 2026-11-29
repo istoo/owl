@@ -25,13 +25,17 @@ func probeSandbox(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
+	keyBalanceCache.Unlock()
 	probeLocal = true
 	probed.Lock()
 	probed.m = nil
 	probed.Unlock()
 	t.Cleanup(func() {
+		keyBalanceCache.Lock()
 		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
 		probeLocal = false
 		probed.Lock()
 		probed.m = nil
@@ -122,7 +126,9 @@ func TestHandAddedRelayWithNoBalance(t *testing.T) {
 		if cards := KeyBalances(context.Background()); len(cards) != 0 {
 			t.Fatalf("cards = %+v, want none", cards)
 		}
+		keyBalanceCache.Lock()
 		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
 	}
 	if n := asked.Load(); n != 2 {
 		t.Errorf("asked %d times, want 2 (each query once)", n)

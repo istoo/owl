@@ -136,10 +136,14 @@ func TestCopilotCLIInWSL(t *testing.T) {
 	oldDirs := CopilotWSLDirs
 	homes := []string{filepath.Join(t.TempDir(), "other", ".copilot"), filepath.Join(distro, ".copilot")}
 	CopilotWSLDirs = func() []string { return homes }
+	copilotWSL.Lock()
 	copilotWSL.at = time.Time{}
+	copilotWSL.Unlock()
 	defer func() {
 		copilotCLISecret, CopilotWSLDirs = oldSecret, oldDirs
+		copilotWSL.Lock()
 		copilotWSL.at = time.Time{}
+		copilotWSL.Unlock()
 	}()
 
 	app, ok := copilotLogin(filepath.Join(home, ".config"))
@@ -153,7 +157,9 @@ func TestCopilotCLIInWSL(t *testing.T) {
 	// the distro stopped: it isn't listed, and isn't read once the
 	// sign-in read before is older than copilotWSLAge
 	homes = nil
+	copilotWSL.Lock()
 	copilotWSL.at = time.Time{}
+	copilotWSL.Unlock()
 	if app, ok := copilotLogin(filepath.Join(home, ".config")); ok {
 		t.Fatalf("a stopped distro's sign-in is used: %+v", app)
 	}

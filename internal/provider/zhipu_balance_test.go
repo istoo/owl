@@ -155,8 +155,14 @@ func TestZhipuAndSiliconFlowBalanceCards(t *testing.T) {
 	for _, v := range agentenv.Vars {
 		t.Setenv(v, "")
 	}
+	keyBalanceCache.Lock()
 	keyBalanceCache.data = nil
-	t.Cleanup(func() { keyBalanceCache.data = nil })
+	keyBalanceCache.Unlock()
+	t.Cleanup(func() {
+		keyBalanceCache.Lock()
+		keyBalanceCache.data = nil
+		keyBalanceCache.Unlock()
+	})
 
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
