@@ -79,7 +79,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P27 | 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
 | P28 | owl 自己的安全状态文件 `caller-keys.json`（access）用 `edit.WriteAtomic`（为别的应用设计）写、`clients.json`（mtls）都没有 `lastgood.Keep` 的 `.bak` 保护；读用 `os.ReadFile` 不经 `steady` | 中-高 | 中 | 安全路径：读失败需保持"全部拒绝" |
 | P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异 |
-| P30 | 文件状态戳 helper 6 份（provider/hold.go、gateway/tls.go、agent/codex.go、agent/statstamp_*.go、usage/request_page.go、omarchy） | 低-中 | 低 | |
+| ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
@@ -108,6 +108,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 - 缓存调研的已确认项：没有任何包绕过 settings/provider 直接读并解析 `settings.json`、`providers.json`、`logins.json`；包级 `sync.OnceValue` 无读设置后永不失效的情况。
 
+- P30 文件状态戳 helper（provider/hold.go、gateway/tls.go、agent/codex.go、agent/statstamp_*.go、omarchy）：各 5–8 行，"文件不在"各自表示为零值、`size:-1`、`ok` 标志或略去，比较语义依赖这一点；agent 的是逐平台 syscall 版，为不在堆上造 FileInfo（每次 drift 询问对每个桌面应用调用）。合并后每处仍要适配，删除测试不通过（复杂度不消失），还会增加 6 个包的 upstream backport 冲突。
 - 按行数拆 `gateway`、`provider`：它们对外接口窄，拆分只会产生浅模块与转发层；只在出现
   可独立的职责+调用方+测试时拆。
 - 日志统一：标准库 `log` 已由 `applog` 接到同一出口，没有并行的日志体系。
