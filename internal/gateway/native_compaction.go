@@ -229,6 +229,10 @@ var checkpoints = struct {
 	// the file as last read or written
 	from string
 	mod  time.Time
+	// a read or parse that failed is unknown, not the file at that mtime:
+	// it is tried again, though not on every request while it keeps failing
+	failedFrom string
+	failedAt   time.Time
 }{m: map[string]checkpointWriter{}}
 
 var checkpointsSaving sync.Mutex
@@ -261,15 +265,23 @@ func checkpointFor(enc string) (checkpointWriter, bool) {
 		checkpoints.from = path
 		return checkpointWriter{}, false
 	}
-	checkpoints.from, checkpoints.mod = path, fi.ModTime()
-	b, err := os.ReadFile(path)
+	if checkpoints.failedFrom == path && time.Since(checkpoints.failedAt) < time.Duration(mirrorRetry.Load()) {
+		return checkpointWriter{}, false
+	}
+	b, err := steady.ReadFile(path)
 	if err != nil {
+		checkpoints.failedFrom, checkpoints.failedAt = path, time.Now()
 		return checkpointWriter{}, false
 	}
 	var saved map[string]checkpointWriter
 	if decodeJSON(b, &saved) != nil {
+		checkpoints.failedFrom, checkpoints.failedAt = path, time.Now()
 		return checkpointWriter{}, false
 	}
+	// recorded once the file is read and parsed: a failed read or parse
+	// leaves it unknown, and the next look reads it again
+	checkpoints.from, checkpoints.mod = path, fi.ModTime()
+	checkpoints.failedFrom, checkpoints.failedAt = "", time.Time{}
 	for sk, v := range saved {
 		if v.Who == "" || time.Since(v.At) > checkpointKeep {
 			continue
@@ -352,6 +364,7 @@ func saveCheckpoints() {
 		checkpoints.Lock()
 		// what this owl wrote isn't read back as another's
 		checkpoints.from, checkpoints.mod = path, fi.ModTime()
+		checkpoints.failedFrom, checkpoints.failedAt = "", time.Time{}
 		checkpoints.Unlock()
 	}
 }

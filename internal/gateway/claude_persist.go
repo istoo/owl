@@ -77,6 +77,14 @@ func shelfPath() string { return filepath.Join(filepath.Dir(provider.Path()), "c
 // turn that finds nothing looks at the file again only when it changed.
 var shelfRead sync.Map
 
+// shelfRetry is the shelf file a read or parse last failed on, and when: a
+// turn finding nothing tries it again after mirrorRetry, not every turn
+// while it keeps failing. Guarded by shelfIO.
+var shelfRetry struct {
+	path string
+	at   time.Time
+}
+
 // shelfIO keeps a write of the file and a read of it one at a time. Two
 // turns finding nothing at once both read it; the one that saw its mtime
 // first stored it and returned before the other had filled b.shelf, and
@@ -149,15 +157,25 @@ func (b *subscriptionBridge) loadShelf() {
 	if last, ok := shelfRead.Load(path); ok && last.(time.Time).Equal(fi.ModTime()) {
 		return
 	}
-	shelfRead.Store(path, fi.ModTime())
-	data, err := os.ReadFile(path)
+	if shelfRetry.path == path && time.Since(shelfRetry.at) < time.Duration(mirrorRetry.Load()) {
+		return
+	}
+	data, err := steady.ReadFile(path)
 	if err != nil {
+		shelfRetry.path, shelfRetry.at = path, time.Now()
 		return
 	}
 	var f shelfFile
 	if json.Unmarshal(data, &f) != nil || f.Version != shelfFileVersion {
+		shelfRetry.path, shelfRetry.at = path, time.Now()
 		return
 	}
+	// recorded once the file is read and parsed: a failed read or parse
+	// leaves it unknown, and the next turn reads it again. It is taken
+	// away below, so a recorded mtime is what stops a second read of a
+	// file that is gone.
+	shelfRead.Store(path, fi.ModTime())
+	shelfRetry.path, shelfRetry.at = "", time.Time{}
 	// taken away: what a run goes on with from here is not what it says
 	if os.Remove(path) != nil {
 		return

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // retiredFor is how long a model retired so stays out of the lists: the
@@ -40,6 +41,10 @@ var retired struct {
 	// within retiredLook.
 	checked time.Time
 	looks   int // looks at the disk, for tests
+	// a read or parse that failed is unknown, not the file at that mtime:
+	// it is tried again after retiredLook, not on every request meanwhile
+	failedFrom string
+	failedAt   time.Time
 }
 
 var retiredLook = time.Second
@@ -66,15 +71,25 @@ func readRetired() {
 	if path == retired.from && fi.ModTime().Equal(retired.mod) {
 		return
 	}
-	retired.from, retired.mod = path, fi.ModTime()
-	b, err := os.ReadFile(path)
-	if err != nil {
+	if retired.failedFrom == path && time.Since(retired.failedAt) < retiredLook {
 		return
+	}
+	// from and mod are recorded only once the file is read and parsed: a
+	// failed read (another owl renaming the file over, on Windows) or a
+	// half-written one is unknown, and the next look reads it again,
+	// rather than the mtime standing for a read that never happened.
+	b, err := steady.ReadFile(path)
+	if err != nil {
+		retired.failedFrom, retired.failedAt = path, time.Now()
+		return // what was read before stands
 	}
 	var saved map[string]time.Time
 	if json.Unmarshal(b, &saved) != nil {
+		retired.failedFrom, retired.failedAt = path, time.Now()
 		return // unreadable: what was read before stands
 	}
+	retired.from, retired.mod = path, fi.ModTime()
+	retired.failedFrom, retired.failedAt = "", time.Time{}
 	retired.at = saved
 }
 
@@ -96,6 +111,7 @@ func writeRetired() {
 	}
 	if fi, err := os.Stat(path); err == nil {
 		retired.from, retired.mod, retired.checked = path, fi.ModTime(), time.Now()
+		retired.failedFrom, retired.failedAt = "", time.Time{}
 	}
 }
 

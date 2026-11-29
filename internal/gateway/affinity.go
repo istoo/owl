@@ -35,6 +35,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -202,7 +203,20 @@ var sticks = struct {
 	// handing over to this one) are read again when a conversation is missed
 	from string
 	mod  time.Time
+	// a read or parse that failed is unknown, not the file at that mtime:
+	// it is tried again, though not on every request while it keeps
+	// failing — a conversation missed here would spend a read a request
+	failedFrom string
+	failedAt   time.Time
 }{m: map[string]stick{}, opening: map[string]stick{}}
+
+// mirrorRetry is how long a mirror file that couldn't be read or parsed is
+// left alone before it is tried again, so a failed read is retried and a
+// broken one doesn't cost a read on every request meanwhile. Atomic, as a
+// test sets it while requests read it.
+var mirrorRetry atomic.Int64
+
+func init() { mirrorRetry.Store(int64(time.Second)) }
 
 // sticksSaving keeps one write of the file at a time, the latest last.
 var sticksSaving sync.Mutex
@@ -305,15 +319,23 @@ func stickOf(key string) (stick, bool) {
 	if err != nil || path == sticks.from && fi.ModTime().Equal(sticks.mod) {
 		return stick{}, false
 	}
-	sticks.from, sticks.mod = path, fi.ModTime()
-	b, err := os.ReadFile(path)
+	if sticks.failedFrom == path && time.Since(sticks.failedAt) < time.Duration(mirrorRetry.Load()) {
+		return stick{}, false
+	}
+	b, err := steady.ReadFile(path)
 	if err != nil {
+		sticks.failedFrom, sticks.failedAt = path, time.Now()
 		return stick{}, false
 	}
 	var saved map[string]savedStick
 	if decodeJSON(b, &saved) != nil {
+		sticks.failedFrom, sticks.failedAt = path, time.Now()
 		return stick{}, false
 	}
+	// recorded once the file is read and parsed: a failed read or parse
+	// leaves it unknown, and the next look reads it again
+	sticks.from, sticks.mod = path, fi.ModTime()
+	sticks.failedFrom, sticks.failedAt = "", time.Time{}
 	for k, v := range saved {
 		if time.Since(v.At) > stickKeep || v.Who == "" {
 			continue
@@ -376,6 +398,7 @@ func saveSticks() {
 		sticks.Lock()
 		// what this owl wrote isn't read back as another's
 		sticks.from, sticks.mod = sticksPath(), fi.ModTime()
+		sticks.failedFrom, sticks.failedAt = "", time.Time{}
 		sticks.Unlock()
 	}
 }
