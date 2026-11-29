@@ -278,6 +278,40 @@ func TestCodexPromptsSameMtime(t *testing.T) {
 	}
 }
 
+// A prompt file read while another process was rewriting it is read again
+// once the write finishes, even at the same mtime: the failed read left
+// nothing to keep, and the file's size moved. A cache that kept the empty
+// parse at that mtime never looked again.
+func TestCodexPromptFileHalfWrittenThenFixed(t *testing.T) {
+	t.Setenv("CODEX_HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	path := codexPromptsPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"gpt-5.5":"half`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// a half-written file gives no prompt of its own: the caller falls
+	// through to its next source while the write finishes
+	if got := codexInstructions("gpt-5.5"); got == "half" {
+		t.Fatalf("a half-written file was parsed: %q", got)
+	}
+	if err := os.WriteFile(path, []byte(`{"gpt-5.5":"complete instructions"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, st.ModTime(), st.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if got := codexInstructions("gpt-5.5"); got != "complete instructions" {
+		t.Fatalf("read after the file was fixed: %q", got)
+	}
+}
+
 // Codex's Fast mode reaches the ChatGPT backend as service_tier "priority",
 // whether asked as "priority" or "fast", its Ultrafast as "ultrafast"; any
 // other tier is dropped as before.

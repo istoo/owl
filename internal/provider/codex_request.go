@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/codexcat"
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 )
@@ -197,7 +198,7 @@ func codexPromptsPath() string {
 
 // codexPrompts reads the instructions each model is sent with out of a
 // /codex/models answer, or Codex CLI's models_cache.json, which is one.
-func codexPrompts(b []byte) map[string]string {
+func codexPrompts(b []byte) (map[string]string, error) {
 	var list struct {
 		Models []struct {
 			Slug     string `json:"slug"`
@@ -207,8 +208,8 @@ func codexPrompts(b []byte) map[string]string {
 			} `json:"model_messages"`
 		} `json:"models"`
 	}
-	if json.Unmarshal(b, &list) != nil {
-		return nil
+	if err := json.Unmarshal(b, &list); err != nil {
+		return nil, err
 	}
 	out := map[string]string{}
 	for _, m := range list.Models {
@@ -218,14 +219,24 @@ func codexPrompts(b []byte) map[string]string {
 			out[m.Slug] = m.Base
 		}
 	}
-	return out
+	return out, nil
+}
+
+// parseSavedPrompts is the prompts owl saved from a /codex/models answer,
+// by model. A file that doesn't parse is an error, never a file of none.
+func parseSavedPrompts(b []byte) (map[string]string, error) {
+	var m map[string]string
+	if err := json.Unmarshal(b, &m); err != nil {
+		return nil, err
+	}
+	return m, nil
 }
 
 // saveCodexPrompts keeps the instructions a /codex/models answer carries,
 // adding to those of models it doesn't list (another account's).
 func saveCodexPrompts(b []byte) {
-	fresh := codexPrompts(b)
-	if len(fresh) == 0 {
+	fresh, err := codexPrompts(b)
+	if err != nil || len(fresh) == 0 {
 		return
 	}
 	path := codexPromptsPath()
@@ -243,60 +254,28 @@ func saveCodexPrompts(b []byte) {
 	if err := os.WriteFile(path, out, 0o644); err != nil {
 		return
 	}
-	// Two writes in one tick share an mtime, and promptFile.get would
-	// keep the first account's list. Drop it under the cache's lock.
-	savedPrompts.drop()
+	// owl wrote the file: filememo looks at it again on the next read,
+	// even when two writes in one tick share an mtime.
+	filememo.Forget()
 }
-
-// promptFile is a file of instructions by model, read again when it changes.
-type promptFile struct {
-	sync.Mutex
-	path string
-	mod  time.Time
-	m    map[string]string
-}
-
-// drop forgets the cached copy so the next get reads the file again even
-// when its mtime has not moved.
-func (f *promptFile) drop() {
-	f.Lock()
-	f.path, f.mod, f.m = "", time.Time{}, nil
-	f.Unlock()
-}
-
-func (f *promptFile) get(path, model string, parse func([]byte) map[string]string) (string, bool) {
-	f.Lock()
-	defer f.Unlock()
-	st, err := os.Stat(path)
-	if err != nil {
-		return "", false
-	}
-	if path != f.path || !st.ModTime().Equal(f.mod) {
-		f.path, f.mod, f.m = path, st.ModTime(), nil
-		if b, err := os.ReadFile(path); err == nil {
-			f.m = parse(b)
-		}
-	}
-	s, ok := f.m[model]
-	return s, ok
-}
-
-var savedPrompts, codexCLIPrompts promptFile
 
 // codexInstructions is what Codex CLI would send as a model's
 // instructions: the account's model list's, Codex CLI's own copy of it
 // when owl hasn't asked yet, else its bundled catalog's for the model,
 // or Codex's prompt for a model it doesn't know (codexcat.Official).
+// Both files are read through filememo, which reads one again when it
+// moves and, through readKeepingGood, keeps what it said last when it is
+// half written now: a failed parse is never taken for a file of none.
 func codexInstructions(model string) string {
-	if s, ok := savedPrompts.get(codexPromptsPath(), model, func(b []byte) map[string]string {
-		var m map[string]string
-		json.Unmarshal(b, &m)
-		return m
-	}); ok {
-		return s
+	if m, ok := readKeepingGood("codex saved prompts", codexPromptsPath(), parseSavedPrompts); ok {
+		if s, ok := m[model]; ok {
+			return s
+		}
 	}
-	if s, ok := codexCLIPrompts.get(catalog.CodexModelsCache(), model, codexPrompts); ok {
-		return s
+	if m, ok := readKeepingGood("codex cli prompts", catalog.CodexModelsCache(), codexPrompts); ok {
+		if s, ok := m[model]; ok {
+			return s
+		}
 	}
 	return codexcat.Official(model)
 }
