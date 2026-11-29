@@ -5,14 +5,26 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/plugin"
+	"github.com/istoo/owl/internal/steady"
 )
+
+// fileLookRetry is how long a file that couldn't be read or parsed is left
+// alone before it is tried again, so a failed read is retried and a broken
+// one doesn't cost a read on every request meanwhile. Atomic, as a test
+// sets it while requests read it.
+var fileLookRetry atomic.Int64
+
+func init() { fileLookRetry.Store(int64(time.Second)) }
 
 // PluginIcon is the icon a plugin's provider shows: the picture its plugin
 // gives it (the auth hook's icon, or package.json's owl.icon), kept as
@@ -52,9 +64,14 @@ func PluginOwnIcon(said string) string { return pluginOwnIcon(said) }
 // that failed, a data URI that isn't a picture).
 var plugIcons struct {
 	sync.Mutex
-	from  string // the file they were read from
-	kept  map[string]string
-	tried map[string]time.Time
+	from   string // the file they were read from
+	loaded bool   // ...and read: from alone is set before the read
+	// a read or parse that failed is unknown, not an empty file: it is
+	// tried again after fileLookRetry, not on every request meanwhile
+	failedFrom string
+	failedAt   time.Time
+	kept       map[string]string
+	tried      map[string]time.Time
 	// seen is when each kept icon's file was last found on disk: within
 	// iconSeenFor it is not looked for again. /api/providers asks for
 	// every plugin provider's icon, and a stat each was a fifth of its
@@ -75,14 +92,50 @@ const iconSeenFor = time.Minute
 func plugIconsPath() string { return filepath.Join(filepath.Dir(Path()), "plugin-icons.json") }
 
 func loadPlugIcons() {
-	if plugIcons.from == plugIconsPath() {
+	path := plugIconsPath()
+	if plugIcons.from == path && plugIcons.loaded {
 		return
 	}
-	plugIcons.from = plugIconsPath()
-	plugIcons.kept, plugIcons.tried, plugIcons.seen = map[string]string{}, map[string]time.Time{}, map[string]time.Time{}
-	if b, err := os.ReadFile(plugIcons.from); err == nil {
-		_ = json.Unmarshal(b, &plugIcons.kept)
+	if plugIcons.failedFrom == path && time.Since(plugIcons.failedAt) < time.Duration(fileLookRetry.Load()) {
+		return
 	}
+	if plugIcons.from != path {
+		// a new settings dir: what the old one held isn't this one's
+		plugIcons.kept, plugIcons.tried, plugIcons.seen = map[string]string{}, map[string]time.Time{}, map[string]time.Time{}
+		plugIcons.loaded = false
+	}
+	if plugIcons.kept == nil {
+		plugIcons.kept = map[string]string{}
+	}
+	if plugIcons.tried == nil {
+		plugIcons.tried = map[string]time.Time{}
+	}
+	if plugIcons.seen == nil {
+		plugIcons.seen = map[string]time.Time{}
+	}
+	plugIcons.from = path // keepPlugIcon writes here even before a read
+	b, err := steady.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		// no icons kept yet, not a read that failed
+		plugIcons.loaded = true
+		plugIcons.failedFrom, plugIcons.failedAt = "", time.Time{}
+		return
+	}
+	if err != nil {
+		plugIcons.failedFrom, plugIcons.failedAt = path, time.Now()
+		return // what was read before stands
+	}
+	var kept map[string]string
+	if json.Unmarshal(b, &kept) != nil {
+		plugIcons.failedFrom, plugIcons.failedAt = path, time.Now()
+		return // unreadable: what was read before stands
+	}
+	for k, v := range kept {
+		if _, ok := plugIcons.kept[k]; !ok {
+			plugIcons.kept[k] = v
+		}
+	}
+	plugIcons.loaded, plugIcons.failedFrom, plugIcons.failedAt = true, "", time.Time{}
 }
 
 func keepPlugIcon(k, icon string) {

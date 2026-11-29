@@ -9,6 +9,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +18,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 var lastQuotas lastQuotasT
@@ -24,6 +27,10 @@ type lastQuotasT struct {
 	sync.Mutex
 	m      map[string]lastQuota // provider/user
 	loaded bool
+	// a read or parse that failed is unknown, not no readings: it is
+	// tried again after fileLookRetry, not on every check meanwhile
+	failedFrom string
+	failedAt   time.Time
 }
 
 type lastQuota struct {
@@ -153,12 +160,30 @@ func readDeferred(err string) bool {
 // load reads the last readings from disk, the first time. Called with c
 // held.
 func (c *lastQuotasT) load() {
-	if !c.loaded {
-		c.loaded = true
-		if b, err := os.ReadFile(lastQuotasPath()); err == nil {
-			json.Unmarshal(b, &c.m)
-		}
+	if c.loaded {
+		return
 	}
+	path := lastQuotasPath()
+	if c.failedFrom == path && time.Since(c.failedAt) < time.Duration(fileLookRetry.Load()) {
+		return
+	}
+	b, err := steady.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		// no readings kept yet, not a read that failed
+		c.loaded = true
+		return
+	}
+	if err != nil {
+		c.failedFrom, c.failedAt = path, time.Now()
+		return // what was read before stands
+	}
+	var m map[string]lastQuota
+	if json.Unmarshal(b, &m) != nil {
+		c.failedFrom, c.failedAt = path, time.Now()
+		return // unreadable: what was read before stands
+	}
+	c.m = m
+	c.loaded, c.failedFrom, c.failedAt = true, "", time.Time{}
 }
 
 // reading is the last reading kept under key, its windows as they stand

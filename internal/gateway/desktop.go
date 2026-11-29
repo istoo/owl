@@ -2,8 +2,10 @@ package gateway
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -589,6 +591,10 @@ var desktopPicked struct {
 	model string
 	from  string    // the file it was read from
 	at    time.Time // when that turn was sent (the file's time once read)
+	// a read that failed is unknown, not an empty pick: it is tried again
+	// after mirrorRetry, not on every request meanwhile
+	failedFrom string
+	failedAt   time.Time
 }
 
 func desktopPickedPath() string { return filepath.Join(settings.Dir(), "claude-desktop.model") }
@@ -600,8 +606,24 @@ func loadPicked() {
 	if desktopPicked.from == path {
 		return
 	}
-	b, _ := os.ReadFile(path)
+	if desktopPicked.failedFrom == path && time.Since(desktopPicked.failedAt) < time.Duration(mirrorRetry.Load()) {
+		return
+	}
+	// a new settings dir: what the old one's file held isn't this one's
+	desktopPicked.model, desktopPicked.at = "", time.Time{}
+	// steady: another owl replaces this file through a rename
+	b, err := steady.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		// no pick yet, not a read that failed
+		desktopPicked.model, desktopPicked.from, desktopPicked.at = "", path, time.Time{}
+		return
+	}
+	if err != nil {
+		desktopPicked.failedFrom, desktopPicked.failedAt = path, time.Now()
+		return // what was read before stands
+	}
 	desktopPicked.model, desktopPicked.from, desktopPicked.at = strings.TrimSpace(string(b)), path, time.Time{}
+	desktopPicked.failedFrom, desktopPicked.failedAt = "", time.Time{}
 	if fi, err := os.Stat(path); err == nil {
 		desktopPicked.at = fi.ModTime()
 	}
@@ -735,6 +757,7 @@ func desktopMoveTo(asked string, body []byte, byClaudeCode, bySubagent bool) (st
 	}
 	if tools && !bySubagent {
 		desktopPicked.model, desktopPicked.at = asked, time.Now()
+		desktopPicked.failedFrom, desktopPicked.failedAt = "", time.Time{}
 		if os.MkdirAll(settings.Dir(), 0o700) == nil {
 			steady.WriteFile(desktopPickedPath(), []byte(asked+"\n"), 0o600)
 		}
