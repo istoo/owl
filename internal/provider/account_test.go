@@ -123,6 +123,10 @@ func isolate(t testing.TB) {
 	codexSavedAsked.m = map[string]time.Time{}
 	codexSavedAsked.Unlock()
 	t.Cleanup(func() {
+		// a read still out reads these: it ends before they are put
+		// back. The test's own fakes, registered after this, are let go
+		// already (TestIsolatePutsFakesBackAfterReadsEnd)
+		endReadsOut(t, "before its fakes are put back")
 		claudeKeychain, claudeBase, claudeExecutable = oldKeychain, oldBase, oldExe
 		DevinExecutable = oldDevin
 		codexKeychain, codexKeychainHere = oldCodexKeychain, oldCodexHere
