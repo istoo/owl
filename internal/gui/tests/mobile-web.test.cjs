@@ -202,6 +202,88 @@ async function fits(page, view) {
   for (const [name, [actual, available]] of Object.entries(dimensions)) assert(actual <= available + 1, `${view}: ${name} scrolls sideways (${actual} > ${available})`);
 }
 
+// The app puts an unsolicited scroll back when the browser tells it of the
+// scroll, a frame or more after scrollTop was set. A fixed pause read the
+// view before that on a loaded machine: mobile-web's last check saw 450,
+// the code's scroll never put back, because the momentum scroll that kept
+// the app's window open had not reached the page when the pause began.
+// Wait on the page's own frames for the place the view must come back to,
+// and report what it is if it never gets there.
+async function settledAt(view, want, ms = 3000) {
+  return view.evaluate((v, [want, ms]) => new Promise((done) => {
+    const t0 = performance.now();
+    const step = () => {
+      if (Math.abs(v.scrollTop - want) < 0.5 || performance.now() - t0 >= ms) done(v.scrollTop);
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }), [want, ms]);
+}
+
+// The app keeps a momentum's scrolls the reader's for 250ms after each one
+// it hears (app.js's flings, purposeUntil), and a scroll reaches the page a
+// frame or more after scrollTop was set. A pause counted from the loop's
+// last assignment rather than from the last scroll began while that window
+// was still open. Wait for the window to be over with no scroll still to
+// come: two frames later, after the browser's scroll steps, it must still
+// be over, or the wait begins again. A page stopped for longer than the
+// window is a stall, not a fling that rested (its scrolls reached the app
+// late too), so the reader's moment is opened again and the view put at
+// `at`; only a gap longer than the window takes that path, and a guard
+// that lets the window lapse while the test scrolls every 60ms is still a
+// failure. Capped, so a page that never rests fails its own assertion
+// rather than hanging here.
+async function momentumOver(view, at, ms = 3000) {
+  return view.evaluate((v, [at, ms]) => new Promise((done) => {
+    const t0 = performance.now();
+    let last = t0;
+    // the fling's last scroll reached the app late (its window had lapsed
+    // while the page was stopped), so it put it back. A scroll of the
+    // 60ms pace is heard within a frame of being set; one heard over 100ms
+    // later was held up by the page, and the fling had not rested.
+    const late = () => Math.abs(v.scrollTop - at) >= 0.5 && window.__lastEventAt - window.__lastSetAt > 100;
+    const resume = () => { v.dispatchEvent(new Event("touchmove", { bubbles: true })); v.scrollTop = at; };
+    const step = () => {
+      const now = performance.now();
+      if (now - t0 >= ms) return done(v.scrollTop);
+      // a page stopped for longer than the window reached the app late with
+      // the fling's scrolls, and it stops the fling it thinks has rested;
+      // this one is still going, so open the reader's moment again and put
+      // the view where it got to. Only a gap longer than the window takes
+      // this path: a guard that lets the window lapse while the test
+      // scrolls every 60ms is still a failure.
+      if (now - last > 250 || late()) resume();
+      last = now;
+      if (now < purposeUntil) return requestAnimationFrame(step);
+      // two frames later, where the browser has run its scroll steps, it
+      // must still be over, or a scroll was still on its way
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (late()) resume();
+        if (performance.now() < purposeUntil) step();
+        else done(v.scrollTop);
+      }));
+    };
+    requestAnimationFrame(step);
+  }), [at, ms]);
+}
+
+// The guard keeps the last second's put-backs to recognize an unheard
+// wheel's run (app.js's puttingBack: three back the same way in a second
+// are the reader's, given back). Wait until none is that recent, so the
+// code scroll of one check here is not given back with another's. Capped,
+// so a page that keeps putting back fails its own assertion rather than
+// hanging here.
+async function runWindowOver(view, ms = 3000) {
+  await view.evaluate((v, ms) => new Promise((done) => {
+    const t0 = performance.now();
+    const step = () => {
+      if (performance.now() - t0 > ms || putBack.every((p) => performance.now() - p.at >= 1000)) done();
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }), ms);
+}
+
 async function agentsFit(page) {
   for (const agent of agentRows) {
     const row = page.locator(`.row.agent[data-id="${agent.id}"]`);
@@ -334,23 +416,52 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           const view = page.locator("#view-settings");
           assert(await view.evaluate(v => v.scrollHeight > v.clientHeight + 400));
           await view.evaluate(v => { v.scrollTop = 300; });
-          await page.waitForTimeout(100);
-          assert.equal(await view.evaluate(v => v.scrollTop), 0, "idle code cannot move a phone page");
+          assert.equal(await settledAt(view, 0), 0, "idle code cannot move a phone page");
+          // this code scroll's put-back must not be given back with the
+          // fling's below
+          await runWindowOver(view);
           await view.evaluate(async v => {
+            window.__lastSetAt = 0; window.__lastEventAt = 0;
+            addEventListener("scroll", () => { window.__lastEventAt = performance.now(); }, { capture: true, passive: true });
             for (const name of ["touchstart", "touchmove", "touchend"]) v.dispatchEvent(new Event(name, { bubbles: true }));
             // OS momentum outlasts the original 250ms input window; the scroll
             // events arrive 60ms apart, as they do while a finger's fling slows.
+            // A page stopped for longer than that window reaches the app with
+            // the fling's scrolls late, and it stops the fling it thinks has
+            // rested: this one is still going, so open the reader's moment
+            // again before this scroll and put the view where it got to. A
+            // page that stops at the 60ms pace is not covered, so a guard
+            // that lets the window lapse there is still a failure.
+            let prev = performance.now();
             for (let i = 1; i <= 10; i++) {
               await new Promise(r => setTimeout(r, 60));
+              const now = performance.now();
+              if (now - prev > 250) v.dispatchEvent(new Event("touchmove", { bubbles: true }));
+              prev = now;
               v.scrollTop = i * 30;
+              window.__lastSetAt = performance.now();
             }
           });
-          await page.waitForTimeout(100);
-          assert.equal(await view.evaluate(v => v.scrollTop), 300, "continuous momentum must not be pulled back");
-          await page.waitForTimeout(350);
-          await view.evaluate(v => { v.scrollTop = 450; });
-          await page.waitForTimeout(100);
-          assert.equal(await view.evaluate(v => v.scrollTop), 300, "protection returns after momentum stops");
+          // the app's momentum window opens when the browser delivers each
+          // scroll, not when the test sets scrollTop: wait for it to close
+          assert.equal(await momentumOver(view, 300), 300, "continuous momentum must not be pulled back");
+          // likewise before this code scroll; then set it in the same task
+          // that saw the window closed, so no scroll can open it in between
+          await runWindowOver(view);
+          await view.evaluate(v => new Promise((done) => {
+            const t0 = performance.now();
+            const open = () => performance.now() < purposeUntil && performance.now() - t0 <= 3000;
+            const step = () => {
+              if (open()) return requestAnimationFrame(step);
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (open()) return step();
+                v.scrollTop = 450;
+                done();
+              }));
+            };
+            requestAnimationFrame(step);
+          }));
+          assert.equal(await settledAt(view, 300), 300, "protection returns after momentum stops");
         } finally { await page.close(); }
       });
       for (const width of [900, 1280]) {
