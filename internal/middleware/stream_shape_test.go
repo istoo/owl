@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -53,5 +54,46 @@ export function onEvent(ev) { ev.seen = true; return ev; }`))
 	}
 	if !strings.HasSuffix(got, "\n") || strings.Count(got, `"text":"four"`) != 1 {
 		t.Fatalf("the unfinished last event: %q", got)
+	}
+}
+
+// A data: line's value keeps every space after the one the protocol
+// removes, and JSON allows whitespace before the value. An event whose
+// data begins with a tab, or with two spaces, is still the object a hook
+// takes; read by its first byte it was no event, and the hook never saw
+// it.
+func TestStreamEventJSONAfterLeadingWhitespace(t *testing.T) {
+	use(t, file(t, `
+export const events = ["content_block_delta"];
+export function onEvent(ev) { ev.seen = true; return ev; }`))
+	for _, c := range []struct{ name, in string }{
+		{"a tab after data:", "event: content_block_delta\ndata:\t{\"type\":\"content_block_delta\",\"delta\":{\"text\":\"a\"}}\n\n"},
+		{"two spaces after data:", "event: content_block_delta\ndata:  {\"type\":\"content_block_delta\",\"delta\":{\"text\":\"b\"}}\n\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := Begin(info())
+			defer r.End()
+			rec := httptest.NewRecorder()
+			w, done := r.Wrap(rec)
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.WriteHeader(200)
+			w.Write([]byte(c.in))
+			done()
+			got := rec.Body.String()
+			lines := strings.SplitN(got, "\n", 2)
+			if len(lines) < 2 {
+				t.Fatalf("no data line in %q", got)
+			}
+			payload, ok := strings.CutPrefix(lines[1], "data:")
+			if !ok {
+				t.Fatalf("no data line in %q", got)
+			}
+			var v struct {
+				Seen bool `json:"seen"`
+			}
+			if err := json.Unmarshal([]byte(payload), &v); err != nil || !v.Seen {
+				t.Fatalf("the hook did not take the event: %q: %v", got, err)
+			}
+		})
 	}
 }

@@ -80,7 +80,10 @@ func SplitEvent(ev []byte) (name string, data, pre, post []byte, ok bool) {
 		start = 6
 	}
 	d := t[start:]
-	if len(d) == 0 || d[0] != '{' && d[0] != '[' {
+	// SSE removes one space after the colon, not every one: what is left
+	// before the value belongs to it, and JSON allows whitespace there.
+	v := bytes.TrimLeft(d, " \t")
+	if len(v) == 0 || v[0] != '{' && v[0] != '[' {
 		return "", nil, nil, nil, false
 	}
 	return name, d, ev[:off+start], ev[off+len(t):], true

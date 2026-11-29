@@ -54,3 +54,32 @@ func firstDiff(a, b string) int {
 	}
 	return min(len(a), len(b))
 }
+
+// The one space SSE removes after data: is not every space: the rest is
+// the value's, and JSON allows it before the JSON. A value in such an
+// event is put back like any other, and the bytes that came are the bytes
+// that go.
+func TestWriterRestoresValueAfterLeadingWhitespace(t *testing.T) {
+	Forget()
+	t.Cleanup(Forget)
+	const secret = "abcDEF123ghiJKL"
+	p := placeholder("SECRET", secret)
+	for _, c := range []struct{ name, lead string }{
+		{"a tab", "\t"},
+		{"two spaces", "  "},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			ev := "data:" + c.lead + `{"type":"x","text":"use ` + p + `"}` + "\n\n"
+			rec := httptest.NewRecorder()
+			rec.Header().Set("Content-Type", "text/event-stream")
+			w := NewWriter(rec)
+			w.WriteHeader(200)
+			w.Write([]byte(ev))
+			w.Finish()
+			want := strings.ReplaceAll(ev, p, secret)
+			if got := rec.Body.String(); got != want {
+				t.Fatalf("stream differs at byte %d:\n got %q\nwant %q", firstDiff(got, want), got, want)
+			}
+		})
+	}
+}

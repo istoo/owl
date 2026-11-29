@@ -403,8 +403,9 @@ func (rw *writer) finish() {
 func (rw *writer) event(ev []byte) error {
 	name, data, pre, post, ok := sse.SplitEvent(ev)
 	// a hook takes a JSON object: an event's data that is an array (the
-	// chat end marker [DONE]) is no event of its own, and goes as it came
-	if !ok || data[0] != '{' {
+	// chat end marker [DONE]) or no JSON is no event of its own, and goes
+	// as it came. Whitespace before the value is the value's.
+	if !ok || !bytes.HasPrefix(bytes.TrimLeft(data, " \t"), []byte("{")) {
 		_, err := rw.w.Write(ev)
 		return err
 	}

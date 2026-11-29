@@ -109,6 +109,16 @@ func TestSplitEvent(t *testing.T) {
 			want: whole("", []byte(`{"a":1}`), []byte("data: "), nil, true),
 		},
 		{
+			name: "a tab after data:",
+			in:   "data:\t{\"a\":1}\n",
+			want: whole("", []byte("\t{\"a\":1}"), []byte("data:"), []byte("\n"), true),
+		},
+		{
+			name: "a second space after data:",
+			in:   "data:  {\"a\":1}\n",
+			want: whole("", []byte(" {\"a\":1}"), []byte("data: "), []byte("\n"), true),
+		},
+		{
 			name: "data over two lines",
 			in:   "data: {\"a\":\ndata: 1}\n\n",
 			want: whole("", nil, nil, nil, false),
