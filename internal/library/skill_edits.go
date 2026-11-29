@@ -20,6 +20,8 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // takeEdits takes into the library the newest edit made in an agent's copy
@@ -293,7 +295,7 @@ func mirrorDir(from, to string) error {
 			if fi, err := d.Info(); err == nil {
 				mode = fi.Mode().Perm()
 			}
-			return os.WriteFile(dst, b, mode)
+			return steady.WriteFile(dst, b, mode)
 		}
 		return nil
 	})

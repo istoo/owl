@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Claude Code runs a plugin's hooks and MCP servers with CLAUDE_PLUGIN_ROOT
@@ -163,7 +164,7 @@ func pluginSkillText(dir, name string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(f, []byte(pluginSub(name)(s)), fi.Mode().Perm())
+	return steady.WriteFile(f, []byte(pluginSub(name)(s)), fi.Mode().Perm())
 }
 
 // healPluginRefs resolves the plugin variables still in the parts of an

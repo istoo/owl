@@ -23,6 +23,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/iconproxy"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // The market is where the page finds MCP servers and skills to add in one
@@ -1050,7 +1051,7 @@ func popularSkills() []skillsShEntry {
 		popular.list, popular.at = list, time.Now()
 		if b, err := json.Marshal(list); err == nil && cache != "" {
 			_ = os.MkdirAll(filepath.Dir(cache), 0o755)
-			_ = os.WriteFile(cache, b, 0o644)
+			_ = steady.WriteFile(cache, b, 0o644)
 		}
 		return list
 	}
@@ -1277,7 +1278,7 @@ func SkillsAbout(ids []string) map[string]string {
 		if b, err := json.Marshal(abouts.m); err == nil {
 			p := marketCache("about.json")
 			_ = os.MkdirAll(filepath.Dir(p), 0o755)
-			_ = os.WriteFile(p, b, 0o644)
+			_ = steady.WriteFile(p, b, 0o644)
 		}
 	}
 	abouts.Unlock()
@@ -1338,8 +1339,8 @@ func Icon(u string) ([]byte, string, error) {
 	}
 	if file != "" {
 		_ = os.MkdirAll(filepath.Dir(file), 0o755)
-		if os.WriteFile(file, b, 0o644) == nil {
-			_ = os.WriteFile(file+".type", []byte(ct), 0o644)
+		if steady.WriteFile(file, b, 0o644) == nil {
+			_ = steady.WriteFile(file+".type", []byte(ct), 0o644)
 		}
 	}
 	return b, ct, nil
