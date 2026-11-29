@@ -42,8 +42,15 @@ func TestListedByReadsAnIndex(t *testing.T) {
 	}
 	runtime.ReadMemStats(&b)
 	// a SameModel of each of 2000 keys is ~200KB; a look in the index a
-	// few strings
-	if per := (b.TotalAlloc - a.TotalAlloc) / 20; per > 8<<10 {
+	// few strings. Under -race SameModel keeps no regexp machine between
+	// asks, so each builds one: 50,224 bytes on base 63c47b5bf, 50,191 to
+	// 65,020 here. The non-race bound is what guards the cost, and 100KB
+	// still catches a rebuild of every key.
+	bound := uint64(8 << 10)
+	if raceOn {
+		bound = 100 << 10
+	}
+	if per := (b.TotalAlloc - a.TotalAlloc) / 20; per > bound {
 		t.Fatalf("an ask took %d bytes with the catalog unchanged", per)
 	}
 
