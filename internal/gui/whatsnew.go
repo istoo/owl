@@ -15,6 +15,7 @@ import (
 	"unicode"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/update"
 )
 
@@ -121,7 +122,7 @@ func updatedInApp(version string) {
 	}
 	dir := settings.Dir()
 	if err := os.MkdirAll(dir, 0o755); err == nil {
-		err = os.WriteFile(filepath.Join(dir, updatedInAppFile), []byte(version+"\n"), 0o644)
+		err = steady.WriteFile(filepath.Join(dir, updatedInAppFile), []byte(version+"\n"), 0o644)
 		if err != nil {
 			log.Println("updated in app:", err)
 		}
@@ -146,7 +147,7 @@ func setQuietToday(on bool) error {
 	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(f, []byte(today()+"\n"), 0o644)
+	return steady.WriteFile(f, []byte(today()+"\n"), 0o644)
 }
 
 // start reads the version last run and puts this one in its place.
@@ -171,7 +172,7 @@ func (n *whatsNew) start() {
 		return // a build from source leaves the release it came after
 	}
 	if err := os.MkdirAll(dir, 0o755); err == nil {
-		err = os.WriteFile(filepath.Join(dir, lastRunFile), []byte(Version+"\n"), 0o644)
+		err = steady.WriteFile(filepath.Join(dir, lastRunFile), []byte(Version+"\n"), 0o644)
 		if err != nil {
 			log.Println("last version:", err)
 		}

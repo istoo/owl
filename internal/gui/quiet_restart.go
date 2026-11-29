@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A restart owl makes by itself (Settings' AutoRestart, or `owl
@@ -52,7 +53,7 @@ func markQuietRestart() {
 		return
 	}
 	stamp := strconv.FormatInt(time.Now().Unix(), 10) + "\n"
-	if err := os.WriteFile(filepath.Join(dir, quietRestartFile), []byte(stamp), 0o644); err != nil {
+	if err := steady.WriteFile(filepath.Join(dir, quietRestartFile), []byte(stamp), 0o644); err != nil {
 		log.Println("quiet restart:", err)
 	}
 }
