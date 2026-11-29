@@ -19,7 +19,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
@@ -960,17 +959,7 @@ func save(keys []Key) error {
 	if err := os.MkdirAll(filepath.Dir(Path()), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(Path(), os.O_CREATE|os.O_WRONLY, 0o600)
-	if err != nil {
-		return err
-	}
-	if err := f.Close(); err != nil {
-		return err
-	}
-	if err := os.Chmod(Path(), 0o600); err != nil {
-		return err
-	}
-	return edit.WriteAtomic(Path(), append(b, '\n'))
+	return steady.WriteFile(Path(), append(b, '\n'), 0o600)
 }
 
 // The levels of Key.Admin.
