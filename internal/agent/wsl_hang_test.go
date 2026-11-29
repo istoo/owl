@@ -160,11 +160,14 @@ func TestWSLRootHangFailsProbe(t *testing.T) {
 func TestClientsAskNoWSL(t *testing.T) {
 	syncHome(t)
 	t.Cleanup(FakeWSL(map[string]string{"Ubuntu": "home:/home/me\ndir:.codex\n"}, map[string]string{"Ubuntu": t.TempDir()}))
-	release := make(chan struct{})
-	t.Cleanup(func() { close(release); wslSettle() })
+	wslSettle() // a listing an earlier test started may still be in wslRun
 	var mu sync.Mutex
 	var asked []string
+	release := make(chan struct{})
 	run := wslRun
+	// the listing's goroutine reads wslRun: let it end before wslRun is put
+	// back (a test's cleanup runs before the one that settles it, else)
+	t.Cleanup(func() { close(release); wslSettle(); wslRun = run })
 	wslRun = func(d time.Duration, args ...string) ([]byte, error) {
 		mu.Lock()
 		asked = append(asked, strings.Join(args, " "))
@@ -172,7 +175,6 @@ func TestClientsAskNoWSL(t *testing.T) {
 		<-release // wsl.exe hangs
 		return run(d, args...)
 	}
-	t.Cleanup(func() { wslRun = run })
 	forgetLooks()
 	done := make(chan struct{})
 	go func() {

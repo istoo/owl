@@ -38,6 +38,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/dirent"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -427,7 +428,7 @@ func dateOf(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
-	return t.In(time.Local).Format(time.DateOnly)
+	return t.In(localzone.Local()).Format(time.DateOnly)
 }
 
 func (s *state) day(date string) *day {
@@ -472,7 +473,7 @@ func (s *state) saw(t time.Time, main bool) {
 		if gap := t.Sub(s.Last); main && !s.Last.IsZero() && gap < idleGap {
 			d := s.day(dateOf(t))
 			d.Active += gap.Milliseconds()
-			d.Hours.add(t.In(time.Local).Hour(), gap.Milliseconds())
+			d.Hours.add(t.In(localzone.Local()).Hour(), gap.Milliseconds())
 		}
 		s.Last = t
 	}
@@ -1497,8 +1498,8 @@ type cacheFile struct {
 // offsets in winter and in summer. Moved to another, the files are read again.
 func zone() string {
 	y := time.Now().Year()
-	_, w := time.Date(y, 1, 1, 0, 0, 0, 0, time.Local).Zone()
-	_, s := time.Date(y, 7, 1, 0, 0, 0, 0, time.Local).Zone()
+	_, w := time.Date(y, 1, 1, 0, 0, 0, 0, localzone.Local()).Zone()
+	_, s := time.Date(y, 7, 1, 0, 0, 0, 0, localzone.Local()).Zone()
 	return strconv.Itoa(w) + "/" + strconv.Itoa(s)
 }
 

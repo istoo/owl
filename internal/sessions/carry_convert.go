@@ -40,6 +40,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/istoo/owl/internal/codexsummary"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -836,7 +837,7 @@ func writeCodexCarry(home, cwd string, items []carryItem, now time.Time) (CarryR
 		return CarryResult{}, err
 	}
 	id := u.String()
-	local := now.Local()
+	local := now.In(localzone.Local())
 	path := filepath.Join(home, "sessions", local.Format("2006"), local.Format("01"), local.Format("02"),
 		"rollout-"+local.Format("2006-01-02T15-04-05")+"-"+id+".jsonl")
 	version := agentVersion("codex")

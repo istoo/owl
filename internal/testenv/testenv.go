@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agentenv"
+	"github.com/istoo/owl/internal/localzone"
 )
 
 const (
@@ -116,7 +117,7 @@ func RunIn(m *testing.M, setup func(home string)) int {
 // does, calls it too, so its package meets the same checks as one that
 // goes through Run.
 func CheckHere() error {
-	for _, check := range []func() error{eagerHere, wiringHere, globalSwapHere, docsIndexHere, layersHere} {
+	for _, check := range []func() error{eagerHere, wiringHere, globalSwapHere, localZoneHere, docsIndexHere, layersHere} {
 		if err := check(); err != nil {
 			return err
 		}
@@ -304,14 +305,13 @@ func StandIns(bin string, names []string) error {
 	return nil
 }
 
-// Zone sets time.Local for the test, and puts it back after. It first
-// waits out the stand-ins' first runs: they os.Stat what ran, which reads
-// time.Local, so a test that swaps it while they are under way races them.
+// Zone runs the test in loc as this computer's day: the packages that cut
+// days by this computer's zone read localzone.Local, and this sets it. It
+// never assigns time.Local: every time.Now, every timer and every os.Stat
+// in the process reads that from their own goroutines, so a test that
+// swapped it raced them all (#4360), and no wait can outlive them.
 func Zone(t testing.TB, loc *time.Location) {
-	settleWarming(warmLimit)
-	old := time.Local
-	time.Local = loc
-	t.Cleanup(func() { time.Local = old })
+	t.Cleanup(localzone.SetLocal(loc))
 }
 
 // warming is the stand-ins' first runs under way, and warmers each one's

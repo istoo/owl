@@ -3,6 +3,7 @@ package cli
 import (
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -88,33 +89,33 @@ func TestServeFollowDrainIsBounded(t *testing.T) {
 		t.Fatal(err)
 	}
 	busy := func() gateway.Busy { return gateway.Busy{Requests: 2, Last: time.Now()} }
-	stops := 0
-	f := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops++ }}
+	var stops atomic.Int32 // answerNow's check stops serve on a goroutine of its own
+	f := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops.Add(1) }}
 	a := f.answer("")
 	if a.State != "waiting" || a.Drain != int(serveDrainMost/time.Second) {
 		t.Fatalf("ask while busy: %+v", a)
 	}
-	if f.check(time.Now().Add(serveDrainMost-time.Minute)) || stops != 0 {
+	if f.check(time.Now().Add(serveDrainMost-time.Minute)) || stops.Load() != 0 {
 		t.Fatal("restarted before the bound")
 	}
-	if !f.check(time.Now().Add(serveDrainMost+time.Minute)) || stops != 1 {
+	if !f.check(time.Now().Add(serveDrainMost+time.Minute)) || stops.Load() != 1 {
 		t.Fatal("never restarted past the bound")
 	}
 
 	// no ask, no bound: the autonomous follow never cuts a request
-	g := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops++ }}
+	g := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops.Add(1) }}
 	if g.check(time.Now().Add(24 * time.Hour)) {
 		t.Fatal("an unasked follow cut a request")
 	}
-	h := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops++ }}
+	h := &serveFollow{exe: exe, started: st, busy: busy, released: true, stop: func() { stops.Add(1) }}
 	if a := h.answerNow(""); a.State != "restarting" || !a.Forced {
 		t.Fatalf("forced: %+v", a)
 	}
 	eventually := time.Now().Add(3 * time.Second)
-	for stops < 2 && time.Now().Before(eventually) {
+	for stops.Load() < 2 && time.Now().Before(eventually) {
 		time.Sleep(5 * time.Millisecond)
 	}
-	if stops != 2 {
+	if stops.Load() != 2 {
 		t.Fatal("--force didn't stop serve while busy")
 	}
 }

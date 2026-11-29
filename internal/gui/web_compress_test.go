@@ -181,12 +181,18 @@ func TestStaticFilesHashedOnce(t *testing.T) {
 		t.Errorf("%d loads of app.js allocated %d bytes, app.js is %d", loads, n, len(app))
 	}
 	// the page names app.js by its hash, read again at each load before;
-	// what is left is the page copied out, a few times its size a load
+	// what is left is the page copied out, a few times its size a load.
+	// -race instruments every copy: the same loads measured 5,701,288 bytes
+	// there on 2026-11-29 (a page of 43,605, 20 loads)
+	copies := 6
+	if raceOn {
+		copies = 8
+	}
 	if n := spent(func() {
 		if got := get("/").Body.String(); got != page {
 			t.Fatal("the page changed between loads")
 		}
-	}); n > uint64(loads*len(page)*6) {
+	}); n > uint64(loads*len(page)*copies) {
 		t.Errorf("%d loads of the page allocated %d bytes, the page is %d", loads, n, len(page))
 	}
 }

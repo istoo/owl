@@ -27,6 +27,7 @@ internal/h264
 internal/netguard
 internal/probelog
 internal/dayzone
+internal/localzone
 internal/sqlitedb
 internal/conptypair
 internal/mtls

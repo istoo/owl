@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+
+	"github.com/istoo/owl/internal/localzone"
 )
 
 // A search over every agent's sessions, and a session read, as text an
@@ -62,7 +64,7 @@ func SaidText(found SaidFound, needle string, how TextHow) string {
 		if ss.Cwd != "" {
 			b.WriteString(ss.Cwd + " · ")
 		}
-		b.WriteString(ss.Last.Local().Format("2006-01-02 15:04"))
+		b.WriteString(ss.Last.In(localzone.Local()).Format("2006-01-02 15:04"))
 		fmt.Fprintf(&b, "\n   %s: %s[%s]%s\n", h.Hit.Role, strings.TrimLeft(snipTail(flat(h.Hit.Before), 200), " "), flat(h.Hit.Match), strings.TrimRight(snipHead(flat(h.Hit.After), 300), " "))
 	}
 	if found.Cut {
@@ -120,7 +122,7 @@ func SessionText(s Session, ask ReadAsk, how TextHow) (string, error) {
 	if s.Cwd != "" {
 		b.WriteString(s.Cwd + " · ")
 	}
-	fmt.Fprintf(&b, "%s to %s\n", s.Start.Local().Format("2006-01-02 15:04"), s.Last.Local().Format("2006-01-02 15:04"))
+	fmt.Fprintf(&b, "%s to %s\n", s.Start.In(localzone.Local()).Format("2006-01-02 15:04"), s.Last.In(localzone.Local()).Format("2006-01-02 15:04"))
 	if from > tr.From {
 		fmt.Fprintf(&b, "(messages before %d left out)\n", from)
 	} else if tr.From > 0 {

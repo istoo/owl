@@ -5,8 +5,6 @@ import (
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/istoo/owl/internal/testenv"
 )
 
 func TestRequestPageDay(t *testing.T) {
@@ -65,14 +63,13 @@ func TestDayFilterDST(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	testenv.Zone(t, loc)
 	for _, day := range []string{"2026-03-08", "2026-11-01"} {
 		start, err := time.ParseInLocation(time.DateOnly, day, loc)
 		if err != nil {
 			t.Fatal(err)
 		}
 		end := start.AddDate(0, 0, 1)
-		f := Filter{Day: day}
+		f := Filter{Day: day, Zone: loc}
 		for _, at := range []time.Time{start, start.Add(time.Hour), end.Add(-time.Nanosecond)} {
 			if !f.keeps(Record{Time: at.UTC()}) {
 				t.Fatalf("%s lost %v", day, at)

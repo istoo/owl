@@ -158,8 +158,12 @@ func TestClaudeCdKeptParseReadAgain(t *testing.T) {
 
 	// one this owl made is kept: a session in a folder that isn't its
 	// cwd's for another reason (a project folder named by hand) is read once
+	// (a new state, as a parse is: a kept one is never changed in place,
+	// which the background save reads it from)
 	mu.Lock()
-	cache[p].Cwd = "/w/elsewhere"
+	moved := cache[p].clone()
+	moved.Cwd = "/w/elsewhere"
+	cache[p] = moved
 	mu.Unlock()
 	if rows := ccCdRows(t); len(rows) != 1 || rows[0].Cwd != "/w/elsewhere" {
 		t.Fatalf("a parse this owl made was read again: %+v", rows)

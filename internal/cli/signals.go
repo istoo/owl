@@ -48,20 +48,45 @@ func endProbesOnSignal() {
 				gateway.RemoveKeptImages() // the pictures the Routing card kept, in files
 				// and the session index, or the next start reads every
 				// file a scan read since the last save again
-				savedWithin(sessionsSaved, saveOnSignal)
+				savedWithin(signalSaves())
 				die(s)
 			}
 		}
 	}(onSignal)
 }
 
-// saveOnSignal bounds how long a signal waits for the session index to be
-// written: a long history's takes a second or two, and a signal is asked to
-// end owl now.
-var saveOnSignal = 5 * time.Second
+// The signal handler's save, and how long it waits for it, are read under
+// saveMu: a test sets them while the handler goroutine may read them, and
+// a plain var there is a data race (a signal's handler runs after the test
+// that set the one before). saveOnSignal bounds the wait: a long history's
+// takes a second or two, and a signal is asked to end owl now.
+var (
+	saveMu        sync.Mutex
+	sessionsSaved = sessions.Saved // a var so tests can hold it
+	saveOnSignal  = 5 * time.Second
+)
 
-// sessionsSaved is sessions.Saved; a var so tests can hold it.
-var sessionsSaved = sessions.Saved
+// signalSaves is what a signal writes, and how long it waits for it.
+func signalSaves() (save func(), within time.Duration) {
+	saveMu.Lock()
+	defer saveMu.Unlock()
+	return sessionsSaved, saveOnSignal
+}
+
+// setSignalSaves makes signals save with save, waiting within for it, and
+// returns what puts both back. Tests use it: the handler's goroutine may be
+// reading them, so it is held under the same lock.
+func setSignalSaves(save func(), within time.Duration) (restore func()) {
+	saveMu.Lock()
+	oldSave, oldWithin := sessionsSaved, saveOnSignal
+	sessionsSaved, saveOnSignal = save, within
+	saveMu.Unlock()
+	return func() {
+		saveMu.Lock()
+		sessionsSaved, saveOnSignal = oldSave, oldWithin
+		saveMu.Unlock()
+	}
+}
 
 // savedWithin runs save and waits for it up to d.
 func savedWithin(save func(), d time.Duration) {
