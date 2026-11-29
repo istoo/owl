@@ -43,7 +43,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 23 | 跨包完全相同副本（AST 按函数体哈希扫描）：① "home 写成 ~" 7 份 → `appdir.Tilde`（改以 `Home` 为准、在分隔符处截止，修 `/Users/xy` 显示成 `~y`、相对 HOME 也缩写），守卫 `TestHomeWrittenTildeThroughAppdir`（白名单仅 piext 的远端 home）；② cli `closeMatches`+`editDistance` 是 `suggest.Close` 的逐行副本且只剩测试调用 → 删；③ WSL 输出解码 3 份 + `agent.parseDistros`（`wslrun.Distros` 副本）→ `proc.DecodeWSL`，修首字非 ASCII 的无 BOM UTF-16LE 被当 UTF-8 | 完成 | `b8cba98e7`、`d000eadc3`、`2f36cd7a2`；Tilde 两测试与 `TestDistros` 旧代码红（`~y/a`；`["KmՋ" …]`）；守卫探针红/绿；appdir、tui、update、cli、suggest、wslrun、proc 整包绿，agent WSL 子集 119 ok；三平台 vet 0 |
 | 24 | SSE 事件切分归一：redact 与 middleware 逐字相同的 `commentLines`/`eventEnd`/`splitEvent` 与 gateway 的 `eventEnd`（8 个调用点）→ 第 0 层 `internal/sse`；Reader 系解析器（`readSSE`、`library.sseEvents`、search_glm、mcp_key、sniff、sseTap）在多行 data、EOF 末事件、注释存活信号上语义不同，保留并写明；修 `data:` 后多于一个空白的 JSON 被 middleware 钩子漏掉；守卫 `TestNoHandWrittenEventSplitters` | 完成 | `724a4f150` 基线（旧树绿）…`df7b03a47`；缺陷测试旧代码红（middleware 2、sse 2）；50,000 条随机串差分一致（共享版只多认合法的 `\n\r\n`）；redact 4s、middleware 1s、gateway 918s、library 141s 整包绿；redact/middleware -race 绿；守卫两种探针红；三平台 vet 0；合入后 sse/redact/middleware/retryafter/根包/testenv 复跑绿 |
 | 25 | 跨进程镜像文件"先记 mtime 再读"：provider `readRetired`、gateway `stickOf`、native_compaction `checkpointFor`、claude_persist `loadShelf`（grep 新发现）读或解析失败后同一 mtime 永不重读 → 成功后才记、读走 `steady.ReadFile`、失败按路径 1s 限频重试（`retiredLook` 原节流只在读成功过时生效） | 完成 | `d115f5e0a`、`5dfbea21b`；4 个测试把顺序改回即红（"never read again"）；provider 161s、gateway 923s 整包绿；gateway 整包 -race 1658s 绿；取舍：`stickOf` 在 sticks 锁内，Windows 上 steady 遇共享冲突会等待（只在对方 rename 的毫秒窗口），接受；同类未改：desktop `loadPicked`、science、plugin_icon、codex_resume 失败后缓存到路径变更（无 mtime 门控，另一机制）→ P40 |
-| 26 | 读失败缓存到路径变更：desktop `loadPicked`、science、plugin_icon `loadPlugIcons`、codex_resume `keep` 及全仓库 `sync.Once` 包住的文件读 → 失败不算已读、保留上次好值、限频重试 | 进行中 | P40 |
+| 26 | 读失败缓存到路径变更：gateway `loadPicked`（Desktop）、science、`codex_resume`，provider `loadPlugIcons`、`lastQuotas.load`，library `cachedAbout`，pii `loadCache` 共 7 处 → 成功才记已读、读走 steady、ENOENT 视为尚无内容、失败按路径 1s 限频重试 | 完成 | `4cd363101`…`1d74e4503`；7 个测试改回旧顺序即红；gateway 917s、provider 166s、library 153s、pii 22s 整包绿；gateway 整包 -race 1670s 绿；三平台 vet 0；同类未改并写明理由（wsl 会话派生缓存自愈、gui 上次状态、cli_identity 会重问）；安全相关两处 → P42 |
 | 27 | provider `-race` 三处 DATA RACE（main `fffe354ff` 上单跑也红）：测试替换 `time.Local`、`catalog.Changed`、`http.DefaultClient.Transport`，后台插件协程同时在读 → 被测代码用自己的 zone 变量、函数变量改并发安全、测试不写全局 Transport；加守卫 | 进行中 | 第五次整合的 -race 发现 |
 
 ### 整合验证
@@ -100,7 +100,9 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P37~~ | ~~SSE 事件切分~~ → 批次 24 | | | |
 | P38 | 其余跨包相同小函数：cli/tui `fmtTokens`、`pad`；`codexrelay.alive`/`update.alive`；`library`/`update` `settingChanged`；`agent`/`library` `dshDocStart`；`daemon.sameFile`/`sessions.sameFolder`；`library.isDigits`/`provider.allDigits`；`cli`/`gateway` `fileURI`；`agentplug`/`middleware` `errText` | 低 | 低 | 多为 3–10 行，合并多半引入跨层导出，收益小 |
 | P39 | SSE 的 Reader 系解析器在截断流上的结果各异（`library.sseEvents` 丢弃无空行收尾的末事件，`readSSE`、search_glm 在 EOF 送出）；CR-only 行结束、流首 BOM 均未实现 | 低 | 中 | 批次 24 发现；无已知厂商触发 |
-| P40 | 读失败后把"空/失败"缓存到路径变更：gateway `desktop.loadPicked`、`science`、provider `plugin_icon.loadPlugIcons`、gateway `codex_resume.keep` | 中 | 低 | 批次 25 发现；违反"失败即未知" |
+| ~~P40~~ | ~~读失败缓存到路径变更~~ → 批次 26 | | | |
+| P41 | 读失败后紧接写入会以空内存映射整体覆盖文件（`keepPlugIcon`、`quotas.json`、`about.json`、pii `saveCache`）：既有，批次 26 未加重；彻底防丢需"未成功读出前不覆盖"或先留存坏文件（`lastgood.KeepUnparsed`） | 中 | 中 | 批次 26 发现 |
+| P42 | 安全路径读失败未拒绝：provider `signin_revoked.revokedLoad` 先置 `loaded=true` 再 `readLogins`，首次读失败时撤销标记未知，可能带已撤销凭据发请求（`readLogins` 是共享读取器，不回报失败）；netproxy `clientTLS` 的 `once.Do(LoadX509KeyPair)` 失败永久缓存 | 中-高 | 中 | 批次 26 发现；等批次 27（provider 大范围改动）合入后做 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
