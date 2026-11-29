@@ -66,6 +66,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `47ed6f660` | 批次 1–28，全仓库 `-race` | EXIT=1：104 包 ok；agent、cli、gui、sessions 红（14 处 DATA RACE + 2 个 -race 下的分配界限）。main `fffe354ff` 同 4 包对照同样全红（15 处）；逐类核对：Zone 对 sweepStale、endProbesOnSignal、serveFollow、appendBinary、WSL 首等、Codex 线程在两边都有，gui `Version` 一处只在本次出现但代码未被本轮触及、同一类 → 无本轮回归；→ 批次 29 |
 | `cb08fb44a` | 批次 1–30（最终） | `go test ./...` EXIT=0，108 包 ok（gateway 1013s）；全仓库 `go test -race ./...` EXIT=0，108 包 ok，零 DATA RACE（gateway 1844s、provider 319s、usage 219s）——main 上既有的 4 包 -race 红已清零 |
 | `56b18ef9e`/`733a388ff` | 批次 1–33 | 本机全量 EXIT=0（108 包）；本机全仓库 -race 红在 provider `TestClaudeAllSignedOutStaysListed`（`isolate` 在后台读取结束前就还原了它设的假值，main 上既有、偶发）→ `0b96a8288` 修，新测试在旧代码上 -race 红。CI 在 `55b38f566` 上 gateway 超时 20m（ubuntu 与 macOS gateway 分片）：批次 32 的两个测试清理时把 `sticks.m`/`checkpoints.m` 置 nil，下一个被应答的请求持锁 panic，`opened()` 死锁——本机全量的测试顺序没有把它们排在同一进程里，所以没撞上；→ `733a388ff` 改为保存并还原原值，旧测试配对运行能复现挂起。`733a388ff` 的 CI Test 一次通过 10/10（含 race），发布为 v0.2.45 |
+| `0c2c1d82a` | 批次 1–35 | 全仓库 `-race` EXIT=0，108 个包 ok（gateway 1837s）；普通全量 106 个包 ok，`TestHostRunsAsOwlBun`（plugin）与 `TestAccountNameOfAPluginAccount`（provider）两个包同时在启动插件宿主时等满 62.03s 后超时；单独运行各 3 次都在 2 秒内通过，代码未被本轮改动，已登记 #53 |
 
 ## 任务池
 
