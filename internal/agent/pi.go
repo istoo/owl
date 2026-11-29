@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // Pi's enabledModels (settings.json) is its Ctrl+P cycle and /scoped-models
@@ -113,7 +114,7 @@ func piStartup(settings, def string) string {
 // /thinking lists for the entry owl writes for it in models.json. nil
 // for any other model, whose levels are Pi's own business.
 //
-// Kept per agent and model as the model lists are (stampedLists): Pi's
+// Kept per agent and model as the model lists are: Pi's
 // Values asked it on every Drift of the window's poll, each walking the
 // list and building the model's whole models.json entry, settings read
 // again under it, 23 MB of what three minutes with the window up
@@ -123,10 +124,10 @@ func piOffered(agentID, model string) []string {
 	if !ok {
 		return nil
 	}
-	return builtOffered.shared(agentID+"\x00"+ref, func() []string { return piOfferedNow(agentID, ref) })
+	return slices.Clip(builtOffered.Get(agentID+"\x00"+ref, func() []string { return piOfferedNow(agentID, ref) }))
 }
 
-var builtOffered stampedLists[string]
+var builtOffered = provider.NewCache[string, []string](true)
 
 // piOfferedNow is piOffered built afresh, for ref, the model's id without
 // owl's provider.

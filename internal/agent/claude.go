@@ -2964,7 +2964,7 @@ func claudeViaShared(fold bool) []Option {
 	if fold {
 		key += "-folded"
 	}
-	return builtOptions.shared(key, func() []Option { return buildClaudeVia(fold) })
+	return slices.Clip(builtOptions.Get(key, func() []Option { return buildClaudeVia(fold) }))
 }
 
 // buildClaudeVia is claudeViaOwl built afresh.

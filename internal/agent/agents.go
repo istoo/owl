@@ -605,7 +605,7 @@ func ownOptionsFrom(native func(p string) []catalog.Model, authFile string, cur 
 	var out []Option
 	for _, p := range providers {
 		if native == nil {
-			out = append(out, ownBuilt.shared(p, func() []Option { return ownProvider(nil, p) })...)
+			out = append(out, slices.Clip(ownBuilt.Get(p, func() []Option { return ownProvider(nil, p) }))...)
 		} else {
 			out = append(out, ownProvider(native, p)...)
 		}
@@ -617,7 +617,7 @@ func ownOptionsFrom(native func(p string) []catalog.Model, authFile string, cur 
 // without a registry of their own: Goose's model field asked them each
 // poll, for the picker and again for Drift, each provider's models made
 // into options anew, 20 MB of forty polls with real accounts.
-var ownBuilt stampedLists[Option]
+var ownBuilt = provider.NewCache[string, []Option](true)
 
 // ownProvider is the options of one provider an agent reaches on its own.
 func ownProvider(native func(p string) []catalog.Model, p string) []Option {

@@ -20,9 +20,7 @@ func TestModelReadersShareTheList(t *testing.T) {
 	}
 	for range 5 {
 		got := sharedModels("pi")
-		builtModels.Lock()
-		kept := builtModels.m["pi"].list
-		builtModels.Unlock()
+		kept := sharedModels("pi")
 		if len(got) == 0 || &got[0] != &kept[0] {
 			t.Fatal("a shared look copies the kept list")
 		}

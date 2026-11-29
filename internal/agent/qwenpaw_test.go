@@ -583,9 +583,7 @@ func TestQwenPawModelsDeclareThinking(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	builtModels.Lock()
-	builtModels.m = nil
-	builtModels.Unlock()
+	builtModels.Reset()
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}

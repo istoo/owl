@@ -37,7 +37,7 @@ const RoutingGroups = "Routing groups"
 // viaOwl lists the catalog as agent is shown it, for a picker: the
 // routing groups first, in one group of their own, then one group per
 // provider. Built again only when provider.StampNow moved, or
-// owlModelsFor after it was; each caller is given its own copy.
+// a minute after it was; each caller is given its own copy.
 func viaOwl(agent, prefix string) []Option {
 	return slices.Clone(viaOwlShared(agent, prefix))
 }
@@ -47,7 +47,7 @@ func viaOwl(agent, prefix string) []Option {
 // of an agent's fields was 42 MB of what twenty window polls allocated.
 // An append onto it makes a copy, but its Options are never written into.
 func viaOwlShared(agent, prefix string) []Option {
-	return builtOptions.shared(agent+"\x00"+prefix, func() []Option { return buildVia(agent, prefix) })
+	return slices.Clip(builtOptions.Get(agent+"\x00"+prefix, func() []Option { return buildVia(agent, prefix) }))
 }
 
 // withVia is append(own, viaOwlShared(agent, prefix)...), the list a
@@ -130,7 +130,7 @@ func sameOption(a, b Option) bool {
 // field's options of every agent each 15s: Claude Code's alone
 // (claudeViaOwl) allocated 4.7 GB of the 33 GB a live owl did in 53
 // minutes.
-var builtOptions stampedLists[Option]
+var builtOptions = provider.NewCache[string, []Option](true)
 
 // buildVia is viaOwl built afresh.
 func buildVia(agent, prefix string) []Option {
@@ -292,10 +292,10 @@ func firstOf(xs []string) string {
 
 // owlModels is the catalog as agent is shown it, as catalog.Models, for
 // agents that keep their own model files: built again only when
-// provider.StampNow moved, or owlModelsFor after it was, each caller
+// provider.StampNow moved, or a minute after it was, each caller
 // given its own copy of the list.
 func owlModels(agent string) []catalog.Model {
-	return builtModels.get(agent, func() []catalog.Model { return buildModels(agent) })
+	return slices.Clone(builtModels.Get(agent, func() []catalog.Model { return buildModels(agent) }))
 }
 
 // sharedModels is owlModels without the caller's own copy, for one
@@ -304,7 +304,7 @@ func owlModels(agent string) []catalog.Model {
 // of the window allocated with real accounts, most of it Pi's and Claude
 // Code's thinking levels, read per field.
 func sharedModels(agent string) []catalog.Model {
-	return builtModels.shared(agent, func() []catalog.Model { return buildModels(agent) })
+	return slices.Clip(builtModels.Get(agent, func() []catalog.Model { return buildModels(agent) }))
 }
 
 // builtModels is what owlModels built last, per agent. The window asks
@@ -312,79 +312,7 @@ func sharedModels(agent string) []catalog.Model {
 // per field, each built whole with its prices and Vision's ranking of the
 // models that see: 14.5 GB of the 33 GB a live owl allocated in 53
 // minutes, the garbage its footprint peaks on.
-var builtModels stampedLists[catalog.Model]
-
-// stampedLists keeps a list built per key while provider.StampNow stays
-// the same, owlModelsFor at most, and gives each caller a copy.
-type stampedLists[T any] struct {
-	sync.Mutex
-	m map[string]stampedList[T]
-	// sweeping says a sweep is armed. A list past owlModelsFor is
-	// built again on the next ask, so it is let go then: Pi's alone was
-	// ~11 MB of an idle heap with real accounts, kept for the life of the
-	// process after one window poll.
-	sweeping bool
-}
-
-// sweep lets go of the lists past owlModelsFor, and looks again when
-// the next of the rest will be.
-func (s *stampedLists[T]) sweep() {
-	s.Lock()
-	defer s.Unlock()
-	next := owlModelsFor
-	for k, b := range s.m {
-		if left := owlModelsFor - time.Since(b.at); left <= 0 {
-			delete(s.m, k)
-		} else if left < next {
-			next = left
-		}
-	}
-	if len(s.m) == 0 {
-		s.m, s.sweeping = nil, false
-		return
-	}
-	time.AfterFunc(next, s.sweep)
-}
-
-type stampedList[T any] struct {
-	list  []T
-	stamp provider.Stamp
-	at    time.Time
-}
-
-func (s *stampedLists[T]) get(key string, build func() []T) []T {
-	return slices.Clone(s.shared(key, build))
-}
-
-// shared is get without the caller's own copy: the list kept, read only.
-func (s *stampedLists[T]) shared(key string, build func() []T) []T {
-	s.Lock()
-	b, ok := s.m[key]
-	s.Unlock()
-	// the stamp is read before the list is built: a change while it is
-	// moves it past the one kept, and the next call builds it again
-	stamp := provider.StampNow()
-	if !ok || b.stamp != stamp || time.Since(b.at) >= owlModelsFor {
-		b = stampedList[T]{build(), stamp, time.Now()}
-		s.Lock()
-		if s.m == nil {
-			s.m = map[string]stampedList[T]{}
-		}
-		s.m[key] = b
-		if !s.sweeping {
-			s.sweeping = true
-			time.AfterFunc(owlModelsFor, s.sweep)
-		}
-		s.Unlock()
-	}
-	return slices.Clip(b.list)
-}
-
-// owlModelsFor is how long a list is kept while provider.StampNow says
-// nothing changed: what the stamp can't see (another app rewriting an
-// account's file, a model retired by its date, a provider resting, which
-// Vision's pick of a model that sees follows) reaches the lists within it.
-const owlModelsFor = time.Minute
+var builtModels = provider.NewCache[string, []catalog.Model](true)
 
 // buildModels is owlModels built afresh. A model's own lists are
 // clipped, so a caller appending to one in its copy makes a new one and
@@ -490,17 +418,17 @@ func buildModels(agent string) []catalog.Model {
 }
 
 // describedNow is provider.Described, asked once for every agent's list
-// while provider.StampNow stays the same, owlModelsFor at most, as the
+// while provider.StampNow stays the same, a minute at most, as the
 // lists are kept: each list built asked the gateway's Vision pick again,
 // which ranks every provider's models that see, 553 MB of what a live
 // owl allocated in 37 minutes for the same answer a dozen times over.
 func describedNow() bool {
-	return builtSeen.shared("", func() []bool {
+	return builtSeen.Get("", func() []bool {
 		return []bool{provider.Described != nil && provider.Described()}
 	})[0]
 }
 
-var builtSeen stampedLists[bool]
+var builtSeen = provider.NewCache[string, []bool](true)
 
 // maxTokens is the output limit an agent is handed for m, kept within the
 // context window it is handed with it: models.dev lists some models' output
