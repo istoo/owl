@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Claude Desktop, pointed at a third-party gateway, keeps a model only when
@@ -393,7 +394,7 @@ func SetDesktopTier(tier, id string) error {
 	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(desktopTiersPath(), append(b, '\n'), 0o600)
+	return steady.WriteFile(desktopTiersPath(), append(b, '\n'), 0o600)
 }
 
 // DesktopCatalogID is the catalog id of a model as Claude Desktop names it:
@@ -735,7 +736,7 @@ func desktopMoveTo(asked string, body []byte, byClaudeCode, bySubagent bool) (st
 	if tools && !bySubagent {
 		desktopPicked.model, desktopPicked.at = asked, time.Now()
 		if os.MkdirAll(settings.Dir(), 0o700) == nil {
-			os.WriteFile(desktopPickedPath(), []byte(asked+"\n"), 0o600)
+			steady.WriteFile(desktopPickedPath(), []byte(asked+"\n"), 0o600)
 		}
 	}
 	return asked, ""

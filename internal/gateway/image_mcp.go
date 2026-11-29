@@ -26,6 +26,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // owl's image generation, the model Settings › Models › Images › Image generation
@@ -675,7 +676,7 @@ func (s *Server) imageMCPKeepFile(img []byte, mt, key string) string {
 	// process's, for as long as no new image pushed them out
 	dir := imageFilesDir()
 	path := filepath.Join(dir, name)
-	if err := os.MkdirAll(dir, 0o700); err != nil || os.WriteFile(path, img, 0o600) != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil || steady.WriteFile(path, img, 0o600) != nil {
 		path = ""
 	}
 	f := &imageFile{path: path, size: len(img), mime: mt, key: key, made: made}
