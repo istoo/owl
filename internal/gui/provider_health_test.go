@@ -104,14 +104,15 @@ func TestProviderHealthStopEndsTheRequest(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	got, ended := make(chan struct{}), make(chan struct{})
+	var gotOnce, endedOnce sync.Once // a retry reaches the handler twice
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/models" {
 			http.NotFound(w, r)
 			return
 		}
-		close(got)
+		gotOnce.Do(func() { close(got) })
 		<-r.Context().Done()
-		close(ended)
+		endedOnce.Do(func() { close(ended) })
 	}))
 	defer up.Close()
 	mux := http.NewServeMux()
