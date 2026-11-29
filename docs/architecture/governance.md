@@ -34,8 +34,10 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（仍可触达：插件模型列表整形用它，已修）；ChatGPT 登录/模型列表不进请求日志（已修）；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport`，守卫 `TestNoHandBuiltTransport`（白名单 5 条，均为有意不走代理或防 SSRF） | 完成 | A、B 各有旧代码红的测试；9 包整包绿（gateway 916s、agent 271s，provider 首跑一红见「已知」，单独整包重跑 148s 绿）；我在 fx 注入手建 transport 复核为红 |
 | 15 | `sessions` 改写 Codex rollout：`rewriteHead`（整块）迁到 `edit.WriteAtomic`，修掉不 fsync、把符号链接换成普通文件、拆硬链接、同内容也重写；两个流式写者（可达数十 MB、可带 zstd）保持流式，但改为经 `edit.Target` 写链接目标；白名单理由精确化 | 完成 | 5 个新测试旧代码红；sessions 53s、edit、steady 整包绿；我把 `rewriteHead` 换回旧实现复核 3 项红 |
 | 16 | `mobile-web` GUI 测试偶发红：根因是测试用 Node 时钟的固定 350ms 停顿代替页面状态——"阅读者滚动窗口"从浏览器派发 scroll 事件起算，负载下事件晚到时窗口未关，450 不被回滚。产品无竞态；测试改为等页面状态（rAF 上等回到目标值、等 `purposeUntil` 过期、等 1 秒 put-back 窗口过去） | 完成 | 注入延迟旧断言 6/6 红；修后去注入 10/10 全绿（双引擎、中英）、保留注入 3/3 绿 |
+| 17 | 缓存归一：Codex prompt 文件的手写缓存把失败读取缓存成空 → 改走 `filememo` + `readKeepingGood`（失败保留上次好结果）；写入端 `saveCodexPrompts` 原地 `os.WriteFile`（半写的根因）→ `steady.WriteFile`；gateway `stamped` 与 agent `stampedLists` 合并为 `provider.Cache[K,V]`（10 个调用点，删两套实现） | 完成 | `bd49c7466` 旧代码红（`TestCodexPromptFileHalfWrittenThenFixed`）；provider 181s、agent 254s、gateway 881s 整包 ok；`TestCache*` -race -count=10 ok；我复核迁移等价（旧 gateway"建时 stamp 变则不存"→新存于旧 stamp 下不会命中）；`102819a74` 写入端 |
 | 18 | testenv 替身首次运行无上限等待：第三次整合全量里 `internal/routes`（批次 7 起走 testenv）测试已 PASS，`RemovePrograms` 却等了 49 分钟，9 个 `#!/bin/sh exit 1` 替身卡在 `_dyld_start`（macOS 首次运行检查未放行），包在 45m 超时处死、9 个进程成孤儿。`RemovePrograms` 与 `Zone` 改为 `settleWarming(30s)`：超时杀掉并在 stderr 点名，被杀的不记为已运行 | 完成 | `TestStuckFirstRunIsKilled` 注入永不退出的首次运行；去掉 Kill 后红（`settleWarming still waits…`），恢复后绿 |
-| 17 | 缓存归一：Codex prompt 文件的手写缓存把失败读取缓存成空（改走 filememo）；gateway `stamped` 与 agent `stampedLists` 两套 stamp+TTL 缓存合并到 provider | 进行中 | P26 P27 |
+| 19 | 安全状态文件：access/mtls 读改 `steady.ReadFile`、`caller-keys.json` 写改 `steady.WriteFile`；不引入 `lastgood`（`.bak` 是写入前一代，撤销后写坏会让已撤销 key 复活），补"读坏即全部拒绝且不覆盖"守护测试 | 进行中 | P28 |
+| 20 | 原地整写审计：非测试代码 108 处 `os.WriteFile` 分类（owl 状态→steady、别的应用配置→edit、可保留的写理由），迁移并加带理由白名单的守卫 | 进行中 | P31 |
 
 ### 整合验证
 
@@ -80,6 +82,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P28 | owl 自己的安全状态文件 `caller-keys.json`（access）用 `edit.WriteAtomic`（为别的应用设计）写、`clients.json`（mtls）都没有 `lastgood.Keep` 的 `.bak` 保护；读用 `os.ReadFile` 不经 `steady` | 中-高 | 中 | 安全路径：读失败需保持"全部拒绝" |
 | P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异 |
 | ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
+| P31 | 守卫盲区：`os.WriteFile` 原地覆盖 owl 状态文件（`saveCodexPrompts` 一例造成读者见半截文件），现有守卫只抓手写临时+rename | 中-高 | 中 | → 批次 20 |
+| P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
