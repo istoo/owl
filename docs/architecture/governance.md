@@ -37,7 +37,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 17 | 缓存归一：Codex prompt 文件的手写缓存把失败读取缓存成空 → 改走 `filememo` + `readKeepingGood`（失败保留上次好结果）；写入端 `saveCodexPrompts` 原地 `os.WriteFile`（半写的根因）→ `steady.WriteFile`；gateway `stamped` 与 agent `stampedLists` 合并为 `provider.Cache[K,V]`（10 个调用点，删两套实现） | 完成 | `bd49c7466` 旧代码红（`TestCodexPromptFileHalfWrittenThenFixed`）；provider 181s、agent 254s、gateway 881s 整包 ok；`TestCache*` -race -count=10 ok；我复核迁移等价（旧 gateway"建时 stamp 变则不存"→新存于旧 stamp 下不会命中）；`102819a74` 写入端 |
 | 18 | testenv 替身首次运行无上限等待：第三次整合全量里 `internal/routes`（批次 7 起走 testenv）测试已 PASS，`RemovePrograms` 却等了 49 分钟，9 个 `#!/bin/sh exit 1` 替身卡在 `_dyld_start`（macOS 首次运行检查未放行），包在 45m 超时处死、9 个进程成孤儿。`RemovePrograms` 与 `Zone` 改为 `settleWarming(30s)`：超时杀掉并在 stderr 点名，被杀的不记为已运行 | 完成 | `TestStuckFirstRunIsKilled` 注入永不退出的首次运行；去掉 Kill 后红（`settleWarming still waits…`），恢复后绿 |
 | 19 | 安全状态文件：access/mtls 读改 `steady.ReadFile`/`steady.Stat`；`caller-keys.json` 写改 `steady.WriteFile(…, 0o600)`（删 OpenFile/Chmod/edit 三步）；不引入 `lastgood`（`.bak` 是写入前一代，撤销后写坏会让已撤销 key 复活）。取舍：单独链接的 caller-keys.json 写后变普通文件，同 ADR 0002 对 owl 自有状态的决定 | 完成 | 4 处手动注入各红（坏文件当空→"reported as saved"；回退 .bak→"revoked key came back"，access 与 mtls 各二）；access/mtls/steady ok、gateway 923s ok、cli 54s、gui 171s ok；windows vet 0、linux `-tags nogui` vet 0 |
-| 20 | 原地整写审计：非测试代码 108 处 `os.WriteFile` 分类（owl 状态→steady、别的应用配置→edit、可保留的写理由），迁移并加带理由白名单的守卫 | 进行中 | P31 |
+| 20 | 原地整写审计：非测试代码 108 个 `os.WriteFile`——39 处 owl 状态/缓存/备份 → `steady.WriteFile`；5 处别的应用配置 → `edit.WriteAtomic`/`WriteAtomicMode`（Claude Desktop profile、OpenHanako catalog 含密钥用 0600）；63 处保留并逐条写理由（新文件、刚建目录、只被 Stat 的标记、测试辅助）；守卫 `TestNoPlainWholeFileWrite`（`plainWrites` 52 个"包.函数"键，失效条目也失败） | 完成 | `51063dae9`…`35033b5ad`（文档提交未合，由主会话记录）；shortcut 新测试旧代码红；守卫探针红/绿；17 小包 + agent 310s、library 232s、provider 223s、gateway 985s、gui 202s、cli 86s、根包整包绿；合并后 steady 守卫在整合树上绿；我核对 edit 新文件默认 0644 与原写法一致 |
 | 21 | 鉴权路径剩余：`readJoin`、`loadGroups`、`mtls.ca()`/`HasCA` 读改 steady；`account-groups.json` 写改 `steady.WriteFile(…,0o600)`（原 edit，新文件 0644→0600）；`access.ownSecrets` 与 `mtls.cachedClients` 两个手写缓存改 `filememo.ReadNow`（删 `own`、`cache`、`saves` 代数），修掉同 tick 同大小重写后已撤销值仍被认的缺口 | 完成 | 新测试旧代码红（`a value taken away is still named`、`a revoked certificate: <nil>`、groups 0644）；去掉 filememo 字节比较注入再红；access/mtls/steady/filememo ok、gateway 915s、cli 54s、gui 171s、根包 ok；access/mtls `-race -count=3` ok；windows vet、linux nogui vet 0 |
 | 22 | Retry-After 解析归一：6 份手写（davsync、gateway ×2、otlp、provider、ghtoken）→ 第 0 层 `retryafter.Parse`，上限等策略留在调用方；修 otlp 日期形式不封顶、provider/ghtoken 不认日期形式；加 AST 守卫 | 进行中 | P34 |
 
@@ -84,10 +84,11 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P28~~ | ~~安全状态文件读写~~ → 批次 19（lastgood 明确不引入，理由见进度表） | | | |
 | P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异 |
 | ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
-| P31 | 守卫盲区：`os.WriteFile` 原地覆盖 owl 状态文件（`saveCodexPrompts` 一例造成读者见半截文件），现有守卫只抓手写临时+rename | 中-高 | 中 | → 批次 20 |
+| ~~P31~~ | ~~`os.WriteFile` 原地覆盖守卫盲区~~ → 批次 20 | | | |
 | P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
 | ~~P33~~ | ~~鉴权路径剩余读写与缓存~~ → 批次 21 | | | |
 | P34 | Retry-After 头解析 6 份，行为不一，3 处缺陷 | 中 | 低 | → 批次 22 |
+| P35 | "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 中 | 中 | 批次 20 发现 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
