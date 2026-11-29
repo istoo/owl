@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Plugins on GitHub that nobody listed: a repository its author tagged
@@ -194,7 +196,7 @@ func TaggedRepos(ctx context.Context) ([]Tagged, error) {
 		}
 		if b, err := json.Marshal(l); err == nil {
 			_ = os.MkdirAll(filepath.Dir(taggedCache()), 0o755)
-			_ = os.WriteFile(taggedCache(), b, 0o644)
+			_ = steady.WriteFile(taggedCache(), b, 0o644)
 			// a owl started again meanwhile asks again too
 			_ = os.Chtimes(taggedCache(), taggedAt, taggedAt)
 		}
