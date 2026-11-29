@@ -26,6 +26,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 var zcodeDevices = struct {
@@ -59,7 +60,7 @@ func zcodeDeviceMid() string {
 	h := hex.EncodeToString(b[:])
 	id := h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32]
 	if os.MkdirAll(filepath.Dir(p), 0o755) == nil {
-		_ = os.WriteFile(p, []byte(id+"\n"), 0o600)
+		_ = steady.WriteFile(p, []byte(id+"\n"), 0o600)
 	}
 	zcodeDevices.m[p] = id
 	return id

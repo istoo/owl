@@ -37,6 +37,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // CursorLocalID is the agent's id, which its key names (TokenFor).
@@ -263,7 +264,7 @@ func cursorLocalOn(on bool) error {
 	if err := os.MkdirAll(filepath.Dir(cursorLocalMark()), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(cursorLocalMark(), []byte(b.String()), 0o600)
+	return steady.WriteFile(cursorLocalMark(), []byte(b.String()), 0o600)
 }
 
 // KeepCursorLocalEnv sets the variables again when the gateway is served,

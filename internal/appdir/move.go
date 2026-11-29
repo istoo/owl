@@ -43,6 +43,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/steady"
 )
 
 // MoveName is the folder made in the one the user picks: config and cache
@@ -289,7 +291,7 @@ func AskMove(dir string) (string, error) {
 		return "", err
 	}
 	b, _ := json.Marshal(asked{To: root, At: time.Now()})
-	if err := os.WriteFile(filepath.Join(Config(), moveAsked), b, 0o600); err != nil {
+	if err := steady.WriteFile(filepath.Join(Config(), moveAsked), b, 0o600); err != nil {
 		return "", err
 	}
 	os.Remove(filepath.Join(Config(), moveResult))
@@ -326,7 +328,7 @@ func MovePending() (bool, error) {
 	}
 	if err != nil {
 		b, _ := json.Marshal(map[string]string{"error": err.Error()})
-		os.WriteFile(filepath.Join(Config(), moveResult), b, 0o600)
+		steady.WriteFile(filepath.Join(Config(), moveResult), b, 0o600)
 		log.Printf("appdir: owl's folders weren't moved: %v", err)
 		return false, err
 	}

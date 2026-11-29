@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // keepBackups is how many changes' backups are kept.
@@ -88,7 +89,7 @@ func (b *backups) keep(agent, path string) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(dst, data, 0o600)
+	return steady.WriteFile(dst, data, 0o600)
 }
 
 // prune leaves the newest keepBackups, and every one that holds a skill

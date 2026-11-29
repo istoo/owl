@@ -12,6 +12,7 @@ import (
 	"github.com/istoo/owl/internal/bark"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -96,7 +97,7 @@ func (d *barkDaily) step(now time.Time, s settings.Settings, build func() (strin
 	d.sent = day
 	if b, err := json.Marshal(map[string]string{"day": day}); err == nil {
 		os.MkdirAll(filepath.Dir(d.path), 0o755)
-		os.WriteFile(d.path, append(b, '\n'), 0o600)
+		steady.WriteFile(d.path, append(b, '\n'), 0o600)
 	}
 	return true
 }

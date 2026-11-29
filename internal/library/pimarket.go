@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Pi's package market (nineruiing on X). Pi's gallery, pi.dev/packages, is
@@ -91,7 +92,7 @@ func popularPi() []piListed {
 		piPopular.list, piPopular.at = list, time.Now()
 		if b, err := json.Marshal(list); err == nil && cache != "" {
 			_ = os.MkdirAll(filepath.Dir(cache), 0o755)
-			_ = os.WriteFile(cache, b, 0o644)
+			_ = steady.WriteFile(cache, b, 0o644)
 		}
 		return list
 	}

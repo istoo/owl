@@ -702,7 +702,7 @@ func desktopOn(p desktopPaths) error {
 		} else if own := desktopOwnGatewayProfile(p); own != nil {
 			was = own
 		}
-		if err := os.WriteFile(p.prof, was, 0o600); err != nil {
+		if err := edit.WriteAtomicMode(p.prof, was, 0o600); err != nil {
 			return err
 		}
 	}

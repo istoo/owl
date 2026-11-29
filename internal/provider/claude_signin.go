@@ -27,6 +27,7 @@ import (
 	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/wslrun"
 )
 
@@ -56,7 +57,7 @@ func TookOpenedURL(args []string) bool {
 	if f == "" || len(args) != 1 || !strings.HasPrefix(args[0], "https://") {
 		return false
 	}
-	_ = os.WriteFile(f, []byte(args[0]), 0o600)
+	_ = steady.WriteFile(f, []byte(args[0]), 0o600)
 	return true
 }
 

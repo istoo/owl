@@ -18,6 +18,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Name is what the shortcut is called, and what Windows search finds.
@@ -103,7 +104,7 @@ func remember(state, exe string) error {
 	if err := os.MkdirAll(filepath.Dir(state), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(state, []byte(exe+"\n"), 0o644)
+	return steady.WriteFile(state, []byte(exe+"\n"), 0o644)
 }
 
 // aside is what an update moves the exe it replaces to, or stages the new

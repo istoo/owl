@@ -23,6 +23,12 @@
 (`os.Rename`|`steady.Rename`) 就失败，除非在 `handWritten` 白名单里写明理由；白名单条目
 若已不存在也失败。
 
+`TestNoPlainWholeFileWrite` 是同一个 AST 检查的另一半：非测试代码里每个 `os.WriteFile`
+都必须在一个带理由的 `plainWrites` 白名单里（键为"包.函数"，条目不存在也失败）。原地覆盖
+已有文件不在这个名单里——owl 自己的走 `steady.WriteFile`，别的应用的配置走
+`edit.WriteAtomic`；名单只剩新文件、安装流程管理的可执行文件与脚本、无人读取的备份副本和
+测试辅助。
+
 ## 白名单里的类别（26 条）
 
 - 标准实现自身（`edit.writeAtomic`、`steady`）。

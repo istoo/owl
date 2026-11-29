@@ -57,6 +57,7 @@ import (
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/settingsapi"
+	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/update"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -103,7 +104,7 @@ func setCLIQuiet() error {
 	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(settings.Dir(), cliQuietFile), []byte(Version+"\n"), 0o644)
+	return steady.WriteFile(filepath.Join(settings.Dir(), cliQuietFile), []byte(Version+"\n"), 0o644)
 }
 
 // cliBehindRoutes serves the advice's "Hide until the next version".

@@ -67,7 +67,7 @@ Terminal=false
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(path, []byte(entry), 0o644); err != nil {
+	if err := steady.WriteFile(path, []byte(entry), 0o644); err != nil {
 		return err
 	}
 	_ = proc.Command("update-desktop-database", dir).Run()
@@ -104,7 +104,7 @@ Terminal=false
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(path, []byte(entry), 0o644); err != nil {
+	if err := steady.WriteFile(path, []byte(entry), 0o644); err != nil {
 		return err
 	}
 	_ = proc.Command("update-desktop-database", dir).Run()

@@ -255,7 +255,7 @@ func market(ctx context.Context) ([]Listing, error) {
 			if perr == nil {
 				marketList, marketAt, marketErr = l, time.Now(), nil
 				_ = os.MkdirAll(filepath.Dir(marketCache()), 0o755)
-				_ = os.WriteFile(marketCache(), b, 0o644)
+				_ = steady.WriteFile(marketCache(), b, 0o644)
 				return l, nil
 			}
 			err = perr

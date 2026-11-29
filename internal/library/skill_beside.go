@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/edit"
 )
 
 // Two skills from different places can go by one name: anthropics/skills'
@@ -227,7 +229,7 @@ func nameSkill(dir, name string) error {
 		return err
 	}
 	if out, ok := renamedMeta(string(b), name); ok {
-		return os.WriteFile(p, []byte(out), fi.Mode().Perm())
+		return edit.WriteAtomic(p, []byte(out))
 	}
 	return nil
 }

@@ -37,6 +37,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/filelock"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // ChatGPTAPIID is the subscription's id, as a provider and in logins.json.
@@ -184,7 +185,7 @@ func siwcHostID() (string, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return "", err
 	}
-	return id, os.WriteFile(path, []byte(id+"\n"), 0o600)
+	return id, steady.WriteFile(path, []byte(id+"\n"), 0o600)
 }
 
 // ---- the sign-in ------------------------------------------------------------

@@ -38,6 +38,7 @@ import (
 	"golang.org/x/net/publicsuffix"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Options says what to mask.
@@ -909,7 +910,7 @@ func loadKey() []byte {
 	_, _ = rand.Read(b)
 	if keyPath != "" {
 		_ = os.MkdirAll(filepath.Dir(keyPath), 0o700)
-		_ = os.WriteFile(keyPath, b, 0o600)
+		_ = steady.WriteFile(keyPath, b, 0o600)
 	}
 	return b
 }
