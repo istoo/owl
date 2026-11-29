@@ -740,7 +740,7 @@ func TestPluginCheckinAsksAgainAtUntil(t *testing.T) {
 	}
 	// The zone is carried by now, which the check-in reads, so the test
 	// sets no time.Local: a swap is read by any os.Stat in the background
-	// plugin refresh, and raced it (#M27).
+	// plugin refresh, and raced it (provider -race, 2026-11-29).
 	for _, zone := range []*time.Location{time.UTC, time.FixedZone("UTC-8", -8*3600), beijing} {
 		t.Run(zone.String(), func(t *testing.T) {
 			if err := os.Remove(pluginCheckinPath()); err != nil && !os.IsNotExist(err) {

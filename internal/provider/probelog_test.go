@@ -19,7 +19,7 @@ import (
 // observer is already on the client's transport, installed once in
 // TestMain (testRoute); only the sink changes, under the lock a writer's
 // read takes, so no test swaps a process-wide value a background refresh
-// may be reading (#M27).
+// may be reading (provider -race, 2026-11-29).
 func probeRows(t *testing.T) func() []probelog.Row {
 	t.Helper()
 	var mu sync.Mutex

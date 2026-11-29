@@ -523,7 +523,7 @@ func liveSince(provider string, models []Model, now time.Time) map[string]time.T
 
 // changed and forget are read by background work -- a plugin's refresh
 // tells them while it runs -- so they are held atomically: a plain
-// package variable was read and written at once, a data race (#M27).
+// package variable was read and written at once, a data race (provider -race, 2026-11-29).
 var (
 	changed atomic.Pointer[func()]
 	forget  atomic.Pointer[func()]

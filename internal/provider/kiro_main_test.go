@@ -34,7 +34,7 @@ func TestMain(m *testing.M) {
 		devicePollFloor = 10 * time.Millisecond
 		// owl's own requests go through one transport, as netproxy.Install
 		// makes them: a test picks its fake with routeTo, never by
-		// replacing this while a background refresh reads it (#M27)
+		// replacing this while a background refresh reads it (provider -race, 2026-11-29)
 		http.DefaultClient.Transport = testRoute
 	}))
 }

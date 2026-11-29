@@ -13,7 +13,7 @@ import (
 
 // A test must not take over a process-wide value that production reads
 // from another goroutine: a swap races that read, and -race finds it at a
-// time of its own choosing (#M27, where a plugin host's background refresh
+// time of its own choosing (provider -race on 2026-11-29, where a plugin host's background refresh
 // read time.Local under os.Stat and http.DefaultClient's transport while
 // tests replaced them). The value under test is passed in instead (a
 // clock, a client, a zone carried by a time.Time), or set once before any

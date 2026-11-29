@@ -13,7 +13,7 @@ import (
 // the way netproxy.Install does in a running owl. A test points it at a
 // fake with routeTo, atomically: a test that replaced http.DefaultClient's
 // transport while a plugin host's background refresh asked catalog for
-// models raced that read (#M27).
+// models raced that read (provider -race, 2026-11-29).
 var testRoute = &routeTransport{}
 
 type routeTransport struct {
