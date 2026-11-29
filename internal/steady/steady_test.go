@@ -4,9 +4,21 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 )
+
+// A file not there reads as os.ReadFile says it: ErrNotExist, not a wait
+// ended in some other error. A caller that keeps a list of what may reach
+// a gateway tells "absent" apart from "unreadable", and only an absent
+// file is no list at all.
+func TestReadFileMissingSaysNotExist(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "caller-keys.json")
+	if _, err := ReadFile(p); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("a file not there: %v", err)
+	}
+}
 
 // as Windows has it: a file being renamed over is, for a moment, not there
 func TestStatWaitsOutAReplace(t *testing.T) {

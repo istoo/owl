@@ -1,6 +1,7 @@
 package access
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"reflect"
@@ -428,4 +429,113 @@ func TestAuthenticateTellsTheDefaultKey(t *testing.T) {
 			t.Fatal(who, ok)
 		}
 	})
+}
+
+// An unreadable store is unknown, not empty: every key is refused and no
+// change writes over the file. A directory where the file should be is a
+// read that fails on every system (a Windows sharing conflict is
+// TestReadAFileHeldOpen in internal/steady).
+func TestUnreadableKeyStoreRefusesAndIsKept(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	secret, err := Update("add-key", Change{Name: "Laptop"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, err := List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := keys[0].ID
+	if err := os.Remove(Path()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(Path(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := Authenticate(secret); ok {
+		t.Fatal("an unreadable store accepted a key")
+	}
+	if _, err := Update("add-key", Change{Name: "New"}); err == nil {
+		t.Fatal("a change over an unreadable store reported as saved")
+	}
+	if _, err := Update("remove-key", Change{Key: id}); err == nil {
+		t.Fatal("a revocation over an unreadable store reported as done")
+	}
+	if fi, err := os.Stat(Path()); err != nil || !fi.IsDir() {
+		t.Fatalf("an unreadable store was replaced: %v", err)
+	}
+}
+
+// A caller-keys.json written to zeroes or cut short is unknown, not the
+// keys its bytes happen to hold: every key is refused, a revocation and an
+// addition both fail, and the file is left as it is. A .bak holding the
+// generation from before the revocation is not read either, or the key
+// removed in the last good write would come back with it
+// (docs/subsystems/providers-accounts.md).
+func TestCorruptKeyStoreRefusesAndIsNotOverwritten(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	goneSecret, err := Update("add-key", Change{Name: "Old"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	keptSecret, err := Update("add-key", Change{Name: "Kept"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, err := List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var goneID, keptID string
+	for _, k := range keys {
+		switch k.Name {
+		case "Old":
+			goneID = k.ID
+		case "Kept":
+			keptID = k.ID
+		}
+	}
+	if goneID == "" || keptID == "" {
+		t.Fatalf("keys missing: %v", keys)
+	}
+	before, err := os.ReadFile(Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Update("remove-key", Change{Key: goneID}); err != nil {
+		t.Fatal(err)
+	}
+	good, err := os.ReadFile(Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// what lastgood would have kept: the generation before the revocation
+	if err := os.WriteFile(Path()+".bak", before, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, bad := range map[string][]byte{
+		"zeroes":    bytes.Repeat([]byte{0}, len(good)),
+		"truncated": good[:len(good)-2],
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := os.WriteFile(Path(), bad, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := Authenticate(goneSecret); ok {
+				t.Fatal("a revoked key came back through the bad store's .bak")
+			}
+			if _, ok := Authenticate(keptSecret); ok {
+				t.Fatal("a corrupt store accepted the key it held")
+			}
+			if _, err := Update("remove-key", Change{Key: keptID}); err == nil {
+				t.Fatal("a revocation over a corrupt store reported as done")
+			}
+			if _, err := Update("add-key", Change{Name: "New"}); err == nil {
+				t.Fatal("a change over a corrupt store reported as saved")
+			}
+			if got, err := os.ReadFile(Path()); err != nil || !bytes.Equal(got, bad) {
+				t.Fatalf("the corrupt store was overwritten: %v", err)
+			}
+		})
+	}
 }

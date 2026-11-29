@@ -101,3 +101,28 @@ func TestWriteFileReapsStaleTemps(t *testing.T) {
 		}
 	}
 }
+
+// A secret is never readable wider than its mode, not even from the temp
+// file it is written through: os.CreateTemp makes the temp 0600 before a
+// byte goes in, and the requested mode is narrowed onto it before the
+// rename. The file the write replaces is still the old text while the
+// temp is flushed.
+func TestWriteFileTempIsNeverWiderThanItsMode(t *testing.T) {
+	defer func() { Sync = (*os.File).Sync }()
+	p := filepath.Join(t.TempDir(), "caller-keys.json")
+	if err := os.WriteFile(p, []byte(`["old"]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	Sync = func(f *os.File) error {
+		if fi, err := f.Stat(); err != nil || fi.Mode().Perm() != 0o600 {
+			t.Errorf("temp mode %v, %v", fi.Mode().Perm(), err)
+		}
+		return f.Sync()
+	}
+	if err := WriteFile(p, []byte(`["new"]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if fi, err := os.Stat(p); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Fatalf("final mode %v, %v", fi.Mode().Perm(), err)
+	}
+}

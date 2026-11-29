@@ -1,6 +1,7 @@
 package mtls
 
 import (
+	"bytes"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/pem"
@@ -209,5 +210,85 @@ func TestExport(t *testing.T) {
 		if fi, _ := os.Stat(filepath.Join(d1, "client-key.pem")); fi.Mode().Perm() != 0o600 {
 			t.Errorf("key mode %v", fi.Mode().Perm())
 		}
+	}
+}
+
+// An unreadable list is unknown, not empty: every certificate is refused
+// and issuing writes nothing over it.
+func TestUnreadableClientsListRefusesAndIsKept(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	m, err := st.Issue("phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lm := leafOf(t, m.Cert)
+	if err := os.Remove(st.clientsFile()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(st.clientsFile(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Admits(lm); err == nil {
+		t.Fatal("an unreadable list admitted a certificate")
+	}
+	if _, err := st.Issue("x"); err == nil {
+		t.Fatal("issuing over an unreadable list reported as done")
+	}
+	if fi, err := os.Stat(st.clientsFile()); err != nil || !fi.IsDir() {
+		t.Fatalf("an unreadable list was replaced: %v", err)
+	}
+}
+
+// A clients.json written to zeroes or cut short is unknown: every
+// certificate is refused, issuing fails, and the file is left as it is. A
+// .bak from before the revocation is not read, or the certificate revoked
+// in the last good write would come back with it.
+func TestCorruptClientsListRefusesAndIsNotOverwritten(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	old, err := st.Issue("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := st.Issue("kept")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(st.clientsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Revoke("old"); err != nil {
+		t.Fatal(err)
+	}
+	good, err := os.ReadFile(st.clientsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// what lastgood would have kept: the generation before the revocation
+	if err := os.WriteFile(st.clientsFile()+".bak", before, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lold, lkept := leafOf(t, old.Cert), leafOf(t, kept.Cert)
+	for name, bad := range map[string][]byte{
+		"zeroes":    bytes.Repeat([]byte{0}, len(good)),
+		"truncated": good[:len(good)-2],
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := os.WriteFile(st.clientsFile(), bad, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := st.Admits(lold); err == nil {
+				t.Fatal("a revoked certificate came back through the bad list's .bak")
+			}
+			if err := st.Admits(lkept); err == nil {
+				t.Fatal("a corrupt list admitted the certificate it held")
+			}
+			if _, err := st.Issue("x"); err == nil {
+				t.Fatal("issuing over a corrupt list reported as done")
+			}
+			if got, err := os.ReadFile(st.clientsFile()); err != nil || !bytes.Equal(got, bad) {
+				t.Fatalf("the corrupt list was overwritten: %v", err)
+			}
+		})
 	}
 }
