@@ -39,6 +39,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 19 | 安全状态文件：access/mtls 读改 `steady.ReadFile`/`steady.Stat`；`caller-keys.json` 写改 `steady.WriteFile(…, 0o600)`（删 OpenFile/Chmod/edit 三步）；不引入 `lastgood`（`.bak` 是写入前一代，撤销后写坏会让已撤销 key 复活）。取舍：单独链接的 caller-keys.json 写后变普通文件，同 ADR 0002 对 owl 自有状态的决定 | 完成 | 4 处手动注入各红（坏文件当空→"reported as saved"；回退 .bak→"revoked key came back"，access 与 mtls 各二）；access/mtls/steady ok、gateway 923s ok、cli 54s、gui 171s ok；windows vet 0、linux `-tags nogui` vet 0 |
 | 20 | 原地整写审计：非测试代码 108 处 `os.WriteFile` 分类（owl 状态→steady、别的应用配置→edit、可保留的写理由），迁移并加带理由白名单的守卫 | 进行中 | P31 |
 | 21 | 鉴权路径剩余：`readJoin`、`loadGroups`、`mtls.ca()`/`HasCA` 读改 steady；`account-groups.json` 写改 `steady.WriteFile(…,0o600)`（原 edit，新文件 0644→0600）；`access.ownSecrets` 与 `mtls.cachedClients` 两个手写缓存改 `filememo.ReadNow`（删 `own`、`cache`、`saves` 代数），修掉同 tick 同大小重写后已撤销值仍被认的缺口 | 完成 | 新测试旧代码红（`a value taken away is still named`、`a revoked certificate: <nil>`、groups 0644）；去掉 filememo 字节比较注入再红；access/mtls/steady/filememo ok、gateway 915s、cli 54s、gui 171s、根包 ok；access/mtls `-race -count=3` ok；windows vet、linux nogui vet 0 |
+| 22 | Retry-After 解析归一：6 份手写（davsync、gateway ×2、otlp、provider、ghtoken）→ 第 0 层 `retryafter.Parse`，上限等策略留在调用方；修 otlp 日期形式不封顶、provider/ghtoken 不认日期形式；加 AST 守卫 | 进行中 | P34 |
 
 ### 整合验证
 
@@ -86,6 +87,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P31 | 守卫盲区：`os.WriteFile` 原地覆盖 owl 状态文件（`saveCodexPrompts` 一例造成读者见半截文件），现有守卫只抓手写临时+rename | 中-高 | 中 | → 批次 20 |
 | P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
 | ~~P33~~ | ~~鉴权路径剩余读写与缓存~~ → 批次 21 | | | |
+| P34 | Retry-After 头解析 6 份，行为不一，3 处缺陷 | 中 | 低 | → 批次 22 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
