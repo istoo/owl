@@ -185,15 +185,19 @@ func TestCheckAlertsKeepsUnparsedFile(t *testing.T) {
 
 func TestFlushServedKeepsUnparsedFile(t *testing.T) {
 	probeSandbox(t)
+	// what the package holds is put back as it was, maps included: a
+	// cleanup that leaves nil behind is the shape the gateway's sticks
+	// cleanup broke a later test with (733a388ff)
 	servedAt.Lock()
-	servedAt.path, servedAt.m, servedAt.by = "", nil, nil
+	wasPath, wasM, wasBy := servedAt.path, servedAt.m, servedAt.by
+	servedAt.path, servedAt.m, servedAt.by = "", map[string]time.Time{}, map[string]string{}
 	servedAt.Unlock()
 	servedFlush.Lock()
 	servedFlush.pending = false
 	servedFlush.Unlock()
 	t.Cleanup(func() {
 		servedAt.Lock()
-		servedAt.path, servedAt.m, servedAt.by = "", nil, nil
+		servedAt.path, servedAt.m, servedAt.by = wasPath, wasM, wasBy
 		servedAt.Unlock()
 		servedFlush.Lock()
 		servedFlush.pending = false

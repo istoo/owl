@@ -52,6 +52,7 @@ func TestNpxServerRunsByNode(t *testing.T) {
 	cfg := filepath.Join(h, ".codex/config.toml")
 	installs := make(chan string, 4)
 	release := make(chan struct{})
+	wasInstall, wasSynced := npxInstall, npxSynced
 	npxInstall = func(spec, npx, dir string) error {
 		installs <- spec
 		<-release
@@ -65,7 +66,7 @@ func TestNpxServerRunsByNode(t *testing.T) {
 	}
 	synced := make(chan struct{}, 1)
 	npxSynced = func() { synced <- struct{}{} }
-	t.Cleanup(func() { npxInstall, npxSynced = nil, nil })
+	t.Cleanup(func() { npxInstall, npxSynced = wasInstall, wasSynced })
 
 	srv := Server{Name: "acme", Transport: "stdio", Command: "npx", Args: []string{"-y", "@acme/mcp@1.0.0", "--port", "0"}, Agents: []string{"codex"}}
 	ok(t)(SaveServer("", srv))
