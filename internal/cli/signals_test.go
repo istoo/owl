@@ -153,10 +153,10 @@ func TestTUIKeepsSignalsWhileLoading(t *testing.T) {
 // that won't write doesn't hold the signal past saveOnSignal
 func TestSignalSavesTheSessionIndex(t *testing.T) {
 	died := deaths(t, syscall.SIGTERM)
-	oldSave, oldWait := sessionsSaved, saveOnSignal
-	t.Cleanup(func() { sessionsSaved, saveOnSignal = oldSave, oldWait })
+	oldSave, oldWait := signalSaves()
+	t.Cleanup(func() { setSignalSaves(oldSave, oldWait) })
 	saved := make(chan struct{}, 1)
-	sessionsSaved = func() { saved <- struct{}{} }
+	setSignalSaves(func() { saved <- struct{}{} }, oldWait)
 	endProbesOnSignal()
 	send(t, syscall.SIGTERM)
 	diesOf(t, died, syscall.SIGTERM)
@@ -166,10 +166,9 @@ func TestSignalSavesTheSessionIndex(t *testing.T) {
 		t.Fatal("died without the session index saved")
 	}
 
-	saveOnSignal = 50 * time.Millisecond
 	stuck := make(chan struct{})
 	t.Cleanup(func() { close(stuck) })
-	sessionsSaved = func() { <-stuck }
+	setSignalSaves(func() { <-stuck }, 50*time.Millisecond)
 	send(t, syscall.SIGTERM)
 	diesOf(t, died, syscall.SIGTERM)
 }
