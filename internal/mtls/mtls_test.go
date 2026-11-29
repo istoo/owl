@@ -4,13 +4,16 @@ import (
 	"bytes"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/json"
 	"encoding/pem"
+	"math/big"
 	"net"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func leafOf(t *testing.T, b []byte) *x509.Certificate {
@@ -236,6 +239,88 @@ func TestUnreadableClientsListRefusesAndIsKept(t *testing.T) {
 	}
 	if fi, err := os.Stat(st.clientsFile()); err != nil || !fi.IsDir() {
 		t.Fatalf("an unreadable list was replaced: %v", err)
+	}
+}
+
+// A clients.json rewritten within one mtime tick to the same size is read
+// again: a serial added is admitted, one taken away is not, and a revoked
+// one is refused, at once. cachedClients' size and time (and its saves
+// generation, which another process's write doesn't move) missed exactly
+// this rewrite; filememo.ReadNow keeps the bytes while the file is too
+// recent to tell the two writes apart.
+func TestClientsRereadSameSizeAndTime(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	a, err := st.Issue("laptop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := st.Issue("phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	la, lb := leafOf(t, a.Cert), leafOf(t, b.Cert)
+
+	type listed struct {
+		Name    string    `json:"name"`
+		Serial  string    `json:"serial"`
+		Issued  time.Time `json:"issued"`
+		Expires time.Time `json:"expires"`
+		Revoked time.Time `json:"revoked"`
+	}
+	// another serial of the same length, so both files are one size
+	replacement := a.Serial[:len(a.Serial)-1]
+	if a.Serial[len(a.Serial)-1] == '0' {
+		replacement += "1"
+	} else {
+		replacement += "0"
+	}
+	written := func(serialA string, revoked time.Time) []byte {
+		t.Helper()
+		raw, err := json.MarshalIndent([]listed{
+			{Name: a.Name, Serial: serialA, Issued: a.Issued, Expires: a.Expires},
+			{Name: b.Name, Serial: b.Serial, Issued: b.Issued, Expires: b.Expires, Revoked: revoked},
+		}, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return append(raw, '\n')
+	}
+	good := written(a.Serial, time.Time{})
+	revoked := written(replacement, time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC))
+	if len(good) != len(revoked) {
+		t.Fatalf("the two lists differ in size: %d, %d", len(good), len(revoked))
+	}
+	when := time.Now()
+	write := func(b []byte) {
+		t.Helper()
+		if err := os.WriteFile(st.clientsFile(), b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(st.clientsFile(), when, when); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(good)
+	if err := st.Admits(la); err != nil {
+		t.Fatalf("a good certificate refused: %v", err)
+	}
+	if err := st.Admits(lb); err != nil {
+		t.Fatalf("a good certificate refused: %v", err)
+	}
+
+	write(revoked)
+	if err := st.Admits(lb); err == nil || !strings.Contains(err.Error(), "revoked") {
+		t.Fatalf("a revoked certificate: %v", err)
+	}
+	if err := st.Admits(la); err == nil {
+		t.Fatal("a serial taken away is still admitted")
+	}
+	n, ok := new(big.Int).SetString(replacement, 16)
+	if !ok {
+		t.Fatalf("serial %q isn't hex", replacement)
+	}
+	if err := st.Admits(&x509.Certificate{SerialNumber: n}); err != nil {
+		t.Fatalf("a serial added is not admitted at once: %v", err)
 	}
 }
 

@@ -2,6 +2,7 @@ package access
 
 import (
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -28,6 +29,10 @@ func TestAccountGroupHoldsAKey(t *testing.T) {
 	}
 	if g.ID == "" || g.Name != "Work" || !slices.Equal(g.Accounts, []string{"relay/" + k1, "relay/" + k2}) {
 		t.Fatalf("saved %+v", g)
+	}
+	// owl's own state, written private like caller-keys.json beside it
+	if fi, err := os.Stat(GroupsPath()); err != nil || runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
+		t.Fatalf("groups mode %v, %v", fi.Mode(), err)
 	}
 	for _, c := range []struct {
 		name string

@@ -35,9 +35,9 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -78,7 +78,7 @@ func (s Store) CAFile() string { return s.caFile() }
 
 // HasCA: the CA was made.
 func (s Store) HasCA() bool {
-	_, err := os.Stat(s.caKeyFile())
+	_, err := steady.Stat(s.caKeyFile())
 	return err == nil
 }
 
@@ -90,8 +90,8 @@ func (s Store) CA() (*x509.Certificate, crypto.Signer, error) {
 }
 
 func (s Store) ca() (*x509.Certificate, crypto.Signer, error) {
-	cb, cerr := os.ReadFile(s.caFile())
-	kb, kerr := os.ReadFile(s.caKeyFile())
+	cb, cerr := steady.ReadFile(s.caFile())
+	kb, kerr := steady.ReadFile(s.caKeyFile())
 	if cerr == nil && kerr == nil {
 		return parsePair(cb, kb)
 	}
@@ -297,36 +297,19 @@ func (s Store) Admits(cert *x509.Certificate) error {
 	return fmt.Errorf("the client certificate %q isn't one this owl issued", cert.Subject.CommonName)
 }
 
-var cache struct {
-	sync.Mutex
-	gen     int64 // saves in this process, so one within the file's mtime tick is seen
-	path    string
-	mod     time.Time
-	size    int64
-	clients []Client
-}
-
-// cachedClients is clients.json, parsed again only when it changed: it is
-// asked on every handshake.
+// cachedClients is clients.json for a handshake, parsed again only when it
+// changed, and read through filememo.ReadNow, not Read: a certificate
+// revoked or issued since must not be served from what a held request
+// parsed a second ago. What it returns is shared, and the caller must not
+// change it.
 func (s Store) cachedClients() ([]Client, error) {
-	fi, err := steady.Stat(s.clientsFile())
-	if err != nil {
-		return nil, err
-	}
-	cache.Lock()
-	defer cache.Unlock()
-	if cache.path == s.clientsFile() && cache.mod.Equal(fi.ModTime()) && cache.size == fi.Size() && cache.gen == saves.Load() {
-		return cache.clients, nil
-	}
-	gen := saves.Load()
-	mu.Lock()
-	c, err := s.clients()
-	mu.Unlock()
-	if err != nil {
-		return nil, err
-	}
-	cache.path, cache.mod, cache.size, cache.clients, cache.gen = s.clientsFile(), fi.ModTime(), fi.Size(), c, gen
-	return c, nil
+	return filememo.ReadNow("mtls.clients", s.clientsFile(), func(b []byte) ([]Client, error) {
+		var out []Client
+		if err := json.Unmarshal(b, &out); err != nil {
+			return nil, fmt.Errorf("%s: %w", s.clientsFile(), err)
+		}
+		return out, nil
+	})
 }
 
 func (s Store) clients() ([]Client, error) {
@@ -349,11 +332,8 @@ func (s Store) saveClients(c []Client) error {
 	if err != nil {
 		return err
 	}
-	defer saves.Add(1)
 	return writeFile(s.clientsFile(), append(b, '\n'), 0o600)
 }
-
-var saves atomic.Int64
 
 // ServerCert is a server certificate the CA signs for names and ips, with
 // its key: made in memory each time the gateway starts serving, never

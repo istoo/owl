@@ -15,11 +15,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/filelock"
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -48,39 +48,31 @@ func Named(secret string) bool {
 	return ok
 }
 
-// own caches the key store's own-value secrets by the file's size and
-// time, so a request from this computer doesn't read it each time.
-var own struct {
-	sync.Mutex
-	size    int64
-	mod     int64
-	secrets map[string]struct{}
-}
-
+// ownSecrets are the key store's values of the user's own, so a request
+// from this computer doesn't read the file each time. It is read through
+// filememo.ReadNow, not Read: a revocation must not be served from what
+// was parsed while a request holds the catalog a second ago. What it
+// returns is shared, and the caller must not change it.
 func ownSecrets() map[string]struct{} {
-	fi, err := os.Stat(Path())
-	if err != nil {
-		return nil
-	}
-	own.Lock()
-	defer own.Unlock()
-	if own.secrets != nil && own.size == fi.Size() && own.mod == fi.ModTime().UnixNano() {
-		return own.secrets
-	}
-	mu.Lock()
-	keys, err := load()
-	mu.Unlock()
+	m, err := filememo.ReadNow("access.ownSecrets", Path(), parseOwnSecrets)
 	if err != nil {
 		return nil // unknown: tried again on the next request
 	}
-	m := map[string]struct{}{}
+	return m
+}
+
+func parseOwnSecrets(b []byte) (map[string]struct{}, error) {
+	var keys []Key
+	if err := json.Unmarshal(b, &keys); err != nil {
+		return nil, err
+	}
+	m := make(map[string]struct{}, len(keys))
 	for _, k := range keys {
 		if k.Secret != "" && !Managed(k.Secret) {
 			m[k.Secret] = struct{}{}
 		}
 	}
-	own.size, own.mod, own.secrets = fi.Size(), fi.ModTime().UnixNano(), m
-	return m
+	return m, nil
 }
 
 type Key struct {

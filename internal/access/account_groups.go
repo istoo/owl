@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // AccountGroup is a named set of accounts and keys, of any providers
@@ -68,7 +68,7 @@ func GroupsPath() string { return groupsPath() }
 // or one that only reads. No file is no groups; one that can't be read
 // or parsed is an error, never none.
 func loadGroups() ([]AccountGroup, error) {
-	b, err := os.ReadFile(groupsPath())
+	b, err := steady.ReadFile(groupsPath())
 	if errors.Is(err, os.ErrNotExist) {
 		return []AccountGroup{}, nil
 	}
@@ -90,7 +90,7 @@ func saveGroups(gs []AccountGroup) error {
 	if err := os.MkdirAll(filepath.Dir(groupsPath()), 0o755); err != nil {
 		return err
 	}
-	return edit.WriteAtomic(groupsPath(), append(b, '\n'))
+	return steady.WriteFile(groupsPath(), append(b, '\n'), 0o600)
 }
 
 // AccountGroups are the account groups, in the order they were made.
