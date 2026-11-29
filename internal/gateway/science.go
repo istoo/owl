@@ -1,11 +1,14 @@
 package gateway
 
 import (
+	"errors"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -99,9 +102,40 @@ var sciencePicked struct {
 	sync.Mutex
 	model string
 	from  string // the file it was read from
+	// a read that failed is unknown, not an empty pick: it is tried again
+	// after mirrorRetry, not on every request meanwhile
+	failedFrom string
+	failedAt   time.Time
 }
 
 func sciencePickedPath() string { return filepath.Join(settings.Dir(), "claude-science.model") }
+
+// loadSciencePicked reads sciencePicked from its file when it was read
+// from another (a new settings.Dir) or not yet. The caller holds its lock.
+func loadSciencePicked() {
+	path := sciencePickedPath()
+	if sciencePicked.from == path {
+		return
+	}
+	if sciencePicked.failedFrom == path && time.Since(sciencePicked.failedAt) < time.Duration(mirrorRetry.Load()) {
+		return
+	}
+	// a new settings dir: what the old one's file held isn't this one's
+	sciencePicked.model = ""
+	// steady: another owl replaces this file through a rename
+	b, err := steady.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		// no pick yet, not a read that failed
+		sciencePicked.model, sciencePicked.from = "", path
+		return
+	}
+	if err != nil {
+		sciencePicked.failedFrom, sciencePicked.failedAt = path, time.Now()
+		return // what was read before stands
+	}
+	sciencePicked.model, sciencePicked.from = strings.TrimSpace(string(b)), path
+	sciencePicked.failedFrom, sciencePicked.failedAt = "", time.Time{}
+}
 
 // scienceTurn is the model a Claude Science request for asked is served
 // by: asked when owl serves it, a turn's (it carries tools) noted as
@@ -110,10 +144,7 @@ func sciencePickedPath() string { return filepath.Join(settings.Dir(), "claude-s
 func scienceTurn(asked string, body []byte) string {
 	sciencePicked.Lock()
 	defer sciencePicked.Unlock()
-	if path := sciencePickedPath(); sciencePicked.from != path {
-		b, _ := os.ReadFile(path)
-		sciencePicked.model, sciencePicked.from = strings.TrimSpace(string(b)), path
-	}
+	loadSciencePicked()
 	picked := sciencePicked.model
 	if unserved(asked) {
 		if picked != "" && !unserved(picked) {
@@ -126,6 +157,7 @@ func scienceTurn(asked string, body []byte) string {
 	}
 	if asked != picked && hasTools(body) {
 		sciencePicked.model = asked
+		sciencePicked.failedFrom, sciencePicked.failedAt = "", time.Time{}
 		if os.MkdirAll(settings.Dir(), 0o700) == nil {
 			steady.WriteFile(sciencePickedPath(), []byte(asked+"\n"), 0o600)
 		}

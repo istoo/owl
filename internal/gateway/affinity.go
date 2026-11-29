@@ -210,10 +210,11 @@ var sticks = struct {
 	failedAt   time.Time
 }{m: map[string]stick{}, opening: map[string]stick{}}
 
-// mirrorRetry is how long a mirror file that couldn't be read or parsed is
-// left alone before it is tried again, so a failed read is retried and a
-// broken one doesn't cost a read on every request meanwhile. Atomic, as a
-// test sets it while requests read it.
+// mirrorRetry is how long a file that couldn't be read or parsed, another
+// owl's mirror or owl's own kept state, is left alone before it is tried
+// again, so a failed read is retried and a broken one doesn't cost a read
+// on every request meanwhile. Atomic, as a test sets it while requests
+// read it.
 var mirrorRetry atomic.Int64
 
 func init() { mirrorRetry.Store(int64(time.Second)) }

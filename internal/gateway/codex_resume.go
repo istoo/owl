@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -56,6 +58,10 @@ type codexSpawns struct {
 	mu   sync.Mutex
 	m    map[string]codexSpawn
 	from string // the file m was read from
+	// a read or parse that failed is unknown, not no threads: it is tried
+	// again after mirrorRetry, and never written over meanwhile
+	failedFrom string
+	failedAt   time.Time
 }
 
 func codexSpawnsPath() string {
@@ -137,8 +143,22 @@ func (c *codexSpawns) keep(thread, asked string) string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	path := codexSpawnsPath()
-	if c.m == nil || c.from != path {
-		c.m, c.from = readCodexSpawns(path), path
+	if c.from != path && c.m != nil {
+		// a new file: what the old one held isn't this one's
+		c.m, c.from = nil, ""
+	}
+	if c.m == nil {
+		if c.failedFrom == path && time.Since(c.failedAt) < time.Duration(mirrorRetry.Load()) {
+			return ""
+		}
+		m, ok := readCodexSpawns(path)
+		if !ok {
+			c.failedFrom, c.failedAt = path, time.Now()
+			// unknown, not no threads: leave the request as it came, and
+			// don't write a map we couldn't read over the file
+			return ""
+		}
+		c.m, c.from, c.failedFrom, c.failedAt = m, path, "", time.Time{}
 	}
 	now := time.Now()
 	if v, ok := c.m[thread]; ok && now.Sub(v.At) < codexSpawnKeep {
@@ -155,17 +175,21 @@ func (c *codexSpawns) keep(thread, asked string) string {
 	return ""
 }
 
-func readCodexSpawns(path string) map[string]codexSpawn {
+// readCodexSpawns is the threads noted in path, false when the file is
+// there but couldn't be read or parsed: that is unknown, not no threads.
+func readCodexSpawns(path string) (map[string]codexSpawn, bool) {
 	m := map[string]codexSpawn{}
-	b, err := os.ReadFile(path)
+	b, err := steady.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return m, true // no thread noted yet
+	}
 	if err != nil {
-		return m
+		return m, false
 	}
-	// a file that can't be read is no memory: each thread is noted afresh
 	if decodeJSON(b, &m) != nil {
-		return map[string]codexSpawn{}
+		return map[string]codexSpawn{}, false
 	}
-	return m
+	return m, true
 }
 
 // save writes the latest threads, only for this user to read. Called
