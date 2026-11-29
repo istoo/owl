@@ -49,10 +49,22 @@ func Home() (string, error) {
 	}
 }
 
-// Tilde is p with the user's home folder written ~. A path outside it is
-// left as it is.
+// Tilde is p with the user's home folder (Home) written ~, for showing a
+// path. A path outside it, or any path while there is no usable home, is
+// left as it is. The home ends at a separator: /Users/xy is not ~y under
+// /Users/x.
 func Tilde(p string) string {
-	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(p, home) {
+	home, err := Home()
+	if err != nil {
+		return p
+	}
+	if h := strings.TrimRight(home, `/\`); h != "" {
+		home = h
+	}
+	switch {
+	case p == home:
+		return "~"
+	case len(p) > len(home) && strings.HasPrefix(p, home) && os.IsPathSeparator(p[len(home)]):
 		return "~" + p[len(home):]
 	}
 	return p

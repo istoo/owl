@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -18,6 +17,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/istoo/owl/internal/agent"
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/library"
 	"github.com/istoo/owl/internal/profile"
@@ -1298,14 +1298,7 @@ func dash(v string) string {
 	return v
 }
 
-func tilde(p string) string {
-	if home, err := os.UserHomeDir(); err == nil {
-		if rel, err := filepath.Rel(home, p); err == nil && !strings.HasPrefix(rel, "..") {
-			return "~" + string(filepath.Separator) + rel
-		}
-	}
-	return p
-}
+func tilde(p string) string { return appdir.Tilde(p) }
 
 func sortedKeys(m map[string]string) []string {
 	keys := make([]string, 0, len(m))

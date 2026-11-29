@@ -207,7 +207,7 @@ func sessionsSearchTo(w io.Writer, args []string) error {
 	}
 	if o.json {
 		for i := range found.Hits {
-			found.Hits[i].Session.Path = tildePath(found.Hits[i].Session.Path)
+			found.Hits[i].Session.Path = tilde(found.Hits[i].Session.Path)
 		}
 		return writeJSON(w, found)
 	}
@@ -238,7 +238,7 @@ func sessionsShowTo(w io.Writer, args []string) error {
 		if err != nil {
 			return err
 		}
-		s.Path = tildePath(s.Path)
+		s.Path = tilde(s.Path)
 		return writeJSON(w, struct {
 			Session    sessions.Session    `json:"session"`
 			Transcript sessions.Transcript `json:"transcript"`

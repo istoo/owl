@@ -97,7 +97,7 @@ func ReadCLI() *CLI {
 		s := CLIShell{Name: sh.Name, Default: sh.Default, Known: paths[i] != nil, Command: findCLI(paths[i])}
 		s.Ours = s.Command != "" && (sameFile(s.Command, exe) || shimRuns(s.Command, exe) || comRuns(s.Command, exe))
 		if p := cliProfile(sh.Name); p != "" {
-			s.Profile = tildeHome(p)
+			s.Profile = appdir.Tilde(p)
 		}
 		if sh.Default {
 			v.Command, v.Ours, def = s.Command, s.Ours, paths[i]
@@ -353,17 +353,6 @@ func cliProfile(shell string) string {
 		return filepath.Join(cfg, "fish", "config.fish")
 	}
 	return ""
-}
-
-func tildeHome(p string) string {
-	h, err := appdir.Home()
-	if err != nil {
-		return p
-	}
-	if strings.HasPrefix(p, h+string(filepath.Separator)) {
-		return "~" + p[len(h):]
-	}
-	return p
 }
 
 // A Windows app not named owl.exe — the site's download is

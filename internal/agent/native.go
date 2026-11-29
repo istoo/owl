@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+
+	"github.com/istoo/owl/internal/appdir"
 )
 
 // NativeConnection registers a provider independently of model selection.
@@ -87,11 +89,7 @@ func (p *DisconnectPlan) Preview() []FileChange {
 	for _, f := range p.Files {
 		lines := diffLines(string(f.Before), string(f.After))
 		if len(lines) != 0 {
-			path := f.Path
-			if home, err := os.UserHomeDir(); err == nil && len(path) > len(home) && path[:len(home)+1] == home+string(os.PathSeparator) {
-				path = "~" + path[len(home):]
-			}
-			changes = append(changes, FileChange{Path: path, Lines: lines})
+			changes = append(changes, FileChange{Path: appdir.Tilde(f.Path), Lines: lines})
 		}
 	}
 	return changes

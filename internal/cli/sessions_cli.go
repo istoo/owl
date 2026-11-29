@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/sessions"
 	stats "github.com/istoo/owl/internal/usage"
 )
@@ -322,7 +321,7 @@ func sessionList(w io.Writer, o sessionsOpts, all []sessions.Session, now time.T
 	out = out[:min(len(out), o.limit)]
 	if o.json {
 		for i := range out {
-			out[i].Path = tildePath(out[i].Path)
+			out[i].Path = tilde(out[i].Path)
 		}
 		return writeJSON(w, out)
 	}
@@ -395,7 +394,7 @@ func sessionStats(w io.Writer, o sessionsOpts, st sessions.Stats, now time.Time)
 		title += " · " + model
 	}
 	if folder != "" {
-		title += " · " + tildePath(folder)
+		title += " · " + tilde(folder)
 	}
 	if r.Spent() == 0 && r.CacheRead == 0 {
 		fmt.Fprintln(w, muted.Render("nothing "+title))
@@ -466,7 +465,7 @@ func sessionStats(w io.Writer, o sessionsOpts, st sessions.Stats, now time.Time)
 			if s == "" {
 				return "(no folder)"
 			}
-			return tildePath(s)
+			return tilde(s)
 		})
 	}
 	fmt.Fprintln(w, faint.Render("  every session in "+dirList(", ")))
@@ -478,7 +477,7 @@ func sessionStats(w io.Writer, o sessionsOpts, st sessions.Stats, now time.Time)
 func dirList(sep string) string {
 	var out []string
 	for _, d := range sessions.Dirs() {
-		out = append(out, tildePath(d))
+		out = append(out, tilde(d))
 	}
 	return strings.Join(out, sep)
 }
@@ -555,8 +554,6 @@ func trunc(s string, n int) string {
 	}
 	return s
 }
-
-func tildePath(p string) string { return appdir.Tilde(p) }
 
 func writeJSON(w io.Writer, v any) error {
 	e := json.NewEncoder(w)

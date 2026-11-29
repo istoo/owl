@@ -41,13 +41,7 @@ const heldStacksMost = 128 << 10
 func HeldDir() string { return filepath.Join(appdir.Cache(), "held") }
 
 // heldWhere is HeldDir as the error says it: home as ~.
-func heldWhere() string {
-	p := HeldDir()
-	if home, err := os.UserHomeDir(); err == nil && home != "" && strings.HasPrefix(p, home+string(filepath.Separator)) {
-		return "~" + p[len(home):]
-	}
-	return p
-}
+func heldWhere() string { return appdir.Tilde(HeldDir()) }
 
 // heldName is a report's file name: held-<UTC time>-<nanoseconds>.txt, so
 // names sort in the order written.
