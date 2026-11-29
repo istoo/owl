@@ -58,6 +58,10 @@ func SetSink(f func(Row)) {
 	sinkMu.Unlock()
 }
 
+// SinkNow is Sink as it is now, read under the lock SetSink takes, for
+// code that puts the sink it found back after a while.
+func SinkNow() func(Row) { return sinkNow() }
+
 // sinkNow is Sink as it is now, read as one step: checking it for nil and
 // calling it can't fall between two sinks (#M21).
 func sinkNow() func(Row) {

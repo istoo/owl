@@ -133,8 +133,8 @@ func visibleCmd(args []string) error {
 	if err := settings.Save(s); err != nil {
 		return err
 	}
-	if catalog.Changed != nil {
-		catalog.Changed() // the agents' files follow
+	if f := catalog.Changed(); f != nil {
+		f() // the agents' files follow
 	}
 	if len(dropped) > 0 {
 		fmt.Println(amber.Render("dropped " + strings.Join(dropped, ", ") + ": no such provider or group"))

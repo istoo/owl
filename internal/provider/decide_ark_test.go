@@ -62,9 +62,7 @@ func fakeArk(t *testing.T) func() []string {
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = tr
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, tr)
 	return func() []string {
 		mu.Lock()
 		defer mu.Unlock()

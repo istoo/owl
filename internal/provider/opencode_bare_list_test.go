@@ -72,9 +72,7 @@ func TestOpenCodeListAskedBareWhenTheKeyIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &refusedOpenCode{}
-	oldT := http.DefaultClient.Transport
-	http.DefaultClient.Transport = f
-	t.Cleanup(func() { http.DefaultClient.Transport = oldT })
+	routeTo(t, f)
 
 	p := Provider{ID: "opencode-go", Name: "OpenCode Go", Key: "expired", Chat: "https://opencode.ai/zen/go/v1"}
 	ms, err := p.fetch(context.Background())
@@ -115,9 +113,7 @@ func TestOpenCodeListNotAskedBareAtAnotherHost(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	f := &refusedOpenCode{}
-	oldT := http.DefaultClient.Transport
-	http.DefaultClient.Transport = f
-	t.Cleanup(func() { http.DefaultClient.Transport = oldT })
+	routeTo(t, f)
 
 	p := Provider{ID: "relay", Name: "Relay", Key: "expired", Chat: "https://relay.test/v1"}
 	if _, err := p.fetch(context.Background()); err == nil {

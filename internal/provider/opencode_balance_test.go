@@ -39,10 +39,8 @@ func TestOpenCodeZenSaysItTellsNoBalance(t *testing.T) {
 	}
 	keyBalanceCache.data = nil
 	t.Cleanup(func() { keyBalanceCache.data = nil })
-	old := http.DefaultClient.Transport
 	var asked []string
-	http.DefaultClient.Transport = noVendor{&asked}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, noVendor{&asked})
 
 	zen := Provider{ID: "opencode-zen", Name: "OpenCode Zen", Chat: "https://opencode.ai/zen/v1", Responses: "https://opencode.ai/zen/v1",
 		Anthropic: "https://opencode.ai/zen", Key: "zen-a", Keys: []KeyAccount{{Key: "zen-a"}, {Key: "zen-b", Name: "spare"}}}

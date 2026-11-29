@@ -45,14 +45,12 @@ func TestMistralVibeBudget(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 
 	p := Provider{ID: "mistral", Chat: "https://api.mistral.ai/v1", Key: "vibe-key"}
 	src, ok := planQuotaSourceOf(p)
@@ -163,14 +161,12 @@ func TestMistralStudioBudget(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 	mistralKeyKinds.Clear()
 	t.Cleanup(mistralKeyKinds.Clear)
 

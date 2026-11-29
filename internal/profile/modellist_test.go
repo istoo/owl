@@ -34,9 +34,9 @@ func modelsHome(t *testing.T) (catalogFile string) {
 		ref = `"owl-models.json"`
 	}
 	write(t, filepath.Join(h, ".codex", "config.toml"), "model = \"relay/m1\"\nmodel_provider = \"owl\"\nmodel_catalog_json = "+ref+"\n\n[model_providers.owl]\nname = \"owl\"\nbase_url = \"http://127.0.0.1:1/v1\"\nwire_api = \"responses\"\n")
-	was := catalog.Changed
-	catalog.Changed = agent.SyncCatalog
-	t.Cleanup(func() { catalog.Changed = was })
+	was := catalog.Changed()
+	catalog.SetChanged(agent.SyncCatalog)
+	t.Cleanup(func() { catalog.SetChanged(was) })
 	catalog.Touched()
 	return catalogFile
 }

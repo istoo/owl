@@ -235,14 +235,12 @@ func zenFake(t *testing.T) func() []string {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 	return func() []string {
 		mu.Lock()
 		defer mu.Unlock()

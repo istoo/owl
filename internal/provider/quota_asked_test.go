@@ -32,10 +32,11 @@ func dialsOut(t *testing.T) func() []string {
 		}
 		return dial(ctx, network, addr)
 	}
-	oldT, oldC := http.DefaultTransport, http.DefaultClient.Transport
-	http.DefaultTransport, http.DefaultClient.Transport = base, netproxy.Dispatch(base)
+	oldT := http.DefaultTransport
+	http.DefaultTransport = base
+	routeTo(t, netproxy.Dispatch(base))
 	t.Cleanup(func() {
-		http.DefaultTransport, http.DefaultClient.Transport = oldT, oldC
+		http.DefaultTransport = oldT
 		base.CloseIdleConnections()
 	})
 	return func() []string {

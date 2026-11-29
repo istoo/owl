@@ -491,9 +491,7 @@ func routeOpenRouterHost(t *testing.T, addr string) {
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = tr
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, tr)
 }
 
 // listSrv serves body at /v1/models, as a vendor's own base does.

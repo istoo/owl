@@ -903,8 +903,8 @@ func Reset() {
 	resets.Add(1)
 	snap.Store(nil)
 	loadMu.Unlock()
-	if Forget != nil {
-		Forget()
+	if f := Forget(); f != nil {
+		f()
 	}
 }
 

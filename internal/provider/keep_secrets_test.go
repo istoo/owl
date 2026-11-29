@@ -164,9 +164,7 @@ func TestPlanCardWithoutAccessKey(t *testing.T) {
 		w.WriteHeader(http.StatusUnauthorized)
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	forgetPlanQuotas()
 	t.Cleanup(forgetPlanQuotas)
 	for _, p := range []Provider{

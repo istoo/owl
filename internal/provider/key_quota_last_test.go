@@ -56,9 +56,7 @@ func TestKeyQuotasKeepLast(t *testing.T) {
 			"windowLimits":{"limited":true,"fiveHour":{"used":3,"cap":10,"resetAt":4102444800000},"weekly":{"used":12,"cap":40,"resetAt":4102444800000}}}`))
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 
 	for _, p := range []Provider{
 		{ID: "commandcode", Name: "commandCode", Preset: "commandcode", Key: "cmd-a",
