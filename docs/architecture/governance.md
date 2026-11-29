@@ -45,7 +45,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 25 | 跨进程镜像文件"先记 mtime 再读"：provider `readRetired`、gateway `stickOf`、native_compaction `checkpointFor`、claude_persist `loadShelf`（grep 新发现）读或解析失败后同一 mtime 永不重读 → 成功后才记、读走 `steady.ReadFile`、失败按路径 1s 限频重试（`retiredLook` 原节流只在读成功过时生效） | 完成 | `d115f5e0a`、`5dfbea21b`；4 个测试把顺序改回即红（"never read again"）；provider 161s、gateway 923s 整包绿；gateway 整包 -race 1658s 绿；取舍：`stickOf` 在 sticks 锁内，Windows 上 steady 遇共享冲突会等待（只在对方 rename 的毫秒窗口），接受；同类未改：desktop `loadPicked`、science、plugin_icon、codex_resume 失败后缓存到路径变更（无 mtime 门控，另一机制）→ P40 |
 | 26 | 读失败缓存到路径变更：gateway `loadPicked`（Desktop）、science、`codex_resume`，provider `loadPlugIcons`、`lastQuotas.load`，library `cachedAbout`，pii `loadCache` 共 7 处 → 成功才记已读、读走 steady、ENOENT 视为尚无内容、失败按路径 1s 限频重试 | 完成 | `4cd363101`…`1d74e4503`；7 个测试改回旧顺序即红；gateway 917s、provider 166s、library 153s、pii 22s 整包绿；gateway 整包 -race 1670s 绿；三平台 vet 0；同类未改并写明理由（wsl 会话派生缓存自愈、gui 上次状态、cli_identity 会重问）；安全相关两处 → P42 |
 | 27 | provider `-race` 三处 DATA RACE（main 单跑也红）：① plugin_checkin 测试改 `time.Local` 而被测代码根本不读它 → 删赋值；② `catalog.Changed`/`Forget` 包级函数变量被测试写、被插件协程读 → `atomic.Pointer` + `SetChanged`/`SetForget`（返回 restore），迁 123 处；③ 测试替换 `http.DefaultClient.Transport` → provider TestMain 装一次 `testRoute`（原子切换假服务器、仍包 probelog），迁 41 处；守卫 `globalSwapHere`（testenv 逐包检查：测试不得写 `time.Local`、`http.DefaultClient.Transport`，白名单 12 条）；顺带 catalog `TestListedByReadsAnIndex` 在 -race 下的分配界限按 `raceOn` 放宽（base 上实测 50224B） | 完成 | `e817975f4`、`e4c394d16`；provider 203s、catalog 6s `-race` 零竞争；三测试 -race -count=3 绿；provider、catalog、plugin、probelog、gateway 956s、agent、cli、profile、settings、testenv 整包绿；`go test -run ^$ ./...` 108 包逐包检查绿；守卫探针红；我改掉了编造的 issue 号 `#M27`；缺口：批次 12 的 wiring 守卫只看赋值，`SetChanged` 调用对它不可见（cli 是组合根，风险低） |
-| 28 | 安全路径读失败须拒绝：provider `revokedLoad` 先置 loaded 再读（共享读取器 `readLogins` 不回报失败）、netproxy `clientTLS` 的 `once.Do(LoadX509KeyPair)` 失败永久缓存 | 进行中 | P42 |
+| 28 | 安全路径读失败须拒绝：① 共享读取器加 `readLoginsKnown`（文件在但自身与 .bak 都读不出 → unknown），`revokedLoad` 未知时不置 loaded、1s 限频重试，未知期间 `RevokedSignIn` 拒发（401，说明原因）、`SignInMarked` 视为已标记；只在本进程从未成功读过 logins.json 时出现；② netproxy `clientTLS` 由 `sync.Once` 改为锁 + 只缓存成功，失败下次握手重试，仍不退化为无证书发送 | 完成 | `629ef92fb`、`09feb43a5`；两测试改回旧代码红；provider 157s、netproxy 11s、gateway 915s 整包绿；三者 -race 绿（gateway 1671s）；逐包检查绿；三平台 vet 0；providers-accounts.md 补失败语义；用户可见变化（未知期拒发）按"失败关闭"标准采纳 |
 
 ### 整合验证
 
@@ -104,8 +104,9 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P39 | SSE 的 Reader 系解析器在截断流上的结果各异（`library.sseEvents` 丢弃无空行收尾的末事件，`readSSE`、search_glm 在 EOF 送出）；CR-only 行结束、流首 BOM 均未实现 | 低 | 中 | 批次 24 发现；无已知厂商触发 |
 | ~~P40~~ | ~~读失败缓存到路径变更~~ → 批次 26 | | | |
 | P41 | 读失败后紧接写入会以空内存映射整体覆盖文件（`keepPlugIcon`、`quotas.json`、`about.json`、pii `saveCache`）：既有，批次 26 未加重；彻底防丢需"未成功读出前不覆盖"或先留存坏文件（`lastgood.KeepUnparsed`） | 中 | 中 | 批次 26 发现 |
-| P42 | 安全路径读失败未拒绝：provider `signin_revoked.revokedLoad` 先置 `loaded=true` 再 `readLogins`，首次读失败时撤销标记未知，可能带已撤销凭据发请求（`readLogins` 是共享读取器，不回报失败）；netproxy `clientTLS` 的 `once.Do(LoadX509KeyPair)` 失败永久缓存 | 中-高 | 中 | 批次 26 发现；等批次 27（provider 大范围改动）合入后做 |
+| ~~P42~~ | ~~安全路径读失败未拒绝~~ → 批次 28 | | | |
 | P43 | 测试给导出函数变量赋值 79 处（`usage.Clock`、`provider.Described`、`mcpauth.Changed` 等），被后台协程读的会是下一个 -race 红；`mcpauth.Changed` 由 library init 接线、在登录路径调用，优先核查；`time.Local` 仍在 usage 两个测试里被写（白名单） | 中 | 中 | 批次 27 发现 |
+| P44 | `site/worker.test.mjs` 期望 sitemap 为 `usemagpie.ai`，本 fork 是 `github.com/istoo/owl`：品牌差异下的既有红（CI 的 site 步骤） | 低-中 | 低 | 批次 28 发现；需确认 fork 的站点域名（产品决定） |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
