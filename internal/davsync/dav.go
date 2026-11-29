@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/backup"
+	"github.com/istoo/owl/internal/retryafter"
 )
 
 // folder and file are where the backup lives under the address given.
@@ -106,20 +107,11 @@ func limited(kind string, status int, h http.Header) error {
 	if status != http.StatusTooManyRequests && status != http.StatusServiceUnavailable {
 		return nil
 	}
-	return &rateLimited{kind: kind, status: status, after: retryAfter(h.Get("Retry-After"))}
-}
-
-// retryAfter is a Retry-After header's wait, in seconds or until a time;
-// 0 when it says none.
-func retryAfter(v string) time.Duration {
-	v = strings.TrimSpace(v)
-	if n, err := strconv.Atoi(v); err == nil && n > 0 {
-		return time.Duration(n) * time.Second
+	after := time.Duration(0)
+	if d, ok := retryafter.Parse(h.Get("Retry-After"), time.Now()); ok {
+		after = max(d, 0)
 	}
-	if t, err := http.ParseTime(v); err == nil {
-		return max(time.Until(t), 0)
-	}
-	return 0
+	return &rateLimited{kind: kind, status: status, after: after}
 }
 
 // remote is where the backup is kept.

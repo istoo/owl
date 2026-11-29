@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
-	"net/http"
 	"slices"
 	"strconv"
 	"sync"
@@ -12,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/retryafter"
 )
 
 // A search API given several keys (#1477) spreads its searches over them
@@ -67,10 +67,8 @@ func searchRestFor(vendor string, status int, retryAfter string, now time.Time) 
 		return outOfCreditRest, "out of credit"
 	}
 	d := rateLimitRest
-	if s, err := strconv.Atoi(retryAfter); err == nil && s >= 0 {
-		d = time.Duration(s) * time.Second
-	} else if at, err := http.ParseTime(retryAfter); err == nil {
-		d = at.Sub(now)
+	if wait, ok := retryafter.Parse(retryAfter, now); ok {
+		d = wait
 	}
 	return min(max(d, rateLimitRestMin), rateLimitRestMax), "rate limited"
 }

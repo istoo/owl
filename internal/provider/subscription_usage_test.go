@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -203,5 +204,24 @@ func TestCopilotQuotaWithoutEditorsSignIn(t *testing.T) {
 	}
 	if w := card.Windows[0]; w.Name != "Premium requests" || w.Display != "4 / 7000" {
 		t.Fatalf("window = %+v", w)
+	}
+}
+
+// A vendor's 429 may name its wait as an HTTP-date; accountJSON reads it
+// the same as delta-seconds.
+func TestAccountJSONReadsRetryAfterDate(t *testing.T) {
+	at := time.Now().Add(2 * time.Minute).Truncate(time.Second)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", at.UTC().Format(http.TimeFormat))
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer srv.Close()
+	err := accountJSON(context.Background(), srv.URL, "t", nil, &struct{}{})
+	var se *accountStatusError
+	if !errors.As(err, &se) {
+		t.Fatalf("accountJSON = %v, want a status error", err)
+	}
+	if d := se.retryAfter; d < 90*time.Second || d > 130*time.Second {
+		t.Fatalf("Retry-After date read as %v, want about 2m (the old integer-only read gave 0)", d)
 	}
 }
