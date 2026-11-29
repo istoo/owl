@@ -10,7 +10,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -91,7 +90,7 @@ func saveGroups(gs []AccountGroup) error {
 	if err := os.MkdirAll(filepath.Dir(groupsPath()), 0o755); err != nil {
 		return err
 	}
-	return edit.WriteAtomic(groupsPath(), append(b, '\n'))
+	return steady.WriteFile(groupsPath(), append(b, '\n'), 0o600)
 }
 
 // AccountGroups are the account groups, in the order they were made.
