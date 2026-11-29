@@ -300,7 +300,7 @@ func write(f File) error {
 		return err
 	}
 	if old, err := os.ReadFile(path); err == nil {
-		if err := os.WriteFile(path+".bak", old, 0o600); err != nil {
+		if err := steady.WriteFile(path+".bak", old, 0o600); err != nil {
 			return fmt.Errorf("keeping %s before writing it: %w", path, err)
 		}
 	}
