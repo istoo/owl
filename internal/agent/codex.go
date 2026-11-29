@@ -2760,16 +2760,16 @@ func ownCodex() []catalog.Model {
 // Codex's own list (catalog.Codex, its models_cache.json) is read each
 // time, as before.
 func codexPicks() []string {
-	return builtCodexPicks.shared("", func() []string {
+	return slices.Clip(builtCodexPicks.Get("", func() []string {
 		p, err := provider.Find("codex")
 		if err != nil || p.Off {
 			return nil
 		}
 		return slices.Clip(p.Models)
-	})
+	}))
 }
 
-var builtCodexPicks stampedLists[string]
+var builtCodexPicks = provider.NewCache[string, []string](true)
 
 // codexNamed is Codex's own models as its picker offers them, each under
 // its name, as every model of owl's is (viaOwl): the picker drew
@@ -2795,7 +2795,7 @@ func codexNamed(ms []catalog.Model) []Option {
 // alone (shiqi_40904 on Discord).
 func codexInOwl(own []Option) []Option {
 	on := map[string]bool{}
-	for _, m := range servedOnCodex.get("", codexServedModels) {
+	for _, m := range slices.Clone(servedOnCodex.Get("", codexServedModels)) {
 		on[m] = true
 	}
 	for i := range own {
@@ -2804,11 +2804,11 @@ func codexInOwl(own []Option) []Option {
 	return own
 }
 
-// servedOnCodex is codexServedModels kept as owl's lists are
-// (stampedLists): Codex's options, built per field of its Drift on every
+// servedOnCodex is codexServedModels kept as owl's lists are: Codex's
+// options, built per field of its Drift on every
 // drift poll, built Codex's whole catalog each time for these few names
 // (0.2 GB of the 2.6 GB a real config allocated over 20 polls).
-var servedOnCodex stampedLists[string]
+var servedOnCodex = provider.NewCache[string, []string](true)
 
 // codexServedModels is the models owl's list shows Codex on a ChatGPT
 // account of the user's.

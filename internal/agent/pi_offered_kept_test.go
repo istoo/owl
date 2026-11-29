@@ -29,27 +29,28 @@ func TestPiOfferedKeptPerStamp(t *testing.T) {
 		t.Fatal(err)
 	}
 	const model = "owl/trae-cn/kimi-k3-max"
-	built := func() int64 {
-		builtOffered.Lock()
-		defer builtOffered.Unlock()
-		return builtOffered.m["pi\x00trae-cn/kimi-k3-max"].at.UnixNano()
-	}
 	want := []string{"off", "minimal", "low", "medium", "high"}
-	if got := piOffered("pi", model); !reflect.DeepEqual(got, want) {
-		t.Fatalf("Pi offers %v, want %v", got, want)
+	first := piOffered("pi", model)
+	if !reflect.DeepEqual(first, want) {
+		t.Fatalf("Pi offers %v, want %v", first, want)
 	}
-	first := built()
+	// the same kept slice: a rebuild makes a new one, and the first is
+	// still held here
+	kept := &first[0]
 	for range 5 {
-		piOffered("pi", model)
-	}
-	if built() != first {
-		t.Fatal("built again while nothing changed")
+		if got := piOffered("pi", model); &got[0] != kept {
+			t.Fatal("built again while nothing changed")
+		}
 	}
 	if got := piOffered("pi", "owl/trae-cn/none"); got != nil {
 		t.Fatalf("a model owl doesn't have: %v", got)
 	}
 	thinks("false")
-	if got := piOffered("pi", model); !reflect.DeepEqual(got, []string{"off"}) {
+	got := piOffered("pi", model)
+	if !reflect.DeepEqual(got, []string{"off"}) {
 		t.Fatalf("after the catalog said it doesn't think, Pi offers %v, want off alone", got)
+	}
+	if &got[0] == kept {
+		t.Fatal("not built again after the catalog changed")
 	}
 }

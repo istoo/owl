@@ -655,7 +655,7 @@ func smallCands(p provider.Provider, keep func(catalog.Model) bool) []smallCand 
 // smallKept is the providers' smallCands, kept by provider.StampNow:
 // AutoVision and the searcher's pick built every provider's list again
 // each time they were asked, for every agent's list of models.
-var smallKept stamped[smallKey, []smallCand]
+var smallKept = provider.NewCache[smallKey, []smallCand](false)
 
 // smallKey is what smallCands are of: a provider (an account's, by who is
 // signed in) and which keep.
@@ -670,7 +670,7 @@ func keptSmallCands(p provider.Provider, kind string, keep func(catalog.Model) b
 	if a := p.Account; a != nil {
 		k.agent, k.user, k.plan, k.home = a.Agent, a.User, a.Plan, a.Home
 	}
-	return smallKept.get(k, func() []smallCand { return smallCands(p, keep) })
+	return smallKept.Get(k, func() []smallCand { return smallCands(p, keep) })
 }
 
 // smallWords name a vendor's small tier: GPT-6's is Luna, the list has

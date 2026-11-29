@@ -180,13 +180,9 @@ func TestRenameLegacyBuildsNoModels(t *testing.T) {
 	if err := os.WriteFile(p, []byte(`{"defaultProvider": "owl", "defaultModel": "deepseek/deepseek-flash", "defaultThinkingLevel": "high"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	builtModels.Lock()
-	builtModels.m = nil
-	builtModels.Unlock()
+	builtModels.Reset()
 	RenameLegacy()
-	builtModels.Lock()
-	defer builtModels.Unlock()
-	for k := range builtModels.m {
-		t.Errorf("RenameLegacy built %s's models", k)
+	if n := builtModels.Len(); n != 0 {
+		t.Errorf("RenameLegacy built %d agents' models", n)
 	}
 }

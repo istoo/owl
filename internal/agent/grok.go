@@ -445,13 +445,13 @@ func grokIn(at place) *Agent {
 // its list: a copy marked again for every look was most of what the
 // window's state spent on Grok Build. Read only.
 func grokVia() []Option {
-	return builtOptions.shared("grok\x00"+owlID+"/\x00same", func() []Option {
+	return slices.Clip(builtOptions.Get("grok\x00"+owlID+"/\x00same", func() []Option {
 		opts := buildVia("grok", owlID+"/")
 		for i := range opts {
 			opts[i].Same = opts[i].own
 		}
 		return opts
-	})
+	}))
 }
 
 // grokCached is a model in Grok Build's models_cache.json that it shows.

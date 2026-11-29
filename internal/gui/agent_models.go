@@ -138,7 +138,7 @@ func agentModelCount(a *agent.Agent, fields []fieldJSON) *modelCountJSON {
 
 // modelCounts keeps each agent's count while provider.StampNow stays the
 // same, for a minute at most, as the agents' model lists are kept
-// (agent's owlModelsFor): every poll of the Agents page counted each
+// (as the agents' model lists are): every poll of the Agents page counted each
 // agent's list anew, ListedFor built whole for a number (0.27 GB of the
 // 2.6 GB a real config allocated over 20 polls).
 var modelCounts struct {
