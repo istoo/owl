@@ -67,7 +67,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
 | P9 | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
 | P10 | （评估后不做）routing 插件 6 处直接 fetch：都是有意的——404 表示"已过期"、长轮询 `wait=1`、批量标题请求失败即放弃、历史加载整体包在 try 里静默；改走 `api()` 会带上状态栏报错，改变行为 | — | — | plugins/routing/client.js:2885 3279 3559 3622 3649 5099 |
-| P11 | localStorage 107 处直接读写、约 50 个 `owl.*` 键，`owl.lastView` 跨 3 文件 | 低-中 | 低 | 只有 plugins/gateway/client.js 有 lsGet/lsSet |
+| ~~P11~~ | ~~localStorage~~ → 不做，见下 | | | |
 | P12 | 前端未定义全局变量无检查（otel 的 `toast` 就是这样漏到发布的）；CI 不跑 GUI 套件 | 高 | 中 | 共享全局作用域的经典脚本，需要 JS 解析器（moejs 有 compiler，可评估）+ 浏览器全局白名单 |
 | ~~P13~~ | （批次 14 完成）7 份"克隆 DefaultTransport→`Proxy=netproxy.Func`→`netproxy.Dispatch`"配方（bark、mcpauth、update、agent/installrun、pii、library/mcp_check、gateway/mcp） | 低-中 | 低 | 差别只在超时/TLS/外层包装 |
 | P14 | （调研完成 → 批次 14）未设 Transport 的客户端：前提修正——`Func` 自己读 ctx 的代理选择，所以未设 Transport 不丢 provider 代理；丢的是按代理隔离连接池、HTTP/1 回退、IPv4 重试、probelog。真问题：devin_images.go:33（ctx 无代理标注，确认）、chatgpt_api.go:73（probelog 漏记）；factory.go:44 待确认。技能/RTK/CLI 更新下载不读 PluginProxy（设计不一致，待定） | 中 | 中 | |
@@ -80,7 +80,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P21~~ | （批次 8 完成）设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
-| P24 | 默认值前后端各写一份：`app.js prefsKeep` 的 `updateEvery || 360`、`trayUsageEvery || 3`、`currency || "usd"` 与 `settings.normal()`（settings.go:3029–3042）重复；方案：页面从 `/api/settings` 读到的已是 normal 之后的值，`||` 兜底可删，或由后端下发默认值。需逐个确认页面是否会在设置尚未加载时调用 prefsKeep | 低-中 | 低 | |
+| ~~P24~~ | ~~前后端默认值~~ → 不做，见下 | | | |
 | P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、（`steady.Rename` 一项已改）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现 |
 | P26 | 手写的 mtime/size 解析缓存 8 处（codex_request `promptFile`、access `ownSecrets`、mtls `cachedClients`、agent `bundleInfo`、sessions `ombCached`、backup `autoSeen`、catalog `fileKey`、proc wrapper），本可用 `filememo`；其中 `promptFile` 把失败读取缓存成空（违反"失败即未知"） | 中-高 | 低-中 | `promptFile` → 批次 17；access/mtls 是安全路径，另批 |
 | P27 | 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
@@ -121,6 +121,9 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 不做的（及理由）
 
+- P11 localStorage：逐处核对 app.js 与各插件脚本，所有读写都在 try 块内（WebKit 隐私模式、配额满时抛异常也不中断页面），app.js 已有 `kept`/`keep`；剩下的只是样板差异，迁移约 100 处跨插件脚本的写法会加大 upstream backport 冲突，无缺陷可修。
+- P24 前端 `|| 默认值` 兜底：后端 `settings.normal()` 读时已补齐，本机路径上兜底是死代码；但页面也连远端或面板模式的 owl（可能是不补默认的旧版本），兜底保护这一契约，删除收益极小。
+- 日志与可观测性复查（批次 23 后）：非测试代码无第二套日志器（无 slog/zap/logrus/`log.New`），直写 stderr 只在 cli（命令输出）、testenv、claudetui、update 的命令行路径。
 - 字符串截断 helper（约 15 份：clip、trunc、firstRunes、hubCut…）：都按字符截断、无缺陷，但"省略号是否计入长度""是否折叠空白""是否在词边界截断""按显示宽度"各异，合并是为形式统一合并语义不同的概念。
 - 缓存调研的已确认项：没有任何包绕过 settings/provider 直接读并解析 `settings.json`、`providers.json`、`logins.json`；包级 `sync.OnceValue` 无读设置后永不失效的情况。
 
