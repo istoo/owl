@@ -34,6 +34,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（仍可触达：插件模型列表整形用它，已修）；ChatGPT 登录/模型列表不进请求日志（已修）；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport`，守卫 `TestNoHandBuiltTransport`（白名单 5 条，均为有意不走代理或防 SSRF） | 完成 | A、B 各有旧代码红的测试；9 包整包绿（gateway 916s、agent 271s，provider 首跑一红见「已知」，单独整包重跑 148s 绿）；我在 fx 注入手建 transport 复核为红 |
 | 15 | `sessions` 改写 Codex rollout：`rewriteHead`（整块）迁到 `edit.WriteAtomic`，修掉不 fsync、把符号链接换成普通文件、拆硬链接、同内容也重写；两个流式写者（可达数十 MB、可带 zstd）保持流式，但改为经 `edit.Target` 写链接目标；白名单理由精确化 | 完成 | 5 个新测试旧代码红；sessions 53s、edit、steady 整包绿；我把 `rewriteHead` 换回旧实现复核 3 项红 |
 | 16 | `mobile-web` GUI 测试偶发红：根因是测试用 Node 时钟的固定 350ms 停顿代替页面状态——"阅读者滚动窗口"从浏览器派发 scroll 事件起算，负载下事件晚到时窗口未关，450 不被回滚。产品无竞态；测试改为等页面状态（rAF 上等回到目标值、等 `purposeUntil` 过期、等 1 秒 put-back 窗口过去） | 完成 | 注入延迟旧断言 6/6 红；修后去注入 10/10 全绿（双引擎、中英）、保留注入 3/3 绿 |
+| 17 | 缓存归一：Codex prompt 文件的手写缓存把失败读取缓存成空（改走 filememo）；gateway `stamped` 与 agent `stampedLists` 两套 stamp+TTL 缓存合并到 provider | 进行中 | P26 P27 |
 
 ### 整合验证
 
@@ -72,6 +73,11 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | P24 | 默认值前后端各写一份：`app.js prefsKeep` 的 `updateEvery || 360`、`trayUsageEvery || 3`、`currency || "usd"` 与 `settings.normal()`（settings.go:3029–3042）重复；方案：页面从 `/api/settings` 读到的已是 normal 之后的值，`||` 兜底可删，或由后端下发默认值。需逐个确认页面是否会在设置尚未加载时调用 prefsKeep | 低-中 | 低 | |
 | P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、（`steady.Rename` 一项已改）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现 |
+| P26 | 手写的 mtime/size 解析缓存 8 处（codex_request `promptFile`、access `ownSecrets`、mtls `cachedClients`、agent `bundleInfo`、sessions `ombCached`、backup `autoSeen`、catalog `fileKey`、proc wrapper），本可用 `filememo`；其中 `promptFile` 把失败读取缓存成空（违反"失败即未知"） | 中-高 | 低-中 | `promptFile` → 批次 17；access/mtls 是安全路径，另批 |
+| P27 | 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
+| P28 | owl 自己的安全状态文件 `caller-keys.json`（access）用 `edit.WriteAtomic`（为别的应用设计）写、`clients.json`（mtls）都没有 `lastgood.Keep` 的 `.bak` 保护；读用 `os.ReadFile` 不经 `steady` | 中-高 | 中 | 安全路径：读失败需保持"全部拒绝" |
+| P29 | "内存为权威、文件为跨进程镜像、mtime 变了合并"模式 3 处（provider/retired.go、gateway/affinity.go、gateway/native_compaction.go），失败后记下 mtime 不再重试 | 中 | 中 | 合并规则各异 |
+| P30 | 文件状态戳 helper 6 份（provider/hold.go、gateway/tls.go、agent/codex.go、agent/statstamp_*.go、usage/request_page.go、omarchy） | 低-中 | 低 | |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
@@ -97,6 +103,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 4. **P20 i18n 按语言拆分**：改变资源加载方式（每个用户少载约 1.6MB），需确认是否值得。
 
 ## 不做的（及理由）
+
+- 缓存调研的已确认项：没有任何包绕过 settings/provider 直接读并解析 `settings.json`、`providers.json`、`logins.json`；包级 `sync.OnceValue` 无读设置后永不失效的情况。
 
 - 按行数拆 `gateway`、`provider`：它们对外接口窄，拆分只会产生浅模块与转发层；只在出现
   可独立的职责+调用方+测试时拆。
