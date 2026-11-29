@@ -50,6 +50,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `da6056516` | 批次 1–8、10 | `go test ./...` 106 包 ok，EXIT=0（gateway 1034s） |
 | `e490ead79` | 批次 1–13 | `go test ./...` 106 包 ok，EXIT=0（gateway 1019s、agent 354s、provider 248s）；gofmt 空；`go vet` 与 linux/windows 的 vet、build 均 0 |
 | `4c0ee7713` | 批次 1–16 | EXIT=1：105 包 ok，`internal/routes` 2970s 超时（批次 18 的根因）；其余含 gateway 1033s、agent 356s、provider 254s 均 ok |
+| `b7d16b201` | 批次 1–21 | EXIT=1：105 包 ok（gateway 1104s、agent 466s、library 377s、provider 327s、gui 286s、cli 123s），唯一红 backup `readonly-store`（批次 19 丢掉只读检查）→ `0a78aebd0` 修，access 与 backup 整包复跑绿 |
 
 ## 任务池
 
