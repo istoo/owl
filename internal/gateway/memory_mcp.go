@@ -14,6 +14,7 @@ import (
 	"time"
 
 	// search by meaning, when switched on (memory.Semantic)
+	"github.com/istoo/owl/internal/localzone"
 	_ "github.com/istoo/owl/internal/memembed"
 	"github.com/istoo/owl/internal/memory"
 	"github.com/istoo/owl/internal/usage"
@@ -668,12 +669,11 @@ func memoryForget(a memoryArgs) (string, error) {
 // put a memory on the day before or after the one the user lived
 // (Norethcy on X). Memories saved before this are stored in UTC ("…Z")
 // and are shown the same way.
-func memoryStamp(t time.Time) string { return t.In(memoryZone()).Format("2006-01-02T15:04Z07:00") }
-
-// memoryZone is the zone memoryStamp writes in: time.Local, a variable for
-// tests, which must never swap time.Local itself (every goroutine still
-// running reads it, so the swap is a race).
-var memoryZone = func() *time.Location { return time.Local }
+// The zone is localzone's: time.Local, or the one a test set through
+// testenv.Zone, never a swap of time.Local itself.
+func memoryStamp(t time.Time) string {
+	return t.In(localzone.Local()).Format("2006-01-02T15:04Z07:00")
+}
 
 // memoryClients are the agents the clients of the memory server named at
 // initialize, by Mcp-Session-Id: a client of the HTTP route says who it is

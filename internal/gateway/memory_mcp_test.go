@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/memory"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -259,9 +260,7 @@ func TestRootDirs(t *testing.T) {
 // TestSaveKeepsTheLocalZone.
 func TestMemorySearchDatesInLocalTime(t *testing.T) {
 	fresh(t)
-	oldZone := memoryZone
-	memoryZone = func() *time.Location { return time.FixedZone("CST", 8*3600) }
-	t.Cleanup(func() { memoryZone = oldZone })
+	testenv.Zone(t, time.FixedZone("CST", 8*3600))
 
 	old := `{"memories":[{"id":"m1","text":"Heavy tests run on mote","kind":"fact","scope":"global","origin":"agent","status":"active","created":"2026-11-10T20:30:00Z","updated":"2026-11-10T20:30:00Z"}]}`
 	if err := os.MkdirAll(filepath.Dir(memory.Path()), 0o700); err != nil {
