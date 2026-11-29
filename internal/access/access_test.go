@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/istoo/owl/internal/settings"
 )
@@ -463,6 +464,52 @@ func TestUnreadableKeyStoreRefusesAndIsKept(t *testing.T) {
 	}
 	if fi, err := os.Stat(Path()); err != nil || !fi.IsDir() {
 		t.Fatalf("an unreadable store was replaced: %v", err)
+	}
+}
+
+// A caller-keys.json rewritten within one mtime tick to the same size is
+// read again on the next request: a value of the user's own added is named,
+// and one taken away is not. The size+time cache Named went through missed
+// exactly this rewrite; filememo.ReadNow keeps the bytes while the file is
+// too recent to tell the two writes apart.
+func TestOwnSecretsRereadSameSizeAndTime(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	when := time.Now()
+	write := func(secret string) {
+		t.Helper()
+		if err := save([]Key{{ID: "one", Name: "One", Secret: secret}}); err != nil {
+			t.Fatal(err)
+		}
+		// the same time and size twice: two writes inside one filesystem
+		// clock tick, as a second owl can make
+		if err := os.Chtimes(Path(), when, when); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("secret-one")
+	if !Named("secret-one") {
+		t.Fatal("a value of the user's own is not named")
+	}
+	write("secret-twy")
+	if Named("secret-one") {
+		t.Fatal("a value taken away is still named")
+	}
+	if !Named("secret-twy") {
+		t.Fatal("a value added is not named at once")
+	}
+
+	// a file that can't be read names none, and one not there names none
+	if err := os.WriteFile(Path(), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if Named("secret-twy") {
+		t.Fatal("a corrupt store named a value")
+	}
+	if err := os.Remove(Path()); err != nil {
+		t.Fatal(err)
+	}
+	if Named("secret-twy") {
+		t.Fatal("a missing store named a value")
 	}
 }
 
