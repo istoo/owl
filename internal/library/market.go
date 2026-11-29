@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"io/fs"
 	"maps"
 	"net/http"
 	"net/url"
@@ -18,6 +19,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
@@ -1218,16 +1220,51 @@ var abouts = struct {
 	sync.Mutex
 	m      map[string]string
 	loaded bool
+	// a read or parse that failed is unknown, not no descriptions: it is
+	// tried again after aboutLookRetry
+	failedFrom string
+	failedAt   time.Time
 }{m: map[string]string{}}
+
+// aboutLookRetry is how long a skills' descriptions file that couldn't be
+// read or parsed is left alone before it is tried again. Atomic, as a
+// test sets it while a page reads it.
+var aboutLookRetry atomic.Int64
+
+func init() { aboutLookRetry.Store(int64(time.Second)) }
 
 func cachedAbout() map[string]string {
 	abouts.Lock()
 	defer abouts.Unlock()
 	if !abouts.loaded {
-		abouts.loaded = true
-		if b, err := os.ReadFile(marketCache("about.json")); err == nil {
-			_ = json.Unmarshal(b, &abouts.m)
+		p := marketCache("about.json")
+		if abouts.failedFrom != p || time.Since(abouts.failedAt) >= time.Duration(aboutLookRetry.Load()) {
+			b, err := steady.ReadFile(p)
+			switch {
+			case errors.Is(err, fs.ErrNotExist):
+				abouts.loaded = true // nothing kept yet, not a read that failed
+			case err != nil:
+				abouts.failedFrom, abouts.failedAt = p, time.Now()
+			default:
+				var m map[string]string
+				if json.Unmarshal(b, &m) != nil {
+					abouts.failedFrom, abouts.failedAt = p, time.Now()
+					break // unreadable: what was read before stands
+				}
+				if abouts.m == nil {
+					abouts.m = map[string]string{}
+				}
+				for k, v := range m {
+					if _, ok := abouts.m[k]; !ok {
+						abouts.m[k] = v
+					}
+				}
+				abouts.loaded, abouts.failedFrom, abouts.failedAt = true, "", time.Time{}
+			}
 		}
+	}
+	if abouts.m == nil {
+		abouts.m = map[string]string{}
 	}
 	return maps.Clone(abouts.m)
 }
