@@ -429,3 +429,38 @@ func TestAuthenticateTellsTheDefaultKey(t *testing.T) {
 		}
 	})
 }
+
+// An unreadable store is unknown, not empty: every key is refused and no
+// change writes over the file. A directory where the file should be is a
+// read that fails on every system (a Windows sharing conflict is
+// TestReadAFileHeldOpen in internal/steady).
+func TestUnreadableKeyStoreRefusesAndIsKept(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	secret, err := Update("add-key", Change{Name: "Laptop"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, err := List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := keys[0].ID
+	if err := os.Remove(Path()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(Path(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := Authenticate(secret); ok {
+		t.Fatal("an unreadable store accepted a key")
+	}
+	if _, err := Update("add-key", Change{Name: "New"}); err == nil {
+		t.Fatal("a change over an unreadable store reported as saved")
+	}
+	if _, err := Update("remove-key", Change{Key: id}); err == nil {
+		t.Fatal("a revocation over an unreadable store reported as done")
+	}
+	if fi, err := os.Stat(Path()); err != nil || !fi.IsDir() {
+		t.Fatalf("an unreadable store was replaced: %v", err)
+	}
+}

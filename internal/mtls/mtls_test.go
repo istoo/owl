@@ -211,3 +211,29 @@ func TestExport(t *testing.T) {
 		}
 	}
 }
+
+// An unreadable list is unknown, not empty: every certificate is refused
+// and issuing writes nothing over it.
+func TestUnreadableClientsListRefusesAndIsKept(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	m, err := st.Issue("phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lm := leafOf(t, m.Cert)
+	if err := os.Remove(st.clientsFile()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(st.clientsFile(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Admits(lm); err == nil {
+		t.Fatal("an unreadable list admitted a certificate")
+	}
+	if _, err := st.Issue("x"); err == nil {
+		t.Fatal("issuing over an unreadable list reported as done")
+	}
+	if fi, err := os.Stat(st.clientsFile()); err != nil || !fi.IsDir() {
+		t.Fatalf("an unreadable list was replaced: %v", err)
+	}
+}

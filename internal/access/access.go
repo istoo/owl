@@ -22,6 +22,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 const Prefix = "sk-owl-key-"
@@ -305,7 +306,7 @@ var mu = filelock.Mutex{Path: func() string { return Path() + ".lock" }}
 func Path() string { return filepath.Join(settings.Dir(), "caller-keys.json") }
 
 func load() ([]Key, error) {
-	b, err := os.ReadFile(Path())
+	b, err := steady.ReadFile(Path())
 	if errors.Is(err, os.ErrNotExist) {
 		return []Key{}, nil
 	}

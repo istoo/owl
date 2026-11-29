@@ -309,7 +309,7 @@ var cache struct {
 // cachedClients is clients.json, parsed again only when it changed: it is
 // asked on every handshake.
 func (s Store) cachedClients() ([]Client, error) {
-	fi, err := os.Stat(s.clientsFile())
+	fi, err := steady.Stat(s.clientsFile())
 	if err != nil {
 		return nil, err
 	}
@@ -330,7 +330,7 @@ func (s Store) cachedClients() ([]Client, error) {
 }
 
 func (s Store) clients() ([]Client, error) {
-	b, err := os.ReadFile(s.clientsFile())
+	b, err := steady.ReadFile(s.clientsFile())
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
