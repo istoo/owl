@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -535,14 +536,30 @@ func TestServeKeepsMoEChunkUnlessUserSets(t *testing.T) {
 	}
 }
 
+// shortFirst holds the first n requests to 300ms, the ones the fake is
+// made to hang, and gives every request after them room: what a test asks
+// of those is that they are answered, and a loaded runner can take more
+// than 300ms to answer one (upstream magpie#4233; red on ubuntu CI at
+// a1b0feacb).
+func shortFirst(t *testing.T, n int) {
+	t.Helper()
+	was := classifyTimeout
+	var asked atomic.Int32
+	classifyTimeout = func(int) time.Duration {
+		if asked.Add(1) <= int32(n) {
+			return 300 * time.Millisecond
+		}
+		return 30 * time.Second
+	}
+	t.Cleanup(func() { classifyTimeout = was })
+}
+
 // A request pf-serve takes too long over on the GPU (#3682: 480 KB on an
 // RX 470/580, killed at classifyTimeout) is tried again on the GPU, not
 // moved to a CPU 3x slower for the rest of the run.
 func TestGPUTimeoutStaysOnGPU(t *testing.T) {
 	log, gpu := gpuInstall(t, "gpuhangonce")
-	was := classifyTimeout
-	classifyTimeout = func(int) time.Duration { return 300 * time.Millisecond }
-	t.Cleanup(func() { classifyTimeout = was })
+	shortFirst(t, 1)
 	got, err := Find([]string{"hi Alice"})
 	if err != nil || !reflect.DeepEqual(got, [][]redact.Found{{person(3, 8)}}) {
 		t.Fatalf("Find = %v, %v", got, err)
@@ -565,9 +582,7 @@ func TestGPUTimeoutStaysOnGPU(t *testing.T) {
 // to the CPU, as for one that dies. Until the GPU is tried again.
 func TestGPUHungTwiceMovesToCPU(t *testing.T) {
 	log, gpu := gpuInstall(t, "gpuhang")
-	was := classifyTimeout
-	classifyTimeout = func(int) time.Duration { return 300 * time.Millisecond }
-	t.Cleanup(func() { classifyTimeout = was })
+	shortFirst(t, 2)
 	if _, err := Find([]string{"hi Alice"}); err == nil {
 		t.Fatal("a GPU that hangs twice answered")
 	}
