@@ -26,6 +26,7 @@ import (
 
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // Key is the Owl project's key on PostHog: it can send events there and
@@ -144,7 +145,7 @@ func Send(ctx context.Context, version, what string, now time.Time) error {
 		// again till tomorrow when it fails
 		_ = sendPlugins(ctx, id)
 	}
-	return os.WriteFile(stamp, []byte(day+"\n"), 0o644)
+	return steady.WriteFile(stamp, []byte(day+"\n"), 0o644)
 }
 
 // installID is this computer's id, made up the first time: random, tied to
@@ -164,7 +165,7 @@ func installID() (string, error) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return "", err
 	}
-	return id, os.WriteFile(p, []byte(id+"\n"), 0o644)
+	return id, steady.WriteFile(p, []byte(id+"\n"), 0o644)
 }
 
 func osName() string {
