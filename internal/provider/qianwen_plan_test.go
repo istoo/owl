@@ -61,9 +61,7 @@ func newFakeQianwen(t *testing.T) *fakeQianwen {
 	f := &fakeQianwen{t: t, mints: map[string]string{}, usage: map[string]string{}, lastCode: 200}
 	srv := httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(srv.Close)
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	return f
 }
 

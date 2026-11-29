@@ -38,9 +38,10 @@ func openCodeAsked(t *testing.T) func() [][2]string {
 		}
 		return &http.Response{StatusCode: status, Header: h, Body: io.NopCloser(strings.NewReader(reply)), Request: r}, nil
 	})
-	oldT, oldC := http.DefaultTransport, http.DefaultClient.Transport
-	http.DefaultTransport, http.DefaultClient.Transport = rt, rt
-	t.Cleanup(func() { http.DefaultTransport, http.DefaultClient.Transport = oldT, oldC })
+	oldT := http.DefaultTransport
+	http.DefaultTransport = rt
+	routeTo(t, rt)
+	t.Cleanup(func() { http.DefaultTransport = oldT })
 	return func() [][2]string {
 		mu.Lock()
 		defer mu.Unlock()

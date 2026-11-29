@@ -40,9 +40,7 @@ func TestCommandCodeKeyCardHasCredits(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 
 	p := Provider{ID: "commandcode", Key: "cmd-2451", Chat: "https://api.commandcode.ai/provider/v1"}
 	src, _ := planQuotaSourceOf(p)
@@ -103,9 +101,7 @@ func TestCommandCodeKeyCreditsRenewAtPeriodEnd(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 
 	p := Provider{ID: "commandcode", Key: "cmd-reset", Chat: "https://api.commandcode.ai/provider/v1"}
 	src, _ := planQuotaSourceOf(p)

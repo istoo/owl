@@ -640,14 +640,12 @@ func TestModelScopeBalance(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 
 	p := Provider{ID: "modelscope", Chat: "https://api-inference.modelscope.cn/v1", Responses: "https://api-inference.modelscope.cn/v1", Key: "ms-test"}
 	status, body = http.StatusOK, `{"success":true,"data":{"total_balance":450,"available_balance":250,"frozen_amount":200},"request_id":"r1"}`
@@ -684,14 +682,12 @@ func TestSiliconFlowRetiredBalanceQuery(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 
 	for _, c := range []struct {
 		base, console string
@@ -858,14 +854,12 @@ func TestDeepSeekBalanceSplit(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 
 	if err := Save(Provider{ID: "deepseek", Name: "DeepSeek", Chat: "https://api.deepseek.com", Key: "sk-gift", KeyName: "gift",
 		Keys: []KeyAccount{{Name: "two", Key: "sk-two"}, {Name: "paid", Key: "sk-paid"}}}); err != nil {

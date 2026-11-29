@@ -38,9 +38,7 @@ func TestPlanKeyCardSaysWhenRead(t *testing.T) {
 			"limits":[{"window":{"duration":300,"timeUnit":"TIME_UNIT_MINUTE"},"detail":{"limit":"100","used":"11","resetTime":"2026-11-04T11:25:00Z"}}]}`))
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	if err := Save(FromPresetKey(t, "kimi-code-cn", "sk-kimi-cn")); err != nil {
 		t.Fatal(err)
 	}

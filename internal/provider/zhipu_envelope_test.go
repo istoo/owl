@@ -97,9 +97,7 @@ func TestZhipuResponsesRefusalNotGreen(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	fake := &zhipuRefuses{}
-	was := http.DefaultClient.Transport
-	http.DefaultClient.Transport = fake
-	t.Cleanup(func() { http.DefaultClient.Transport = was })
+	routeTo(t, fake)
 
 	bad := zhipuCodingPlan(t, "expired")
 	res := bad.Test(context.Background())
@@ -183,9 +181,7 @@ func TestZhipuEnveloped(t *testing.T) {
 // what to do, with Zhipu's words; it isn't asked again as a team's key.
 func TestZhipuRefusedKeyCard(t *testing.T) {
 	fake := &zhipuRefuses{}
-	was := http.DefaultClient.Transport
-	http.DefaultClient.Transport = fake
-	t.Cleanup(func() { http.DefaultClient.Transport = was })
+	routeTo(t, fake)
 	src, ok := planQuotaSourceOf(zhipuCodingPlan(t, "expired"))
 	if !ok || !src.sure {
 		t.Fatalf("coding plan's quota source: %+v %v", src, ok)

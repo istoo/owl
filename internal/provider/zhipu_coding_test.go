@@ -68,9 +68,7 @@ func TestZhipuCodingPlanKeyTested(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	fake := &zhipuFake{payg: map[string]bool{"payg": true}, plan: map[string]bool{"plan": true, "plan2": true}}
-	was := http.DefaultClient.Transport
-	http.DefaultClient.Transport = fake
-	t.Cleanup(func() { http.DefaultClient.Transport = was })
+	routeTo(t, fake)
 
 	openai := func(p Provider) Result {
 		t.Helper()

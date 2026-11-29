@@ -18,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
@@ -520,23 +521,58 @@ func liveSince(provider string, models []Model, now time.Time) map[string]time.T
 	return out
 }
 
-// Changed, when set, is told that the models owl offers may be others
+// changed and forget are read by background work -- a plugin's refresh
+// tells them while it runs -- so they are held atomically: a plain
+// package variable was read and written at once, a data race (#M27).
+var (
+	changed atomic.Pointer[func()]
+	forget  atomic.Pointer[func()]
+)
+
+// Changed is what Touched tells that the models owl offers may be others
 // now: a provider added, edited or removed, a vendor's list fetched anew.
 // The agent package sets it, to bring the model lists agents keep in files
-// of their own up to date.
-var Changed func()
+// of their own up to date. It is nil when nothing listens.
+func Changed() func() { return hooked(&changed) }
 
-// Forget, when set, is told so first: the provider package drops the
-// catalog a request holds (provider.Hold).
-var Forget func()
+// Forget is what Reset and Touched tell first: the provider package drops
+// the catalog a request holds (provider.Hold). It is nil when nothing
+// listens.
+func Forget() func() { return hooked(&forget) }
 
-// Touched tells Forget and Changed, if set.
-func Touched() {
-	if Forget != nil {
-		Forget()
+// SetChanged sets what Touched tells (Changed), and returns a function
+// putting back what was set before.
+func SetChanged(f func()) func() { return setHook(&changed, f) }
+
+// SetForget sets what Reset and Touched tell first (Forget), and returns a
+// function putting back what was set before.
+func SetForget(f func()) func() { return setHook(&forget, f) }
+
+func hooked(p *atomic.Pointer[func()]) func() {
+	if f := p.Load(); f != nil {
+		return *f
 	}
-	if Changed != nil {
-		Changed()
+	return nil
+}
+
+func setHook(p *atomic.Pointer[func()], f func()) func() {
+	old := p.Load()
+	if f == nil {
+		p.Store(nil)
+	} else {
+		p.Store(&f)
+	}
+	return func() { p.Store(old) }
+}
+
+// Touched tells Forget and Changed, if set. Each is read once, so a hook
+// replaced meanwhile neither races the read nor is missed for the other.
+func Touched() {
+	if f := Forget(); f != nil {
+		f()
+	}
+	if f := Changed(); f != nil {
+		f()
 	}
 }
 

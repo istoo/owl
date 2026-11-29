@@ -62,9 +62,7 @@ func TestZhipuSecondKeyKeepsItsCard(t *testing.T) {
 			{"type":"TOKENS_LIMIT","unit":6,"number":1,"percentage":40,"nextResetTime":4102444800000}]}}`))
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 
 	if err := Save(Provider{ID: "zhipu", Name: "Zhipu GLM", Preset: "zhipu", Key: "glm-a.firstkey", KeyName: "one",
 		Keys: []KeyAccount{{Name: "two", Key: "glm-b.secondkey"}},

@@ -195,9 +195,7 @@ func TestTencentPlanQuotas(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	forgetPlanQuotas()
 	t.Cleanup(forgetPlanQuotas)
 

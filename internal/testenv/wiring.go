@@ -44,7 +44,6 @@ var wiringAllowed = map[string]string{
 	"internal/agent/mark.go edit.Mark":                    "MarkWritten sets it only when a run writes config; tests of an agent's exact bytes run without the comment",
 	"internal/cli/main.go gateway.Version":                "the version comes from the build flag (main.version)",
 	"internal/cli/main.go update.GUI":                     "whether the build has a GUI is a build tag",
-	"internal/cli/main.go catalog.Changed":                "run() sets it and restores it around one command, so a CLI test's run leaves it as found",
 	"internal/cli/main.go gateway.WhileServing":           "the ordered list of work only the serving process does, assembled where the process starts",
 	"internal/cli/main.go gateway.ArchiveBucket":          "the bucket is read from sync's config when the archive is written, not at launch",
 	"internal/cli/main.go gateway.Serves":                 "how this process was started, from its command-line arguments",

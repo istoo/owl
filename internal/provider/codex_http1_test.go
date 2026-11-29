@@ -145,11 +145,11 @@ func TestCodexBackendOwnRequestsOverHTTP1(t *testing.T) {
 	h2 := http.DefaultTransport.(*http.Transport).Clone()
 	h2.Proxy, h2.TLSClientConfig = netproxy.Func, &tls.Config{RootCAs: pool}
 	dispatch := netproxy.Dispatch(h2)
-	oldClient, oldBase := http.DefaultClient.Transport, CodexBase
-	http.DefaultClient.Transport = dispatch
+	oldBase := CodexBase
+	routeTo(t, dispatch)
 	t.Cleanup(func() {
 		dispatch.(interface{ CloseIdleConnections() }).CloseIdleConnections()
-		http.DefaultClient.Transport, CodexBase = oldClient, oldBase
+		CodexBase = oldBase
 	})
 	sign := func(_ context.Context, r *http.Request, _ []byte) error {
 		r.Header.Set("Authorization", "Bearer t")

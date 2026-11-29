@@ -124,9 +124,7 @@ func TestRefreshUsageKeepsNewerKeyReading(t *testing.T) {
 					keyBalanceCache.Unlock()
 				}
 				if kind == "plan" {
-					oldTransport := http.DefaultClient.Transport
-					http.DefaultClient.Transport = rewrite{srv}
-					t.Cleanup(func() { http.DefaultClient.Transport = oldTransport })
+					routeTo(t, rewrite{srv})
 					read = PlanQuotas
 					expire = func() {
 						planQuotaCache.Lock()

@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,5 +32,9 @@ func TestMain(m *testing.M) {
 		// the fakes' device sign-ins give an interval of 0: polled at
 		// once, not a second apart (#2051)
 		devicePollFloor = 10 * time.Millisecond
+		// owl's own requests go through one transport, as netproxy.Install
+		// makes them: a test picks its fake with routeTo, never by
+		// replacing this while a background refresh reads it (#M27)
+		http.DefaultClient.Transport = testRoute
 	}))
 }

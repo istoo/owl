@@ -57,9 +57,7 @@ func TestZhipuKeyTeamFields(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	forget := func() {
 		planQuotaCache.Lock()
 		planQuotaCache.data = nil

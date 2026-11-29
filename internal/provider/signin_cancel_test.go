@@ -137,9 +137,7 @@ func TestCanceledDeviceSignInAddsNoAccount(t *testing.T) {
 		entered: make(chan struct{}), release: make(chan struct{})}
 	let := sync.OnceFunc(func() { close(h.release) })
 	t.Cleanup(let)
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = h
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, h)
 	var logged syncBuffer
 	log.SetOutput(&logged)
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })

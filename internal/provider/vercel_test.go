@@ -55,9 +55,7 @@ func TestVercelLiveList(t *testing.T) {
 		rw.Write(body)
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
-	http.DefaultClient.Transport = rewrite{srv}
+	restore := routeTo(t, rewrite{srv})
 
 	ms, _, err := catalog.FetchAt(context.Background(), "https://ai-gateway.vercel.sh/v1", "k", false, nil)
 	if err != nil {
@@ -94,7 +92,7 @@ func TestVercelLiveList(t *testing.T) {
 	}
 
 	// another host's "type" is not Vercel's: the decision model stays
-	http.DefaultClient.Transport = old
+	restore()
 	ms, _, err = catalog.FetchAt(context.Background(), srv.URL+"/v1", "k", false, nil)
 	if err != nil {
 		t.Fatal(err)

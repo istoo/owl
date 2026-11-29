@@ -139,9 +139,7 @@ func TestAliPlanQuotas(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	aliTokensMu.Lock()
 	// a token kept from before, which the console no longer takes
 	aliTokens = map[string]aliToken{"AK1 cn-beijing": {"tok1", time.Now()}}
@@ -205,9 +203,7 @@ func TestAliGatewayRAMNotAuthorised(t *testing.T) {
 		io.WriteString(w, reply)
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 
 	_, err := aliGateway(context.Background(), "tok", aliSites["cn-beijing"])
 	if err == nil {

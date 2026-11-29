@@ -124,9 +124,7 @@ func heldAtOnce(t *testing.T, answer func(w http.ResponseWriter, r *http.Request
 		mu.Unlock()
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	defer func() { http.DefaultClient.Transport = old }()
+	routeTo(t, rewrite{srv})
 	done := make(chan struct{})
 	go func() { defer close(done); call() }()
 	var eight time.Time

@@ -64,9 +64,8 @@ func fakeOpenRouterLists(t *testing.T) (asked func() []string) {
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = tr
-	t.Cleanup(func() { http.DefaultClient.Transport = old; tr.CloseIdleConnections() })
+	routeTo(t, tr)
+	t.Cleanup(func() { tr.CloseIdleConnections() })
 	return func() []string {
 		mu.Lock()
 		defer mu.Unlock()

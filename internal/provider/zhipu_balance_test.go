@@ -32,14 +32,12 @@ const zhipuReportRefused = `{"code":1000,"msg":"身份验证失败。","success"
 func fakeVendors(t *testing.T, srv *httptest.Server) {
 	t.Helper()
 	addr := srv.Listener.Addr().String()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = &http.Transport{
+	routeTo(t, &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
 			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, network, addr)
 		},
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	})
 }
 
 // nam.haid on Discord: a Zhipu key had no balance card at all. A

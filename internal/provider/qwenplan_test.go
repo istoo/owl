@@ -96,9 +96,7 @@ func TestBailianTokenPlan(t *testing.T) {
 		w.Write([]byte(`{"answers":{"ok":{"choice":"yes","probabilities":{"yes":0.97,"no":0.03},"confidence":0.97}}}`))
 	}))
 	defer srv.Close()
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	defer func() { http.DefaultClient.Transport = old }()
+	routeTo(t, rewrite{srv})
 
 	p.Key = "sk-sp-1"
 	id, err := Add(p)

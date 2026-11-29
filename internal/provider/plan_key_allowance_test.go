@@ -42,9 +42,7 @@ func planKeyServer(t *testing.T, down *atomic.Bool) (kimi, glm *atomic.Int32) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	old := http.DefaultClient.Transport
-	http.DefaultClient.Transport = rewrite{srv}
-	t.Cleanup(func() { http.DefaultClient.Transport = old })
+	routeTo(t, rewrite{srv})
 	return kimi, glm
 }
 
