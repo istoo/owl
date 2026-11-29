@@ -34,6 +34,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（仍可触达：插件模型列表整形用它，已修）；ChatGPT 登录/模型列表不进请求日志（已修）；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport`，守卫 `TestNoHandBuiltTransport`（白名单 5 条，均为有意不走代理或防 SSRF） | 完成 | A、B 各有旧代码红的测试；9 包整包绿（gateway 916s、agent 271s，provider 首跑一红见「已知」，单独整包重跑 148s 绿）；我在 fx 注入手建 transport 复核为红 |
 | 15 | `sessions` 改写 Codex rollout：`rewriteHead`（整块）迁到 `edit.WriteAtomic`，修掉不 fsync、把符号链接换成普通文件、拆硬链接、同内容也重写；两个流式写者（可达数十 MB、可带 zstd）保持流式，但改为经 `edit.Target` 写链接目标；白名单理由精确化 | 完成 | 5 个新测试旧代码红；sessions 53s、edit、steady 整包绿；我把 `rewriteHead` 换回旧实现复核 3 项红 |
 | 16 | `mobile-web` GUI 测试偶发红：根因是测试用 Node 时钟的固定 350ms 停顿代替页面状态——"阅读者滚动窗口"从浏览器派发 scroll 事件起算，负载下事件晚到时窗口未关，450 不被回滚。产品无竞态；测试改为等页面状态（rAF 上等回到目标值、等 `purposeUntil` 过期、等 1 秒 put-back 窗口过去） | 完成 | 注入延迟旧断言 6/6 红；修后去注入 10/10 全绿（双引擎、中英）、保留注入 3/3 绿 |
+| 18 | testenv 替身首次运行无上限等待：第三次整合全量里 `internal/routes`（批次 7 起走 testenv）测试已 PASS，`RemovePrograms` 却等了 49 分钟，9 个 `#!/bin/sh exit 1` 替身卡在 `_dyld_start`（macOS 首次运行检查未放行），包在 45m 超时处死、9 个进程成孤儿。`RemovePrograms` 与 `Zone` 改为 `settleWarming(30s)`：超时杀掉并在 stderr 点名，被杀的不记为已运行 | 完成 | `TestStuckFirstRunIsKilled` 注入永不退出的首次运行；去掉 Kill 后红（`settleWarming still waits…`），恢复后绿 |
 | 17 | 缓存归一：Codex prompt 文件的手写缓存把失败读取缓存成空（改走 filememo）；gateway `stamped` 与 agent `stampedLists` 两套 stamp+TTL 缓存合并到 provider | 进行中 | P26 P27 |
 
 ### 整合验证
@@ -42,6 +43,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | --- | --- | --- |
 | `da6056516` | 批次 1–8、10 | `go test ./...` 106 包 ok，EXIT=0（gateway 1034s） |
 | `e490ead79` | 批次 1–13 | `go test ./...` 106 包 ok，EXIT=0（gateway 1019s、agent 354s、provider 248s）；gofmt 空；`go vet` 与 linux/windows 的 vet、build 均 0 |
+| `4c0ee7713` | 批次 1–16 | EXIT=1：105 包 ok，`internal/routes` 2970s 超时（批次 18 的根因）；其余含 gateway 1033s、agent 356s、provider 254s 均 ok |
 
 ## 任务池
 
