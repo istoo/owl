@@ -45,3 +45,8 @@
   `autoRename`、`appdir/move.go` 的 `rename`）。这两处当前写法正确，暂不扩展守卫。
 - `mtls.writeFile` 现在只是转发到 `steady.WriteFile` 的薄包装（`mtls.WriteFile` 有 cli、gui、
   gateway 三个调用方）；保留它是因为调用方语义是"写证书文件"，删除收益小。
+- `steady.WriteFile` 以 rename 替换，文件的只读模式挡不住它（`os.WriteFile` 会因 EACCES 失败）。
+  批次 20 从 `os.WriteFile` 迁来的 owl 自有状态因此不再被只读模式锁住——与批次 1 迁移的手写
+  临时+rename 一致。只读本身是契约的文件要先自己检查可写：`access.save` 对 `caller-keys.json`
+  先 `OpenFile(O_WRONLY)`，失败即返回权限错误（`TestReadOnlyStoreRefusesAChange`；批次 19 曾丢掉
+  这一步，第四次整合全量由 backup 的测试拦下，`0a78aebd0` 恢复）。
