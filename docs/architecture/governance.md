@@ -38,6 +38,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 18 | testenv 替身首次运行无上限等待：第三次整合全量里 `internal/routes`（批次 7 起走 testenv）测试已 PASS，`RemovePrograms` 却等了 49 分钟，9 个 `#!/bin/sh exit 1` 替身卡在 `_dyld_start`（macOS 首次运行检查未放行），包在 45m 超时处死、9 个进程成孤儿。`RemovePrograms` 与 `Zone` 改为 `settleWarming(30s)`：超时杀掉并在 stderr 点名，被杀的不记为已运行 | 完成 | `TestStuckFirstRunIsKilled` 注入永不退出的首次运行；去掉 Kill 后红（`settleWarming still waits…`），恢复后绿 |
 | 19 | 安全状态文件：access/mtls 读改 `steady.ReadFile`/`steady.Stat`；`caller-keys.json` 写改 `steady.WriteFile(…, 0o600)`（删 OpenFile/Chmod/edit 三步）；不引入 `lastgood`（`.bak` 是写入前一代，撤销后写坏会让已撤销 key 复活）。取舍：单独链接的 caller-keys.json 写后变普通文件，同 ADR 0002 对 owl 自有状态的决定 | 完成 | 4 处手动注入各红（坏文件当空→"reported as saved"；回退 .bak→"revoked key came back"，access 与 mtls 各二）；access/mtls/steady ok、gateway 923s ok、cli 54s、gui 171s ok；windows vet 0、linux `-tags nogui` vet 0 |
 | 20 | 原地整写审计：非测试代码 108 处 `os.WriteFile` 分类（owl 状态→steady、别的应用配置→edit、可保留的写理由），迁移并加带理由白名单的守卫 | 进行中 | P31 |
+| 21 | 鉴权路径剩余：`readJoin`、`loadGroups`、`mtls.ca()`/`HasCA` 读改 steady；`account-groups.json` 写改 `steady.WriteFile(…,0o600)`（原 edit，新文件 0644→0600）；`access.ownSecrets` 与 `mtls.cachedClients` 两个手写缓存改 `filememo.ReadNow`（删 `own`、`cache`、`saves` 代数），修掉同 tick 同大小重写后已撤销值仍被认的缺口 | 完成 | 新测试旧代码红（`a value taken away is still named`、`a revoked certificate: <nil>`、groups 0644）；去掉 filememo 字节比较注入再红；access/mtls/steady/filememo ok、gateway 915s、cli 54s、gui 171s、根包 ok；access/mtls `-race -count=3` ok；windows vet、linux nogui vet 0 |
 
 ### 整合验证
 
@@ -84,7 +85,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
 | P31 | 守卫盲区：`os.WriteFile` 原地覆盖 owl 状态文件（`saveCodexPrompts` 一例造成读者见半截文件），现有守卫只抓手写临时+rename | 中-高 | 中 | → 批次 20 |
 | P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
-| P33 | 安全路径剩余：`access/join.go readJoin`、`account_groups.go loadGroups` 读不经 steady，`account-groups.json` 用 `edit.WriteAtomic` 写；`mtls.ca()`/`HasCA` 用 `os.ReadFile`/`os.Stat`；`access.ownSecrets` 与 `mtls.cachedClients` 可改 `filememo.ReadNow`（后者 `saves` 代数可删；前者缺同 tick 同大小保护） | 中 | 低-中 | 批次 19 发现；鉴权路径必须用 ReadNow 不用 Read |
+| ~~P33~~ | ~~鉴权路径剩余读写与缓存~~ → 批次 21 | | | |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
