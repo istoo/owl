@@ -20,6 +20,7 @@ import (
 	"github.com/istoo/owl/internal/iconproxy"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netguard"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A provider's own picture lives in the icons folder beside providers.json,
@@ -62,7 +63,7 @@ func StoreIcon(data []byte) (string, error) {
 	if err := os.MkdirAll(IconDir(), 0o755); err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(filepath.Join(IconDir(), name), data, 0o644); err != nil {
+	if err := steady.WriteFile(filepath.Join(IconDir(), name), data, 0o644); err != nil {
 		return "", err
 	}
 	return iconPrefix + name, nil

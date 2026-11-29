@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -220,7 +221,7 @@ func grokNoteInstaller(path string) {
 	b, err := os.ReadFile(path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
-		_ = os.WriteFile(path, []byte("[cli]\ninstaller = \"internal\"\n"), 0o644)
+		_ = edit.WriteAtomic(path, []byte("[cli]\ninstaller = \"internal\"\n"))
 	case err == nil && !regexp.MustCompile(`(?m)^\[cli\]`).Match(b):
 		if f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0); err == nil {
 			_, _ = f.WriteString("\n[cli]\ninstaller = \"internal\"\n")
