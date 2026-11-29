@@ -45,6 +45,7 @@
 | 切分 SSE 事件（边界、注释行、单行 JSON data） | `sse.CommentLines` / `EventEnd` / `SplitEvent` | 各包手写 `eventEnd` 等 | `TestNoHandWrittenEventSplitters` |
 | 按 `provider.StampNow` 缓存构建结果 | `provider.Cache[K,V]` | 各包自建 stamp+TTL map | 评审 |
 | 按 mtime/size 缓存一个文件的解析结果 | `filememo.Read`（鉴权路径用 `ReadNow`）；失败保留上次好结果用 provider 的 `readKeepingGood` | 手写 stat+mtime 缓存 | 评审 |
+| 测试换时区 | `testenv.Zone`（代码读 `localzone.Local()`） | 测试写 `time.Local` | testenv `globalSwapHere`、`localZoneHere`（[ADR 0005](decisions/0005-failed-read-and-test-hygiene.md)） |
 | 解码 wsl.exe 的输出 | `proc.DecodeWSL` | 各自判断 UTF-16 | 评审 |
 | 出站 HTTP 代理 | `netproxy.Transport` / `Dispatch` | 包级变量里读 `http.DefaultClient.Transport` | `TestNoHandBuiltTransport` |
 | HTTP 网关路由的访问属性 | 注册时声明 `routeAccess`（只读、并发槽） | 事后在中间件里按路径猜 | 零值 panic；`TestKeySlotRoutesReachVendor` |
