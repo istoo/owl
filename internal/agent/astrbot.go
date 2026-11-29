@@ -68,6 +68,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/steady"
 )
 
 const (
@@ -230,7 +231,7 @@ func astrbotAt(at place) *Agent {
 		}
 		if !wired() {
 			b, _ := os.ReadFile(path)
-			if err := os.WriteFile(backup, b, 0o600); err != nil {
+			if err := steady.WriteFile(backup, b, 0o600); err != nil {
 				return err
 			}
 		}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // cursorLocalEnvD is the environment.d file systemd's user session reads
@@ -46,7 +47,7 @@ func setUserEnv(env map[string]string) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(p, []byte(b.String()), 0o600); err != nil {
+	if err := steady.WriteFile(p, []byte(b.String()), 0o600); err != nil {
 		return err
 	}
 	if !testing.Testing() {

@@ -333,7 +333,7 @@ func hanakoSave(dir string, p hanakoProviderEntry) error {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return err
 		}
-		if err := os.WriteFile(path, []byte("{\n  \"catalogVersion\": 2,\n  \"providers\": {}\n}\n"), 0o600); err != nil {
+		if err := edit.WriteAtomicMode(path, []byte("{\n  \"catalogVersion\": 2,\n  \"providers\": {}\n}\n"), 0o600); err != nil {
 			return err
 		}
 	}

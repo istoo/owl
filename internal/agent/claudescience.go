@@ -44,6 +44,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // ScienceID is the agent's id.
@@ -260,7 +261,7 @@ func (h *scienceHost) writeMark(m scienceMark) error {
 	if err := os.MkdirAll(filepath.Dir(h.mark()), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(h.mark(), b, 0o600)
+	return steady.WriteFile(h.mark(), b, 0o600)
 }
 
 // scienceEnv is owl's environment with the variable set to gw, or
