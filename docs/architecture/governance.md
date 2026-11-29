@@ -59,6 +59,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `cc04ac8e9` | 批次 1–25 | `go test ./...` EXIT=0，108 包 ok（gateway 1027.281s、agent 372.212s、library 288.566s、provider 266.974s、gui 239.528s、cli 114.056s；backup、access 绿）；gateway/provider/access/mtls -race 另跑。`-race`：gateway 1656s ok、access ok；provider 三处 DATA RACE，main 上对照同样红 → 批次 27 |
 | `e134ad8e9` | 批次 1–27 | `go test ./...` EXIT=0，108 包 ok（gateway 1022s、agent 372s、library 294s、gui 276s、provider 252s、cli 121s）；provider/catalog -race 在批次 27 分支零竞争，gateway -race 在批次 26 分支绿 |
 | `47ed6f660` | 批次 1–28，全仓库 `-race` | EXIT=1：104 包 ok；agent、cli、gui、sessions 红（14 处 DATA RACE + 2 个 -race 下的分配界限）。main `fffe354ff` 同 4 包对照同样全红（15 处）；逐类核对：Zone 对 sweepStale、endProbesOnSignal、serveFollow、appendBinary、WSL 首等、Codex 线程在两边都有，gui `Version` 一处只在本次出现但代码未被本轮触及、同一类 → 无本轮回归；→ 批次 29 |
+| `cb08fb44a` | 批次 1–30（最终） | `go test ./...` EXIT=0，108 包 ok（gateway 1013s）；全仓库 `go test -race ./...` EXIT=0，108 包 ok，零 DATA RACE（gateway 1844s、provider 319s、usage 219s）——main 上既有的 4 包 -race 红已清零 |
 
 ## 任务池
 
