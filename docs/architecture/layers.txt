@@ -53,6 +53,7 @@ internal/filememo
 internal/lastgood
 internal/redact
 internal/retryafter
+internal/sse
 internal/testenv
 internal/edit
 internal/applog

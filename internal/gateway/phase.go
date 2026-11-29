@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 
 	"github.com/tidwall/gjson"
+
+	ssewire "github.com/istoo/owl/internal/sse"
 )
 
 // An assistant message in a Responses reply says its phase, as OpenAI's
@@ -121,7 +123,7 @@ func (t *phaseTidy) write(b []byte) []byte {
 func tidyEvents(buf []byte, event func(ev []byte) []byte) (out, rest []byte) {
 	at := 0
 	for {
-		n := eventEnd(buf[at:])
+		n := ssewire.EventEnd(buf[at:])
 		if n < 0 {
 			break
 		}

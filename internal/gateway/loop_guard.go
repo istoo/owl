@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	ssewire "github.com/istoo/owl/internal/sse"
 )
 
 // A model can fall into a loop it never leaves: DeepSeek's reasoning went
@@ -115,7 +117,7 @@ const loopGuardSaid = "owl ended this reply"
 func (g *loopGuard) feed(b []byte) (loopTrip, bool) {
 	g.pending = append(g.pending, b...)
 	for {
-		end := eventEnd(g.pending)
+		end := ssewire.EventEnd(g.pending)
 		if end < 0 {
 			break
 		}

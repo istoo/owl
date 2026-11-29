@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/istoo/owl/internal/sse"
 )
 
 // Writer puts the values back in what a vendor answers, on its way to the
@@ -123,54 +125,24 @@ func (rw *Writer) Write(p []byte) (int, error) {
 		// heard nothing while its vendor reasoned silently, and the
 		// proxy hung up (#2402). It carries nothing to put back, and an
 		// event held for its placeholder's tail goes on after it as well.
-		if c := commentLines(b); c > 0 {
+		if c := sse.CommentLines(b); c > 0 {
 			if _, err := rw.w.Write(b[:c]); err != nil {
 				return len(p), err
 			}
 			rw.buf.Next(c)
 			continue
 		}
-		i, n := eventEnd(b)
-		if i < 0 {
+		end := sse.EventEnd(b)
+		if end < 0 {
 			break
 		}
-		ev := append([]byte(nil), b[:i+n]...)
-		rw.buf.Next(i + n)
+		ev := append([]byte(nil), b[:end]...)
+		rw.buf.Next(end)
 		if err := rw.event(ev); err != nil {
 			return len(p), err
 		}
 	}
 	return len(p), nil
-}
-
-// commentLines is how long the whole comment lines (": keepalive") and
-// blank lines at the start of b are: b starts where an event does, so none
-// of them is part of one.
-func commentLines(b []byte) int {
-	n := 0
-	for n < len(b) && (b[n] == ':' || b[n] == '\n' || b[n] == '\r') {
-		i := bytes.IndexByte(b[n:], '\n')
-		if i < 0 || b[n] == '\r' && i != 1 {
-			break
-		}
-		n += i + 1
-	}
-	return n
-}
-
-// eventEnd is where the first complete event in b ends, and the length of
-// the blank line that ends it.
-func eventEnd(b []byte) (int, int) {
-	i := bytes.Index(b, []byte("\n\n"))
-	j := bytes.Index(b, []byte("\r\n\r\n"))
-	switch {
-	case i < 0 && j < 0:
-		return -1, 0
-	case j >= 0 && (i < 0 || j < i):
-		return j, 4
-	default:
-		return i, 2
-	}
 }
 
 func (rw *Writer) Flush() {
@@ -215,7 +187,7 @@ func (rw *Writer) event(ev []byte) error {
 		_, err := rw.w.Write(ev) // nothing masked to put back
 		return err
 	}
-	name, data, pre, post, ok := splitEvent(ev)
+	name, data, pre, post, ok := sse.SplitEvent(ev)
 	if !ok {
 		if err := rw.release(); err != nil {
 			return err
@@ -334,7 +306,7 @@ func rebuild(pre, data, post []byte) []byte {
 	return append(append(append(out, pre...), data...), post...)
 }
 
-// restoreEvent puts the values back in an event splitEvent can't take
+// restoreEvent puts the values back in an event sse.SplitEvent can't take
 // apart: data over more than one line, a data line that isn't JSON, or
 // what a stream left at Finish with no blank line after it.
 //
@@ -398,43 +370,6 @@ func restoreEvent(ev []byte, put map[string]int) []byte {
 func jsonData(s string) bool {
 	s = strings.TrimLeft(s, " \t\r\n")
 	return s != "" && (s[0] == '{' || s[0] == '[')
-}
-
-// splitEvent finds the one data line of an event that has JSON in it:
-// what comes before the JSON, the JSON, and what comes after it.
-func splitEvent(ev []byte) (name string, data, pre, post []byte, ok bool) {
-	lines := bytes.SplitAfter(ev, []byte("\n"))
-	at := -1
-	off := 0
-	for i, l := range lines {
-		t := bytes.TrimRight(l, "\r\n")
-		switch {
-		case bytes.HasPrefix(t, []byte("event:")):
-			name = strings.TrimSpace(string(t[6:]))
-		case bytes.HasPrefix(t, []byte("data:")):
-			if at >= 0 {
-				return "", nil, nil, nil, false // data over more than one line
-			}
-			at = i
-		}
-		if at < 0 {
-			off += len(l)
-		}
-	}
-	if at < 0 {
-		return "", nil, nil, nil, false
-	}
-	l := lines[at]
-	t := bytes.TrimRight(l, "\r\n")
-	start := 5
-	if len(t) > 5 && t[5] == ' ' {
-		start = 6
-	}
-	d := t[start:]
-	if len(d) == 0 || d[0] != '{' && d[0] != '[' {
-		return "", nil, nil, nil, false
-	}
-	return name, d, ev[:off+start], ev[off+len(t):], true
 }
 
 // eventCtx is what says which text an event goes on with.
