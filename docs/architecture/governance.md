@@ -40,6 +40,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 20 | 原地整写审计：非测试代码 108 个 `os.WriteFile`——39 处 owl 状态/缓存/备份 → `steady.WriteFile`；5 处别的应用配置 → `edit.WriteAtomic`/`WriteAtomicMode`（Claude Desktop profile、OpenHanako catalog 含密钥用 0600）；63 处保留并逐条写理由（新文件、刚建目录、只被 Stat 的标记、测试辅助）；守卫 `TestNoPlainWholeFileWrite`（`plainWrites` 52 个"包.函数"键，失效条目也失败） | 完成 | `51063dae9`…`35033b5ad`（文档提交未合，由主会话记录）；shortcut 新测试旧代码红；守卫探针红/绿；17 小包 + agent 310s、library 232s、provider 223s、gateway 985s、gui 202s、cli 86s、根包整包绿；合并后 steady 守卫在整合树上绿；我核对 edit 新文件默认 0644 与原写法一致 |
 | 21 | 鉴权路径剩余：`readJoin`、`loadGroups`、`mtls.ca()`/`HasCA` 读改 steady；`account-groups.json` 写改 `steady.WriteFile(…,0o600)`（原 edit，新文件 0644→0600）；`access.ownSecrets` 与 `mtls.cachedClients` 两个手写缓存改 `filememo.ReadNow`（删 `own`、`cache`、`saves` 代数），修掉同 tick 同大小重写后已撤销值仍被认的缺口 | 完成 | 新测试旧代码红（`a value taken away is still named`、`a revoked certificate: <nil>`、groups 0644）；去掉 filememo 字节比较注入再红；access/mtls/steady/filememo ok、gateway 915s、cli 54s、gui 171s、根包 ok；access/mtls `-race -count=3` ok；windows vet、linux nogui vet 0 |
 | 22 | Retry-After 解析归一：6 份手写（davsync、gateway ×2、otlp、provider、ghtoken）→ 第 0 层 `retryafter.Parse`，上限等策略留在调用方；修 otlp 日期形式不封顶、provider/ghtoken 不认日期形式；加 AST 守卫 | 进行中 | P34 |
+| 23 | 跨包完全相同副本（AST 按函数体哈希扫描）：① "home 写成 ~" 7 份 → `appdir.Tilde`（改以 `Home` 为准、在分隔符处截止，修 `/Users/xy` 显示成 `~y`、相对 HOME 也缩写），守卫 `TestHomeWrittenTildeThroughAppdir`（白名单仅 piext 的远端 home）；② cli `closeMatches`+`editDistance` 是 `suggest.Close` 的逐行副本且只剩测试调用 → 删；③ WSL 输出解码 3 份 + `agent.parseDistros`（`wslrun.Distros` 副本）→ `proc.DecodeWSL`，修首字非 ASCII 的无 BOM UTF-16LE 被当 UTF-8 | 完成 | `b8cba98e7`、`d000eadc3`、`2f36cd7a2`；Tilde 两测试与 `TestDistros` 旧代码红（`~y/a`；`["KmՋ" …]`）；守卫探针红/绿；appdir、tui、update、cli、suggest、wslrun、proc 整包绿，agent WSL 子集 119 ok；三平台 vet 0 |
+| 24 | SSE 事件切分归一：redact 与 middleware 的 `commentLines`/`eventEnd`/`splitEvent` 逐字相同，gateway 另有 `eventEnd` 变体，library `sseEvents` | 进行中 | P37 |
 
 ### 整合验证
 
@@ -88,7 +90,10 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
 | ~~P33~~ | ~~鉴权路径剩余读写与缓存~~ → 批次 21 | | | |
 | P34 | Retry-After 头解析 6 份，行为不一，3 处缺陷 | 中 | 低 | → 批次 22 |
-| P35 | "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 中 | 中 | 批次 20 发现 |
+| P35 | "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 低 | 中 | 批次 20 发现；中间态是合法的最小模板文档而非空文件，风险低于初判 |
+| P36 | 路径包含判断 lexical 版 8 份（library、uninstall、plugin、jsmod、appdir×2、testenv、dirent、backup），在"含自身""大小写折叠"上各异；realpath 版（plugin/page、library/plugin）另一语义 | 低-中 | 中 | 无已知缺陷，合并需按语义分两个标准实现 |
+| P37 | SSE 事件切分多份 | 中 | 中 | → 批次 24 |
+| P38 | 其余跨包相同小函数：cli/tui `fmtTokens`、`pad`；`codexrelay.alive`/`update.alive`；`library`/`update` `settingChanged`；`agent`/`library` `dshDocStart`；`daemon.sameFile`/`sessions.sameFolder`；`library.isDigits`/`provider.allDigits`；`cli`/`gateway` `fileURI`；`agentplug`/`middleware` `errText` | 低 | 低 | 多为 3–10 行，合并多半引入跨层导出，收益小 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
@@ -115,6 +120,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 不做的（及理由）
 
+- 字符串截断 helper（约 15 份：clip、trunc、firstRunes、hubCut…）：都按字符截断、无缺陷，但"省略号是否计入长度""是否折叠空白""是否在词边界截断""按显示宽度"各异，合并是为形式统一合并语义不同的概念。
 - 缓存调研的已确认项：没有任何包绕过 settings/provider 直接读并解析 `settings.json`、`providers.json`、`logins.json`；包级 `sync.OnceValue` 无读设置后永不失效的情况。
 
 - P30 文件状态戳 helper（provider/hold.go、gateway/tls.go、agent/codex.go、agent/statstamp_*.go、omarchy）：各 5–8 行，"文件不在"各自表示为零值、`size:-1`、`ok` 标志或略去，比较语义依赖这一点；agent 的是逐平台 syscall 版，为不在堆上造 FileInfo（每次 drift 询问对每个桌面应用调用）。合并后每处仍要适配，删除测试不通过（复杂度不消失），还会增加 6 个包的 upstream backport 冲突。
