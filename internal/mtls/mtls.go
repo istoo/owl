@@ -78,7 +78,7 @@ func (s Store) CAFile() string { return s.caFile() }
 
 // HasCA: the CA was made.
 func (s Store) HasCA() bool {
-	_, err := os.Stat(s.caKeyFile())
+	_, err := steady.Stat(s.caKeyFile())
 	return err == nil
 }
 
@@ -90,8 +90,8 @@ func (s Store) CA() (*x509.Certificate, crypto.Signer, error) {
 }
 
 func (s Store) ca() (*x509.Certificate, crypto.Signer, error) {
-	cb, cerr := os.ReadFile(s.caFile())
-	kb, kerr := os.ReadFile(s.caKeyFile())
+	cb, cerr := steady.ReadFile(s.caFile())
+	kb, kerr := steady.ReadFile(s.caKeyFile())
 	if cerr == nil && kerr == nil {
 		return parsePair(cb, kb)
 	}

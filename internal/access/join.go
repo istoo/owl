@@ -45,7 +45,7 @@ var joinMu sync.Mutex
 func JoinPath() string { return filepath.Join(settings.Dir(), "join.json") }
 
 func readJoin() (joinFile, bool) {
-	b, err := os.ReadFile(JoinPath())
+	b, err := steady.ReadFile(JoinPath())
 	if err != nil {
 		return joinFile{}, false
 	}

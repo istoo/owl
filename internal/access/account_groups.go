@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // AccountGroup is a named set of accounts and keys, of any providers
@@ -68,7 +69,7 @@ func GroupsPath() string { return groupsPath() }
 // or one that only reads. No file is no groups; one that can't be read
 // or parsed is an error, never none.
 func loadGroups() ([]AccountGroup, error) {
-	b, err := os.ReadFile(groupsPath())
+	b, err := steady.ReadFile(groupsPath())
 	if errors.Is(err, os.ErrNotExist) {
 		return []AccountGroup{}, nil
 	}
