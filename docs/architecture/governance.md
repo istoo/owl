@@ -33,7 +33,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 13 | 网关并发槽声明的行为校验 `TestKeySlotRoutesReachVendor`：经真实服务栈逐条发最小请求到假厂商，到达上游却 `noKeySlot` 即失败（122 条：49 条实发、39 条到达、51 条按 `slotExempt` 跳过、22 条写理由未发）。顺带修复：`:countTokens` 后缀豁免让 native 子树的请求绕过 key 并发上限，改为按路由判定（独立 commit） | 完成 | `7ee91efe5` 修复（旧规则下新测试红）、`397872080` 行为测试；当前无错误声明；gateway 整包 861s、`-race -count=3` 绿；我把 embeddings 改为 `noKeySlot` 复核为红 |
 | 14 | 出站请求传输层：Devin 图片请求不走账号代理（仍可触达：插件模型列表整形用它，已修）；ChatGPT 登录/模型列表不进请求日志（已修）；7 份「克隆→Func→Dispatch」配方归一为 `netproxy.Transport`，守卫 `TestNoHandBuiltTransport`（白名单 5 条，均为有意不走代理或防 SSRF） | 完成 | A、B 各有旧代码红的测试；9 包整包绿（gateway 916s、agent 271s，provider 首跑一红见「已知」，单独整包重跑 148s 绿）；我在 fx 注入手建 transport 复核为红 |
 | 15 | `sessions` 改写 Codex rollout：`rewriteHead`（整块）迁到 `edit.WriteAtomic`，修掉不 fsync、把符号链接换成普通文件、拆硬链接、同内容也重写；两个流式写者（可达数十 MB、可带 zstd）保持流式，但改为经 `edit.Target` 写链接目标；白名单理由精确化 | 完成 | 5 个新测试旧代码红；sessions 53s、edit、steady 整包绿；我把 `rewriteHead` 换回旧实现复核 3 项红 |
-| 16 | `mobile-web` GUI 测试偶发红：注入延迟定位根因并修复 | 进行中 | 已知问题 |
+| 16 | `mobile-web` GUI 测试偶发红：根因是测试用 Node 时钟的固定 350ms 停顿代替页面状态——"阅读者滚动窗口"从浏览器派发 scroll 事件起算，负载下事件晚到时窗口未关，450 不被回滚。产品无竞态；测试改为等页面状态（rAF 上等回到目标值、等 `purposeUntil` 过期、等 1 秒 put-back 窗口过去） | 完成 | 注入延迟旧断言 6/6 红；修后去注入 10/10 全绿（双引擎、中英）、保留注入 3/3 绿 |
 
 ### 整合验证
 
@@ -81,7 +81,6 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 - 包级 `http.Client` 变量若在初始化时读 `http.DefaultClient.Transport` 会得到 nil（`netproxy.Install` 在运行时才调用），等于直连全局代理而不经 Dispatch；批次 14 修的两处正是此因；修后 AST 扫描全仓库包级变量，已无此写法。直接 `&http.Transport{Proxy: netproxy.Func}` 从零构造的三处（`gateway/draw_workbuddy.go`、`gateway/upstream_transport.go`、`otlp/otel.go`）不在守卫范围。
 
 
-- `internal/gui/tests/mobile-web.test.cjs:353` Chromium zh「idle scripts cannot scroll」负载下偶发 `450 !== 300`（批次 3 观察到，单跑 30/30 绿），未定位根因、未开 issue。
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
 - 本机 testenv 沙箱 PATH 无 bun，gateway 依赖 Bun 的插件测试在本机跳过。
 
