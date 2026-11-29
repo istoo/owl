@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/localzone"
 )
 
 // A Codex fork (the CLI's /fork, the app's fork, a spawn_agent with the
@@ -172,7 +174,7 @@ func codexRolloutOf(path, id string) string {
 	sessions := filepath.Join(home, "sessions")
 	if at, ok := uuidV7Time(id); ok {
 		for _, d := range []int{0, -1, 1} {
-			day := at.AddDate(0, 0, d).Local()
+			day := at.AddDate(0, 0, d).In(localzone.Local())
 			if p := match(filepath.Join(sessions, day.Format("2006"), day.Format("01"), day.Format("02"), name)); p != "" {
 				return p
 			}

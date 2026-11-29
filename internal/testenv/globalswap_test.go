@@ -56,3 +56,27 @@ func TestGlobalSwapAllowed(t *testing.T) {
 		t.Error("no listed site")
 	}
 }
+
+func TestLocalZoneSets(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "x.go")
+	src := `package x
+
+import (
+	"time"
+
+	lz "github.com/istoo/owl/internal/localzone"
+)
+
+func f() { lz.SetLocal(time.UTC) }
+
+func g() { time.Local = time.UTC }
+`
+	if err := os.WriteFile(f, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := LocalZoneSets(dir, f)
+	if len(got) != 1 || got[0].File != "x.go" || got[0].Line != 9 {
+		t.Fatalf("got %v, want x.go:9 SetLocal (an aliased import, and not time.Local's assignment)", got)
+	}
+}

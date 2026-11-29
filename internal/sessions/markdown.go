@@ -11,6 +11,8 @@ import (
 	"io"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/localzone"
 )
 
 // WriteMarkdown writes s's conversation, read whole from its file, as
@@ -158,7 +160,7 @@ func when(t time.Time) string {
 	if t.IsZero() {
 		return ""
 	}
-	return t.Local().Format("2006-01-02 15:04:05 -07:00")
+	return t.In(localzone.Local()).Format("2006-01-02 15:04:05 -07:00")
 }
 
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }

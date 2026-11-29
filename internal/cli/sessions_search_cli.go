@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/sessions"
 )
 
@@ -196,7 +197,7 @@ func sessionsSearchTo(w io.Writer, args []string) error {
 	var since time.Time
 	if o.days > 0 {
 		y, m, d := time.Now().Date()
-		since = time.Date(y, m, d-(o.days-1), 0, 0, 0, 0, time.Local)
+		since = time.Date(y, m, d-(o.days-1), 0, 0, 0, 0, localzone.Local())
 	}
 	found, err := sessions.SearchSaidSince(ctx, needle, o.agent, since, o.limit)
 	if errors.Is(err, sessions.ErrNoWords) {
