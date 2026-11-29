@@ -37,8 +37,6 @@ func (s GlobalSwap) String() string { return fmt.Sprintf("%s:%d:%d %s", s.File, 
 var globalSwapsAllowed = map[string]string{
 	"internal/netproxy/netproxy.go http.DefaultClient.Transport":                      "Install wires the default client once, before owl serves anything: the production equivalent of a test's TestMain",
 	"internal/netproxy/http2_health_test.go http.DefaultClient.Transport":             "the test calls Install itself and puts back what it found; recorded for batch 27",
-	"internal/usage/settled_version_test.go time.Local":                               "a package not changed in this batch: the fixture is built under UTC, recorded for batch 27",
-	"internal/usage/gateway_fold_test.go time.Local":                                  "a package not changed in this batch: the zone is swapped and put back mid-test, recorded for batch 27",
 	"internal/gateway/account_proxy_test.go http.DefaultClient.Transport":             "a package not changed in this batch: a proxy test's own transport, recorded for batch 27",
 	"internal/gateway/proxy_test.go http.DefaultClient.Transport":                     "a package not changed in this batch: a proxy test's own transport, recorded for batch 27",
 	"internal/gateway/search_proxy_test.go http.DefaultClient.Transport":              "a package not changed in this batch: a proxy test's own transport, recorded for batch 27",

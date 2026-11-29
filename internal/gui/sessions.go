@@ -25,6 +25,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
@@ -909,7 +910,7 @@ func combinedSessionStatsAll(days []int) []sessions.Stats {
 func withGatewaySessions(st sessions.Stats, days int, nativeKeys map[string]bool) sessions.Stats {
 	var since time.Time
 	if days > 0 && st.From != "" {
-		since, _ = time.ParseInLocation(time.DateOnly, st.From, time.Local)
+		since, _ = time.ParseInLocation(time.DateOnly, st.From, localzone.Local())
 	}
 	gs, gd := usage.GatewaySessionWindowExcept(since, nativeKeys)
 	ext := make([]sessions.ExternalSession, 0, len(gs))

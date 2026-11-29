@@ -19,6 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/sessions"
 )
 
@@ -153,9 +154,10 @@ func diskEntry(b []byte, c *rowChunk) []byte {
 	}
 	put(uint64(latest))
 	put(uint64(len(locations)))
+	local := localzone.Local()
 	for _, loc := range locations {
 		name, offset := time.Unix(0, 0).In(loc).Zone()
-		if loc == time.Local {
+		if loc == local {
 			name = "Local"
 		} else if loc != time.UTC && loc.String() != name {
 			// a zone of the tz database, named by it
@@ -209,7 +211,7 @@ func readDiskEntry(b []byte) (*rowChunk, error) {
 	c.Source.Modified = time.Unix(0, int64(take()))
 	c.Count = int(take())
 	if latest := int64(take()); latest != 0 {
-		c.Latest = time.Unix(0, latest).In(time.Local)
+		c.Latest = time.Unix(0, latest).In(localzone.Local())
 	}
 	n := take()
 	if b == nil || n > uint64(len(b)) {
@@ -224,7 +226,7 @@ func readDiskEntry(b []byte) (*rowChunk, error) {
 		var loc *time.Location
 		switch {
 		case name == "Local":
-			loc = time.Local
+			loc = localzone.Local()
 		case name == "UTC":
 			loc = time.UTC
 		case len(name) > 0 && name[0] == '@':

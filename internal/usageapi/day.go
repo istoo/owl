@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -109,7 +110,7 @@ func SpanOf(from, date string, zone *time.Location) (Day, error) {
 	// after midnight (Settings' dayStart) begin at that hour (usage.Zone):
 	// cutting them at midnight here put "today" on tomorrow's date between
 	// midnight and that hour, and the day asked for read empty (#59)
-	if zone == nil || zone == time.Local {
+	if zone == nil || zone == localzone.Local() {
 		zone = usage.Zone("")
 	}
 	today := usage.Clock().In(zone).Format(time.DateOnly)

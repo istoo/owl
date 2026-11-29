@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/dayzone"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -13,14 +14,23 @@ import (
 // in UTC+8 under 1:00 (Outvi V on Discord). The page names its browser's
 // zone, and Zone is that zone here.
 
-var zones sync.Map // name → *time.Location, one for each name
+// zoneKey is a browser's zone name on one computer, known by that
+// computer's zone: a name keeping that computer's clock is that computer's
+// zone itself, so the same name on another computer is another location.
+type zoneKey struct {
+	name  string
+	local *time.Location
+}
+
+var zones sync.Map // zoneKey → *time.Location, one for each name and computer zone
 
 // Zone is the time zone a browser names (an IANA name such as
-// "Asia/Shanghai"), the same *time.Location for every ask of one name, so
-// that a Filter holding it is the same cache key each time. A zone that
-// keeps this computer's clock, the page on this computer, is time.Local,
-// whose answers the tray and the TUI share. An empty name or one this
-// computer doesn't know is time.Local: the computer's days, as before.
+// "Asia/Shanghai"), the same *time.Location for every ask of one name on a
+// computer, so that a Filter holding it is the same cache key each time. A
+// zone that keeps this computer's clock, the page on this computer, is
+// localzone.Local(), whose answers the tray and the TUI share. An empty
+// name or one this computer doesn't know is localzone.Local(): the
+// computer's days, as before.
 //
 // With a day that starts after midnight (Settings' dayStart, ssharpcc on
 // X), the zone is that zone moved so its midnight is that hour (dayzone):
@@ -30,27 +40,29 @@ func Zone(name string) *time.Location {
 }
 
 func zoneNamed(name string) *time.Location {
+	local := localzone.Local()
 	if name == "" || name == "Local" {
-		return time.Local
+		return local
 	}
-	if l, ok := zones.Load(name); ok {
+	k := zoneKey{name, local}
+	if l, ok := zones.Load(k); ok {
 		return l.(*time.Location)
 	}
 	loc, err := time.LoadLocation(name)
 	if err != nil {
-		return time.Local // not kept: any text can be asked for
+		return local // not kept: any text can be asked for
 	}
-	if sameClock(loc, time.Local) {
-		loc = time.Local
+	if sameClock(loc, local) {
+		loc = local
 	}
-	l, _ := zones.LoadOrStore(name, loc)
+	l, _ := zones.LoadOrStore(k, loc)
 	return l.(*time.Location)
 }
 
 // sameClock is whether a and b tell the same offset every twelve hours
 // from three years back to a year on: the span the Usage page's days reach
 // (its heatmap is a year), and either side of every daylight-saving change
-// in it. Worked out once for each name.
+// in it. Worked out once for each name and computer zone.
 func sameClock(a, b *time.Location) bool {
 	y := time.Now().Year()
 	end := time.Date(y+2, time.January, 1, 0, 0, 0, 0, time.UTC)

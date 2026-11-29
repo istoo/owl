@@ -19,6 +19,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 )
@@ -122,7 +123,7 @@ func OwnDays(since time.Time) map[string][]SharedCall {
 		if len(r.Error) > 300 {
 			r.Error = r.Error[:300]
 		}
-		day := r.Time.Local().Format(time.DateOnly)
+		day := r.Time.In(localzone.Local()).Format(time.DateOnly)
 		out[day] = append(out[day], SharedCall{Record: r.Record, Source: r.Source})
 	}
 	return out

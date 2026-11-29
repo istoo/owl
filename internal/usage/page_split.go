@@ -11,6 +11,7 @@ import (
 	"time"
 	"unique"
 
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -377,7 +378,7 @@ func pageDiskRead(key string) (*chunkPart, int, bool) {
 func pageDiskPart(e pageDiskEntry) *chunkPart {
 	part := &chunkPart{kept: e.Kept, cells: make([]pageCell, len(e.Cells)), speeds: e.Speeds, big: e.Big}
 	if !e.First.IsZero() {
-		part.first = e.First.In(time.Local)
+		part.first = e.First.In(localzone.Local())
 	}
 	for i, c := range e.Cells {
 		part.cells[i] = pageCell{

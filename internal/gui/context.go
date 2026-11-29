@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -989,10 +990,11 @@ func contextSession(r *http.Request, agent, id string, from, to time.Time) *ctxS
 		to = now
 	}
 	// day by day at noon, which a change of clocks never moves to another day
-	y, m, dd := from.Local().Date()
-	last := to.Local().Format("2006-01-02")
+	local := localzone.Local()
+	y, m, dd := from.In(local).Date()
+	last := to.In(local).Format("2006-01-02")
 	var list []string
-	for d := time.Date(y, m, dd, 12, 0, 0, 0, time.Local); len(list) < ctxSessionDays; d = d.AddDate(0, 0, 1) {
+	for d := time.Date(y, m, dd, 12, 0, 0, 0, local); len(list) < ctxSessionDays; d = d.AddDate(0, 0, 1) {
 		day := d.Format("2006-01-02")
 		list = append(list, day)
 		if day >= last {

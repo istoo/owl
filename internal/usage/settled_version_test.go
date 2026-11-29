@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/sessions"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // settledCounted is the hash of what a cold start keeps of the fixture's
@@ -27,9 +28,9 @@ const settledCounted = "e27e12fd0fb0b8589936f2a562ae602f0cc2f1368d2e7a8f4668cdff
 // row otherwise has to raise it, or a start reads the old counts: this
 // fails then.
 func TestSettledCountedAsVersioned(t *testing.T) {
-	zone := time.Local
-	time.Local = time.UTC
-	t.Cleanup(func() { time.Local = zone })
+	// the fixture is built under UTC whatever zone the machine runs in, so
+	// the days it keeps read the same everywhere
+	testenv.Zone(t, time.UTC)
 	pageHome(t)
 	now := holdClock(t, time.Date(2026, 9, 30, 12, 0, 0, 0, time.UTC))
 	for i, days := range []int{40, 20, 10, 5, 0} {

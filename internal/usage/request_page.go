@@ -28,6 +28,7 @@ import (
 	"unsafe"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/localzone"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
@@ -128,8 +129,8 @@ type rowZoneKey struct {
 	offset int
 }
 
-// zoneUTC is UTC's id. time.Local is a zone as any other: a test sets
-// it, and a row keeps the zone it was written in.
+// zoneUTC is UTC's id. The computer's zone (localzone.Local()) is a zone
+// as any other: a test sets it, and a row keeps the zone it was written in.
 const zoneUTC = 1
 
 func init() {
@@ -1005,10 +1006,10 @@ func queryPageOf(p Period, f Filter, offset, limit int, readSource func(sessions
 	limit = min(limit, 500)
 	offset = max(0, offset)
 	// this computer's zone is one key however it is named: the warm-up and
-	// the tray ask with none, the Usage page with time.Local, and each
-	// built and kept a page of its own, so the warm-up's warmed nothing the
-	// page read and page-v1.json held both (#2278)
-	if f.Zone == time.Local {
+	// the tray ask with none, the Usage page with localzone.Local(), and
+	// each built and kept a page of its own, so the warm-up's warmed nothing
+	// the page read and page-v1.json held both (#2278)
+	if f.Zone == localzone.Local() {
 		f.Zone = nil
 	}
 	// The time is read once, so that the rows, the chart and the day the page
