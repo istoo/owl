@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // A ChatGPT account's requests are made the way Codex CLI makes them, as
@@ -251,7 +252,9 @@ func saveCodexPrompts(b []byte) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return
 	}
-	if err := os.WriteFile(path, out, 0o644); err != nil {
+	// whole or not at all: the gateway and the window each read it while
+	// the other may be writing it
+	if err := steady.WriteFile(path, out, 0o644); err != nil {
 		return
 	}
 	// owl wrote the file: filememo looks at it again on the next read,
