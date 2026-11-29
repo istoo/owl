@@ -72,6 +72,58 @@ func TestRetiredLooksOnceInAWhile(t *testing.T) {
 	}
 }
 
+// A retired.json that couldn't be read or parsed is unknown, not read at
+// its mtime: the next look reads it again. Before, from and mod were
+// recorded before the read, so a read that failed — another owl renaming
+// the file over, or a half-written one — stood as read until the file
+// changed, and every retirement was lost meanwhile.
+func TestRetiredUnreadableFileReadAgain(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	// the retry is throttled by retiredLook; the second look here is at once
+	wasLook := retiredLook
+	retiredLook = 0
+	t.Cleanup(func() { retiredLook = wasLook })
+	forget := func() {
+		retired.Lock()
+		retired.at, retired.from, retired.mod, retired.checked = nil, "", time.Time{}, time.Time{}
+		retired.failedFrom, retired.failedAt = "", time.Time{}
+		retired.Unlock()
+	}
+	forget()
+	t.Cleanup(forget)
+	path := retiredPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Now().Add(-time.Hour).Truncate(time.Second)
+	if err := os.WriteFile(path, []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(path, at, at); err != nil {
+		t.Fatal(err)
+	}
+	if Retired("p", "m") {
+		t.Fatal("a file that doesn't parse retired a model")
+	}
+	good, err := json.Marshal(map[string]time.Time{"p/m": time.Now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, good, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// the mtime the failed read saw: only the content is new
+	if err := os.Chtimes(path, at, at); err != nil {
+		t.Fatal(err)
+	}
+	if !Retired("p", "m") {
+		t.Fatal("retired.json was never read again: a read that failed stood as its mtime")
+	}
+}
+
 // BenchmarkUnretire is what an answered request's Unretire costs it.
 func BenchmarkUnretire(b *testing.B) {
 	home := b.TempDir()
