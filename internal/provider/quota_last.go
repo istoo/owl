@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -101,6 +102,13 @@ func keepLast(q SubscriptionQuota, user string) SubscriptionQuota {
 		c.m[key] = e
 		if b, err := json.Marshal(c.m); err == nil {
 			os.MkdirAll(filepath.Dir(lastQuotasPath()), 0o700)
+			// load reads a file that doesn't parse as no readings, so this
+			// write of the readings known here alone would lose the ones it
+			// held. It is kept aside first, and an unreadable one stops the
+			// write.
+			if lastgood.KeepUnparsed(lastQuotasPath(), lastgood.Into[map[string]lastQuota]) != nil {
+				return q
+			}
 			writeFileAtomic(lastQuotasPath(), b)
 		}
 		return q

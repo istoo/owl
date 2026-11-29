@@ -14,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -143,6 +144,12 @@ func keepPlugIcon(k, icon string) {
 	delete(plugIcons.tried, k)
 	if b, err := json.Marshal(plugIcons.kept); err == nil {
 		os.MkdirAll(filepath.Dir(plugIcons.from), 0o755)
+		// loadPlugIcons reads a file that doesn't parse as no icons, so this
+		// write of the icons known here alone would lose the ones it held.
+		// It is kept aside first, and an unreadable one stops the write.
+		if lastgood.KeepUnparsed(plugIcons.from, lastgood.Into[map[string]string]) != nil {
+			return
+		}
 		// beside and renamed over: a reader (the page's next draw) never
 		// reads half of it (#L7)
 		_ = writePrivate(plugIcons.from, b)

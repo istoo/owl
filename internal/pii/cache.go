@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -166,7 +167,21 @@ func (bk *backend) saveCache() error {
 	cache.mu.Lock()
 	b := encodeCache(cache)
 	cache.mu.Unlock()
-	return steady.WriteFile(bk.path(), b, 0o600)
+	// loadCache reads a file it can't decode as nothing kept, so writing
+	// this cache alone would lose what the file held. It is kept aside
+	// first, and an unreadable one stops the write.
+	p := bk.path()
+	if err := lastgood.KeepUnparsed(p, cacheParses); err != nil {
+		return err
+	}
+	return steady.WriteFile(p, b, 0o600)
+}
+
+// cacheParses is whether b is a cache file the reader takes: one decodeCache
+// can read whole. A file it can't is unknown to Find, not empty.
+func cacheParses(b []byte) bool {
+	_, err := decodeCache(b)
+	return err == nil
 }
 
 // encodeCache is c, oldest first: the magic, a count, then each entry's

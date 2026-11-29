@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -39,6 +40,39 @@ func oldEncodeCache(c *lru) []byte {
 		}
 	}
 	return b.Bytes()
+}
+
+// loadCache reads a cache file it can't decode as nothing kept, so the next
+// save alone would be written over it, losing what it held. It is copied
+// aside first (P41).
+func TestSaveCacheKeepsUnparsedFile(t *testing.T) {
+	dir := t.TempDir()
+	b := &backend{cache: sampleLRU(2), disk: new(diskState), path: func() string { return filepath.Join(dir, "found.bin") }}
+	p := b.path()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	bad := []byte("{not json")
+	if err := os.WriteFile(p, bad, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.saveCache(); err != nil {
+		t.Fatal(err)
+	}
+	badNames, err := filepath.Glob(p + ".bad-*")
+	if err != nil || len(badNames) != 1 {
+		t.Fatalf(".bad copies of the cache = %v, %v", badNames, err)
+	}
+	if kept, err := os.ReadFile(badNames[0]); err != nil || !slices.Equal(kept, bad) {
+		t.Fatalf("kept aside %q, %v; want %q", kept, err, bad)
+	}
+	after, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if es, err := decodeCache(after); err != nil || len(es) != 2 {
+		t.Fatalf("written over: %d entries, %v", len(es), err)
+	}
 }
 
 // sampleLRU is n entries, oldest first by key, each with the spans and

@@ -1,9 +1,54 @@
 package provider
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
+
+// A quotas.json that doesn't parse is no readings to load, so the next good
+// reading would be written over it alone, losing the others. It is copied
+// aside first (P41).
+func TestKeepLastKeepsUnparsedFile(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	reset := func() {
+		lastQuotas.Lock()
+		lastQuotas.m, lastQuotas.loaded = nil, false
+		lastQuotas.failedFrom, lastQuotas.failedAt = "", time.Time{}
+		lastQuotas.Unlock()
+	}
+	reset()
+	t.Cleanup(reset)
+	bad := []byte("{not json")
+	p := lastQuotasPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, bad, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	keepLast(SubscriptionQuota{Provider: "claude", User: "a@x.com", Windows: []QuotaWindow{
+		{Name: "5 hours", Used: 4, Span: time.Hour},
+	}}, "")
+	badNames, err := filepath.Glob(p + ".bad-*")
+	if err != nil || len(badNames) != 1 {
+		t.Fatalf(".bad copies of quotas.json = %v, %v", badNames, err)
+	}
+	if kept, err := os.ReadFile(badNames[0]); err != nil || !slices.Equal(kept, bad) {
+		t.Fatalf("kept aside %q, %v; want %q", kept, err, bad)
+	}
+	after, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]lastQuota
+	if err := json.Unmarshal(after, &m); err != nil || len(m) != 1 {
+		t.Fatalf("written over: %q, %v", after, err)
+	}
+}
 
 func TestKeepLast(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())

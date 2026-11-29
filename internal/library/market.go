@@ -24,6 +24,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/iconproxy"
+	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -1312,14 +1313,26 @@ func SkillsAbout(ids []string) map[string]string {
 		}
 	}
 	if changed {
-		if b, err := json.Marshal(abouts.m); err == nil {
-			p := marketCache("about.json")
-			_ = os.MkdirAll(filepath.Dir(p), 0o755)
-			_ = steady.WriteFile(p, b, 0o644)
-		}
+		saveAboutLocked()
 	}
 	abouts.Unlock()
 	return out
+}
+
+// saveAboutLocked writes abouts.m, called with abouts held. cachedAbout
+// reads a file that doesn't parse as no descriptions, so this write of the
+// ones fetched now alone would lose the ones it held. It is kept aside
+// first, and an unreadable one stops the write.
+func saveAboutLocked() {
+	b, err := json.Marshal(abouts.m)
+	if err != nil {
+		return
+	}
+	p := marketCache("about.json")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	if lastgood.KeepUnparsed(p, lastgood.Into[map[string]string]) == nil {
+		_ = steady.WriteFile(p, b, 0o644)
+	}
 }
 
 // InstallMarketSkill adds a skill from the market, found in its repository,

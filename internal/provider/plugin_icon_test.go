@@ -3,8 +3,10 @@ package provider
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -92,6 +94,53 @@ func TestPluginOwnIcon(t *testing.T) {
 	}
 	if fetched.Load() != 1 {
 		t.Errorf("fetched again: %d", fetched.Load())
+	}
+}
+
+// A plugin-icons.json that doesn't parse is no icons to loadPlugIcons, so
+// the next icon kept would be written over it alone, losing the ones it
+// held. It is copied aside first (#L7, P41).
+func TestKeepPlugIconKeepsUnparsedFile(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	reset := func() {
+		plugIcons.Lock()
+		plugIcons.from, plugIcons.loaded = "", false
+		plugIcons.failedFrom, plugIcons.failedAt = "", time.Time{}
+		plugIcons.kept, plugIcons.tried, plugIcons.seen = nil, nil, nil
+		plugIcons.Unlock()
+	}
+	reset()
+	t.Cleanup(reset)
+	bad := []byte("{not json")
+	p := plugIconsPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, bad, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	plugIcons.Lock()
+	loadPlugIcons() // reads the bad file as no icons, as a start would
+	keepPlugIcon("k", "file:kept.png")
+	plugIcons.Unlock()
+	badNames, err := filepath.Glob(p + ".bad-*")
+	if err != nil || len(badNames) != 1 {
+		t.Fatalf(".bad copies of plugin-icons.json = %v, %v", badNames, err)
+	}
+	if kept, err := os.ReadFile(badNames[0]); err != nil || !slices.Equal(kept, bad) {
+		t.Fatalf("kept aside %q, %v; want %q", kept, err, bad)
+	}
+	after, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]string
+	if err := json.Unmarshal(after, &m); err != nil || m["k"] != "file:kept.png" {
+		t.Fatalf("written over: %q, %v", after, err)
 	}
 }
 
