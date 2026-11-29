@@ -9,13 +9,13 @@ import (
 	"log"
 	"net/http"
 	"reflect"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/netproxy"
+	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -354,6 +354,17 @@ func (e *otelExporter) flush(batch []otelItem) {
 	e.last = now
 }
 
+// retryDelay is the wait a collector's Retry-After asks, at most a minute.
+// A date is held to the same ceiling as delta-seconds: the header may name
+// any time, and the exporter retries soon either way.
+func retryDelay(v string, now time.Time) (time.Duration, bool) {
+	d, ok := retryafter.Parse(v, now)
+	if !ok || d <= 0 {
+		return 0, false
+	}
+	return min(d, 60*time.Second), true
+}
+
 func (e *otelExporter) send(config settings.OTel, signal string, payload any) {
 	b, _ := json.Marshal(payload)
 	base := strings.TrimRight(config.Endpoint, "/")
@@ -395,10 +406,8 @@ func (e *otelExporter) send(config settings.OTel, signal string, payload any) {
 				return
 			}
 			retry = res.StatusCode == 429 || res.StatusCode == 502 || res.StatusCode == 503 || res.StatusCode == 504
-			if n, err := strconv.Atoi(res.Header.Get("Retry-After")); err == nil && n > 0 {
-				delay = time.Duration(min(n, 60)) * time.Second
-			} else if at, err := http.ParseTime(res.Header.Get("Retry-After")); err == nil && time.Until(at) > 0 {
-				delay = time.Until(at)
+			if d, ok := retryDelay(res.Header.Get("Retry-After"), time.Now()); ok {
+				delay = d
 			}
 		}
 		if !retry || attempt == 2 {

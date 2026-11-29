@@ -30,6 +30,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -238,10 +239,11 @@ func LimitedBy(resp *http.Response, body []byte, token bool) (Limited, bool) {
 		return Limited{}, false
 	}
 	e := Limited{Token: token}
+	now := time.Now()
 	if n, err := strconv.ParseInt(resp.Header.Get("X-RateLimit-Reset"), 10, 64); err == nil && n > 0 {
 		e.Until = time.Unix(n, 0)
-	} else if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 {
-		e.Until = time.Now().Add(time.Duration(s) * time.Second)
+	} else if d, ok := retryafter.Parse(resp.Header.Get("Retry-After"), now); ok && d > 0 {
+		e.Until = now.Add(d)
 	}
 	return e, true
 }

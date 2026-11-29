@@ -285,3 +285,21 @@ func TestRefusedNamesTheRefusedSource(t *testing.T) {
 		t.Fatalf("refusal blamed GH_TOKEN: %q", err)
 	}
 }
+
+// GitHub's secondary limit may say its wait as an HTTP-date; LimitedBy
+// reads it the same as delta-seconds, beside X-RateLimit-Reset.
+func TestLimitedReadsRetryAfterDate(t *testing.T) {
+	at := time.Now().Add(2 * time.Minute).Truncate(time.Second)
+	resp := &http.Response{StatusCode: http.StatusTooManyRequests, Header: http.Header{}}
+	resp.Header.Set("Retry-After", at.UTC().Format(http.TimeFormat))
+	e, ok := LimitedBy(resp, nil, true)
+	if !ok {
+		t.Fatal("a 429 with Retry-After wasn't a limit")
+	}
+	if e.Until.IsZero() {
+		t.Fatal("Retry-After date was not read (the old integer-only read left Until zero)")
+	}
+	if d := time.Until(e.Until); d < 90*time.Second || d > 130*time.Second {
+		t.Fatalf("Until is %v away, want about 2m", d)
+	}
+}

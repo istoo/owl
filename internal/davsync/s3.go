@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/retryafter"
 )
 
 // s3 keeps the backup in an S3-compatible bucket — AWS S3, Cloudflare R2,
@@ -164,7 +166,9 @@ func readError(res *http.Response) s3Error {
 	var e s3Error
 	xml.NewDecoder(io.LimitReader(res.Body, 64<<10)).Decode(&e)
 	e.Status = res.StatusCode
-	e.After = retryAfter(res.Header.Get("Retry-After"))
+	if d, ok := retryafter.Parse(res.Header.Get("Retry-After"), time.Now()); ok {
+		e.After = max(d, 0)
+	}
 	if e.Region == "" {
 		e.Region = res.Header.Get("X-Amz-Bucket-Region")
 	}

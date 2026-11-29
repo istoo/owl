@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -64,12 +65,8 @@ func capRetryAfter(h http.Header, now time.Time) {
 	if most == nil || *most <= 0 {
 		return
 	}
-	var wait time.Duration
-	if n, err := strconv.ParseFloat(v, 64); err == nil {
-		wait = time.Duration(n * float64(time.Second))
-	} else if t, err := http.ParseTime(v); err == nil {
-		wait = t.Sub(now)
-	} else {
+	wait, ok := retryafter.Parse(v, now)
+	if !ok {
 		return
 	}
 	if wait > time.Duration(*most)*time.Second {

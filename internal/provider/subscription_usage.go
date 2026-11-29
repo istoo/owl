@@ -22,6 +22,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/plugin"
+	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -708,8 +709,8 @@ func accountJSON(ctx context.Context, url, token string, headers map[string]stri
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		e := &accountStatusError{status: res.StatusCode, body: b[:min(len(b), 4<<10)]}
-		if secs, err := strconv.Atoi(res.Header.Get("Retry-After")); err == nil && secs > 0 {
-			e.retryAfter = time.Duration(secs) * time.Second
+		if d, ok := retryafter.Parse(res.Header.Get("Retry-After"), time.Now()); ok && d > 0 {
+			e.retryAfter = d
 		}
 		return e
 	}

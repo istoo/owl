@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/retryafter"
 )
 
 const githubMaxFile = 64 << 20
@@ -167,7 +169,10 @@ func githubError(res *http.Response) error {
 		return err
 	}
 	if res.StatusCode == http.StatusForbidden && (res.Header.Get("X-RateLimit-Remaining") == "0" || res.Header.Get("Retry-After") != "") {
-		after := retryAfter(res.Header.Get("Retry-After"))
+		after := time.Duration(0)
+		if d, ok := retryafter.Parse(res.Header.Get("Retry-After"), time.Now()); ok {
+			after = max(d, 0)
+		}
 		if after == 0 {
 			if until, err := strconv.ParseInt(res.Header.Get("X-RateLimit-Reset"), 10, 64); err == nil {
 				after = max(time.Until(time.Unix(until, 0)), 0)

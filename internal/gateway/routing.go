@@ -29,6 +29,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/routes"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -2423,12 +2424,8 @@ func resetsNoted(h http.Header, now time.Time) time.Duration {
 // or as a date, or the reset headers of OpenAI's and Anthropic's kind.
 func retryAfter(h http.Header, now time.Time) time.Duration {
 	var d time.Duration
-	if v := h.Get("Retry-After"); v != "" {
-		if n, err := strconv.ParseFloat(v, 64); err == nil {
-			d = time.Duration(n * float64(time.Second))
-		} else if t, err := http.ParseTime(v); err == nil {
-			d = t.Sub(now)
-		}
+	if wait, ok := retryafter.Parse(h.Get("Retry-After"), now); ok && wait > 0 {
+		d = wait
 	}
 	for k, vs := range h {
 		k = strings.ToLower(k)
