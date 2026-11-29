@@ -51,6 +51,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 32 | 批次 31 的全仓库扫描：另 26 个"读不懂即当空、再整体写回"的 owl 自有状态写者补 `lastgood.KeepUnparsed`（provider 11 处、gateway affinity/compactions/rests、usage 5 处缓存、library mcp-hub-cards/bili、sessions cc-families、gui plugin-likes、maskrec checked、plugin bun state、cli quota-refresh）；排除清单（读失败即返回、写入与旧内容无关、别的应用配置、已有 .bak）逐项写理由；`56b18ef9e` | 完成 | 26 个 `Test*KeepsUnparsedFile`，把 KeepUnparsed 换成桩后全部变红；改动包整包绿（gateway 913s、provider 158s、plugin 171s、gui 182s…）；三平台 vet 0。热路径核对：`SawClient`、partner 计数等本来就先读同一文件、只在变化时写，多一次小文件读远小于既有 fsync。未写 AST 守卫：读者与写者跨函数、经路径 helper 相连，语法匹配误报多到只能靠白名单 |
 | 33 | P45：usage 包与 usageapi、gui 的 Context/会话统计改读 `localzone.Local()`，缓存键不再依赖 `time.Local` 的指针身份；`zoneNamed` 的名字缓存以（名字, 本机时区）为键；两个 usage 测试改用 `testenv.Zone`，globalSwap 白名单删掉两条。gui `quota_alert` 保留 `time.Local`（只格式化厂商重置时刻，与 `provider.ResetClock` 同源，不参与按天切分）；`47ff7d321` | 完成 | 新 `zone_cache_test.go`：把 summary 缓存键改成常量、把 `Filter.loc()` 改回 `time.Local`，都会变红；usage、usageapi、gui、testenv 和根包在 TZ=UTC 与 Asia/Shanghai 下整包绿，usage 与 gui 的 -race 也绿 |
 | 34 | P9：行菜单与应用菜单合成一个菜单槽位：`openRowMenu` 经 `holdMenu` 登记（Tab/方向键作为 `own` 传入），删除 `agentMenu`/`closeAgentMenu`，app.js 与 4 个插件的 23 处 `closeAgentMenu` 归零，连续两次关闭合并；Escape 回焦点统一带 `NO_SCROLL`；app.js −963B；`d917daa47` | 完成 | 新 `one-menu.test.cjs` 在基线两引擎都红（两个菜单同时打开：2 !== 1）、新代码 10/0，去掉 `openRowMenu` 首行的关闭后变红；35 个菜单相关 GUI 文件与基线逐个对照，没有新增红（menu-scroll 两边都是 18/6，issue #32）；gui、cli 整包绿 |
+| 35 | P43：测试对包级状态的写入与还原。B 类：provider 的余额、Codex 版本、Copilot WSL 缓存在测试里不持锁就写（生产代码持锁读），12 个文件改为持同一把锁，codex 两处改用现成的 `ForgetCodexClientsForTest`；A 类：provider `servedAt`、library `npxSynced`/`npxInstall` 的清理改为还原原值。守卫 `cleanupZeroHere`（testenv 逐包检查）：清理里把"包初始化为非零"的包级值写成字面 nil 或零值，就失败；白名单为空，白名单里的条目在代码中不存在时也会失败；`04e11a111`、`55d08c51b`、`0c2c1d82a` | 完成 | 新 `TestBalanceCacheWritesHoldItsLock` 在旧代码上 -race 红；守卫手动破坏：把 gateway 清理改回 `sticks.m = nil`，`go test -run NoSuchTest ./internal/gateway` 失败，并指出 `keepunparsed_sweep_test.go:60 sticks.m`；provider、library 整包普通与 -race 绿，sessions、usage -race 绿。局限：清理里调用辅助函数、由辅助函数间接置 nil 的情况，守卫追踪不到 |
 
 ### 整合验证
 
@@ -113,7 +114,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P40~~ | ~~读失败缓存到路径变更~~ → 批次 26 | | | |
 | ~~P41~~ | 读失败后紧接写入会以空内存映射整体覆盖文件（`keepPlugIcon`、`quotas.json`、`about.json`、pii `saveCache`）：既有，批次 26 未加重；彻底防丢需"未成功读出前不覆盖"或先留存坏文件（`lastgood.KeepUnparsed`） | 中 | 中 | 批次 26 发现 |
 | ~~P42~~ | ~~安全路径读失败未拒绝~~ → 批次 28 | | | |
-| P43 | 测试给导出函数变量赋值 79 处（`usage.Clock`、`provider.Described`、`mcpauth.Changed` 等），被后台协程读的会是下一个 -race 红；`mcpauth.Changed` 由 library init 接线、在登录路径调用，优先核查；`time.Local` 仍在 usage 两个测试里被写（白名单） | 中 | 中 | 批次 27 发现；批次 29 以全仓库 -race 实证修掉会撞上的那些，其余赋值未被后台读到 |
+| ~~P43~~ | 测试给导出函数变量赋值 79 处（`usage.Clock`、`provider.Described`、`mcpauth.Changed` 等），被后台协程读的会是下一个 -race 红；`mcpauth.Changed` 由 library init 接线、在登录路径调用，优先核查；`time.Local` 仍在 usage 两个测试里被写（白名单） | 中 | 中 | 批次 27 发现；批次 29 以全仓库 -race 实证修掉会撞上的那些，其余赋值未被后台读到 |
 | P44 | `site/worker.test.mjs` 期望 sitemap 为 `usemagpie.ai`，本 fork 是 `github.com/istoo/owl`：品牌差异下的既有红（CI 的 site 步骤） | 低-中 | 低 | 批次 28 发现；需确认 fork 的站点域名（产品决定） |
 | ~~P45~~ | usage 包仍以 `time.Local` 的指针身份为缓存键（`f.Zone == time.Local`、`Zone()` 返回 `time.Local`），两个测试仍写 `time.Local`（globalSwap 白名单）；gui `quota_alert`/`context`/`sessions` 读 `time.Local`（测试不换时区） | 低-中 | 中-高 | 批次 29 发现；迁 localzone 需改缓存键语义 |
 
