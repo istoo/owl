@@ -4,7 +4,6 @@ package gui
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"testing"
@@ -58,19 +57,9 @@ func TestGatewayFixQuitsAReplacedOwlReal(t *testing.T) {
 	if err := os.WriteFile(bin, b, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(bin, "-test.run=^$")
-	cmd.Env = append(os.Environ(), "OWL_TEST_FAKE_GATEWAY="+addr)
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	ended := make(chan struct{})
-	go func() { cmd.Wait(); close(ended) }()
-	t.Cleanup(func() { cmd.Process.Kill(); <-ended })
-	for deadline := time.Now().Add(10 * time.Second); gateway.ServedBy().Version != "0.1.550"; time.Sleep(50 * time.Millisecond) {
-		if time.Now().After(deadline) {
-			t.Fatal("the older owl didn't answer")
-		}
-	}
+	f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+	ended := f.ended
+	awaitFakeOwl(t, "the older owl", "0.1.550", f)
 	// the update replaced its file
 	if err := os.Remove(bin); err != nil {
 		t.Fatal(err)

@@ -2,6 +2,7 @@ package gui
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"io"
 	"net/http"
@@ -82,28 +83,45 @@ func startFakeOwl(t *testing.T, addr, v, serves string) (ended chan struct{}) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(bin, "-test.run=^$")
-	cmd.Env = append(os.Environ(), "OWL_TEST_FAKE_GATEWAY="+addr, "OWL_TEST_FAKE_VERSION="+v, "OWL_TEST_FAKE_SERVES="+serves)
-	if err := cmd.Start(); err != nil {
+	f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr, "OWL_TEST_FAKE_VERSION="+v, "OWL_TEST_FAKE_SERVES="+serves)
+	awaitFakeOwl(t, "the fake owl "+v, v, f)
+	return f.ended
+}
+
+// fakeOwl is a running copy of the test binary serving as another owl.
+type fakeOwl struct {
+	cmd   *exec.Cmd
+	ended chan struct{} // closed once it has ended
+	out   *bytes.Buffer // what it wrote; read only after ended
+}
+
+// launchFakeOwl starts bin, a copy of the test binary, with env added, and
+// ends it with the test. What it writes is kept, so a copy that ends
+// before it answers says why (#54: its port taken in between, when
+// packages run in parallel, read only as "ended before it answered").
+func launchFakeOwl(t *testing.T, bin string, env ...string) fakeOwl {
+	t.Helper()
+	f := fakeOwl{cmd: exec.Command(bin, "-test.run=^$"), ended: make(chan struct{}), out: new(bytes.Buffer)}
+	f.cmd.Env = append(os.Environ(), env...)
+	f.cmd.Stdout, f.cmd.Stderr = f.out, f.out
+	if err := f.cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	ended = make(chan struct{})
-	go func() { cmd.Wait(); close(ended) }()
-	t.Cleanup(func() { cmd.Process.Kill(); <-ended })
-	awaitFakeOwl(t, "the fake owl "+v, v, ended)
-	return ended
+	go func() { f.cmd.Wait(); close(f.ended) }()
+	t.Cleanup(func() { f.cmd.Process.Kill(); <-f.ended })
+	return f
 }
 
 // awaitFakeOwl waits for a fake owl (a copy of the test binary) to serve the
 // gateway at version v. Started under a loaded machine's full suite, the copy
 // took longer than a fixed 10s to answer (TestGatewayFixQuitsOnlyAOwl): it is
 // waited on while it runs, and one that has ended fails at once.
-func awaitFakeOwl(t *testing.T, name, v string, ended <-chan struct{}) {
+func awaitFakeOwl(t *testing.T, name, v string, f fakeOwl) {
 	t.Helper()
 	for deadline := time.Now().Add(time.Minute); gateway.ServedBy().Version != v; time.Sleep(50 * time.Millisecond) {
 		select {
-		case <-ended:
-			t.Fatalf("%s ended before it answered", name)
+		case <-f.ended:
+			t.Fatalf("%s ended before it answered (exit %d): %s", name, f.cmd.ProcessState.ExitCode(), f.out)
 		default:
 		}
 		if time.Now().After(deadline) {

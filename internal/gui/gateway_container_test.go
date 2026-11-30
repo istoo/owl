@@ -70,16 +70,9 @@ func TestGatewayHeldByAContainer(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(bin, "-test.run=^$")
-		cmd.Env = append(os.Environ(), "OWL_TEST_FAKE_GATEWAY="+addr)
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		ended := make(chan struct{})
-		go func() { cmd.Wait(); close(ended) }()
-		t.Cleanup(func() { cmd.Process.Kill(); <-ended })
-		awaitFakeOwl(t, name, "0.1.550", ended)
-		return cmd, ended
+		f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+		awaitFakeOwl(t, name, "0.1.550", f)
+		return f.cmd, f.ended
 	}
 
 	// a owl of this computer's on the port: its port is set there

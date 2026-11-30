@@ -27,6 +27,7 @@ import (
 func fakeOlderGateway(addr string) {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "the fake owl's listen:", err)
 		os.Exit(3)
 	}
 	version, serves := os.Getenv("OWL_TEST_FAKE_VERSION"), os.Getenv("OWL_TEST_FAKE_SERVES")
@@ -114,16 +115,9 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(bin, "-test.run=^$")
-		cmd.Env = append(os.Environ(), "OWL_TEST_FAKE_GATEWAY="+addr)
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		ended := make(chan struct{})
-		go func() { cmd.Wait(); close(ended) }()
-		t.Cleanup(func() { cmd.Process.Kill(); <-ended })
-		awaitFakeOwl(t, name, "0.1.550", ended)
-		return cmd, ended
+		f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+		awaitFakeOwl(t, name, "0.1.550", f)
+		return f.cmd, f.ended
 	}
 
 	// a program that isn't owl is never ended, however it answers
