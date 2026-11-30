@@ -25,6 +25,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/source"
 	"gopkg.in/yaml.v3"
 )
@@ -2819,7 +2820,7 @@ func removeFound(found []FoundSkill, name string) error {
 func copyDir(from, to string) error {
 	// onto the folder itself, or into it, a copy would empty each file as it
 	// went (O_TRUNC) or never end (#595)
-	if src, dst := realDir(from), realBelow(to); src == dst || within(dst, src) {
+	if src, dst := realDir(from), realBelow(to); src == dst || pathwithin.Within(dst, src) {
 		return fmt.Errorf("can't copy %s into itself", from)
 	}
 	root := realDir(from)
