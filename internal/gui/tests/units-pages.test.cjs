@@ -151,6 +151,12 @@ async function counts(page, wan) {
   await big.locator("b").waitFor();
   assert.equal((await big.locator("b").textContent()).trim(), w.used, "the Context card's used tokens");
   assert.equal((await big.locator("span").first().textContent()).trim(), w.window, "the Context card's window");
+  // a part's share of the window is a fraction of the request's count, and
+  // an item can have none: the Context page's counts are whole and never
+  // negative, as its own formatter had them (fmtN prints a count under 1000
+  // as it is given)
+  const odd = await page.evaluate(() => [512.333, 999.4, undefined, -3, null].map((n) => window.ctxFmt(n)));
+  assert.deepEqual(odd, ["512", "999", "0", "0", "0"], "the Context page's counts of a fraction, none and less than none");
 }
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {

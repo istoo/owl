@@ -28,7 +28,11 @@
 
   const pct = (x) => Math.round(x * 100) + "%";
   // a count of tokens that a redraw counts on from what it said (morph)
-  const num = (tag, cls, n) => { const e = el(tag, cls, fmtN(n)); e.dataset.n = Math.round(n); return e; };
+  // the app's count format (fmtN: the 万/亿 setting too), over a whole
+  // count: a part's share of the window is a fraction, and a missing or
+  // negative one reads as none
+  const tokensN = (n) => fmtN(Math.max(0, Math.round(n || 0)));
+  const num = (tag, cls, n) => { const e = el(tag, cls, tokensN(n)); e.dataset.n = Math.round(n); return e; };
   const median = (xs) => {
     if (!xs.length) return 0;
     const s = [...xs].sort((a, b) => a - b);
@@ -179,7 +183,7 @@
       if (!onPoint) return;
       const hit = ns("rect", { x: x(i) - Math.max(2, W / series.length / 2), y: 0, width: Math.max(4, W / series.length), height: H, class: "hit" + (on ? " on" : "") });
       const tip = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      tip.textContent = t("Request {n}: {tokens} tokens", { n: i + 1, tokens: fmtN(p.tokens) });
+      tip.textContent = t("Request {n}: {tokens} tokens", { n: i + 1, tokens: tokensN(p.tokens) });
       hit.append(tip);
       hit.onclick = (e) => { e.stopPropagation(); onPoint(p); };
     });
@@ -222,7 +226,7 @@
     for (const a of neu.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
     for (const h of HANDLERS) if (old[h] !== neu[h]) old[h] = neu[h];
     morphKids(old, [...neu.childNodes]);
-    if (neu.dataset?.n) roll(old, from, +neu.dataset.n, fmtN, calm());
+    if (neu.dataset?.n) roll(old, from, +neu.dataset.n, tokensN, calm());
     return old;
   }
   // roll counts node's text from one number to another as the map's tiles
@@ -406,7 +410,7 @@
   function stackBar(p) {
     const w = p.window || 0, bar = el("span", "ctx-stack"), scale = Math.max(w, p.tokens, 1);
     bar.setAttribute("role", "img");
-    bar.setAttribute("aria-label", t("{used} of {window} tokens used", { used: fmtN(p.tokens), window: fmtN(w || p.tokens) }));
+    bar.setAttribute("aria-label", t("{used} of {window} tokens used", { used: tokensN(p.tokens), window: tokensN(w || p.tokens) }));
     for (const k of PARTS) {
       const i = el("i", "k-" + k), n = (p.parts || []).find((x) => x.kind === k)?.tokens || 0;
       i.title = partName(k);
@@ -457,7 +461,7 @@
       if (c) {
         const part = partOf.get(c.kind);
         th.append(el("i", "dot k-" + c.kind), el("b", "", partName(c.kind)), el("span", "grow"),
-          el("span", "", fmtN(part.tokens) + " · " + pct(part.tokens / Math.max(1, p.tokens))));
+          el("span", "", tokensN(part.tokens) + " · " + pct(part.tokens / Math.max(1, p.tokens))));
         tip.append(th);
         const items = [...(part.items || [])].sort((a, b) => b.tokens - a.tokens);
         const shown = items.slice(0, 4);
@@ -465,14 +469,14 @@
         if (here && !shown.includes(here)) shown[3] = here;
         for (const it of shown) {
           const row = el("div", "ctx-tip-row" + (it === here ? " on" : ""));
-          row.append(el("span", "n", itemName(it)), el("span", "v", fmtN(it.tokens)));
+          row.append(el("span", "n", itemName(it)), el("span", "v", tokensN(it.tokens)));
           tip.append(row);
         }
         if (items.length > shown.length) tip.append(el("div", "ctx-tip-more", t("{n} more", { n: items.length - shown.length })));
         grid.dataset.f = c.kind;
       } else {
         th.append(el("i", "dot free"), el("b", "", t("Free space")), el("span", "grow"),
-          el("span", "", fmtN(Math.max(0, window - p.tokens))));
+          el("span", "", tokensN(Math.max(0, window - p.tokens))));
         tip.append(th);
         grid.dataset.f = "free";
       }
@@ -499,19 +503,19 @@
       const th = el("div", "ctx-tip-head");
       if (tl.free) {
         th.append(el("i", "dot free"), el("b", "", t("Free space")), el("span", "grow"),
-          el("span", "", fmtN(Math.max(0, window - p.tokens))));
+          el("span", "", tokensN(Math.max(0, window - p.tokens))));
         tip.append(th);
       } else if (tl.it) {
         th.append(el("i", "dot k-" + tl.kind), el("b", "", itemName(tl.it)));
-        tip.append(th, el("div", "ctx-tip-sub", partName(tl.kind) + " · " + fmtN(tl.it.tokens) + " " + t("tokens") + " · " + pct(tl.it.tokens / Math.max(1, p.tokens))));
+        tip.append(th, el("div", "ctx-tip-sub", partName(tl.kind) + " · " + tokensN(tl.it.tokens) + " " + t("tokens") + " · " + pct(tl.it.tokens / Math.max(1, p.tokens))));
       } else {
         th.append(el("i", "dot k-" + tl.kind), el("b", "", partName(tl.kind)), el("span", "grow"),
-          el("span", "", fmtN(tl.tokens) + " · " + pct(tl.tokens / Math.max(1, p.tokens))));
+          el("span", "", tokensN(tl.tokens) + " · " + pct(tl.tokens / Math.max(1, p.tokens))));
         tip.append(th);
         const shown = tl.its.slice(0, 5);
         for (const it of shown) {
           const row = el("div", "ctx-tip-row");
-          row.append(el("span", "n", itemName(it)), el("span", "v", fmtN(it.tokens)));
+          row.append(el("span", "n", itemName(it)), el("span", "v", tokensN(it.tokens)));
           tip.append(row);
         }
         if (tl.its.length > shown.length) tip.append(el("div", "ctx-tip-more", t("{n} more", { n: tl.its.length - shown.length })));
@@ -578,14 +582,14 @@
         const cls = "ctx-tile " + (tl.free ? "free" : "k-" + tl.kind) + (tl.w < 54 || tl.h < 30 ? " bare" : tl.h < 46 ? " low" : "") + (n.classList.contains("on") ? " on" : "");
         if (n.className !== cls) n.className = cls;
         // the value counts on to its tokens as the tile glides (roll)
-        let name, v = (x) => fmtN(x) + " · " + partName(tl.kind);
-        if (tl.free) { name = t("Free space"); v = (x) => fmtN(x) + " · " + pct(x / Math.max(window, p.tokens, 1)); }
+        let name, v = (x) => tokensN(x) + " · " + partName(tl.kind);
+        if (tl.free) { name = t("Free space"); v = (x) => tokensN(x) + " · " + pct(x / Math.max(window, p.tokens, 1)); }
         else if (tl.it) {
           name = itemName(tl.it);
           if (tl.kind === "files" || tl.kind === "memory") name = name.slice(name.lastIndexOf("/", name.length - 2) + 1) || name;
           // a tool's results gathered, how many: "web__run ×20"
           if (tl.it.n > 1 && tl.it.tag !== "turns" && tl.it.tag !== "more") name += " ×" + tl.it.n;
-        } else if (tl.key === tl.kind) { name = partName(tl.kind); v = fmtN; }
+        } else if (tl.key === tl.kind) { name = partName(tl.kind); v = tokensN; }
         else {
           // the small files gathered: their folder, when they share one
           // ("src/api/ · 12 files"), as the reader would name them
@@ -593,7 +597,7 @@
           const [dir] = dirs;
           if (tl.kind === "files" && dirs.size === 1 && dir) {
             name = dir.slice(dir.lastIndexOf("/", dir.length - 2) + 1);
-            v = (x) => fmtN(x) + " · " + t("{n} files", { n: tl.its.length });
+            v = (x) => tokensN(x) + " · " + t("{n} files", { n: tl.its.length });
           } else name = t("{n} more", { n: tl.its.length });
         }
         if (n.firstChild.textContent !== name) n.firstChild.textContent = name;
@@ -688,7 +692,7 @@
         row.append(el("i", "dot k-" + kind), itemLabel(it, kind));
         if (it.n > 1 && it.tag !== "turns" && it.tag !== "more") row.append(el("span", "ctx-x", "×" + it.n));
         if (tg) row.append(el("code", "ctx-tag", tg));
-        row.append(bar, el("span", "ctx-v", fmtN(it.tokens)));
+        row.append(bar, el("span", "ctx-v", tokensN(it.tokens)));
         // clicked, its text
         clickable(row, () => openCtxText(rid, kind, it));
         // its cells light up
@@ -764,7 +768,7 @@
       head.append(title);
       if (opts.foldable) {
         const short = el("span", "ctx-short");
-        short.append(num("span", "", p.tokens), window ? " / " + fmtN(window) + " · " + pct(full) : "");
+        short.append(num("span", "", p.tokens), window ? " / " + tokensN(window) + " · " + pct(full) : "");
         head.append(short);
         // folded, the bar: morphed, so a live request moves widths only
         head.append(stackBar(p));
@@ -804,13 +808,13 @@
       }
       const big = el("div", "ctx-big");
       big.append(num("b", "", p.tokens));
-      big.append(el("span", "", window ? "/ " + fmtN(window) + " " + t("tokens") : t("tokens")));
+      big.append(el("span", "", window ? "/ " + tokensN(window) + " " + t("tokens") : t("tokens")));
       const sub = el("div", "ctx-sub");
       if (window) {
         const bits = [t("{pct} full", { pct: pct(full) })];
         const turns = opts.series ? headroom(opts.series, Math.max(0, window - p.tokens)) : null;
         if (turns !== null) bits.push(turns >= 999 ? t("plenty of headroom") : t("~{n} requests of headroom", { n: turns }));
-        else bits.push(t("{tokens} free", { tokens: fmtN(Math.max(0, window - p.tokens)) }));
+        else bits.push(t("{tokens} free", { tokens: tokensN(Math.max(0, window - p.tokens)) }));
         sub.textContent = bits.join(" · ");
       } else sub.textContent = t("the model's window isn't known");
       used.append(k, big, sub);
@@ -839,7 +843,7 @@
         const fillBar = el("i");
         fillBar.style.width = (shown ? (shown.read / shown.total) * 100 : 0).toFixed(1) + "%";
         bar.append(fillBar);
-        c.append(cb, bar, el("div", "ctx-sub", known ? t("{cached} cached · {fresh} new", { cached: fmtN(known.read), fresh: fmtN(known.total - known.read) })
+        c.append(cb, bar, el("div", "ctx-sub", known ? t("{cached} cached · {fresh} new", { cached: tokensN(known.read), fresh: tokensN(known.total - known.read) })
           : shown ? t("The last request's · this one is on its way")
           : live ? t("Read once the vendor answers") : t("The vendor didn't say")));
         top.append(c);
@@ -848,7 +852,7 @@
       }
 
       // the grid: its cells made once, each patched to what it shows now
-      grid.setAttribute("aria-label", t("{used} of {window} tokens used", { used: fmtN(p.tokens), window: fmtN(window || p.tokens) }));
+      grid.setAttribute("aria-label", t("{used} of {window} tokens used", { used: tokensN(p.tokens), window: tokensN(window || p.tokens) }));
       const cells = cellsOf(p, window);
       const partOf = new Map(p.parts.map((x) => [x.kind, x]));
       const made = grid.children.length;
@@ -971,9 +975,9 @@
   // A part of the card clicked opens what the request sent there, read
   // from the request's body: an item alone (a tool, a file, a turn), or
   // the part's items, each opened to its text (ctxtext.js, loaded then)
-  const openCtxText = (...a) => import("./ctxtext.js").then((m) => m.open({ fmtN, partName, itemName, itemLabel, tagOf }, ...a)).catch(statusErr);
+  const openCtxText = (...a) => import("./ctxtext.js").then((m) => m.open({ fmtN: tokensN, partName, itemName, itemLabel, tagOf }, ...a)).catch(statusErr);
   window.openCtxText = openCtxText;
-  window.ctxFmt = fmtN;
+  window.ctxFmt = tokensN;
 
   // ---------- the Usage page's Context tab ----------
 
@@ -996,13 +1000,13 @@
   const TAGS = {
     "cache-friendly": ["Cache-friendly", (v) => t("{pct} of its prompts were read from the vendor's cache", { pct: hitPct(v) })],
     "cache-misses": ["Cache misses", (v) => t("Only {pct} of its prompts were read from the cache: each request pays for most of its prompt again", { pct: hitPct(v) })],
-    lean: ["Lean start", (v) => t("Every request starts with {tokens} of system prompt, tools and memory", { tokens: fmtN(v) })],
-    "heavy-start": ["Heavy start", (v) => t("Every request starts with {tokens} of system prompt, tools and memory, before a word of yours", { tokens: fmtN(v) })],
-    "mcp-heavy": ["MCP-heavy", (v) => t("MCP servers' tool definitions take {tokens} of every request", { tokens: fmtN(v) })],
+    lean: ["Lean start", (v) => t("Every request starts with {tokens} of system prompt, tools and memory", { tokens: tokensN(v) })],
+    "heavy-start": ["Heavy start", (v) => t("Every request starts with {tokens} of system prompt, tools and memory, before a word of yours", { tokens: tokensN(v) })],
+    "mcp-heavy": ["MCP-heavy", (v) => t("MCP servers' tool definitions take {tokens} of every request", { tokens: tokensN(v) })],
     "tool-heavy": ["Tool-heavy", (v) => t("Tool results are {pct} of its prompts", { pct: pct(v) })],
     "file-reader": ["Reads files", (v) => t("Files it read are {pct} of its prompts", { pct: pct(v) })],
     "memory-heavy": ["Memory-heavy", (v) => t("Instruction files and memory are {pct} of its prompts", { pct: pct(v) })],
-    "fills-fast": ["Fills fast", (v) => t("A request adds {tokens} to the one before it, the median", { tokens: fmtN(v) })],
+    "fills-fast": ["Fills fast", (v) => t("A request adds {tokens} to the one before it, the median", { tokens: tokensN(v) })],
     "near-full": ["Runs near full", (v) => t("A session reached {pct} of its window", { pct: pct(v) })],
     compacts: ["Compacts", (v) => t("Its context was compacted {n} times", { n: v })],
     steady: ["Steady", () => t("Fewer than 1% of its requests failed")],
@@ -1078,12 +1082,12 @@
       if (note) f.dataset.tt = t(note);
       facts.append(f);
     };
-    fact("Typical prompt", fmtN(a.median), "The median request's prompt");
-    fact("Largest", fmtN(a.p90), "90% of its requests' prompts are this size or smaller");
-    fact("Starts with", fmtN(a.baseline), "System prompt, tools and memory: what every request carries before the conversation");
-    fact("Grows by", a.growth ? "+" + fmtN(a.growth) : "—", "How much a request's prompt adds to the one before it, the median");
+    fact("Typical prompt", tokensN(a.median), "The median request's prompt");
+    fact("Largest", tokensN(a.p90), "90% of its requests' prompts are this size or smaller");
+    fact("Starts with", tokensN(a.baseline), "System prompt, tools and memory: what every request carries before the conversation");
+    fact("Grows by", a.growth ? "+" + tokensN(a.growth) : "—", "How much a request's prompt adds to the one before it, the median");
     fact("Cache hit", a.scores?.find((s) => s.key === "cache") && a.cache ? hitPct(a.cache) : "—", "Of its prompts, what the vendor read from its cache");
-    fact("Window size", a.window ? fmtN(a.window) : "—", "The largest context window of the models it used");
+    fact("Window size", a.window ? tokensN(a.window) : "—", "The largest context window of the models it used");
 
     const mix = el("div", "ctx-mix");
     mix.append(el("span", "ctx-k", t("What its prompts hold")), shareBar(a.shares));
@@ -1130,8 +1134,8 @@
     name.append(el("code", "", s.model));
     const fill = s.window ? s.peak / s.window : 0;
     const [tone] = health(fill);
-    const peak = el("span", "ctx-sess-peak " + tone, s.window ? pct(fill) : fmtN(s.peak));
-    peak.dataset.tt = t("Its largest prompt: {tokens} of {window}", { tokens: fmtN(s.peak), window: fmtN(s.window) });
+    const peak = el("span", "ctx-sess-peak " + tone, s.window ? pct(fill) : tokensN(s.peak));
+    peak.dataset.tt = t("Its largest prompt: {tokens} of {window}", { tokens: tokensN(s.peak), window: tokensN(s.window) });
     const meta = el("span", "ctx-sess-meta", count(s.requests, "1 request", "{n} requests") + (s.compacts ? " · " + count(s.compacts, "1 compaction", "{n} compactions") : ""));
     row.append(agentIcon(s.agent), name, spark(s.points, s.latestId, s.window), peak, meta, el("span", "ctx-sess-when", ago(s.last)));
     row.onclick = () => {
@@ -1228,7 +1232,7 @@
       dot.dataset.tt = p === top
         ? timed ? t("{value}: the fewest tokens without waiting longer on compactions", { value: show(p.value) })
           : t("{value}: the fewest tokens for how you work", { value: show(p.value) })
-        : t("{value}: {tokens} more tokens over the range (+{pct})", { value: show(p.value), tokens: fmtN(extra(p)), pct: pct(extra(p) / low) });
+        : t("{value}: {tokens} more tokens over the range (+{pct})", { value: show(p.value), tokens: tokensN(extra(p)), pct: pct(extra(p) / low) });
       plot.append(dot);
     };
     // the advice's value first, then the setting now, then the range's two
@@ -1273,7 +1277,7 @@
   function adviceRow(agent, a) {
     const r = a.compact || a.ttl;
     const ttl = !!a.ttl;
-    const show = (v) => ttl ? ttlName(v) : fmtN(+v);
+    const show = (v) => ttl ? ttlName(v) : tokensN(+v);
     const cur = ttl ? r.current : r.current, best = r.best;
     const same = String(cur) === String(best);
     const saves = r.cost > 0 ? (r.cost - r.low) / r.cost : 0;
@@ -1322,8 +1326,8 @@
     const f = r.facts || {};
     if (a.compact) {
       why.textContent = f.compacts
-        ? t("Your conversations grow {growth} a call; a compaction leaves {after}, and reading back what it dropped costs {rework}. {n} compactions in the range.", { growth: fmtN(f.growth), after: fmtN(f.after), rework: fmtN(f.rework), n: f.compacts })
-        : t("Your conversations grow {growth} a call, and none was compacted in the range.", { growth: fmtN(f.growth) });
+        ? t("Your conversations grow {growth} a call; a compaction leaves {after}, and reading back what it dropped costs {rework}. {n} compactions in the range.", { growth: tokensN(f.growth), after: tokensN(f.after), rework: tokensN(f.rework), n: f.compacts })
+        : t("Your conversations grow {growth} a call, and none was compacted in the range.", { growth: tokensN(f.growth) });
       // how long the agent's own compactions took, from its files: what a
       // window that compacts more often would have kept the reader waiting
       if (timed) {
@@ -1342,7 +1346,7 @@
     }
     row.append(why);
     // one with its own Compact at, which Use doesn't move (hoobnn)
-    for (const m of a.apart || []) row.append(el("p", "ctx-tune-caveat ctx-tune-apart", t("{model} compacts at its own {value}, which this doesn't move", { model: m.model, value: fmtN(m.value) })));
+    for (const m of a.apart || []) row.append(el("p", "ctx-tune-caveat ctx-tune-apart", t("{model} compacts at its own {value}, which this doesn't move", { model: m.model, value: tokensN(m.value) })));
     // a window advised is weighed by tokens alone: what a compaction loses of
     // the task isn't measured, and a smaller one compacts more often (#1854)
     if (a.compact && (!same || lean)) row.append(el("p", "ctx-tune-caveat", timed
@@ -1356,15 +1360,15 @@
       ? el("span", "ctx-chip good", "")
       : el("span", "ctx-chip info", "");
     verdict.append(el("i"), lean ? t("Not the leanest: {range} spends the fewest tokens", { range: bandName })
-      : applied ? t("In use") : same ? t("Already the leanest for how you work") : t("{pct} fewer tokens · {tokens} over the range", { pct: pct(saves), tokens: fmtN(Math.round(r.cost - r.low)) }));
+      : applied ? t("In use") : same ? t("Already the leanest for how you work") : t("{pct} fewer tokens · {tokens} over the range", { pct: pct(saves), tokens: tokensN(Math.round(r.cost - r.low)) }));
     foot.append(verdict, el("span", "grow"));
     const note = el("div", "ctx-tune-src");
     title.after(note);
     if (set.locked) note.textContent = t("{name} is set and comes first", { name: set.locked });
-    else if (own) note.textContent = t("{model} compacts at its own {value}, which comes first", { model: own.model, value: fmtN(own.value) });
+    else if (own) note.textContent = t("{model} compacts at its own {value}, which comes first", { model: own.model, value: tokensN(own.value) });
     else if (set.source == "long") note.textContent = t("Long conversations, shared by Codex, Claude Code and Grok Build");
     else if (set.ours) note.textContent = t("Set by owl");
-    else if (set.value && a.compact && +set.value > a.compact.window && a.compact.window) note.textContent = t("You set {value}; the model's {window} comes first", { value: show(set.value), window: fmtN(a.compact.window) });
+    else if (set.value && a.compact && +set.value > a.compact.window && a.compact.window) note.textContent = t("You set {value}; the model's {window} comes first", { value: show(set.value), window: tokensN(a.compact.window) });
     else if (set.value) note.textContent = t("You set {value}", { value: show(set.value) });
     else note.textContent = t("The agent's default");
     const key = [agent, a.knob, a.model || ""].join("\x00");
@@ -1426,7 +1430,7 @@
           const extra = Math.max(0, p.cost - base);
           const spend = p.value === (timed ? cheapest.value : best) ? t("Fewest tokens")
             : base > 0 && extra / base < 0.005 ? t("As few tokens")
-            : t("+{tokens} tokens (+{pct})", { tokens: fmtN(extra), pct: pct(base > 0 ? extra / base : 0) });
+            : t("+{tokens} tokens (+{pct})", { tokens: tokensN(extra), pct: pct(base > 0 ? extra / base : 0) });
           const often = p.compacts == null ? "" : p.compacts ? count(p.compacts, "about 1 compaction", "about {n} compactions") : t("no compaction");
           const wait = timed && p.compacts ? t("about {d} waiting", { d: fmtDur(p.wait || 0) }) : "";
           return { v: String(p.value), name: show(p.value), literalName: true, note: [spend, often, wait].filter(Boolean).join(" · ") };
@@ -1449,10 +1453,10 @@
     if (!as) {} else if (aset.locked) cav(t("Background compaction: Codex's config.toml sets {key}, which comes first", { key: aset.locked }));
     else if (as.held?.length) cav(codexHeld(as.held));
     else if (aset.ours && +aset.value === as.percent) {
-      verdict.after(el("span", "ctx-chip good ctx-tune-async", t("In the background at {value}", { value: fmtN(as.value) })));
+      verdict.after(el("span", "ctx-chip good ctx-tune-async", t("In the background at {value}", { value: tokensN(as.value) })));
       verdict.nextSibling.prepend(el("i"));
       btn(t("Undo background"), () => send("undo", "", "async_compact"));
-    } else btn(t("Use {value} in the background", { value: fmtN(as.value) }), () => send("apply", as.percent, "async_compact"), " ctx-tune-async").dataset.tt = t("Codex compacts in the background past {pct} of the model's window, about {value} of {window}, while the turn goes on; {now} stays as the foreground limit, for when the background one isn't ready. A Codex feature still under development, 0.163 or later.", { pct: as.percent + "%", value: fmtN(as.value), window: fmtN(as.window), now: show(cur) });
+    } else btn(t("Use {value} in the background", { value: tokensN(as.value) }), () => send("apply", as.percent, "async_compact"), " ctx-tune-async").dataset.tt = t("Codex compacts in the background past {pct} of the model's window, about {value} of {window}, while the turn goes on; {now} stays as the foreground limit, for when the background one isn't ready. A Codex feature still under development, 0.163 or later.", { pct: as.percent + "%", value: tokensN(as.value), window: tokensN(as.window), now: show(cur) });
     row.append(foot);
     return row;
   }
