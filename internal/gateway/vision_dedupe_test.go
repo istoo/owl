@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,11 +11,13 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/usage"
 )
 
 // gatedEye is eyeUp with each description held until gate is closed or
@@ -219,6 +222,14 @@ func canceledWhileDescribing(t *testing.T) (*Server, *gatedEye) {
 	u.arrive(t, visionParallel)
 	cancel()
 	recorded(t, done)
+	// The request waits for each description it stopped to end (its own
+	// request and usage row); one it answered meanwhile may still be saving
+	// its description, so wait for that too before the test's folders go.
+	idle, stopWait := context.WithTimeout(context.Background(), 10*time.Second)
+	defer stopWait()
+	if !s.waitSightSaves(idle) {
+		t.Fatal("a description was still being saved when the canceled request returned")
+	}
 	return s, u
 }
 
@@ -240,6 +251,63 @@ func TestCanceledRequestAsksNoMoreDescriptions(t *testing.T) {
 	if left != 0 {
 		t.Fatalf("%d descriptions no one waits for were left in the cache", left)
 	}
+	// one usage row per route — the canceled request's and each description's
+	// — all written before the request returned: a description's row written
+	// after it ended is an unlinkat ENOTEMPTY in the test's folder on CI.
+	recs := usage.Load(time.Time{})
+	perRoute := map[int64]int{}
+	for _, rec := range recs {
+		perRoute[rec.RouteID]++
+	}
+	if len(recs) != visionParallel+1 {
+		t.Fatalf("the usage log has %d rows, want the request's and its %d descriptions': %+v", len(recs), visionParallel, recs)
+	}
+	for id, n := range perRoute {
+		if n != 1 {
+			t.Fatalf("route %d has %d usage rows, want one", id, n)
+		}
+	}
+}
+
+// A description no request waits for any more stops with the last one to
+// go, and that request waits for it to end: the description is a request of
+// its own, and its usage row goes to the ledger as it ends. Without the
+// wait, the row is written after the request that ended it — and after a
+// test removed its folder (TestCanceledRequestAsksNoMoreDescriptions went
+// red on CI with unlinkat ENOTEMPTY). synctest makes "has it returned yet"
+// a state, not a race.
+func TestCanceledRequestWaitsForTheDescriptionItStops(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := &Server{}
+		key := strings.Repeat("ab", 32)
+		done := make(chan struct{})
+		stopped := make(chan struct{})
+		e := &sight{done: done, stop: func() { close(stopped) }}
+		s.sightMu.Lock()
+		s.keepSightLocked(key, e)
+		s.sightMu.Unlock()
+
+		ctx, cancel := context.WithCancel(context.Background())
+		result := make(chan error, 1)
+		go func() {
+			_, _, err := s.describeKeyed(ctx, "probe/eye", "data:image/png;base64,aGVsbG8=", key)
+			result <- err
+		}()
+		synctest.Wait() // waiting on the description
+		cancel()
+		<-stopped // the last waiter stopped it
+		synctest.Wait()
+		select {
+		case err := <-result:
+			t.Fatalf("the request returned (%v) before the description it stopped ended", err)
+		default:
+		}
+		close(done) // the stopped description ends
+		synctest.Wait()
+		if err := <-result; !errors.Is(err, context.Canceled) {
+			t.Fatalf("the canceled request returned %v, want context.Canceled", err)
+		}
+	})
 }
 
 // Pkh on Discord: the request whose images were being described had no row

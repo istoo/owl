@@ -462,6 +462,7 @@ func (s *Server) describeKeyed(ctx context.Context, model, src, key string) (tex
 		s.sightMu.Lock()
 		e.waiting--
 		answered := e.answered
+		stopped := false
 		if e.waiting == 0 && !answered {
 			select {
 			case <-e.done:
@@ -471,14 +472,16 @@ func (s *Server) describeKeyed(ctx context.Context, model, src, key string) (tex
 				s.forgetSightLocked(key, e)
 				if e.stop != nil {
 					e.stop()
+					stopped = true
 				}
 			}
 		}
 		s.sightMu.Unlock()
-		if answered {
-			// The model has answered: let its successful description finish
-			// saving before the request returns, so an immediate restart or
-			// handover can't read an older cache.
+		if answered || stopped {
+			// Let it finish before returning: a successful description is
+			// saved before an immediate restart or handover can read an
+			// older cache, and a stopped one has written its usage row
+			// before the request it was for is gone.
 			<-e.done
 		}
 		return "", model, ctx.Err()

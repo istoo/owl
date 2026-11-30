@@ -2651,7 +2651,13 @@ every request that sends the image while it is being described waits on
 the same one (`sight.waiting`). One whose agent cancels it stops
 waiting; the description goes on for the others, and only the last to
 go stops it and takes it out of `sights`, so the next to send the image
-asks again. Before, the description ran on the first asker's context:
+asks again. That last one also waits for the stopped description's own
+request to end before returning: the description is a gateway request of
+its own, and writes its usage row as it ends. Without the wait the row
+reached `usage.jsonl` after the request that stopped it was gone (in a
+test, after the folder it was in was being removed: `unlinkat
+.../owl: directory not empty` on CI). Before, the description ran on
+the first asker's context:
 its cancel failed the description for every other request waiting on it
 with "context canceled", and took it out of the cache, so the next turn
 read the image again. A reply that came whole is kept though its asker
