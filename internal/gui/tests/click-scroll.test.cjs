@@ -353,6 +353,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // (#27: was 153, now 153, ubuntu WebKit)
       await page.waitForTimeout(300);
       assert.equal(await scrollTop(), was, "code's scroll is still put back before the wheel");
+      // counted from here: the code's scroll above went to 0 and was put
+      // back, so a lowest counted from the start said 0 whatever the
+      // wheel did (#27, run 46433697944: was 158, now 158, lowest 0)
+      await page.locator(view).evaluate((v) => { window.__lowest = v.scrollTop; });
       await wheel(-40);
       // its own step, not the 200 px put back before it: a step is 40 px on
       // this Mac and 15 on ubuntu's WebKit, so what is checked is that the
