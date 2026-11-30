@@ -72,6 +72,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `0c2c1d82a` | 批次 1–35 | 全仓库 `-race` EXIT=0，108 个包 ok（gateway 1837s）；普通全量 106 个包 ok，`TestHostRunsAsOwlBun`（plugin）与 `TestAccountNameOfAPluginAccount`（provider）两个包同时在启动插件宿主时等满 62.03s 后超时；单独运行各 3 次都在 2 秒内通过，代码未被本轮改动，已登记 #53 |
 | `a1b0feacb`/`d0afc8341` | 批次 1–35 | CI GUI 在 `a1b0feacb` 上全绿（批次 34 的菜单合并）；Test 只红在 pii 的 `TestGPUTimeoutStaysOnGPU`（上游 magpie#4233 也是这个红：重试后的正常应答被 300ms 卡住）。`d0afc8341` 改为只让设计成卡住的请求用 300ms：在假 pf-serve 应答前注入 400ms，旧测试复现了 CI 上的同一条报错，新测试通过。`d0afc8341` 的 CI Test 一次通过 10/10，发布为 v0.2.46 |
 | #53 结论 | — | 那次全量 03:02 的两处 62s 超时已查明：同一时刻 macOS 的 syspolicyd 崩溃（`/Library/Logs/DiagnosticReports/syspolicyd-2026-11-30-030213.ips`，SIGSEGV，栈 `SecStaticCodeCheckValidity → cdHash → architecture()`，`consecutiveCrashCount: 6`），它正在做的 Gatekeeper 扫描一直没有结果。11-23 以来共 10 份同样的报告，11-29 测试替身卡在 `_dyld_start` 的那次多半也是它。注入 61s 能逐字复现报错。不改 owl：预热不可靠（已经跑过一次的 bun 也被卡），而用户真实遇到时 60s 启动失败本来就是该报的错。证据已写在 #53 上 |
+| `caeb34839`/`55995d1ac` | 批次 1–38 | GUI 在 `caeb34839` 上全绿（批次 38）；Test 只红在 `TestResponsesSocketQueueIsBounded` 清理时的"目录非空"。用探针（测试结束时对配置目录拍快照，3 秒后再拍一次比较）抓到服务器关闭后 `usage.jsonl` 才被写入，根因在生产代码：Responses socket 因排队消息过多而结束时，没有等这一轮结束（`<-done`），而另外两条退出路径都等了。于是 `drain`（网关交接或退出时等待的就是它）可能在这一轮被取消请求的用量记录写入之前就返回，记录可能丢失。11-28 的 `efa313af9` 当时把它归因到假供应商。`55995d1ac` 补上等待，新测试在旧代码上加注入延迟会红；gateway 整包普通 920s、-race 1821s 都通过。CI Test 一次全绿，发布为 v0.2.48 |
 
 ## 全仓库一致性审计（2026-11-30）
 
