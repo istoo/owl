@@ -295,7 +295,15 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         };
       });
       await reset();
-      await page.locator(view).evaluate((v) => { const s = document.createElement("div"); s.style.cssText = "flex:none;height:1600px"; v.append(s); });
+      await page.locator(view).evaluate((v) => {
+        const s = document.createElement("div");
+        s.style.cssText = "flex:none;height:1600px";
+        v.append(s);
+        // whether it ever moved, for a failure to say which cause it was
+        // (#27): a scroll put back, or none at all
+        window.__lowest = v.scrollTop;
+        v.addEventListener("scroll", () => { window.__lowest = Math.min(window.__lowest, v.scrollTop); });
+      });
       await page.evaluate(() => { window.__lateWheel = true; });
       const box = await page.locator(view).boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + 60);
@@ -337,19 +345,24 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await frames();
       assert.equal(await scrollTop(), was, "code's scroll is put back");
       // the wheel made well after it: what was put back from 50ms before a
-      // wheel is taken as that wheel's own (givesBack); a busy machine only
-      // widens this gap
-      await page.waitForTimeout(100);
+      // wheel is taken as that wheel's own (givesBack), so the wheel must
+      // come after the put-back, not before it. A frame puts it back at
+      // once; on a loaded machine that frame is missed and waitsBack's
+      // 120ms timer does it later. 100ms was inside that timer, and the
+      // put-back then landed on the wheel and took its scroll with it
+      // (#27: was 153, now 153, ubuntu WebKit)
+      await page.waitForTimeout(300);
+      assert.equal(await scrollTop(), was, "code's scroll is still put back before the wheel");
       await wheel(-40);
       // its own step, not the 200 px put back before it: a step is 40 px on
       // this Mac and 15 on ubuntu's WebKit, so what is checked is that the
       // view went up from where it was and by less than the roll-back. The
       // wheel's scroll can land a frame or two after the page hears of it
       // (a loaded Linux runner), so the movement is waited for, not read once
-      await page.waitForFunction(([sel, from]) => document.querySelector(sel).scrollTop < from, [view, was], { timeout: 2000 })
+      await page.waitForFunction(([sel, from]) => document.querySelector(sel).scrollTop < from, [view, was], { timeout: 5000 })
         .catch(() => {});
-      const moved = await scrollTop();
-      assert(moved < was && was - moved < 200, `the wheel moves the view by its own step only: was ${was}, now ${moved}`);
+      const moved = await scrollTop(), lowest = await page.evaluate(() => window.__lowest);
+      assert(moved < was && was - moved < 200, `the wheel moves the view by its own step only: was ${was}, now ${moved}, lowest ${lowest} (lowest under was: the scroll was put back; at was: none came)`);
       await page.evaluate(() => { window.__lateWheel = false; });
     });
 
