@@ -46,8 +46,8 @@ function server(lang, asked, npmHeld) {
 }
 
 const L = {
-  en: { installed: "Installed", discover: "Discover", install: "Install", week: "1.2k/week", out: "v0.0.9 out" },
-  zh: { installed: "已安装", discover: "发现", install: "安装", week: "1.2k/周", out: "v0.0.9 可用" },
+  en: { installed: "Installed", discover: "Discover", install: "Install", week: "1.2K/week", out: "v0.0.9 out" },
+  zh: { installed: "已安装", discover: "发现", install: "安装", week: "1.2K/周", out: "v0.0.9 可用" },
 };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {

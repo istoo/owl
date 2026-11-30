@@ -66,7 +66,7 @@ async function open(browser, reduced, noBird) {
   await page.goto("http://owl.test/?view=plugins");
   await page.locator("#view-plugins .pm-find input").fill("copilot");
   const card = page.locator('.pm-card[data-pkg="opencode-copilot-auth"]');
-  await card.locator(".pm-dl", { hasText: "48k/week" }).waitFor();
+  await card.locator(".pm-dl", { hasText: "48.2K/week" }).waitFor();
   await page.waitForLoadState("networkidle");
   await card.locator(".pm-sum").click();
   await page.locator("#modal .pm-bounce").waitFor();

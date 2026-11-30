@@ -123,7 +123,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           await send(req(106, "b"));
           const frames = await page.evaluate(() => { window.__on = false; return window.__frames; });
           assert(frames.length > 10, `frames were watched: ${frames.length}`);
-          const k = (n) => Math.round(n / 1000) + "K";
+          // fmtN's K: one decimal below 100K, whole from there up
+          const k = (n) => (n >= 1e5 ? Math.round(n / 1000) : (n / 1000).toFixed(1)) + "K";
           for (const f of frames) {
             // the newest session first, each in its place, by its title
             assert.deepEqual(f.map((x) => x[0]), [SESS.b.title, SESS.a.title], `the blocks kept their places: ${JSON.stringify(f)}`);

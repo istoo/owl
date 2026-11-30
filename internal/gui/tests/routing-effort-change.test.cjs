@@ -150,7 +150,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const meta = page.locator(".rt-req").nth(1).locator(".meta");
         assert.equal(await meta.locator(".duration .v").textContent(), lang === "zh" ? "15 秒" : "15 s", `${width}px`);
         assert.equal(await meta.locator(".ttft .v").textContent(), lang === "zh" ? "14 秒" : "14 s", `${width}px`);
-        assert.equal(await meta.locator(".tokens .v").textContent(), "6.9k", `${width}px`);
+        assert.equal(await meta.locator(".tokens .v").textContent(), "6.9K", `${width}px`);
         // where it went and the level asked for give way first: the level
         // sent is whole in every row, at every width
         const cut = await page.locator(".rt-req .ef").evaluateAll((es) => es.map((e) => {

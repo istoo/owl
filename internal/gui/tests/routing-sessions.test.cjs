@@ -71,7 +71,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.locator(".rt-session").nth(3).waitFor();
       const group = page.locator("button.rt-session").filter({ hasText: "Codex · conversation-a" });
       assert.equal(await page.locator(".rt-session").count(), 4, "identical IDs from different agents must not merge");
-      assert.match(await group.locator(".summary").textContent(), lang === "zh" ? /3 个请求.*6.0k/ : /3 requests.*6.0k/);
+      assert.match(await group.locator(".summary").textContent(), lang === "zh" ? /3 个请求.*6.0K/ : /3 requests.*6.0K/);
       assert.equal(await group.locator(".cost").textContent(), "≈$0.030+", "partial totals must be marked");
       assert.equal(await page.locator("button.rt-session").filter({ hasText: "Claude Code" }).locator(".cost").textContent(), "≈$0.000", "zero price is known");
       assert.equal(await page.locator("div.rt-session .cost").isVisible(), false, "unknown cost is omitted for legacy requests");

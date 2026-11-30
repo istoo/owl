@@ -10,11 +10,11 @@ const { chromium, webkit } = require("playwright");
 // cache just written doesn't read as "read 0 tokens", and one moved says
 // it wrote too little as well.
 const words = {
-  en: { kept: ["read 0 tokens", "wrote 3.0k"], moved: ["read only 300 tokens", "wrote 200"] },
-  zh: { kept: ["读取了此会话的 0 tokens", "写入了 3.0k tokens"], moved: ["只从缓存读取了 300 tokens", "写入了 200 tokens"] },
-  "zh-TW": { kept: ["讀取了此會話的 0 tokens", "寫入了 3.0k tokens"], moved: ["只從快取讀取了 300 tokens", "寫入了 200 tokens"] },
-  ja: { kept: ["0 トークンをキャッシュから読み", "3.0k トークンを書き込みました"], moved: ["300 トークン", "書き込んだのは 200 トークン"] },
-  de: { kept: ["0 Token dieser Unterhaltung", "3.0k hineingeschrieben"], moved: ["nur 300 Token", "200 hineingeschrieben"] },
+  en: { kept: ["read 0 tokens", "wrote 3.0K"], moved: ["read only 300 tokens", "wrote 200"] },
+  zh: { kept: ["读取了此会话的 0 tokens", "写入了 3.0K tokens"], moved: ["只从缓存读取了 300 tokens", "写入了 200 tokens"] },
+  "zh-TW": { kept: ["讀取了此會話的 0 tokens", "寫入了 3.0K tokens"], moved: ["只從快取讀取了 300 tokens", "寫入了 200 tokens"] },
+  ja: { kept: ["0 トークンをキャッシュから読み", "3.0K トークンを書き込みました"], moved: ["300 トークン", "書き込んだのは 200 トークン"] },
+  de: { kept: ["0 Token dieser Unterhaltung", "3.0K hineingeschrieben"], moved: ["nur 300 Token", "200 hineingeschrieben"] },
 };
 
 function routes(now, why, read, wrote) {

@@ -348,7 +348,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         }
       }
       // the advice's value and the one set now keep their labels
-      assert.deepEqual(axes[0].map((s) => s.text), ["170K", "400K", "1M"], lang + " " + width + "px");
+      assert.deepEqual(axes[0].map((s) => s.text), ["170K", "400K", "1.0M"], lang + " " + width + "px");
       assert.deepEqual(axes[1].map((s) => s.text), ["160K", "500K", "990K"], lang + " " + width + "px");
       assert.deepEqual(errors, []);
       await ctx.close();

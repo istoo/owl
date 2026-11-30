@@ -131,7 +131,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           // every card in it (the Kiko03O1 reply on X: ui 设计能不能好看点)
           assert.equal(await sec.locator(".pm-chip.warn").count(), 0);
           assert.equal(await sec.locator(".pm-meta", { hasText: w.chip }).count(), 0);
-          assert.equal((await c.locator(".pm-dl").innerText()).trim(), "1.3k");
+          assert.equal((await c.locator(".pm-dl").innerText()).trim(), "1.3K");
           assert.equal((await c.locator(".pm-ver").innerText()).trim(), "v2.2.1");
           // installed by its page's URL: Installed all the same
           await cards.nth(1).locator(".pm-act.done").waitFor();

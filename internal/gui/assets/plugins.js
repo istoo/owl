@@ -70,7 +70,6 @@
   };
   const lang = () => (document.documentElement.lang || "en").slice(0, 2);
   const summary = (l) => l.summary?.[lang()] || l.summary?.en || l.npm?.description || "";
-  const count = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n || 0);
   // a repository tagged owl-plugin is installed by whichever spec
   // names it (github:owner/repo, its page's or a git URL), never by its
   // package's name, which another repository can give too (#3685)
@@ -602,7 +601,7 @@
     if (l.github) meta.append(stars(l.github.stars));
     if (l.npm?.weekly) {
       const d = el("span", "pm-dl");
-      d.append(glyph(DOWN, 11, 1.5), el("span", "", t("{n}/week", { n: count(l.npm.weekly) })));
+      d.append(glyph(DOWN, 11, 1.5), el("span", "", t("{n}/week", { n: fmtN(l.npm.weekly) })));
       d.title = t("{n} downloads on npm last week", { n: l.npm.weekly.toLocaleString(intlLang()) });
       meta.append(d);
     }
@@ -627,7 +626,7 @@
 
   function stars(n) {
     const d = el("span", "pm-dl");
-    d.append(glyph(STAR, 11, 1.4), el("span", "", count(n)));
+    d.append(glyph(STAR, 11, 1.4), el("span", "", fmtN(n || 0)));
     d.title = t("{n} stars on GitHub", { n: (n || 0).toLocaleString(intlLang()) });
     return d;
   }
@@ -1736,8 +1735,8 @@
     const facts = el("div", "pm-facts");
     const fact = (k, v) => { if (!v) return; const f = el("div", "pm-fact"); f.append(el("span", "k", k), typeof v === "string" ? el("span", "v", v) : v); facts.append(f); };
     fact(t("Version"), l.npm?.version && "v" + l.npm.version);
-    fact(t("Downloads"), l.npm?.weekly ? t("{n}/week", { n: count(l.npm.weekly) }) : "");
-    if (l.github) fact(t("Stars"), count(l.github.stars));
+    fact(t("Downloads"), l.npm?.weekly ? t("{n}/week", { n: fmtN(l.npm.weekly) }) : "");
+    if (l.github) fact(t("Stars"), fmtN(l.github.stars || 0));
     fact(t("License"), l.npm?.license);
     const upd = el("span", "v", "…");
     fact(t("Updated"), upd);

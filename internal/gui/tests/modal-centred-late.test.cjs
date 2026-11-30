@@ -67,7 +67,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const card = page.locator('.pm-card[data-pkg="opencode-copilot-auth"]');
         // the search's hits and npm's facts draw the card again: pressed
         // before they are in, the press is lost
-        await card.locator(".pm-dl", { hasText: "48k/week" }).waitFor();
+        await card.locator(".pm-dl", { hasText: "48.2K/week" }).waitFor();
         await page.waitForLoadState("networkidle");
         await card.locator(".pm-sum").click();
         await page.locator("#modal .pm-detail").waitFor();
@@ -109,7 +109,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.goto("http://owl.test/?view=plugins");
         await page.locator("#view-plugins .pm-find input").fill("copilot");
         const card = page.locator('.pm-card[data-pkg="opencode-copilot-auth"]');
-        await card.locator(".pm-dl", { hasText: "48k/week" }).waitFor();
+        await card.locator(".pm-dl", { hasText: "48.2K/week" }).waitFor();
         await page.waitForLoadState("networkidle");
         await card.locator(".pm-sum").click();
         await page.locator("#modal .pm-detail").waitFor();

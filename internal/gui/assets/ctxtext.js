@@ -87,7 +87,7 @@ function pieceView(pc) {
   return box;
 }
 export async function open(kit, route, kind, pick) {
-  const { fmtK, partName, itemName, itemLabel, tagOf } = kit;
+  const { fmtN, partName, itemName, itemLabel, tagOf } = kit;
   const id = route?.id;
   if (!id) return;
   // the day the history keeps it under, for one the gateway no longer holds
@@ -143,7 +143,7 @@ export async function open(kit, route, kind, pick) {
     return reply.classList.contains("on") || view();
   }
   const items = list.items || [];
-  const sum = () => fmtK(items.reduce((s, it) => s + it.tokens, 0)) + " " + t("tokens");
+  const sum = () => fmtN(items.reduce((s, it) => s + it.tokens, 0)) + " " + t("tokens");
   const note = el("p", "ctx-view-note", list.from === "archive"
     ? t("As owl sent it, read from the request archive, masked where masking is on.")
     : t("As owl sent it, masked where masking is on. Kept in memory for the last {n} requests only.", { n: list.kept }));
@@ -160,7 +160,7 @@ export async function open(kit, route, kind, pick) {
     h.querySelector(".tw").append(svg(CHEV, 10, 1.7));
     if (it.n > 1) h.append(el("span", "ctx-x", "×" + it.n));
     if (tg) h.append(el("code", "ctx-tag", tg));
-    h.append(el("span", "ctx-v", fmtK(it.tokens)));
+    h.append(el("span", "ctx-v", fmtN(it.tokens)));
     const text = el("div", "ctx-vi-text");
     text.hidden = true;
     let read = null;
@@ -215,7 +215,7 @@ export async function open(kit, route, kind, pick) {
     if (items.length > 1) bar.prepend(all);
     view = () => {
       title.textContent = partName(kind) + " · " + itemName(items[at]);
-      total.textContent = fmtK(items[at].tokens) + " " + t("tokens");
+      total.textContent = fmtN(items[at].tokens) + " " + t("tokens");
       body.replaceChildren(note, entry(items[at], at, true));
     };
   }

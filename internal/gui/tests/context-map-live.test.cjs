@@ -138,26 +138,26 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await tile.hover();
         const tip = card.locator(".ctx-tip");
         await tip.waitFor({ state: "visible" });
-        assert.match(await tip.innerText(), apart ? /9K/ : /14K/);
+        assert.match(await tip.innerText(), apart ? /9\.0K/ : /14\.0K/);
         // the list above can still settle once the tip is open: pointed at again
         await still(tile);
         await tile.hover();
         await still(tile);
         await grow(page, 8000);
-        // the count counts on: past values between 40K and 48K, ending there
+        // the count counts on: past values between 40.0K and 48.0K, ending there
         await page.waitForFunction(() => window.__seen.length >= 90);
         const seen = await page.evaluate(() => window.__seen);
         const k = seen.map((s) => parseFloat(s));
-        assert.equal(seen.at(-1), "48K");
+        assert.equal(seen.at(-1), "48.0K");
         assert.ok(new Set(seen).size >= 4, `the count jumped: ${[...new Set(seen)]}`);
         assert.ok(k.every((x, i) => x >= 40 && x <= 48 && (i === 0 || x >= k[i - 1])), `the count went back or out: ${seen}`);
         // the tip stayed open, saying what the tile holds now, over it
         assert.ok(await tip.isVisible(), "the tip closed as the request grew");
         // the narrow map's Files tile can part as payment.ts grows: the tip
         // is then the tile's under the pointer
-        assert.match(await tip.innerText(), apart ? /17K/ : /17K|22K/);
+        assert.match(await tip.innerText(), apart ? /17\.0K/ : /17\.0K|22\.0K/);
         if (apart) {
-          assert.match(await tile.locator(".v").textContent(), /^17K/);
+          assert.match(await tile.locator(".v").textContent(), /^17\.0K/);
           const [tb, pb] = [await tip.boundingBox(), await tile.boundingBox()];
           assert.ok(tb.x < pb.x + pb.width && tb.x + tb.width > pb.x, "the tip was left behind its tile");
         }
@@ -173,8 +173,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     await page.evaluate(`window.__prompt = ${prompt.toString().replace("tiny", JSON.stringify(tiny))}`);
     await grow(page, 8000);
     await page.waitForFunction(() => window.__seen.length >= 90);
-    assert.deepEqual([...new Set(await page.evaluate(() => window.__seen))], ["48K"]);
-    assert.equal(await card.locator(".ctx-map .ctx-tile.k-files", { hasText: "payment.ts" }).locator(".v").textContent(), "17K · Files");
+    assert.deepEqual([...new Set(await page.evaluate(() => window.__seen))], ["48.0K"]);
+    assert.equal(await card.locator(".ctx-map .ctx-tile.k-files", { hasText: "payment.ts" }).locator(".v").textContent(), "17.0K · Files");
     assert.deepEqual(errors, []);
   });
 }
