@@ -155,7 +155,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
 - 本机 testenv 沙箱 PATH 无 bun，gateway 依赖 Bun 的插件测试在本机跳过。
 - #53：本地全量的 62s 插件宿主启动超时，根因是 macOS 的 `syspolicyd` 在扫描 Mach-O 签名时崩溃（11-23 以来 10 份崩溃报告），与 owl 无关，不改代码，证据在 issue 上。
-- 批次 40 未确认的一点：用户的 9 次请求都恰好在 300s 被 Claude Code 取消，而 19:05 那一次撑到了 442s。owl 对 Responses 协议的客户端有"多久没有事件就会断开"的估算（`agentQuietMost`，`tooQuiet`），对 Messages 协议（Claude Code）没有，所以重试的停顿可能落在客户端已经放弃之后。Claude Code 不在本仓库，它的 300s 是流空闲限制、非流式回退的时限，还是别的什么，没法确认，暂不改。
+- 批次 40 留下的一点已处理：用户的 9 次请求恰好都在 300s 被取消。读本机 Claude Code 2.1.332 确认：它对网关的流有一个看门狗，`max(CLAUDE_STREAM_IDLE_TIMEOUT_MS, 300000)`，只在收到 SSE 事件时重置，`: keepalive` 注释不算。这和 Codex 是同一种情况，而 `tooQuiet` 原来只认 Responses。`9333aef81` 让它也覆盖 Claude Code 的 Messages 流（用 `claudeCodeAsks` 识别，其他 Messages 客户端不变）。19:05 那次撑到 442s 的原因仍不清楚。
 - #54：gui 的 `TestAppReplacesItsOlderGatewayOnceIdle`、`TestGatewayFixQuitsOnlyAOwl` 在多包并行时红（假 owl 启动前就退出），单跑和 `-p 1` 都绿；疑似 `freePort` 释放后端口被别的包占用，假 owl 的输出被丢弃，所以看不到原因。
 - #27：Linux WebKit 的 click-scroll 偶发红。`12c7deed0` 让滚轮在回滚落定后再发、移动窗口 2s→5s、失败信息记录视图是否动过；本机双引擎 12/12 通过，但未在 ubuntu WebKit 上复现，issue 保持开放，下次红时据此定位。
 
