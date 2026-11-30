@@ -8,12 +8,9 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -36,49 +33,7 @@ const heapWait = 2 * time.Minute
 
 // heapCmd: owl heap [<file>]
 func heapCmd(args []string) error {
-	file := ""
-	for _, a := range args {
-		switch {
-		case strings.HasPrefix(a, "-") && a != "-":
-			return fmt.Errorf("unknown flag %s: nothing was written (owl heap [<file>])", a)
-		case a == "-" || strings.TrimSpace(a) == "":
-			return fmt.Errorf("%q is not a file name: nothing was written (owl heap [<file>])", a)
-		case file != "":
-			return errors.New("owl heap takes one file: nothing was written (owl heap [<file>])")
-		default:
-			file = a
-		}
-	}
-	if file == "" {
-		file = "owl-heap-" + time.Now().Format("20060102-150405") + ".pb.gz"
-	}
-	prof, stats, err := fetchHeap(gateway.ClientURL())
-	if err != nil {
-		return err
-	}
-	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if err != nil {
-		if errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("%s is there already: name another file (owl heap <file>)", file)
-		}
-		return err
-	}
-	if _, err := f.Write(prof); err != nil {
-		f.Close()
-		os.Remove(file)
-		return err
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(file)
-		return err
-	}
-	if abs, err := filepath.Abs(file); err == nil {
-		file = abs
-	}
-	fmt.Printf("%s %s (%s)\n", green.Render("saved"), file, bytesSize(uint64(len(prof))))
-	fmt.Print(heapSummary(stats))
-	fmt.Println(muted.Render("Send the file and these lines with the report."))
-	return nil
+	return dumpCmd(args, "heap", "owl-heap-", ".pb.gz", fetchHeap, heapSummary)
 }
 
 // fetchHeap asks the gateway at base for the profile: its bytes, checked

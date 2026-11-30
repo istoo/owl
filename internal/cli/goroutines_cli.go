@@ -10,12 +10,9 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -39,49 +36,7 @@ const goroutinesWait = 30 * time.Second
 
 // goroutinesCmd: owl goroutines [<file>]
 func goroutinesCmd(args []string) error {
-	file := ""
-	for _, a := range args {
-		switch {
-		case strings.HasPrefix(a, "-") && a != "-":
-			return fmt.Errorf("unknown flag %s: nothing was written (owl goroutines [<file>])", a)
-		case a == "-" || strings.TrimSpace(a) == "":
-			return fmt.Errorf("%q is not a file name: nothing was written (owl goroutines [<file>])", a)
-		case file != "":
-			return errors.New("owl goroutines takes one file: nothing was written (owl goroutines [<file>])")
-		default:
-			file = a
-		}
-	}
-	if file == "" {
-		file = "owl-goroutines-" + time.Now().Format("20060102-150405") + ".txt"
-	}
-	dump, stats, err := fetchGoroutines(gateway.ClientURL())
-	if err != nil {
-		return err
-	}
-	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if err != nil {
-		if errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("%s is there already: name another file (owl goroutines <file>)", file)
-		}
-		return err
-	}
-	if _, err := f.Write(dump); err != nil {
-		f.Close()
-		os.Remove(file)
-		return err
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(file)
-		return err
-	}
-	if abs, err := filepath.Abs(file); err == nil {
-		file = abs
-	}
-	fmt.Printf("%s %s (%s)\n", green.Render("saved"), file, bytesSize(uint64(len(dump))))
-	fmt.Print(goroutinesSummary(stats))
-	fmt.Println(muted.Render("Send the file and these lines with the report."))
-	return nil
+	return dumpCmd(args, "goroutines", "owl-goroutines-", ".txt", fetchGoroutines, goroutinesSummary)
 }
 
 // fetchGoroutines asks the gateway at base for the dump: its text, checked
