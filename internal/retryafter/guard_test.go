@@ -19,9 +19,10 @@ import (
 // value itself is read through Parse. Each entry says which other field
 // the parse is for; one that no longer does is stale.
 var handParsed = map[string]string{
-	"internal/gateway.retryAfter":  "also parses the ratelimit reset headers' Unix seconds and durations; its Retry-After value goes through retryafter.Parse",
-	"internal/davsync.githubError": "parses X-RateLimit-Reset as Unix seconds when Retry-After gave it no wait",
-	"internal/ghtoken.LimitedBy":   "parses X-RateLimit-Reset as Unix seconds, which it prefers over Retry-After",
+	"internal/gateway.retryAfter":      "also parses the ratelimit reset headers' Unix seconds and durations; its Retry-After value goes through retryafter.Parse",
+	"internal/davsync.githubError":     "parses X-RateLimit-Reset as Unix seconds when Retry-After gave it no wait",
+	"internal/ghtoken.LimitedBy":       "parses X-RateLimit-Reset as Unix seconds, which it prefers over Retry-After",
+	"internal/provider.copilotToSHeld": "parses X-Ratelimit-Reset as Unix seconds when Retry-After is absent and none remain; its Retry-After value goes through retryafter.Parse",
 }
 
 // TestRetryAfterHasOneParser fails on a function that both names the

@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/retryafter"
 )
 
 // CopilotToSHint is what magpie adds to GitHub's refusal of a Copilot
@@ -89,10 +90,8 @@ func copilotToSHeld(token string, h http.Header, status string, body []byte) err
 	d := copilotToSHold
 	now := time.Now()
 	if v := h.Get("Retry-After"); v != "" {
-		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil {
-			d = time.Duration(n) * time.Second
-		} else if t, err := http.ParseTime(v); err == nil {
-			d = t.Sub(now)
+		if w, ok := retryafter.Parse(v, now); ok {
+			d = w
 		}
 	} else if h.Get("X-Ratelimit-Remaining") == "0" {
 		if n, err := strconv.ParseInt(h.Get("X-Ratelimit-Reset"), 10, 64); err == nil {
