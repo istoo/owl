@@ -195,18 +195,37 @@ func fxIn(at place) *Agent {
 
 // fxModels is settings.json's models, provider to model.
 func fxModels(path string) map[string]string {
+	return stringValuesAt(path, "models")
+}
+
+// stringValuesAt is another app's settings.json, field's string values by
+// name; none when the file or the field can't be read.
+func stringValuesAt(path, field string) map[string]string {
 	out := map[string]string{}
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return out
 	}
-	var c struct {
-		Models map[string]any `json:"models"`
-	}
-	if json.Unmarshal(b, &c) != nil {
+	var doc map[string]json.RawMessage
+	if json.Unmarshal(b, &doc) != nil {
 		return out
 	}
-	for k, v := range c.Models {
+	raw, ok := doc[field]
+	if !ok {
+		// encoding/json matches a field's tag case-insensitively when it
+		// isn't there as written
+		for k, v := range doc {
+			if strings.EqualFold(k, field) {
+				raw = v
+				break
+			}
+		}
+	}
+	var vals map[string]any
+	if json.Unmarshal(raw, &vals) != nil {
+		return out
+	}
+	for k, v := range vals {
 		if s, ok := v.(string); ok {
 			out[k] = s
 		}

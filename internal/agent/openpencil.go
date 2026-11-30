@@ -50,7 +50,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"runtime"
 
@@ -300,16 +299,5 @@ func openPencilUnwire(path string) error {
 	if err != nil || i < 0 {
 		return err
 	}
-	list = append(list[:i], list[i+1:]...)
-	if len(list) == 0 {
-		var rest map[string]json.RawMessage
-		if b, err := edit.Read(path); err == nil && json.Unmarshal(b, &rest) == nil {
-			delete(rest, "version")
-			delete(rest, "builtin_agents")
-			if len(rest) == 0 {
-				return os.Remove(path)
-			}
-		}
-	}
-	return edit.SetJSON(path, edit.KV{Path: "builtin_agents", Value: list})
+	return unwireJSONList(path, "builtin_agents", list, i)
 }

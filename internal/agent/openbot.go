@@ -298,16 +298,23 @@ func openBotUnwire(path string) error {
 	if err != nil || i < 0 {
 		return err
 	}
+	return unwireJSONList(path, "providers", list, i)
+}
+
+// unwireJSONList takes list[i] out of another app's JSON list field and
+// saves it, and takes the file away when the version and the list are all
+// that is left in it.
+func unwireJSONList(path, field string, list []json.RawMessage, i int) error {
 	list = append(list[:i], list[i+1:]...)
 	if len(list) == 0 {
 		var rest map[string]json.RawMessage
 		if b, err := edit.Read(path); err == nil && json.Unmarshal(b, &rest) == nil {
 			delete(rest, "version")
-			delete(rest, "providers")
+			delete(rest, field)
 			if len(rest) == 0 {
 				return os.Remove(path)
 			}
 		}
 	}
-	return edit.SetJSON(path, edit.KV{Path: "providers", Value: list})
+	return edit.SetJSON(path, edit.KV{Path: field, Value: list})
 }

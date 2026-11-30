@@ -8,7 +8,6 @@ package agent
 // at the first "/". Command Code still wants its own sign-in for these.
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -188,23 +187,7 @@ func ccProviderJSONAt(v1 string) any {
 
 // ccEffortMap is settings.json's reasoningEffort, model id to effort.
 func ccEffortMap(path string) map[string]string {
-	out := map[string]string{}
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return out
-	}
-	var c struct {
-		Efforts map[string]any `json:"reasoningEffort"`
-	}
-	if json.Unmarshal(b, &c) != nil {
-		return out
-	}
-	for k, v := range c.Efforts {
-		if s, ok := v.(string); ok {
-			out[k] = s
-		}
-	}
-	return out
+	return stringValuesAt(path, "reasoningEffort")
 }
 
 // what commandcode says after a change (notice.go)
