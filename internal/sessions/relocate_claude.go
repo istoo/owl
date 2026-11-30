@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf16"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // ClaudeRelocation moves an entire project within one Claude Code config
@@ -145,12 +147,16 @@ func relocationCwd(cwd, from, to string) (string, bool) {
 	if cwd == from {
 		return to, true
 	}
-	for _, sep := range []string{"/", `\`} {
-		if strings.HasPrefix(cwd, from+sep) {
-			return to + strings.TrimPrefix(cwd, from), true
-		}
+	// a project at a root holds every folder below it, and a ".." in the
+	// working folder is resolved before it is carried to the new path
+	if !pathwithin.Within(cwd, from) {
+		return cwd, false
 	}
-	return cwd, false
+	rel, err := filepath.Rel(from, cwd)
+	if err != nil || rel == "." || !pathwithin.Within(rel, ".") {
+		return cwd, false
+	}
+	return filepath.Join(to, rel), true
 }
 
 // Only top-level cwd metadata changes (and the folder of a /cd move's
