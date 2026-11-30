@@ -338,12 +338,16 @@ func (rs *responsesSocket) serve() {
 					// bytes, and the flood is ended rather than held (H2)
 					if len(queued) >= socketQueueFrames || int64(queuedBytes)+int64(len(n.data)) > socketQueueBytes {
 						// the turn in flight ends with the socket; the
-						// error goes first, and nothing waits on the
-						// provider to notice
+						// error goes first and the socket is closed, so
+						// the client waits on nothing. The handler still
+						// ends only once the turn has (its canceled call
+						// recorded), as when the client goes: a drain
+						// that returned with it unwinding lost its row
 						rs.writeError(ctx, http.StatusBadRequest, "invalid_request_error", "too_many_queued_messages",
 							"too many messages were queued while a reply was in flight; send them once it ends", "")
 						stop()
 						rs.c.CloseNow()
+						<-done
 						return
 					}
 					queued = append(queued, n)

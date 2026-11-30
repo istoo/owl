@@ -1,10 +1,15 @@
 package gateway
 
 import (
+	"context"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/istoo/owl/internal/usage"
 )
 
 // H2: a warmup (generate false) that carries a conversation past the
@@ -80,6 +85,55 @@ func TestResponsesSocketQueueIsBounded(t *testing.T) {
 	got, err := c.until("error")
 	if err != nil || last(got).Get("error.code").String() != "too_many_queued_messages" {
 		t.Fatalf("%v %v", got, err)
+	}
+}
+
+// A socket ended for a flood of queued frames counts as ended only once
+// its turn in flight has: the turn's own row (the canceled call) is in the
+// usage log by the time drain returns, as when the client goes or
+// interrupts. It used to return with the turn still unwinding, so a
+// gateway that drained to hand over or quit could lose that row, and a
+// test's folders were written into as they were removed (CI's "directory
+// not empty" at RemoveAll, at caeb34839).
+func TestResponsesSocketQueueOverflowEndsItsTurn(t *testing.T) {
+	fresh(t)
+	was := socketQueueFrames
+	socketQueueFrames = 1
+	t.Cleanup(func() { socketQueueFrames = was })
+	u := &respUp{}
+	done := make(chan struct{})
+	t.Cleanup(func() { close(done) })
+	u.reply = func(w http.ResponseWriter, r *http.Request, n int) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		io.WriteString(w, sse(`data: {"type":"response.created","response":{"id":"resp_slow","object":"response","status":"in_progress","output":[]}}`,
+			`data: {"type":"response.output_item.added","output_index":0,"item":{"type":"message","id":"msg_slow","role":"assistant","status":"in_progress","content":[]}}`,
+			`data: {"type":"response.output_text.delta","output_index":0,"content_index":0,"item_id":"msg_slow","delta":"wor"}`))
+		w.(http.Flusher).Flush()
+		select {
+		case <-done:
+		case <-r.Context().Done():
+		}
+	}
+	sockUp(t, u)
+	s, ts := sockServer(t)
+	c, _, err := dialSock(t, ts, "/v1/responses", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.send(create("", userHi))
+	if _, err := c.until("response.created"); err != nil {
+		t.Fatal(err)
+	}
+	c.send(create("", userMore))
+	c.send(create("", userHi))
+	if got, err := c.until("error"); err != nil || last(got).Get("error.code").String() != "too_many_queued_messages" {
+		t.Fatalf("%v %v", got, err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	s.sockets.drain(ctx)
+	if b, err := os.ReadFile(usage.Path()); err != nil || len(strings.TrimSpace(string(b))) == 0 {
+		t.Fatalf("drained, and the turn the flood ended isn't in the usage log yet: %q, %v", b, err)
 	}
 }
 
