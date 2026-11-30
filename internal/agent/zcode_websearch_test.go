@@ -148,7 +148,7 @@ func TestZCodeWebSearch(t *testing.T) {
 	// a stash that can't be read is unknown: nothing is turned on, and
 	// what the rules say stays
 	edit("flash", func(p map[string]any) { delete(p, "supportsNativeWebSearch") })
-	os.WriteFile(stashPath(), []byte("{not json"), 0o600)
+	os.WriteFile(provider.StashPath(), []byte("{not json"), 0o600)
 	sync()
 	want("unreadable stash", map[string]any{"pro": true, "flash": nil, "lite": false})
 }

@@ -146,7 +146,7 @@ func DisconnectPreview(a *Agent, exe string) ([]FileChange, error) {
 	// the dry run finds the file: with home's own they were never found
 	// there, and the preview showed nothing put back (Purfeather,
 	// plugins#799)
-	if r, ok := rel(stashPath()); ok {
+	if r, ok := rel(provider.StashPath()); ok {
 		if err := moveStashKeys(filepath.Join(tmp, r), home, tmp); err != nil {
 			return nil, err
 		}

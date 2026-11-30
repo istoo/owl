@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/provider"
 )
 
 func TestAsideLegacyRestorePointIsReadWithoutMigrationWrites(t *testing.T) {
@@ -18,11 +19,11 @@ func TestAsideLegacyRestorePointIsReadWithoutMigrationWrites(t *testing.T) {
 	if err := a.Connect(); err != nil {
 		t.Fatal(err)
 	}
-	before := readFile(settings) + readFile(models) + readFile(stashPath())
+	before := readFile(settings) + readFile(models) + readFile(provider.StashPath())
 	if _, err := DisconnectPreview(a, "no executable needed"); err != nil {
 		t.Fatal(err)
 	}
-	if readFile(settings)+readFile(models)+readFile(stashPath()) != before {
+	if readFile(settings)+readFile(models)+readFile(provider.StashPath()) != before {
 		t.Fatal("migration preview wrote config")
 	}
 	if err := a.Disconnect(); err != nil {

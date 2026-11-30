@@ -723,7 +723,7 @@ func TestStepCodeStashSafety(t *testing.T) {
 
 			stepcodeWriteTestFile(t, configPath, initialTOML)
 			stepcodeWriteTestFile(t, modelsPath, initialModels)
-			stepcodeWriteTestFile(t, stashPath(), tc.raw)
+			stepcodeWriteTestFile(t, provider.StashPath(), tc.raw)
 
 			a := stepcode(home)
 			err := a.Field("model").Set("owl/deepseek/pro")
@@ -737,7 +737,7 @@ func TestStepCodeStashSafety(t *testing.T) {
 			if got := stepcodeReadTestFile(t, modelsPath); got != initialModels {
 				t.Errorf("models.json modified on stash error: %s", got)
 			}
-			if got := stepcodeReadTestFile(t, stashPath()); got != tc.raw {
+			if got := stepcodeReadTestFile(t, provider.StashPath()); got != tc.raw {
 				t.Errorf("stash.json modified on stash error: %s", got)
 			}
 		})
@@ -751,7 +751,7 @@ func TestStepCodeStashSafety(t *testing.T) {
 		stepcodeWriteTestFile(t, configPath, "defaultProvider = \"native\"\ndefaultModel = \"test\"\n")
 		stepcodeWriteTestFile(t, modelsPath, `{"providers":{"native":{"name":"Native"}}}`)
 
-		_ = os.Remove(stashPath())
+		_ = os.Remove(provider.StashPath())
 
 		a := stepcode(home)
 		if err := a.Field("model").Set("owl/deepseek/pro"); err != nil {
@@ -759,7 +759,7 @@ func TestStepCodeStashSafety(t *testing.T) {
 		}
 
 		if runtime.GOOS != "windows" {
-			info, err := os.Stat(stashPath())
+			info, err := os.Stat(provider.StashPath())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -785,11 +785,11 @@ func TestStepCodeStashSafety(t *testing.T) {
 		stepcodeWriteTestFile(t, configPath, initialTOML)
 		stepcodeWriteTestFile(t, modelsPath, `{"providers":{"native":{"name":"Native"}}}`)
 
-		stashDir := filepath.Dir(stashPath())
+		stashDir := filepath.Dir(provider.StashPath())
 		if err := os.MkdirAll(stashDir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		_ = os.Remove(stashPath())
+		_ = os.Remove(provider.StashPath())
 		if err := os.Chmod(stashDir, 0o500); err != nil {
 			t.Fatal(err)
 		}
@@ -822,7 +822,7 @@ func TestStepCodeAtomicRollbackOnSecondFileFailure(t *testing.T) {
 	initialConfig := "defaultProvider = \"native\"\ndefaultModel = \"test\"\n"
 	initialStash := "{}"
 	stepcodeWriteTestFile(t, modelsPath, initialModels)
-	stepcodeWriteTestFile(t, stashPath(), initialStash)
+	stepcodeWriteTestFile(t, provider.StashPath(), initialStash)
 
 	// Create separate read-only folder holding target config file
 	targetDir := filepath.Join(home, "target-readonly")
@@ -869,7 +869,7 @@ func TestStepCodeAtomicRollbackOnSecondFileFailure(t *testing.T) {
 	if currentConfig != initialConfig {
 		t.Errorf("atomic rollback failed: config.toml was not restored:\n%s", currentConfig)
 	}
-	currentStash := stepcodeReadTestFile(t, stashPath())
+	currentStash := stepcodeReadTestFile(t, provider.StashPath())
 	if currentStash != initialStash {
 		t.Errorf("atomic rollback failed: stash.json was not restored:\n%s", currentStash)
 	}

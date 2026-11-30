@@ -28,8 +28,6 @@ import (
 // still be got back.
 var stashMu sync.Mutex
 
-func stashPath() string { return filepath.Join(filepath.Dir(provider.Path()), "stash.json") }
-
 // stashLoad is the stash as a map of the caller's own, to change and write
 // back.
 func stashLoad() map[string]string {
@@ -49,7 +47,7 @@ func stashShared() map[string]string {
 }
 
 func stashRead(read func(kind, path string, parse func([]byte) (map[string]string, error)) (map[string]string, error)) map[string]string {
-	m, _ := read("stash", stashPath(), func(b []byte) (map[string]string, error) {
+	m, _ := read("stash", provider.StashPath(), func(b []byte) (map[string]string, error) {
 		out := map[string]string{}
 		json.Unmarshal(b, &out)
 		return out, nil
@@ -64,7 +62,7 @@ func stashWrite(m map[string]string) error {
 	if err != nil {
 		return err
 	}
-	p := stashPath()
+	p := provider.StashPath()
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}

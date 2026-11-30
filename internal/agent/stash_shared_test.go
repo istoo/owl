@@ -4,6 +4,8 @@ import (
 	"os"
 	"reflect"
 	"testing"
+
+	"github.com/istoo/owl/internal/provider"
 )
 
 // A look at the stash's values reads and parses stash.json once, not once
@@ -27,7 +29,7 @@ func TestStashLooksShareOneRead(t *testing.T) {
 	if got := stashShared()["b.was"]; got != "2" {
 		t.Fatalf("owl's own change not seen: %q", got)
 	}
-	if err := os.WriteFile(stashPath(), []byte(`{"c.was": "theirs, longer"}`), 0o600); err != nil {
+	if err := os.WriteFile(provider.StashPath(), []byte(`{"c.was": "theirs, longer"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if s := stashShared(); s["c.was"] != "theirs, longer" || s["a.was"] != "" {

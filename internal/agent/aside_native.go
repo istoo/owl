@@ -71,7 +71,7 @@ func newAsideConnection(at place) *asideConnection {
 	if id != 0 {
 		record = "aside-state-" + asideAccountName(id) + ".json"
 	}
-	return &asideConnection{at: at, account: id, path: filepath.Join(dir, "settings.json"), models: filepath.Join(dir, "models.json"), record: filepath.Join(filepath.Dir(stashPath()), record)}
+	return &asideConnection{at: at, account: id, path: filepath.Join(dir, "settings.json"), models: filepath.Join(dir, "models.json"), record: filepath.Join(filepath.Dir(provider.StashPath()), record)}
 }
 
 func (c *asideConnection) accountID() string { return asideAccountName(c.account) }
@@ -679,11 +679,11 @@ func (c *asideConnection) planLocked() (*DisconnectPlan, error) {
 	plan.Files = append(plan.Files, PlannedFile{Path: c.record, Before: record, After: append(empty, '\n')})
 	// Legacy restore points come from the stash only while no record exists.
 	if len(record) == 0 && c.account == 0 {
-		legacy, err := edit.Read(stashPath())
+		legacy, err := edit.Read(provider.StashPath())
 		if err != nil {
 			return nil, err
 		}
-		plan.Files = append(plan.Files, PlannedFile{Path: stashPath(), Before: legacy, After: legacy})
+		plan.Files = append(plan.Files, PlannedFile{Path: provider.StashPath(), Before: legacy, After: legacy})
 	}
 	plan.Files = append(plan.Files, PlannedFile{Path: c.models, Before: models, After: without})
 	return plan, nil

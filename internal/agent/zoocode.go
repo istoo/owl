@@ -42,9 +42,11 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/tidwall/gjson"
+
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/tidwall/gjson"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // zooImport is the setting naming the file Zoo Code imports at start-up,
@@ -208,7 +210,7 @@ func zooCodeAt(dir, exts string) *Agent {
 				return viaOwl("zoo-code", owlID+"/")
 			},
 		}},
-	}, path, file, stashPath())
+	}, path, file, provider.StashPath())
 }
 
 // zooCodeInstalled reports whether Zoo Code is in an extensions folder.

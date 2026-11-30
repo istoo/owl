@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lastgood"
@@ -101,7 +102,7 @@ func codexScopeField(at place, connected func() bool) Field {
 func codexProfileIn(at place) *Agent {
 	dir := at.codexHome()
 	path := filepath.Join(dir, codexProfileFile)
-	catalogPath := filepath.Join(dir, "owl-models.json")
+	catalogPath := filepath.Join(dir, appdir.CodexCatalog)
 	table := "model_providers." + owlID
 	get := func(k string) string { v, _ := edit.GetTOMLTop(path, k); return v }
 	// the catalog as Codex reads it from this file: beside it, so by name

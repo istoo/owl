@@ -800,6 +800,11 @@ type file struct {
 // Path is the file the user's providers live in.
 func Path() string { return appdir.Join(appdir.Config(), "providers.json") }
 
+// StashPath is where connecting an agent puts aside the values it
+// replaced, to put back when the agent is disconnected. The agent package
+// writes it, and importing Claude Code's providers reads it.
+func StashPath() string { return filepath.Join(filepath.Dir(Path()), "stash.json") }
+
 // load is the file for a read that goes on without it: start-up, the
 // gateway, the catalog. One that can't be read is taken as empty there;
 // what lists the providers to the user says so (FileError), and an edit

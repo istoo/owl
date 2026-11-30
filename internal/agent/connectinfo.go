@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -144,7 +145,7 @@ func (a *Agent) startsWith() (pats []string, files []string, reads func() string
 // the sign-in (deskList).
 func codexLists(path string) (list, desk string) {
 	dir := filepath.Dir(path)
-	return filepath.Join(dir, "owl-models.json"), filepath.Join(dir, "owl-desktop-models.json")
+	return filepath.Join(dir, appdir.CodexCatalog), filepath.Join(dir, "owl-desktop-models.json")
 }
 
 // codexWiring writes where Codex's config sends it, as owl writes it:

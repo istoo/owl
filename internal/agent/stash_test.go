@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+
+	"github.com/istoo/owl/internal/provider"
 )
 
 func stashHome(t *testing.T) {
@@ -41,7 +43,7 @@ func TestStashKeepsChangesMadeAtOnce(t *testing.T) {
 // first, so it can still be got back.
 func TestUnreadStashKeptAside(t *testing.T) {
 	stashHome(t)
-	p := stashPath()
+	p := provider.StashPath()
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	half := `{"claude.was": "sk-their-own", "codex.wa`
 	if err := os.WriteFile(p, []byte(half), 0o600); err != nil {
@@ -75,7 +77,7 @@ func TestUnreadStashKeptAside(t *testing.T) {
 // as a stash because json.Valid passes it (#2263).
 func TestUnreadStashArrayKeptAside(t *testing.T) {
 	stashHome(t)
-	p := stashPath()
+	p := provider.StashPath()
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	if err := os.WriteFile(p, []byte(`[]`), 0o600); err != nil {
 		t.Fatal(err)

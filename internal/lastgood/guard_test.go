@@ -34,6 +34,7 @@ var silentStateParses = map[string]string{
 	"internal/agent/codex_async.go:extensionCodexReaders":   "(c) the editor extension folder's .obsolete list, written by VS Code and read only",
 	"internal/agent/vscode.go:vscodeChatInstalled":          "(c) VS Code's extension folder's .obsolete list, written by the editor and read only",
 	"internal/agent/wsl.go:wslLoadLocked":                   "(a) wslSaveLocked calls lastgood.KeepUnparsed on wsl.json before its whole write",
+	"internal/agent/omp.go:ompOwnOptions":                   "(c) OMP's models.yml, another app's config, read for the model picker's options; owl changes it only key by key through edit.SetYAML, never writes this read back whole",
 	"internal/agent/zcode.go:zcodeKept":                     "(c) ZCode's provider_config.json, another app's config; owl writes its own rule through edit.SetJSON/WriteAtomic, not this read state whole",
 	"internal/agent/zcode.go:zcodeRuleFormat":               "(c) ZCode's provider_config.json, another app's config; owl writes its own rule through edit.SetJSON/WriteAtomic, not this read state whole",
 	"internal/cli/quota_refresh_cli.go:readRefreshStamps":   "(a) noteRefreshed calls lastgood.KeepUnparsed on quota-refresh.json before its whole write",
@@ -148,7 +149,7 @@ func TestNoSilentStateParse(t *testing.T) {
 			seen[key] = true
 			if silentStateParses[key] == "" {
 				for _, pos := range silent {
-					t.Errorf("%s:%d: %s reads a file and drops json.Unmarshal's error; 检查错误并把失败当作未知（保留旧值或不写），或者写入端先调 lastgood.KeepUnparsed，再把这一处列进白名单并写明理由",
+					t.Errorf("%s:%d: %s reads a file and drops its Unmarshal's error (json, yaml or toml); 检查错误并把失败当作未知（保留旧值或不写），或者写入端先调 lastgood.KeepUnparsed，再把这一处列进白名单并写明理由",
 						rel, fset.Position(pos).Line, fd.Name.Name)
 				}
 			}
@@ -193,7 +194,7 @@ func TestNoSilentStateParse(t *testing.T) {
 	}
 	sort.Strings(stale)
 	for _, key := range stale {
-		t.Errorf("silentStateParses entry %s is stale: no function there reads a file and drops json.Unmarshal's error; remove the entry", key)
+		t.Errorf("silentStateParses entry %s is stale: no function there reads a file and drops its Unmarshal's error (json, yaml or toml); remove the entry", key)
 	}
 }
 
@@ -224,7 +225,9 @@ func isJSONUnmarshalOfFile(e ast.Expr, fromFile map[string]bool) bool {
 		return false
 	}
 	x, ok := s.X.(*ast.Ident)
-	if !ok || x.Name != "json" || s.Sel.Name != "Unmarshal" {
+	// json, yaml and toml alike: owl's state and the files it reads are
+	// in all three
+	if !ok || (x.Name != "json" && x.Name != "yaml" && x.Name != "toml") || s.Sel.Name != "Unmarshal" {
 		return false
 	}
 	id, ok := c.Args[0].(*ast.Ident)

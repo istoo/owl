@@ -16,6 +16,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // ZCode (Zhipu's desktop app) keeps its model providers in
@@ -822,7 +823,7 @@ func zcodeWebSearch(old map[string]any, id string, anthropic bool, searched map[
 // read or parsed is unknown, and nothing is turned on.
 func zcodeSearched() (map[string]bool, bool) {
 	out := map[string]bool{}
-	b, err := os.ReadFile(stashPath())
+	b, err := os.ReadFile(provider.StashPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return out, true
 	}

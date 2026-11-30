@@ -543,7 +543,7 @@ func readClaudeSettings(path string) ([]AppImport, error) {
 	if base, _ := env["ANTHROPIC_BASE_URL"].(string); base != "" {
 		if u, err := url.Parse(cleanBase(base)); err == nil && gatewayURL(u) {
 			var st map[string]string
-			if b, err := os.ReadFile(filepath.Join(filepath.Dir(Path()), "stash.json")); err == nil {
+			if b, err := os.ReadFile(StashPath()); err == nil {
 				json.Unmarshal(b, &st)
 			}
 			// what routing put aside is what stepping out would put back:

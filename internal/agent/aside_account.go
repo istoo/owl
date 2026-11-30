@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // Aside keeps one folder per account, ~/.aside/u/<id>, each with its own
@@ -97,7 +98,9 @@ func asideAccountName(id int) string { return "u" + strconv.Itoa(id) }
 
 // asidePickPath is where owl keeps the account picked on owl: its
 // own file, beside its record of Aside's settings.
-func asidePickPath() string { return filepath.Join(filepath.Dir(stashPath()), "aside-account.json") }
+func asidePickPath() string {
+	return filepath.Join(filepath.Dir(provider.StashPath()), "aside-account.json")
+}
 
 // asidePicked is the account picked on owl; false when none was (or the
 // file can't be read, which then follows Aside rather than guessing).

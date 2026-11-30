@@ -16,6 +16,7 @@ import (
 	"github.com/tidwall/jsonc"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // StepCode keeps its configuration in ~/.stepcode/config.toml (or
@@ -170,7 +171,7 @@ type stepcodeState struct {
 }
 
 func stepcodeReadStash() (map[string]string, error) {
-	b, err := os.ReadFile(stashPath())
+	b, err := os.ReadFile(provider.StashPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return map[string]string{}, nil
 	}
@@ -632,5 +633,5 @@ func stepcodeIn(at place) *Agent {
 		},
 	}
 
-	return atomic(a, path, modelsPath, stashPath())
+	return atomic(a, path, modelsPath, provider.StashPath())
 }

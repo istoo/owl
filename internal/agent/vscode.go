@@ -36,10 +36,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/tidwall/gjson"
+
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/proc"
-	"github.com/tidwall/gjson"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // vscodeDefault is chat.defaultModel, a key with a dot in it, escaped for
@@ -517,7 +519,7 @@ func vscodeKindAt(k vscodeKind, dir string) *Agent {
 				return withVia(group(k.name, own), k.id, owlID+"/")
 			},
 		}},
-	}, path, models, stashPath())
+	}, path, models, provider.StashPath())
 }
 
 // Forks of VS Code ship a launcher named code beside their own, in the

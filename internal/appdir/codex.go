@@ -20,6 +20,11 @@ func CodexHome() string {
 	return CodexHomeIn(home)
 }
 
+// CodexCatalog is the name of the model catalog owl writes in Codex's
+// folder. Connecting Codex writes it, and importing Codex's providers
+// skips it as owl's own, so both read the name from here.
+const CodexCatalog = "owl-models.json"
+
 // CodexHomeIn is CodexHome with home as the user's home folder.
 func CodexHomeIn(home string) string {
 	if d := Getenv("CODEX_HOME"); d != "" {

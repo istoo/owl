@@ -13,6 +13,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/provider"
 )
 
 const zedProvider = "language_models.openai_compatible.owl"
@@ -137,7 +138,7 @@ func zedAtWith(dir, bin string, processes []string) *Agent {
 				return withVia(group("Zed", own), "zed", owlID+"/")
 			},
 		}},
-	}, path, stashPath())
+	}, path, provider.StashPath())
 }
 
 func zedProcessNames() []string {

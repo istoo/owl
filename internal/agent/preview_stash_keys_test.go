@@ -6,6 +6,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/provider"
 )
 
 // previewOf is the disconnect preview of a, run as the GUI runs it: this
@@ -69,7 +71,7 @@ func TestDisconnectPreviewOfAPluginAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 	wired, _ := os.ReadFile(path)
-	stashBefore, _ := os.ReadFile(stashPath())
+	stashBefore, _ := os.ReadFile(provider.StashPath())
 	changes := previewOf(t, a)
 	if !previewSays(changes, "-", "user-custom-owl") || !previewSays(changes, "-", "openai-compatible") {
 		t.Fatalf("the preview doesn't take owl's entry out: %+v", changes)
@@ -81,7 +83,7 @@ func TestDisconnectPreviewOfAPluginAgent(t *testing.T) {
 	if b, _ := os.ReadFile(path); string(b) != string(wired) {
 		t.Fatalf("the preview wrote the file:\n%s", b)
 	}
-	if b, _ := os.ReadFile(stashPath()); string(b) != string(stashBefore) {
+	if b, _ := os.ReadFile(provider.StashPath()); string(b) != string(stashBefore) {
 		t.Fatalf("the preview wrote the stash:\n%s", b)
 	}
 	// and the real disconnect does what it showed
