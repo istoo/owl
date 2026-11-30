@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A command an agent is typed by, given to it by owl: agy takes
@@ -144,8 +145,9 @@ func fnInHome(p string) bool {
 	if h == "" || !filepath.IsAbs(h) || !filepath.IsAbs(p) {
 		return false
 	}
-	rel, err := filepath.Rel(h, p)
-	return err == nil && rel != "." && !strings.HasPrefix(rel, "..")
+	// the home folder itself is not a file in it, and a folder whose name
+	// starts ".." is an ordinary name, not the parent
+	return pathwithin.Within(p, h) && !pathwithin.Within(h, p)
 }
 
 // setFnBlock writes the function name's block in the profile p as body,

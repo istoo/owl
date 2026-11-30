@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A Node version manager keeps one folder per version, and a terminal runs
@@ -164,7 +165,7 @@ func fnmBins(dir string) []string {
 	}
 	if to, err := filepath.EvalSymlinks(filepath.Join(dir, "aliases", "default")); err == nil {
 		if real, err := filepath.EvalSymlinks(root); err == nil {
-			if rel, err := filepath.Rel(real, to); err == nil && !strings.HasPrefix(rel, "..") {
+			if rel, err := filepath.Rel(real, to); err == nil && pathwithin.Within(to, real) {
 				def := filepath.Join(root, rel, "bin")
 				if isDir(def) {
 					bins = slices.DeleteFunc(bins, func(b string) bool { return b == def })

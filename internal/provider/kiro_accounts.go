@@ -24,6 +24,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // kiroTokenFile is what an account's home holds, in the IDE's shape.
@@ -109,7 +111,8 @@ func newKiroHome() (string, error) {
 
 // removeKiroHome deletes a home owl made, and nothing else.
 func removeKiroHome(home string) {
-	if rel, err := filepath.Rel(kiroAccountsDir(), home); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+	dir := kiroAccountsDir()
+	if pathwithin.Within(home, dir) && !pathwithin.Within(dir, home) {
 		_ = os.RemoveAll(home)
 	}
 }

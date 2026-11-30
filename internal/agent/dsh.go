@@ -55,6 +55,7 @@ import (
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -349,7 +350,7 @@ func dshListFor(path string) string {
 	}
 	p := filepath.Clean(path)
 	dshApps.Range(func(k, v any) bool {
-		if rel, err := filepath.Rel(k.(string), p); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		if pathwithin.Within(p, k.(string)) {
 			id = v.(string)
 			return false
 		}

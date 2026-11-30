@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/agentenv"
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -110,8 +111,14 @@ func DisconnectPreview(a *Agent, exe string) ([]FileChange, error) {
 		return nil, err
 	}
 	rel := func(p string) (string, bool) {
+		if !pathwithin.Within(p, home) {
+			return "", false
+		}
 		r, err := filepath.Rel(home, p)
-		return r, err == nil && r != "." && !strings.HasPrefix(r, "..")
+		// not home itself, and a path the relative form doesn't leave
+		// (a case-only spelling is in home on this disk but not in the
+		// exact relative form)
+		return r, err == nil && r != "." && pathwithin.Within(r, ".")
 	}
 	dir := filepath.Dir(a.Path)
 	dirRel, ok := rel(dir)
@@ -390,7 +397,7 @@ func previewEnv(home, tmp string) []string {
 		}
 		// a folder under home is the same one under the copy's; one
 		// elsewhere isn't copied, so it is left out
-		if r, err := filepath.Rel(home, v); err == nil && !strings.HasPrefix(r, "..") {
+		if r, err := filepath.Rel(home, v); err == nil && pathwithin.Within(r, ".") {
 			out = append(out, k+"="+filepath.Join(tmp, r))
 		}
 	}

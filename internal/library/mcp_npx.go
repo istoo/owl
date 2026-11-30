@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -132,7 +133,7 @@ func npxBin(dir, name string) string {
 		return ""
 	}
 	bin := filepath.Join(pkg, filepath.FromSlash(rel))
-	if rel, err := filepath.Rel(pkg, bin); err != nil || strings.HasPrefix(rel, "..") {
+	if !pathwithin.Within(bin, pkg) {
 		return ""
 	}
 	head := make([]byte, 128)

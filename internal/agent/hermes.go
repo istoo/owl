@@ -46,6 +46,7 @@ import (
 	"github.com/istoo/owl/internal/dirent"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -537,12 +538,10 @@ func hermesProfiles(at place) []string {
 // <root>/profiles/<name>, a profile of <root>.
 func hermesRoot(at place) string {
 	root := at.hermesDefault()
-	if env := at.getenv("HERMES_HOME"); env != "" {
-		if rel, err := filepath.Rel(root, env); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			root = env
-			if filepath.Base(filepath.Dir(env)) == "profiles" {
-				root = filepath.Dir(filepath.Dir(env))
-			}
+	if env := at.getenv("HERMES_HOME"); env != "" && !pathwithin.Within(env, root) {
+		root = env
+		if filepath.Base(filepath.Dir(env)) == "profiles" {
+			root = filepath.Dir(filepath.Dir(env))
 		}
 	}
 	return root

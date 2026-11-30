@@ -40,6 +40,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -232,7 +233,7 @@ func vscodePortableData(k vscodeKind) string {
 func vscodePortableFile(path string) bool {
 	for _, k := range []vscodeKind{vscodeStable, vscodeInsiders, vscodiumKind} {
 		if data := vscodePortableData(k); data != "" {
-			if r, err := filepath.Rel(data, path); err == nil && r != ".." && !strings.HasPrefix(r, ".."+string(filepath.Separator)) {
+			if pathwithin.Within(path, data) {
 				return true
 			}
 		}

@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/filelock"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 	"golang.org/x/text/unicode/norm"
@@ -379,7 +380,9 @@ var claudeTrustMu sync.Mutex
 func ClaudeTrustFolder(dir string, keys ...string) error {
 	root := filepath.Clean(claudeDirsRoot())
 	dir = filepath.Clean(dir)
-	if rel, err := filepath.Rel(root, dir); err != nil || rel == "." || strings.HasPrefix(rel, "..") || strings.ContainsAny(rel, `/\`) {
+	rel, err := filepath.Rel(root, dir)
+	// one level below root, never root itself or anything deeper
+	if err != nil || rel == "." || strings.ContainsAny(rel, `/\`) || !pathwithin.Within(dir, root) {
 		return fmt.Errorf("%s is not a saved Claude account's folder", dir)
 	}
 	claudeTrustMu.Lock()
