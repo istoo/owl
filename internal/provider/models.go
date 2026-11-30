@@ -4226,37 +4226,50 @@ func OutputsOf(providerID string) map[string]int {
 // output clears it. Nothing is saved, nor the agents told, when nothing
 // changed.
 func SetModelOutputs(providerID string, outs map[string]int) error {
+	return setModelInts(providerID, outs, "an output limit", func(s *settings.Settings) *map[string]int {
+		return &s.ModelOutputs
+	})
+}
+
+// setModelInts makes a provider's model→number entries vals, by model id
+// ("*" for all of them), as its editor says: those it leaves out are
+// taken away, and every one set or changed has to be a model the
+// provider serves. One sent back as it is for a model the provider no
+// longer lists is kept, not refused (#3305). noun names the number in an
+// error, and field is the settings map it saves into.
+func setModelInts(providerID string, vals map[string]int, noun string, field func(*settings.Settings) *map[string]int) error {
 	p, err := Find(providerID)
 	if err != nil {
 		return err
 	}
 	s := settings.Load()
-	for model, n := range outs {
+	m := field(&s)
+	for model, n := range vals {
 		if n < 0 {
-			return errorf("an output limit is a number of tokens, not %d", n)
+			return errorf("%s is a number of tokens, not %d", noun, n)
 		}
-		if err := settings.CheckModelKey("an output limit", p.ID+"/"+model); err != nil {
+		if err := settings.CheckModelKey(noun, p.ID+"/"+model); err != nil {
 			return err
 		}
-		if model != "*" && n > 0 && s.ModelOutputs[p.ID+"/"+model] != n && !p.serves(model) {
+		if model != "*" && n > 0 && (*m)[p.ID+"/"+model] != n && !p.serves(model) {
 			return errorf("%s has no model %s (owl provider %s lists them)", p.ID, model, p.ID)
 		}
 	}
 	changed := false
-	for k := range s.ModelOutputs {
-		if model, ok := strings.CutPrefix(k, p.ID+"/"); ok && outs[model] <= 0 {
-			delete(s.ModelOutputs, k)
+	for k := range *m {
+		if model, ok := strings.CutPrefix(k, p.ID+"/"); ok && vals[model] <= 0 {
+			delete(*m, k)
 			changed = true
 		}
 	}
-	for model, n := range outs {
-		if n <= 0 || s.ModelOutputs[p.ID+"/"+model] == n {
+	for model, n := range vals {
+		if n <= 0 || (*m)[p.ID+"/"+model] == n {
 			continue
 		}
-		if s.ModelOutputs == nil {
-			s.ModelOutputs = map[string]int{}
+		if *m == nil {
+			*m = map[string]int{}
 		}
-		s.ModelOutputs[p.ID+"/"+model] = n
+		(*m)[p.ID+"/"+model] = n
 		changed = true
 	}
 	if !changed {

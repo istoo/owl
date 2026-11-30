@@ -1,7 +1,6 @@
 package provider
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/istoo/owl/internal/settings"
@@ -23,18 +22,5 @@ func CodexSuggestionsModel() string {
 // or routing group of owl's (provider/model, group/<id>); "" leaves
 // them on the model Codex sends them on.
 func SetCodexSuggestionsModel(id string) error {
-	id = strings.TrimSpace(id)
-	if pid, model, ok := strings.Cut(id, "/"); id != "" && (!ok || pid == "" || model == "") {
-		return fmt.Errorf("Codex's prompt suggestions can't be put on %q: pick one of owl's models (provider/model)", id)
-	}
-	s := settings.Load()
-	if s.CodexSuggestions == id {
-		return nil
-	}
-	s.CodexSuggestions = id
-	if err := settings.Save(s); err != nil {
-		return err
-	}
-	Changed()
-	return nil
+	return setModelRef(id, "Codex's prompt suggestions", func(s *settings.Settings) *string { return &s.CodexSuggestions })
 }

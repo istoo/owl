@@ -118,17 +118,24 @@ func MirrorOrder(order []string) error {
 	if err != nil {
 		return err
 	}
-	out := []string{}
-	seen := map[string]bool{}
-	for _, id := range slices.Concat(order, f.Order) {
-		if id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, id)
-		}
-	}
+	out := mergedOrder(order, f.Order)
 	if slices.Equal(out, f.Order) {
 		return nil
 	}
 	f.Order = out
 	return store(f)
+}
+
+// mergedOrder is incoming's ids first, as it has them, then own's that it
+// doesn't name, each once and none empty.
+func mergedOrder(incoming, own []string) []string {
+	out := []string{}
+	seen := map[string]bool{}
+	for _, id := range slices.Concat(incoming, own) {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	return out
 }

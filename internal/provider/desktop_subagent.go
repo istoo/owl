@@ -43,20 +43,7 @@ func DesktopSubagentModel() string {
 // leaves subagents on the model asked for until it is served. A bare name
 // is refused: it names no model of owl's.
 func SetDesktopSubagentModel(id string) error {
-	id = strings.TrimSpace(id)
-	if pid, model, ok := strings.Cut(id, "/"); id != "" && (!ok || pid == "" || model == "") {
-		return fmt.Errorf("Claude Desktop's subagents can't be put on %q: pick one of owl's models (provider/model)", id)
-	}
-	s := settings.Load()
-	if s.DesktopSubagentModel == id {
-		return nil
-	}
-	s.DesktopSubagentModel = id
-	if err := settings.Save(s); err != nil {
-		return err
-	}
-	Changed()
-	return nil
+	return setModelRef(id, "Claude Desktop's subagents", func(s *settings.Settings) *string { return &s.DesktopSubagentModel })
 }
 
 // DesktopSubagentUnserved says why Desktop's subagents can't be put on

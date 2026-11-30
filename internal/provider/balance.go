@@ -319,6 +319,20 @@ func number(v any) (float64, bool) {
 	return 0, false
 }
 
+// jsonField is m's value under field, case-insensitively when it isn't
+// there as written, as encoding/json matches a struct's tag.
+func jsonField(m map[string]any, field string) any {
+	if v, ok := m[field]; ok {
+		return v
+	}
+	for k, v := range m {
+		if strings.EqualFold(k, field) {
+			return v
+		}
+	}
+	return nil
+}
+
 // deepSeekAmount is one currency of a DeepSeek account: its total, and
 // the granted (赠送) and topped-up (充值) amounts it is made of, when the
 // reply tells them.
@@ -432,16 +446,20 @@ func readDeepSeekSplit(b []byte) []BalancePart {
 
 // readMoonshot: {"code":0,"data":{"available_balance":49.58,…},"status":true}
 func readMoonshot(sign string) func([]byte) (string, error) {
+	return readBalanceAt(sign, "available_balance")
+}
+
+// readBalanceAt reads the balance a reply nests under data.<field>, as
+// Moonshot's and SiliconFlow's do, and writes it with sign.
+func readBalanceAt(sign, field string) func([]byte) (string, error) {
 	return func(b []byte) (string, error) {
 		var r struct {
-			Data struct {
-				Available any `json:"available_balance"`
-			} `json:"data"`
+			Data map[string]any `json:"data"`
 		}
 		if err := json.Unmarshal(b, &r); err != nil {
 			return "", err
 		}
-		v, ok := number(r.Data.Available)
+		v, ok := number(jsonField(r.Data, field))
 		if !ok {
 			return "", errors.New("no balance in the reply")
 		}
@@ -470,21 +488,7 @@ func readOpenRouter(b []byte) (string, error) {
 
 // readSiliconFlow: {"code":20000,"data":{"totalBalance":"88.88",…}}
 func readSiliconFlow(sign string) func([]byte) (string, error) {
-	return func(b []byte) (string, error) {
-		var r struct {
-			Data struct {
-				Total any `json:"totalBalance"`
-			} `json:"data"`
-		}
-		if err := json.Unmarshal(b, &r); err != nil {
-			return "", err
-		}
-		v, ok := number(r.Data.Total)
-		if !ok {
-			return "", errors.New("no balance in the reply")
-		}
-		return money(sign, v), nil
-	}
+	return readBalanceAt(sign, "totalBalance")
 }
 
 // siliconFlowGone words SiliconFlow's answer to /v1/user/info since it

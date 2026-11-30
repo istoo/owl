@@ -1,7 +1,6 @@
 package provider
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/istoo/owl/internal/settings"
@@ -34,18 +33,5 @@ func DshCompactModel() string {
 // as Desktop's subagent model is: the gateway leaves compactions where
 // they are until it is served.
 func SetDshCompactModel(id string) error {
-	id = strings.TrimSpace(id)
-	if pid, model, ok := strings.Cut(id, "/"); id != "" && (!ok || pid == "" || model == "") {
-		return fmt.Errorf("DeepSeek Harness's compaction can't be put on %q: pick one of owl's models (provider/model)", id)
-	}
-	s := settings.Load()
-	if s.DshCompactModel == id {
-		return nil
-	}
-	s.DshCompactModel = id
-	if err := settings.Save(s); err != nil {
-		return err
-	}
-	Changed()
-	return nil
+	return setModelRef(id, "DeepSeek Harness's compaction", func(s *settings.Settings) *string { return &s.DshCompactModel })
 }

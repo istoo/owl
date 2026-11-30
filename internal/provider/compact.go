@@ -188,47 +188,9 @@ func CompactsOf(providerID string) map[string]int {
 // for a model the provider no longer lists is kept, not refused (#3305).
 // Codex's and Claude Code's lists are written again when anything changed.
 func SetModelCompacts(providerID string, cs map[string]int) error {
-	p, err := Find(providerID)
-	if err != nil {
-		return err
-	}
-	s := settings.Load()
-	for model, n := range cs {
-		if n < 0 {
-			return errorf("a compaction threshold is a number of tokens, not %d", n)
-		}
-		if err := settings.CheckModelKey("a compaction threshold", p.ID+"/"+model); err != nil {
-			return err
-		}
-		if model != "*" && n > 0 && s.ModelCompacts[p.ID+"/"+model] != n && !p.serves(model) {
-			return errorf("%s has no model %s (owl provider %s lists them)", p.ID, model, p.ID)
-		}
-	}
-	changed := false
-	for k := range s.ModelCompacts {
-		if model, ok := strings.CutPrefix(k, p.ID+"/"); ok && cs[model] <= 0 {
-			delete(s.ModelCompacts, k)
-			changed = true
-		}
-	}
-	for model, n := range cs {
-		if n <= 0 || s.ModelCompacts[p.ID+"/"+model] == n {
-			continue
-		}
-		if s.ModelCompacts == nil {
-			s.ModelCompacts = map[string]int{}
-		}
-		s.ModelCompacts[p.ID+"/"+model] = n
-		changed = true
-	}
-	if !changed {
-		return nil
-	}
-	if err := settings.Save(s); err != nil {
-		return err
-	}
-	catalog.Touched()
-	return nil
+	return setModelInts(providerID, cs, "a compaction threshold", func(s *settings.Settings) *map[string]int {
+		return &s.ModelCompacts
+	})
 }
 
 // SetAgentCompact gives an agent of CompactAgents a Long conversations of

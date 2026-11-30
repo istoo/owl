@@ -83,14 +83,7 @@ func MirrorGroupOrder(order []string) error {
 	if err != nil {
 		return err
 	}
-	out := []string{}
-	seen := map[string]bool{}
-	for _, id := range slices.Concat(order, f.GroupOrder) {
-		if id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, id)
-		}
-	}
+	out := mergedOrder(order, f.GroupOrder)
 	if slices.Equal(out, f.GroupOrder) {
 		return nil
 	}
