@@ -53,6 +53,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 34 | P9：行菜单与应用菜单合成一个菜单槽位：`openRowMenu` 经 `holdMenu` 登记（Tab/方向键作为 `own` 传入），删除 `agentMenu`/`closeAgentMenu`，app.js 与 4 个插件的 23 处 `closeAgentMenu` 归零，连续两次关闭合并；Escape 回焦点统一带 `NO_SCROLL`；app.js −963B；`d917daa47` | 完成 | 新 `one-menu.test.cjs` 在基线两引擎都红（两个菜单同时打开：2 !== 1）、新代码 10/0，去掉 `openRowMenu` 首行的关闭后变红；35 个菜单相关 GUI 文件与基线逐个对照，没有新增红（menu-scroll 两边都是 18/6，issue #32）；gui、cli 整包绿 |
 | 35 | P43：测试对包级状态的写入与还原。B 类：provider 的余额、Codex 版本、Copilot WSL 缓存在测试里不持锁就写（生产代码持锁读），12 个文件改为持同一把锁，codex 两处改用现成的 `ForgetCodexClientsForTest`；A 类：provider `servedAt`、library `npxSynced`/`npxInstall` 的清理改为还原原值。守卫 `cleanupZeroHere`（testenv 逐包检查）：清理里把"包初始化为非零"的包级值写成字面 nil 或零值，就失败；白名单为空，白名单里的条目在代码中不存在时也会失败；`04e11a111`、`55d08c51b`、`0c2c1d82a` | 完成 | 新 `TestBalanceCacheWritesHoldItsLock` 在旧代码上 -race 红；守卫手动破坏：把 gateway 清理改回 `sticks.m = nil`，`go test -run NoSuchTest ./internal/gateway` 失败，并指出 `keepunparsed_sweep_test.go:60 sticks.m`；provider、library 整包普通与 -race 绿，sessions、usage -race 绿。局限：清理里调用辅助函数、由辅助函数间接置 nil 的情况，守卫追踪不到 |
 | 36 | "读失败即未知"这一类有了机器检查：`lastgood` 的 `TestNoSilentStateParse` 用 AST 找"同一函数读文件后丢弃 `json.Unmarshal` 错误"的写法，每一处要写进带理由的白名单，白名单条目在代码中不存在时也失败。现有 42 处逐一核对了写入端：25 处写入端已有 `KeepUnparsed`，9 处是派生缓存，7 处是别的应用的文件，1 处读的是同一函数刚写的清单；没有发现批次 32 漏掉的；`0485404f7` | 完成 | 手动破坏：加一个丢弃错误的探针读取、删掉一条白名单、把一条白名单改成不存在的函数，三种情况守卫都失败；恢复后通过 |
+| 37 | 全仓库同构函数扫描（规范化函数体 AST，长度≥15 行，5999 个非测试函数，17 簇）：13 簇合并（cli 两个 dump 命令、provider 两个模型整数设置、4 个模型引用 setter、两个镜像排序、两个余额读取、library 项目条目分配与热门缓存、gateway 的 heic/webp 两对与 args 修正/分区、agent 的两个 map 读取与两个 unwire），4 簇保留（三种语言翻译、两种图片尺寸映射、usage 两种元素类型、跨包版本比较）；净 −132 行，导出签名与错误文案不变；`31e89597a`…`4f2efbd14` | 完成 | 改动包整包绿（gateway 918s、agent 235s、provider 155s、library 133s、cli 56s）；根包守卫、三平台 vet、gofmt 均过 |
 
 ### 整合验证
 
@@ -70,6 +71,20 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | `0c2c1d82a` | 批次 1–35 | 全仓库 `-race` EXIT=0，108 个包 ok（gateway 1837s）；普通全量 106 个包 ok，`TestHostRunsAsOwlBun`（plugin）与 `TestAccountNameOfAPluginAccount`（provider）两个包同时在启动插件宿主时等满 62.03s 后超时；单独运行各 3 次都在 2 秒内通过，代码未被本轮改动，已登记 #53 |
 | `a1b0feacb`/`d0afc8341` | 批次 1–35 | CI GUI 在 `a1b0feacb` 上全绿（批次 34 的菜单合并）；Test 只红在 pii 的 `TestGPUTimeoutStaysOnGPU`（上游 magpie#4233 也是这个红：重试后的正常应答被 300ms 卡住）。`d0afc8341` 改为只让设计成卡住的请求用 300ms：在假 pf-serve 应答前注入 400ms，旧测试复现了 CI 上的同一条报错，新测试通过。`d0afc8341` 的 CI Test 一次通过 10/10，发布为 v0.2.46 |
 | #53 结论 | — | 那次全量 03:02 的两处 62s 超时已查明：同一时刻 macOS 的 syspolicyd 崩溃（`/Library/Logs/DiagnosticReports/syspolicyd-2026-11-30-030213.ips`，SIGSEGV，栈 `SecStaticCodeCheckValidity → cdHash → architecture()`，`consecutiveCrashCount: 6`），它正在做的 Gatekeeper 扫描一直没有结果。11-23 以来共 10 份同样的报告，11-29 测试替身卡在 `_dyld_start` 的那次多半也是它。注入 61s 能逐字复现报错。不改 owl：预热不可靠（已经跑过一次的 bun 也被卡），而用户真实遇到时 60s 启动失败本来就是该报的错。证据已写在 #53 上 |
+
+## 全仓库一致性审计（2026-11-30）
+
+按"整个代码库"而不是逐项做的检查，方法与结果：
+
+| 类 | 方法 | 结果 |
+| --- | --- | --- |
+| 同构函数 | AST 规范化（标识符、字面量占位）+ 函数体哈希，5999 个非测试函数 | 17 簇：13 簇合并（批次 37），4 簇判为语义不同而保留 |
+| 读失败即未知 | AST：同函数读文件后丢弃 `json.Unmarshal` 错误 | 42 处：25 处写入端已有 `KeepUnparsed`，9 处派生缓存，7 处别的应用的文件，1 处同函数刚写；守卫 `TestNoSilentStateParse` |
+| 写者覆盖坏文件 | 逐包追踪读者与写者（批次 32），26 处修复，其余逐项排除 | 守卫：写入端约定 + 批次 36 的解析守卫 |
+| 分层与循环 | `layersHere` 在每包测试运行，`layers.txt` 为唯一来源 | 无跨层违规；Go 不允许循环导入 |
+| 包级测试状态 | 清理置 nil/零值（`cleanupZeroHere`）、不持锁写、后台读取前还原 | 三处修复，守卫零白名单 |
+| 整体替换文件 | `TestNoHandRolledAtomicWrite`、`TestNoPlainWholeFileWrite` | 白名单逐条有理由 |
+| 包级正则、文件夹环境变量、子进程、时区 | 各自的 AST 守卫 | 全仓库通过 |
 
 ## 任务池
 
