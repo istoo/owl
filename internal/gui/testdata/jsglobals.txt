@@ -1,7 +1,8 @@
 # Browser and JavaScript built-ins the page's scripts read as globals.
 # One name per line; only a name a script actually uses belongs here (the
-# test fails on a stale entry). Each is a real Web or ECMAScript global,
-# named as MDN names it; a page global goes in a classic script's top
+# test fails on a stale entry). Each must also appear in
+# browser_globals.txt, generated from Chromium and WebKit, so a page name
+# cannot be whitelisted here; a page global goes in a classic script's top
 # level or on window instead.
 AbortController
 addEventListener

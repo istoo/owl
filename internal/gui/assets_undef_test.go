@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -24,9 +25,11 @@ import (
 //
 // A name that is genuinely a browser API goes in that file, one per line;
 // anything else is either defined by the page (status/statusErr are the
-// usual error helpers) or is a bug. A bug another change already owns goes
-// in testdata/jsundef_pending.txt as "file name", and must still match, so
-// its fix removes the entry.
+// usual error helpers) or is a bug. Each allowlist name must also appear in
+// testdata/browser_globals.txt, generated from Chromium and WebKit, so a
+// page name (toast, once) cannot be whitelisted into silence. A bug another
+// change already owns goes in testdata/jsundef_pending.txt as "file name",
+// and must still match, so its fix removes the entry.
 func TestAssetsReferenceNoUndefinedGlobal(t *testing.T) {
 	scripts, err := loadPageScripts()
 	if err != nil {
@@ -35,6 +38,18 @@ func TestAssetsReferenceNoUndefinedGlobal(t *testing.T) {
 	allowed, err := readGlobalAllowlist("testdata/jsglobals.txt")
 	if err != nil {
 		t.Fatal(err)
+	}
+	browser, err := readGlobalAllowlist("testdata/browser_globals.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(browser) == 0 {
+		t.Fatal("testdata/browser_globals.txt names no globals; regenerate it")
+	}
+	if notBrowser := globalsOutsideBrowser(allowed, browser); len(notBrowser) > 0 {
+		t.Errorf("testdata/jsglobals.txt lists %s, which Chromium and WebKit do not provide as a global. "+
+			"A page name belongs in a classic script's top level or on window; an error is reported with status/statusErr.",
+			strings.Join(notBrowser, ", "))
 	}
 
 	// Parse every script. A syntax error fails the test: it means the
@@ -402,8 +417,8 @@ func readPending(name string) (map[string]pendingUndef, error) {
 	return out, sc.Err()
 }
 
-// readGlobalAllowlist reads one browser or JavaScript built-in per line;
-// blank lines and # comments are ignored.
+// readGlobalAllowlist reads one global name per line; blank lines and #
+// comments are ignored.
 func readGlobalAllowlist(name string) (map[string]bool, error) {
 	f, err := os.Open(name)
 	if err != nil {
@@ -420,4 +435,32 @@ func readGlobalAllowlist(name string) (map[string]bool, error) {
 		out[line] = true
 	}
 	return out, sc.Err()
+}
+
+// globalsOutsideBrowser returns the allowlist names that browser_globals.txt
+// does not name, sorted. An allowlist is only for what the runtime provides,
+// so a page name here would quiet the guard for a real ReferenceError.
+func globalsOutsideBrowser(allowed, browser map[string]bool) []string {
+	var out []string
+	for name := range allowed {
+		if !browser[name] {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func TestGlobalAllowlistNamesAreBrowserGlobals(t *testing.T) {
+	allowed := map[string]bool{"Date": true, "toast": true, "window": true}
+	browser := map[string]bool{"Date": true, "window": true}
+	if got, want := globalsOutsideBrowser(allowed, browser), []string{"toast"}; !slices.Equal(got, want) {
+		t.Errorf("outside the browser: got %v, want %v", got, want)
+	}
+	if got := globalsOutsideBrowser(map[string]bool{"Date": true}, browser); len(got) != 0 {
+		t.Errorf("a name the browser provides was reported: %v", got)
+	}
+	if got := globalsOutsideBrowser(nil, browser); len(got) != 0 {
+		t.Errorf("an empty allowlist was reported: %v", got)
+	}
 }
