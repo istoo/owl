@@ -289,9 +289,20 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const add = EventTarget.prototype.addEventListener;
         window.__wheelsHeard = 0;
         const heard = (fn, e) => { try { fn(e); } finally { window.__wheelsHeard++; } };
+        // what the view and the wheels did, in order, for a failure to
+        // say which cause it was (#27): a scroll put back, or none at all.
+        // Registered here, before the page's own scripts, and in the
+        // capture phase, so a scroll is read before any listener of the
+        // page's can put it back
+        window.__trail = null;
+        const mark = (...x) => { if (window.__trail && window.__trail.length < 200) window.__trail.push([Math.round(performance.now()), ...x]); };
+        add.call(document, "scroll", (e) => { if (e.target instanceof Element && e.target.matches(".view")) mark("scroll", Math.round(e.target.scrollTop)); }, true);
         window.addEventListener = function (type, fn, o) {
           if (type !== "wheel") return add.call(this, type, fn, o);
-          return add.call(this, type, (e) => (window.__lateWheel ? setTimeout(() => heard(fn, e), window.__lateBy || 60) : heard(fn, e)), o);
+          return add.call(this, type, (e) => {
+            mark("wheel", e.deltaY, e.deltaMode, Math.round(e.timeStamp));
+            return window.__lateWheel ? setTimeout(() => { mark("heard"); heard(fn, e); }, window.__lateBy || 60) : heard(fn, e);
+          }, o);
         };
       });
       await reset();
@@ -299,10 +310,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const s = document.createElement("div");
         s.style.cssText = "flex:none;height:1600px";
         v.append(s);
-        // whether it ever moved, for a failure to say which cause it was
-        // (#27): a scroll put back, or none at all
-        window.__lowest = v.scrollTop;
-        v.addEventListener("scroll", () => { window.__lowest = Math.min(window.__lowest, v.scrollTop); });
       });
       await page.evaluate(() => { window.__lateWheel = true; });
       const box = await page.locator(view).boundingBox();
@@ -353,10 +360,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // (#27: was 153, now 153, ubuntu WebKit)
       await page.waitForTimeout(300);
       assert.equal(await scrollTop(), was, "code's scroll is still put back before the wheel");
-      // counted from here: the code's scroll above went to 0 and was put
-      // back, so a lowest counted from the start said 0 whatever the
-      // wheel did (#27, run 46433697944: was 158, now 158, lowest 0)
-      await page.locator(view).evaluate((v) => { window.__lowest = v.scrollTop; });
+      // traced from here: the code's scroll above went to 0 and was put
+      // back, which says nothing of the wheel (#27, run 46433697944)
+      await page.evaluate(() => { window.__trail = []; });
       await wheel(-40);
       // its own step, not the 200 px put back before it: a step is 40 px on
       // this Mac and 15 on ubuntu's WebKit, so what is checked is that the
@@ -365,9 +371,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // (a loaded Linux runner), so the movement is waited for, not read once
       await page.waitForFunction(([sel, from]) => document.querySelector(sel).scrollTop < from, [view, was], { timeout: 5000 })
         .catch(() => {});
-      const moved = await scrollTop(), lowest = await page.evaluate(() => window.__lowest);
-      assert(moved < was && was - moved < 200, `the wheel moves the view by its own step only: was ${was}, now ${moved}, lowest ${lowest} (lowest under was: the scroll was put back; at was: none came)`);
-      await page.evaluate(() => { window.__lateWheel = false; });
+      const moved = await scrollTop(), trail = await page.evaluate(() => window.__trail);
+      // [ms, "wheel", deltaY, deltaMode, timeStamp], [ms, "heard"], [ms,
+      // "scroll", scrollTop]: a scroll under was then back at it is the
+      // page putting the wheel's scroll back; no scroll at all is a wheel
+      // the engine never scrolled for
+      assert(moved < was && was - moved < 200, `the wheel moves the view by its own step only: was ${was}, now ${moved}, trail ${JSON.stringify(trail)}`);
+      await page.evaluate(() => { window.__lateWheel = false; window.__trail = null; });
     });
 
     // A window that has learned of wheels it never hears (macOS 13, or a run
