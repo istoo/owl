@@ -742,7 +742,7 @@ var wingetListTimeout = 15 * time.Second
 // inFolder says whether path is folder dir or inside it, case aside, as
 // Windows has paths.
 func inFolder(path, dir string) bool {
-	return dir != "" && pathwithin.Within(path, dir)
+	return dir != "" && pathwithin.WithinFold(path, dir)
 }
 
 // UpgradeRTK brings rtk up to its latest release the way it was installed.

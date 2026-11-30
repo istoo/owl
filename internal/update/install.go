@@ -470,5 +470,5 @@ func sameBytes(a, b string) bool {
 
 // inFolder says whether path is dir or lies in it, in any case.
 func inFolder(path, dir string) bool {
-	return dir != "" && filepath.IsAbs(dir) && pathwithin.Within(path, dir)
+	return dir != "" && filepath.IsAbs(dir) && pathwithin.WithinFold(path, dir)
 }

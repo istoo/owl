@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -96,5 +97,25 @@ func TestWithinRealPathAfterLinks(t *testing.T) {
 	}
 	if !Within(filepath.Join(real, "inner"), real) {
 		t.Fatalf("%s/inner is in its real path %s", dir, real)
+	}
+}
+
+// WithinFold ignores case on every system, Linux too: a winget folder or a
+// Windows download folder is Windows' path wherever owl reads it.
+func TestWithinFoldIgnoresCaseEverywhere(t *testing.T) {
+	was := foldCase
+	t.Cleanup(func() { foldCase = was })
+	root := filepath.Join(string(filepath.Separator), "Users", "Me")
+	for _, fold := range []bool{false, true} {
+		foldCase = fold
+		if !WithinFold(filepath.Join(strings.ToUpper(root), "X"), root) {
+			t.Errorf("foldCase=%v: WithinFold took case into account", fold)
+		}
+		if WithinFold(root+"-other", root) {
+			t.Errorf("foldCase=%v: WithinFold read a sibling as inside", fold)
+		}
+		if got := Within(filepath.Join(strings.ToUpper(root), "X"), root); got != fold {
+			t.Errorf("foldCase=%v: Within = %v", fold, got)
+		}
 	}
 }

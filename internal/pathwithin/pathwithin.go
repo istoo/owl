@@ -30,7 +30,14 @@ var foldCase = runtime.GOOS == "darwin" || runtime.GOOS == "windows"
 // listing and on a poll's every reply, so a string prefix and a
 // separator, not filepath.Rel's fresh path or a lowercased copy, do the
 // work.
-func Within(p, dir string) bool {
+func Within(p, dir string) bool { return within(p, dir, foldCase) }
+
+// WithinFold is Within with case ignored on every system: for paths that
+// are Windows' wherever owl reads them (a winget install's folder, a
+// Windows download folder), judged the same on a Linux or Mac owl.
+func WithinFold(p, dir string) bool { return within(p, dir, true) }
+
+func within(p, dir string, fold bool) bool {
 	if p == "" || dir == "" {
 		return false
 	}
@@ -43,7 +50,7 @@ func Within(p, dir string) bool {
 		return p == "." || !(p == ".." || len(p) > 2 && p[0] == '.' && p[1] == '.' && os.IsPathSeparator(p[2]))
 	}
 	same := func(a, b string) bool {
-		if foldCase {
+		if fold {
 			return strings.EqualFold(a, b)
 		}
 		return a == b
