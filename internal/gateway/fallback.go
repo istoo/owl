@@ -2335,8 +2335,11 @@ var retryPause = time.Second
 
 // passing says whether a failure is one that may be gone a moment later,
 // and how long to wait before trying the same one again, the again'th time.
-// An upstream that answered a stream request with a whole reply
-// (didNotStream) isn't one: it fails the same every time it is asked.
+// What asking again cannot mend is sameAskKindOf's list; the same-one
+// retries alone go to a whole reply to a stream request (didNotStream),
+// a void cut at its length (#2972) and response protection's refusal,
+// and a reply that said nothing (#1221) or a turn ended with
+// finish_reason "error" (#2471) is asked once more.
 func passing(status int, header http.Header, body []byte, again int) (time.Duration, bool) {
 	if routedThere(header) {
 		return 0, false
@@ -2349,27 +2352,30 @@ func passing(status int, header http.Header, body []byte, again int) (time.Durat
 	case wait > longestPause:
 		return 0, false
 	case busyStatus(status):
-		if bodyHas(body, didNotStream) || bodyHas(body, cutVoidWords) {
-			// a void cut at its length fails the same every ask: the
-			// budget went to reasoning, and mostly would again — the same
-			// one asked again would burn it twice over before the error
-			// (#2972). A group's next member still is.
+		if sameEveryAsk(status, body) {
+			// asking the same one again cannot mend it (sameAskKindOf):
+			// a whole reply to a stream request, a void cut at its
+			// length (#2972), response protection's refusal. A group's
+			// next member still is asked.
 			return 0, false
 		}
-		if bodyHas(body, emptyReply) {
+		if onceMore(status, body) {
 			// a model that answered nothing was asked again in place
-			// already (emptyRetries); asking the whole request again as
-			// often as a vendor's outage multiplied the two, nine asks of a
-			// minute each for one turn (fwxkogaia on X: 170 to 230s
-			// before the 502). Once more, for a try that was not.
+			// already (emptyRetries), and a turn ended with
+			// finish_reason "error" (#2471) spent the prompt and its
+			// reasoning. Asking the whole request again as often as a
+			// vendor's outage multiplied it — fwxkogaia on X: nine asks
+			// of a minute each, 170 to 230s before the 502. Once more,
+			// for a try that was not.
 			return wait, again < 1
 		}
 		return wait, again < lastRetries
 	case status == 429:
 		// a relay's 429 often says nothing of when (#503: "负载已饱和，请稍
 		// 后再试"); a plan used up or no money left won't clear in seconds,
-		// nor an account's token wall (walled)
-		return wait, again < rateRetries && failure(status, body) == failRate && !creditWords.Match(wordsOf(body)) && !walled(body)
+		// nor an account's token wall (walled) — rateMayPass, which busy
+		// reads too
+		return wait, again < rateRetries && rateMayPass(status, body)
 	case regionRefused(status, wordsOf(body)):
 		// refused at the edge the connection reached, which a new
 		// connection a moment later may not be (#5182: answered 12s on);

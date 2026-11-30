@@ -604,6 +604,14 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 			b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 			res.Body.Close()
 			failed, failedStatus = explained(p, model, res, b), res.StatusCode
+			if frameFailed(res.StatusCode, b) {
+				// the 5xx carries the reply frame the model ended with
+				// finish_reason "error" (#2471): the turn failed, not the
+				// account. Said beside the relay's own words, which stay
+				// (the hold reads the same phrase to ask it once more at
+				// most, sameAskKindOf)
+				failed += " (" + finishFailed + ")"
+			}
 			if cont.resume && refusesPrefill(res.StatusCode, b) {
 				// a model that takes no prefill (forwardTranslated
 				// remembers it): the reply ends with what cut it, as a

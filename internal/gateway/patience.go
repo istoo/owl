@@ -58,23 +58,129 @@ type busyTry struct {
 	ready time.Time
 }
 
+// sameAskKind is how a failure that passes (busyStatus) may be asked
+// again: as busy, by the same-one retries alone, once more in place, or
+// never. passing and busy read this one list, so the two can't drift
+// apart again: busy had protectionRefused and queued and passing did not,
+// and passing asked an empty reply once more while busy took it for a
+// moment's trouble and ran its patience rounds over it.
+type sameAskKind int
+
+const (
+	// askBusy: a moment may mend it — the same-one retries, then a
+	// provider's patience or a group's rounds.
+	askBusy sameAskKind = iota
+	// askRetries: the same-one retries only, no patience round. The last
+	// one left keeps them for the Qoder plugin's queue answer (queued,
+	// #4049), and the plugin waits the queue itself rather than the body
+	// being sent to every member a round at a time (#5346: 217 accounts,
+	// 656 tries, 20 GB of re-uploaded bodies a day).
+	askRetries
+	// askOnceMore: one more try in place, no patience round.
+	askOnceMore
+	// askNever: neither. The same candidate fails the same however often
+	// it is asked.
+	askNever
+)
+
+// sameAskKindOf is the one list of failures that asking again does not
+// mend, as passing and busy read it. A status busyStatus doesn't cover is
+// passing's 429 branch or another reader's own business, and reads as
+// askBusy here.
+func sameAskKindOf(status int, body []byte) sameAskKind {
+	if !busyStatus(status) {
+		return askBusy
+	}
+	switch {
+	case bodyHas(body, didNotStream):
+		// an upstream that answered a stream request with a whole reply
+		// (didNotStream): no ask of it reads as a stream, however often
+		// it goes out
+		return askNever
+	case bodyHas(body, cutVoidWords):
+		// a reply cut at its length with the whole output budget spent
+		// on reasoning (#2972): asked again it spends the budget twice
+		// over and still says nothing. A group's next member still is
+		// asked
+		return askNever
+	case protectionRefused(status, body):
+		// the ChatGPT backend's "response protection is unavailable" for
+		// a history (vs on Discord): the same history is refused on every
+		// account and model, so none is asked it again, nor this one
+		// after a moment, and nobody rests
+		return askNever
+	case queued(body):
+		// the Qoder plugin's queue answer: the last one left keeps its
+		// same-one retries, and no patience round sends the body to every
+		// member again (#5346)
+		return askRetries
+	case bodyHas(body, emptyReply):
+		// a model that answered nothing (#1221): another ask may answer,
+		// but it is the same request it said nothing to, and asking it as
+		// often as an outage multiplied the two — fwxkogaia on X, nine
+		// asks of a minute each, 170 to 230s before the 502. Once more
+		// for a try that was not, and no patience round.
+		return askOnceMore
+	case finishFailedSaid.Match(body), frameFailed(status, body):
+		// the turn ended with finish_reason "error" (#2471): owl's own
+		// words on a stream, or the frame a relay shipped in its 5xx
+		// (frameFailed). The prompt and its reasoning were spent on the
+		// failed turn, so one more try may answer, but not as often as an
+		// outage.
+		return askOnceMore
+	}
+	return askBusy
+}
+
+// finishFailedSaid matches owl's finishFailed (#2471) in a body, raw or
+// with the JSON escaping an error's message carries around its quotes
+// ("finish_reason \"error\"").
+var finishFailedSaid = lazyre.New(`the reply ended with finish_reason \\?"error\\?"`)
+
+// sameEveryAsk says a failure is one the same candidate fails the same
+// way however often asked: it isn't asked again in place, and no
+// patience round asks it either.
+func sameEveryAsk(status int, body []byte) bool {
+	return sameAskKindOf(status, body) == askNever
+}
+
+// onceMore says a failure the same candidate may be asked once more in
+// place, and not in a patience round: a reply that said nothing (#1221),
+// or a turn that ended with finish_reason "error" (#2471).
+func onceMore(status int, body []byte) bool {
+	return sameAskKindOf(status, body) == askOnceMore
+}
+
+// patienceMayAsk says a failure is one a patience round may ask again: a
+// busy one alone. The Qoder queue answer's, a reply that said nothing's,
+// and one asking again cannot mend are not.
+func patienceMayAsk(status int, body []byte) bool {
+	return sameAskKindOf(status, body) == askBusy
+}
+
+// rateMayPass says a 429 is one a moment may clear: a limit per minute,
+// not a plan used up, no money left, nor an account's token wall
+// (walled). passing asks it again rateRetries times, busy takes it for a
+// moment's trouble a patience round may ask; both read this one rule.
+func rateMayPass(status int, body []byte) bool {
+	return status == http.StatusTooManyRequests && failure(status, body) == failRate &&
+		!creditWords.Match(wordsOf(body)) && !walled(body)
+}
+
 // busy says whether a failure is one a member may be over in a moment:
 // overloaded, unavailable, timed out, or a rate limit that isn't the
-// plan's or the money's, nor an account's token wall (walled). A proxy
-// that refused the connection, a quota used up, response protection's
-// 502, a void cut at its length (cutVoidWords, #2972), an upstream
-// that answered a stream request with a whole reply (didNotStream), or
-// the Qoder plugin's queue answer (queued) isn't: each fails the same
-// however often it is asked.
+// plan's or the money's, nor an account's token wall (walled). What
+// asking again cannot mend — response protection's 502, a void cut at its
+// length (#2972), a whole reply to a stream request (didNotStream), the
+// Qoder plugin's queue (queued, #5346), a reply that said nothing
+// (#1221), a turn ended with finish_reason "error" (#2471) — is in
+// sameAskKindOf, which this and passing both read.
 func busy(status int, body []byte) bool {
 	switch {
 	case busyStatus(status):
-		return failure(status, body) == failOther && !protectionRefused(status, body) &&
-			!bodyHas(body, didNotStream) &&
-			!bodyHas(body, cutVoidWords) &&
-			!queued(body)
+		return failure(status, body) == failOther && patienceMayAsk(status, body)
 	case status == 429:
-		return failure(status, body) == failRate && !creditWords.Match(wordsOf(body)) && !walled(body)
+		return rateMayPass(status, body)
 	}
 	return false
 }

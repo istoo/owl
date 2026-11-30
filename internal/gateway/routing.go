@@ -637,6 +637,63 @@ func failure(status int, body []byte) string {
 	return failOther
 }
 
+// frameFailed says a 5xx carries a reply frame the model ended as failed:
+// a Chat frame whose choices[].finish_reason is "error" (#2471). A relay
+// sometimes ships the frame itself with the error status, or wraps it in
+// an error's message — ghcp, a Copilot relay, answered 502
+// {"error":{"type":"upstream_error","message":"Copilot gave no error
+// message; raw upstream frame: {\"choices\":[{\"finish_reason\":\"error\",
+// …}]}"}} (11-30) — so both are read, and only where the frame is: the
+// top level's choices, or what follows "raw upstream frame:".
+// Parsed as JSON, never by the words: a note quoting one is no frame.
+func frameFailed(status int, body []byte) bool {
+	if status < 400 {
+		return false
+	}
+	// a plain 5xx body says neither, and is not parsed
+	if !bodyHas(body, `"finish_reason"`) && !bodyHas(body, `raw upstream frame`) {
+		return false
+	}
+	if failedChatFrame(body) {
+		return true
+	}
+	var e struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(body, &e) != nil {
+		return false
+	}
+	const said = "raw upstream frame:"
+	i := strings.LastIndex(e.Error.Message, said)
+	if i < 0 {
+		return false
+	}
+	return failedChatFrame([]byte(strings.TrimSpace(e.Error.Message[i+len(said):])))
+}
+
+// failedChatFrame says body is a Chat reply frame whose turn the model
+// ended with finish_reason "error": the reply failed as the word says,
+// and asking for it again is asking the same model the same request
+// (#2471).
+func failedChatFrame(body []byte) bool {
+	var v struct {
+		Choices []struct {
+			FinishReason string `json:"finish_reason"`
+		} `json:"choices"`
+	}
+	if json.Unmarshal(bytes.TrimSpace(body), &v) != nil {
+		return false
+	}
+	for _, c := range v.Choices {
+		if c.FinishReason == "error" {
+			return true
+		}
+	}
+	return false
+}
+
 // minuteRate says a 429's words name a limit per minute or less
 // (minuteWords), and nothing longer or spent beside it: no longer window
 // (longWords), no balance spent (brokeWords). Words in a link don't

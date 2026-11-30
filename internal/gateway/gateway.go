@@ -5525,13 +5525,15 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				s.trace.update(tr, func(t *Route) { t.Order, t.Left = askUnlisted(t.Order, t.Left, c, nextW) })
 			}
 		}
-		if !last && hw.failed() && (strings.Contains(call.Error, finishFailed) || strings.Contains(call.Error, emptyCompleted)) {
+		if !last && hw.failed() && (strings.Contains(call.Error, finishFailed) || strings.Contains(call.Error, emptyCompleted) || frameFailed(hw.code(), hw.errBody())) {
 			// a 200 stream the vendor ended with finish_reason "error"
 			// (#2471), or with a response.completed that carried nothing
-			// and counted no token (also #2471): the turn failed, as the
-			// words say, but the account is at fault no more than one
-			// whose reply said nothing (#1221) or was cut short by its
-			// output limit (#2274): the next is asked, and nobody rests
+			// and counted no token (also #2471), or a 5xx that carries
+			// such a frame (a relay's wrapped frame, frameFailed): the
+			// turn failed, as the words say, but the account is at fault
+			// no more than one whose reply said nothing (#1221) or was cut
+			// short by its output limit (#2274): the next is asked, and
+			// nobody rests. The error keeps the relay's own words.
 			if other == nil {
 				other = &Try{Status: call.Status, Error: call.Error, errType: call.Usage.ErrType}
 			}
@@ -9669,6 +9671,14 @@ func (s *Server) translate(w http.ResponseWriter, r *http.Request, p provider.Pr
 	if res.StatusCode >= 400 {
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 		msg := explained(p, model, res, b)
+		if frameFailed(res.StatusCode, b) {
+			// the 5xx carries the reply frame the model ended with
+			// finish_reason "error" (#2471): the turn failed, not the
+			// account. Said beside the relay's own words, which stay (the
+			// hold reads the same phrase to ask it once more at most,
+			// sameAskKindOf)
+			msg += " (" + finishFailed + ")"
+		}
 		if wrongEndpoint(res.StatusCode, b) {
 			msg += wrongAPINote(p, model, res, b)
 		}
