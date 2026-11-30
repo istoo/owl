@@ -55,6 +55,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 36 | "读失败即未知"这一类有了机器检查：`lastgood` 的 `TestNoSilentStateParse` 用 AST 找"同一函数读文件后丢弃 `json.Unmarshal` 错误"的写法，每一处要写进带理由的白名单，白名单条目在代码中不存在时也失败。现有 42 处逐一核对了写入端：25 处写入端已有 `KeepUnparsed`，9 处是派生缓存，7 处是别的应用的文件，1 处读的是同一函数刚写的清单；没有发现批次 32 漏掉的；`0485404f7` | 完成 | 手动破坏：加一个丢弃错误的探针读取、删掉一条白名单、把一条白名单改成不存在的函数，三种情况守卫都失败；恢复后通过 |
 | 37 | 全仓库同构函数扫描（规范化函数体 AST，长度≥15 行，5999 个非测试函数，17 簇）：13 簇合并（cli 两个 dump 命令、provider 两个模型整数设置、4 个模型引用 setter、两个镜像排序、两个余额读取、library 项目条目分配与热门缓存、gateway 的 heic/webp 两对与 args 修正/分区、agent 的两个 map 读取与两个 unwire），4 簇保留（三种语言翻译、两种图片尺寸映射、usage 两种元素类型、跨包版本比较）；净 −132 行，导出签名与错误文案不变；`31e89597a`…`4f2efbd14` | 完成 | 改动包整包绿（gateway 918s、agent 235s、provider 155s、library 133s、cli 56s）；根包守卫、三平台 vet、gofmt 均过 |
 | 38 | P8：路由页、插件页、Library（RTK 节省与市场安装数）、上下文页的 5 处计数改用标准的 `fmtN`，遵从用户的"中文单位"设置（以前这 5 处无视它，k/K 也不统一）；`ctxShort`（模型上下文窗口规格）按惯例保留 K/M。验收时发现子 agent 去掉了上下文页的取整与归零防护（按比例算出的部分会显示 512.333），主会话补回 `tokensN` 并加测试；`a0b3f9808`、`7d41e5be5` | 完成 | 新 `units-pages.test.cjs` 在旧代码上红（`123.0k` ≠ `12.3 万`）；去掉防护后 `ctxFmt` 输出 `512.333/undefined/-3`、恢复后 `512/0/0`；13 个相关 GUI 文件双引擎 206/206，与基线对照无新增红；gui 整包 184s、cli 57s 绿；核心脚本 −416 字节 |
+| 39 | 文件名的唯一来源：对配置文件名字面量做跨包重复扫描，20 个文件名出现在不止一个包里。其中两个确实是同一个 owl 文件：`stash.json`（agent 写、provider 导入时读）收成 `provider.StashPath`，Codex 文件夹里的模型目录 `owl-models.json`（agent 写 3 处、provider 导入时据此跳过）收成 `appdir.CodexCatalog`；删掉 agent 里只做转发的 `stashPath`。其余同名文件都是别的应用的（Claude Code、Codex、Copilot CLI、Command Code、Cline 的 settings.json、config.toml、auth.json、providers.json），判为不合并；`appdir.hasFiles` 和 `gui.usedBefore` 列 owl 的文件名是为了回答不同的问题，而 appdir 在第 0 层，取不到 provider 的路径函数，保留。另外 `TestNoSilentStateParse` 扩展到 yaml 和 toml 的 Unmarshal；`dd8e94044` | 完成 | agent 292s、provider 192s、cli 113s、appdir、lastgood、根包整包绿；三平台 vet 0；删掉新增的白名单条目（omp）守卫就红 |
+| 40 | 重试判定的唯一来源（用户报告：Claude Code 经公司 Copilot 中转用 Gemini 4 Argon，只看到 "Request timed out"）。根因在上游：模型这一轮以 `finish_reason:"error"` 结束，中转把这一帧包在 502 里返回。owl 的问题是"再问多少次都会一样失败"的判断在 `passing()` 和 `busy()` 里各写了一份，而且已经不一致，所以同一个请求对唯一的候选整轮重发了最多 15 次（每次约 100s，每次都发 216K token），真实错误被盖成了客户端超时。改为 `sameAskKindOf` 一份清单（askNever、askRetries、askOnceMore、askBusy），两处都读它；补上 `finish_reason` 错误帧（按 JSON 识别，也认中转包在 5xx 里的）和空回复：最多原地再问一次，不进 patience。顺带发现空回复在单提供方上会被问 14 次。同类问题移植了上游 3 个修复：`70039cd10`（两个账户都是 EOF 不算拒绝请求）、`ffaf9edf8`（GitHub 服务条款 403 是账户受限、不是登出，也不当忙碌重发；它的条件并进了这份唯一清单）、`0c9492f75`（WorkBuddy 400 11133 交给下一个成员，谁也不休息）；`ddd54b815`、`5cf47b337`、`607b5653f`、`6e6582e4a` | 完成 | 新测试在旧代码上红：错误帧 15 次（修后 2 次）、组内成员被休息、空回复 14 次（修后 2 次）；把 `frameFailed` 放宽成子串匹配后，两个反例变红；普通 502 仍是 15 次，不变。三个移植各自的测试拿掉生产代码都变红（GUI 的 routing-copilot-tos 0/10）。整合后 gateway、provider 整包和守卫的结果见下面的整合验证表 |
 
 ### 整合验证
 
@@ -87,6 +89,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | 包级测试状态 | 清理置 nil/零值（`cleanupZeroHere`）、不持锁写、后台读取前还原 | 三处修复，守卫零白名单 |
 | 整体替换文件 | `TestNoHandRolledAtomicWrite`、`TestNoPlainWholeFileWrite` | 白名单逐条有理由 |
 | 包级正则、文件夹环境变量、子进程、时区 | 各自的 AST 守卫 | 全仓库通过 |
+| 同名文件 | 扫描非测试代码里出现在不止一个包的文件名字面量（20 个） | 2 个是同一个 owl 文件，已收成唯一来源（批次 39）；其余是别的应用的同名文件，不合并 |
+| 重试判定 | 列出候选循环里所有"同一候选再问一次"的分支（`i--`），以及 `passing`、`busy` 的条件 | 两份清单收成 `sameAskKindOf` 一份；补上错误帧和空回复；上游同类修复移植 3 个（批次 40）。剩下的缺口记在已知问题里 |
 
 ## 任务池
 
@@ -150,6 +154,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
 - 本机 testenv 沙箱 PATH 无 bun，gateway 依赖 Bun 的插件测试在本机跳过。
 - #53：本地全量的 62s 插件宿主启动超时，根因是 macOS 的 `syspolicyd` 在扫描 Mach-O 签名时崩溃（11-23 以来 10 份崩溃报告），与 owl 无关，不改代码，证据在 issue 上。
+- 批次 40 未确认的一点：用户的 9 次请求都恰好在 300s 被 Claude Code 取消，而 19:05 那一次撑到了 442s。owl 对 Responses 协议的客户端有"多久没有事件就会断开"的估算（`agentQuietMost`，`tooQuiet`），对 Messages 协议（Claude Code）没有，所以重试的停顿可能落在客户端已经放弃之后。Claude Code 不在本仓库，它的 300s 是流空闲限制、非流式回退的时限，还是别的什么，没法确认，暂不改。
+- #54：gui 的 `TestAppReplacesItsOlderGatewayOnceIdle`、`TestGatewayFixQuitsOnlyAOwl` 在多包并行时红（假 owl 启动前就退出），单跑和 `-p 1` 都绿；疑似 `freePort` 释放后端口被别的包占用，假 owl 的输出被丢弃，所以看不到原因。
 - #27：Linux WebKit 的 click-scroll 偶发红。`12c7deed0` 让滚轮在回滚落定后再发、移动窗口 2s→5s、失败信息记录视图是否动过；本机双引擎 12/12 通过，但未在 ubuntu WebKit 上复现，issue 保持开放，下次红时据此定位。
 
 ## 待确认（需要用户决定）
