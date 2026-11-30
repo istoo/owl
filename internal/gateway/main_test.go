@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/istoo/owl/internal/agentenv"
 	"github.com/istoo/owl/internal/budget"
@@ -31,6 +32,13 @@ func TestMain(m *testing.M) {
 	limitsOn = gwbudget.Limit(budget.Limiter{})
 	// the test binary is no owl: it runs no claude-tui-helper
 	claudeTUIRuns = false
+	// the fake Claude Codes are scripts (python3, sh) started under the
+	// package's full load, -race on a macOS runner the slowest: one took
+	// past the 10s a real Claude Code is given to answer initialize, and
+	// the turn was answered 502 (#33, TestClaudeBridgeSafeguardContextUpdates
+	// on CI twice). No test is about that wait; the interactive mode's own
+	// (tuiInitWait, set from it at init) is unchanged
+	controlWait = time.Minute
 	// the tests serve their Remote owl from this process, which is
 	// then this owl itself (remote_self_test.go turns it on again)
 	provider.LeaveOutSelf = false
