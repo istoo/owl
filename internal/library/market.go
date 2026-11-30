@@ -1026,11 +1026,15 @@ var skillsSnapshot []byte
 
 var repoRe = lazyre.New(`^[\w.-]+/[\w.-]+$`)
 
-var popular = struct {
+// popularList is a vendor's market listing kept for six hours, and on
+// disk for when it can't be reached, else what owl shipped with.
+type popularList[T any] struct {
 	sync.Mutex
-	list []skillsShEntry
+	list []T
 	at   time.Time
-}{}
+}
+
+var popular popularList[skillsShEntry]
 
 func marketCache(name string) string {
 	d, err := appdir.SystemCache()
@@ -1044,25 +1048,32 @@ func marketCache(name string) string {
 // then the ones trending there that aren't among them; kept for six hours,
 // and on disk for when it can't be reached, else what owl shipped with.
 func popularSkills() []skillsShEntry {
-	popular.Lock()
-	defer popular.Unlock()
-	if popular.list != nil && time.Since(popular.at) < 6*time.Hour {
-		return popular.list
+	return popular.get("skills.json", fetchPopular, skillsSnapshot)
+}
+
+// get is the listing kept in file, asked of fetch until it answers, else
+// the copy on disk, else snapshot; kept for six hours, and tried again in
+// five minutes when the vendor didn't answer.
+func (c *popularList[T]) get(file string, fetch func() ([]T, error), snapshot []byte) []T {
+	c.Lock()
+	defer c.Unlock()
+	if c.list != nil && time.Since(c.at) < 6*time.Hour {
+		return c.list
 	}
-	cache := marketCache("skills.json")
-	if list, err := fetchPopular(); err == nil && len(list) > 0 {
-		popular.list, popular.at = list, time.Now()
+	cache := marketCache(file)
+	if list, err := fetch(); err == nil && len(list) > 0 {
+		c.list, c.at = list, time.Now()
 		if b, err := json.Marshal(list); err == nil && cache != "" {
 			_ = os.MkdirAll(filepath.Dir(cache), 0o755)
 			_ = steady.WriteFile(cache, b, 0o644)
 		}
 		return list
 	}
-	var list []skillsShEntry
+	var list []T
 	if b, err := os.ReadFile(cache); err != nil || json.Unmarshal(b, &list) != nil || len(list) == 0 {
-		_ = json.Unmarshal(skillsSnapshot, &list)
+		_ = json.Unmarshal(snapshot, &list)
 	}
-	popular.list, popular.at = list, time.Now().Add(-6*time.Hour+5*time.Minute) // try again in a while
+	c.list, c.at = list, time.Now().Add(-6*time.Hour+5*time.Minute) // try again in a while
 	return list
 }
 

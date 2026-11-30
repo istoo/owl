@@ -2,7 +2,6 @@ package library
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -168,38 +167,7 @@ func (l *Library) syncProjectSubagents(p *Project, fail func(what string, err er
 // ProjectSubagents sets which agents get each of some library subagents
 // in a project; none takes them out of it.
 func ProjectSubagents(dir string, names, agents []string) (*Result, error) {
-	return change(func(l *Library) error {
-		p := l.project(dir)
-		if p == nil {
-			return fmt.Errorf("no project %s", dir)
-		}
-		if len(names) == 0 {
-			return errors.New("no subagents given")
-		}
-		for _, n := range names {
-			if l.subagent(n) == nil {
-				return fmt.Errorf("no subagent called %s", n)
-			}
-		}
-		var ids []string
-		for _, id := range agents {
-			if ProjectSubagentsDir(id) == "" {
-				return fmt.Errorf("owl knows of no folder %s reads a project's subagents from", id)
-			}
-			ids = set(ids, id, true)
-		}
-		for _, n := range names {
-			if len(ids) == 0 {
-				delete(p.Subagents, n)
-				continue
-			}
-			if p.Subagents == nil {
-				p.Subagents = map[string][]string{}
-			}
-			p.Subagents[n] = slices.Clone(ids)
-		}
-		return nil
-	})
+	return assignProjectItems(dir, names, agents, projectSubagents)
 }
 
 // renameProjectSubagents has the projects give a subagent its new name.

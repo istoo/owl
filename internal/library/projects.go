@@ -508,35 +508,71 @@ func ProjectSkill(dir, name string, agents []string) (*Result, error) {
 // (POM_JUMPING on X). The project's other skills stay as they are; none
 // takes these out of it.
 func ProjectSkills(dir string, names, agents []string) (*Result, error) {
+	return assignProjectItems(dir, names, agents, projectSkills)
+}
+
+// projectItems is a kind of library item a project gets for some agents:
+// its words in an error, the library lookup by name, the folder each
+// agent reads it from in a project, and the project's field recording
+// which agents have it.
+type projectItems struct {
+	name   string
+	plural string
+	has    func(*Library, string) bool
+	dir    func(string) string
+	field  func(*Project) *map[string][]string
+}
+
+var (
+	projectSkills = projectItems{
+		name:   "skill",
+		plural: "skills",
+		has:    func(l *Library, name string) bool { return l.skill(name) != nil },
+		dir:    ProjectSkillsDir,
+		field:  func(p *Project) *map[string][]string { return &p.Skills },
+	}
+	projectSubagents = projectItems{
+		name:   "subagent",
+		plural: "subagents",
+		has:    func(l *Library, name string) bool { return l.subagent(name) != nil },
+		dir:    ProjectSubagentsDir,
+		field:  func(p *Project) *map[string][]string { return &p.Subagents },
+	}
+)
+
+// assignProjectItems gives each of names to the agents whose project
+// folder kind.dir names; none takes them out of the project.
+func assignProjectItems(dir string, names, agents []string, kind projectItems) (*Result, error) {
 	return change(func(l *Library) error {
 		p := l.project(dir)
 		if p == nil {
 			return fmt.Errorf("no project %s", dir)
 		}
 		if len(names) == 0 {
-			return fmt.Errorf("no skills given")
+			return errors.New("no " + kind.plural + " given")
 		}
 		for _, name := range names {
-			if l.skill(name) == nil {
-				return fmt.Errorf("no skill called %s", name)
+			if !kind.has(l, name) {
+				return fmt.Errorf("no %s called %s", kind.name, name)
 			}
 		}
 		var ids []string
 		for _, id := range agents {
-			if ProjectSkillsDir(id) == "" {
-				return fmt.Errorf("owl knows of no folder %s reads a project's skills from", id)
+			if kind.dir(id) == "" {
+				return fmt.Errorf("owl knows of no folder %s reads a project's %s from", id, kind.plural)
 			}
 			ids = set(ids, id, true)
 		}
+		m := kind.field(p)
 		for _, name := range names {
 			if len(ids) == 0 {
-				delete(p.Skills, name)
+				delete(*m, name)
 				continue
 			}
-			if p.Skills == nil {
-				p.Skills = map[string][]string{}
+			if *m == nil {
+				*m = map[string][]string{}
 			}
-			p.Skills[name] = slices.Clone(ids)
+			(*m)[name] = slices.Clone(ids)
 		}
 		return nil
 	})

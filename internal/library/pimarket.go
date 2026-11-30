@@ -13,13 +13,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
-	"github.com/istoo/owl/internal/steady"
 )
 
 // Pi's package market (nineruiing on X). Pi's gallery, pi.dev/packages, is
@@ -73,35 +71,12 @@ var piNPMURL = "https://registry.npmjs.org/-/v1/search"
 //go:embed market_pi.json
 var piSnapshot []byte
 
-var piPopular = struct {
-	sync.Mutex
-	list []piListed
-	at   time.Time
-}{}
+var piPopular popularList[piListed]
 
 // popularPi is the most downloaded of the first 500 packages npm lists by
 // the keyword: Pi's gallery's own source.
 func popularPi() []piListed {
-	piPopular.Lock()
-	defer piPopular.Unlock()
-	if piPopular.list != nil && time.Since(piPopular.at) < 6*time.Hour {
-		return piPopular.list
-	}
-	cache := marketCache("pi-packages.json")
-	if list, err := fetchPiPopular(); err == nil && len(list) > 0 {
-		piPopular.list, piPopular.at = list, time.Now()
-		if b, err := json.Marshal(list); err == nil && cache != "" {
-			_ = os.MkdirAll(filepath.Dir(cache), 0o755)
-			_ = steady.WriteFile(cache, b, 0o644)
-		}
-		return list
-	}
-	var list []piListed
-	if b, err := os.ReadFile(cache); err != nil || json.Unmarshal(b, &list) != nil || len(list) == 0 {
-		_ = json.Unmarshal(piSnapshot, &list)
-	}
-	piPopular.list, piPopular.at = list, time.Now().Add(-6*time.Hour+5*time.Minute) // try again in a while
-	return list
+	return piPopular.get("pi-packages.json", fetchPiPopular, piSnapshot)
 }
 
 func fetchPiPopular() ([]piListed, error) {
