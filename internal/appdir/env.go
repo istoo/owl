@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/istoo/owl/internal/agentenv"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // homeVar is the variable Go's os.UserHomeDir reads the home folder from.
@@ -194,7 +195,7 @@ func Gone(dir string) error {
 			continue
 		}
 		v = filepath.Clean(v)
-		if !within(dir, v) {
+		if !pathwithin.Within(dir, v) {
 			continue
 		}
 		if _, err := os.Stat(v); !errors.Is(err, fs.ErrNotExist) {

@@ -605,7 +605,7 @@ func sharedEntry(name string) string {
 		return p
 	}
 	sh := realDir(sharedSkillsDir())
-	if rel, err := filepath.Rel(sh, r); err == nil && within(r, sh) && rel != "." && !strings.ContainsRune(rel, filepath.Separator) {
+	if rel, err := filepath.Rel(sh, r); err == nil && pathwithin.Within(r, sh) && rel != "." && !strings.ContainsRune(rel, filepath.Separator) {
 		if q := filepath.Join(sharedSkillsDir(), rel); !ours(q, rel) && realDir(q) == r {
 			return q
 		}
@@ -633,7 +633,7 @@ func readSharedOwn() sharedOwn {
 	lib := realDir(skillsDir())
 	for _, e := range es {
 		q := filepath.Join(dir, e.Name())
-		if to, ok := linkTarget(q); ok && within(filepath.Clean(to), skillsDir()) || within(realDir(q), lib) {
+		if to, ok := linkTarget(q); ok && pathwithin.Within(filepath.Clean(to), skillsDir()) || pathwithin.Within(realDir(q), lib) {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(q, marker)); err == nil {
@@ -683,12 +683,6 @@ func (o sharedOwn) rival(name string) (p string, same bool) {
 		}
 	}
 	return p, false
-}
-
-// within is whether p is dir or inside it.
-func within(p, dir string) bool {
-	rel, err := filepath.Rel(dir, p)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 func (l *Library) syncSkills(t *Target, res *Result, all []*Target) {
@@ -1248,7 +1242,7 @@ func untar(r io.Reader, dst string) error {
 			continue
 		}
 		p := filepath.Join(dst, filepath.FromSlash(rel))
-		if !strings.HasPrefix(p, dst+string(filepath.Separator)) {
+		if !pathwithin.Within(p, dst) {
 			continue // never outside
 		}
 		switch h.Typeflag {
@@ -2574,7 +2568,7 @@ func linkVia(at, real string) string {
 	}
 	inHome := func(p string) bool {
 		up := realBelow(filepath.Dir(p))
-		return slices.ContainsFunc(homes, func(h string) bool { return within(up, h) })
+		return slices.ContainsFunc(homes, func(h string) bool { return pathwithin.Within(up, h) })
 	}
 	cur := filepath.Clean(at)
 	for i := 0; inHome(cur); i++ {
@@ -2670,7 +2664,7 @@ func importSkill(l *Library, found []FoundSkill, name string) error {
 	src := &Source{Kind: "folder", Dir: f.real}
 	// one in the shared ~/.agents/skills (or a link into it) stays
 	// there, linked to: the shared folder is the user's, never emptied
-	shared := f.Shared != "" || within(f.real, realDir(sharedSkillsDir()))
+	shared := f.Shared != "" || pathwithin.Within(f.real, realDir(sharedSkillsDir()))
 	switch {
 	case f.Library != "":
 		// in the library's folder already (#595): listed where it is, a
@@ -2853,7 +2847,7 @@ func copyDir(from, to string) error {
 			} else {
 				target = realBelow(target)
 			}
-			if !within(target, root) {
+			if !pathwithin.Within(target, root) {
 				return nil
 			}
 			return os.Symlink(t, dst)

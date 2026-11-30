@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"slices"
 	"testing"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 func symlink(t *testing.T, to, at string) {
@@ -159,7 +161,7 @@ func TestRealDir(t *testing.T) {
 	if linked(filepath.Join(d, "a/real")) || !linked(filepath.Join(d, "c/rel")) {
 		t.Error("isLink")
 	}
-	if !within(filepath.Join(d, "a", "x"), filepath.Join(d, "a")) || within(filepath.Join(d, "ab"), filepath.Join(d, "a")) || within(d, filepath.Join(d, "a")) {
+	if !pathwithin.Within(filepath.Join(d, "a", "x"), filepath.Join(d, "a")) || pathwithin.Within(filepath.Join(d, "ab"), filepath.Join(d, "a")) || pathwithin.Within(d, filepath.Join(d, "a")) {
 		t.Error("within")
 	}
 }

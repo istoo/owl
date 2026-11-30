@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -35,7 +36,7 @@ func entryInside(dir, rel string) (string, bool) {
 	}
 	real, err := proc.RealPath(full)
 	if err == nil {
-		return full, withinReal(realDir, real)
+		return full, pathwithin.Within(real, realDir)
 	}
 	if !errors.Is(err, fs.ErrNotExist) {
 		return "", false
@@ -43,7 +44,7 @@ func entryInside(dir, rel string) (string, bool) {
 	// the file isn't there: the nearest parent that is must be inside dir
 	for p := filepath.Dir(full); ; p = filepath.Dir(p) {
 		if real, err := proc.RealPath(p); err == nil {
-			return full, withinReal(realDir, real)
+			return full, pathwithin.Within(real, realDir)
 		} else if !errors.Is(err, fs.ErrNotExist) {
 			return "", false
 		}
@@ -51,13 +52,4 @@ func entryInside(dir, rel string) (string, bool) {
 			return "", false
 		}
 	}
-}
-
-// withinReal says p is root or under it, both given as real paths.
-func withinReal(root, p string) bool {
-	rel, err := filepath.Rel(root, p)
-	if err != nil {
-		return false
-	}
-	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }

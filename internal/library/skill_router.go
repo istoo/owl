@@ -45,6 +45,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 	"github.com/tidwall/jsonc"
@@ -111,7 +112,7 @@ func routerDir(dir string) string {
 func routerOurs(p string) bool {
 	to, ok := linkTarget(p)
 	if ok {
-		return within(filepath.Clean(to), routerRoot())
+		return pathwithin.Within(filepath.Clean(to), routerRoot())
 	}
 	return false
 }
@@ -241,7 +242,7 @@ func routerRules(t *Target, routed map[string]bool) []string {
 	lib := realDir(skillsDir())
 	for _, n := range slices.Sorted(maps.Keys(routed)) {
 		r := rule(lib)
-		if d := realDir(skillDir(n)); !within(d, lib) {
+		if d := realDir(skillDir(n)); !pathwithin.Within(d, lib) {
 			r = rule(d)
 		}
 		if !slices.Contains(out, r) {

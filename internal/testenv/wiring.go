@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A lower package calls up through a package-level variable (a hook) when
@@ -148,8 +150,11 @@ func wiringHere() error {
 	if err != nil {
 		return nil
 	}
+	if !pathwithin.Within(dir, root) {
+		return nil
+	}
 	rel, err := filepath.Rel(root, dir)
-	if err != nil || strings.HasPrefix(rel, "..") {
+	if err != nil {
 		return nil
 	}
 	rel = filepath.ToSlash(rel)

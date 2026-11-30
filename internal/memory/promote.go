@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // What memory suggests the user make more of (Suggest): a memory learned
@@ -166,7 +168,7 @@ func projectAt(f *file, dir string) string {
 	for k, p := range f.Projects {
 		for _, r := range p.Roots {
 			r = filepath.Clean(r)
-			if (dir == r || strings.HasPrefix(dir, r+string(filepath.Separator))) && len(r) > at {
+			if pathwithin.Within(dir, r) && len(r) > at {
 				best, at = k, len(r)
 			}
 		}

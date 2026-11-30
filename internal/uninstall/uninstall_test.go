@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/library"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // fakes puts a fake in for everything Run asks of the system, and records
@@ -234,11 +235,11 @@ func TestFoldersNeverHome(t *testing.T) {
 		t.Fatal("nothing to remove")
 	}
 	for _, p := range remove {
-		if !filepath.IsAbs(p) || within(home, p) {
+		if !filepath.IsAbs(p) || pathwithin.Within(home, p) {
 			t.Fatalf("would remove %s (home %s)", p, home)
 		}
 		for _, q := range remove {
-			if p != q && within(p, q) {
+			if p != q && pathwithin.Within(p, q) {
 				t.Fatalf("%s listed inside %s", p, q)
 			}
 		}

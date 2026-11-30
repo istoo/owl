@@ -16,6 +16,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A bundle is a Claude Code plugin kept in the library as one item
@@ -157,8 +158,7 @@ func pathsOf(v any) []string {
 // through a link its manifest names (#46).
 func inside(dir, p string) (string, bool) {
 	p = filepath.Join(dir, filepath.FromSlash(strings.TrimPrefix(p, "./")))
-	rel, err := filepath.Rel(dir, p)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+	if !pathwithin.Within(p, dir) {
 		return "", false
 	}
 	root := realDir(dir)
@@ -167,7 +167,7 @@ func inside(dir, p string) (string, bool) {
 		// p may not be there yet: judge the nearest folder above it that is
 		real = realBelow(p)
 	}
-	if !within(real, root) {
+	if !pathwithin.Within(real, root) {
 		return "", false
 	}
 	return p, true

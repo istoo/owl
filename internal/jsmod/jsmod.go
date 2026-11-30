@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/MoeForge/moejs"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -31,7 +32,7 @@ func Compile(root, file, what string) (*moejs.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !insideReal(realRoot, realFile) {
+	if !pathwithin.Within(realFile, realRoot) {
 		return nil, fmt.Errorf("%s is outside the plugin", file)
 	}
 	src, err := os.ReadFile(file)
@@ -56,7 +57,7 @@ func Compile(root, file, what string) (*moejs.Module, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !insideReal(realRoot, real) {
+		if !pathwithin.Within(real, realRoot) {
 			return nil, fmt.Errorf("%q is outside the plugin", spec)
 		}
 		if m, ok := mods[p]; ok {
@@ -73,13 +74,4 @@ func Compile(root, file, what string) (*moejs.Module, error) {
 		mods[p] = m
 		return m, nil
 	})
-}
-
-// insideReal says p is root or under it, both given as real paths.
-func insideReal(root, p string) bool {
-	rel, err := filepath.Rel(root, p)
-	if err != nil {
-		return false
-	}
-	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }

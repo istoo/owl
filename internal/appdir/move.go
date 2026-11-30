@@ -44,6 +44,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -246,7 +247,7 @@ func Target(dir string) (string, error) {
 	}
 	d := real(dir)
 	for _, at := range []string{Config(), Cache()} {
-		if a := real(at); same(a, d) || within(d, a) {
+		if a := real(at); same(a, d) || pathwithin.Within(d, a) {
 			return "", fmt.Errorf("%s is in owl's folder %s", dir, at)
 		}
 	}

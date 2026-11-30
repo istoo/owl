@@ -965,8 +965,7 @@ func (l sessionLayout) holds(dest string) bool {
 		return false
 	}
 	rel, err := filepath.Rel(r, dest)
-	if err != nil || rel == "." || rel == ".." || filepath.IsAbs(rel) ||
-		strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+	if err != nil || !pathwithin.Within(dest, r) || pathwithin.Within(r, dest) {
 		return false
 	}
 	return l.ok(strings.Split(filepath.ToSlash(rel), "/"))

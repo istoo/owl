@@ -9,6 +9,7 @@ import (
 
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/mcpauth"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -781,7 +782,7 @@ func readView(problems []Problem, glance bool) (*View, error) {
 		// setting: every agent reading that folder has it
 		sv.Shared = sharedEntry(s.Name)
 		if sv.Shared != "" {
-			sv.SharedElsewhere = !within(realDir(skillDir(s.Name)), realDir(sharedSkillsDir()))
+			sv.SharedElsewhere = !pathwithin.Within(realDir(skillDir(s.Name)), realDir(sharedSkillsDir()))
 		}
 		if sv.Shared != "" || l.inSharedHere(s) {
 			for _, t := range targets {

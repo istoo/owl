@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A test must not take over a process-wide value that production reads
@@ -152,8 +154,11 @@ func globalSwapHere() error {
 	if err != nil {
 		return nil
 	}
+	if !pathwithin.Within(dir, root) {
+		return nil
+	}
 	rel, err := filepath.Rel(root, dir)
-	if err != nil || strings.HasPrefix(rel, "..") {
+	if err != nil {
 		return nil
 	}
 	rel = filepath.ToSlash(rel)
@@ -258,8 +263,11 @@ func localZoneHere() error {
 	if err != nil {
 		return nil
 	}
+	if !pathwithin.Within(dir, root) {
+		return nil
+	}
 	rel, err := filepath.Rel(root, dir)
-	if err != nil || strings.HasPrefix(rel, "..") {
+	if err != nil {
 		return nil
 	}
 	rel = filepath.ToSlash(rel)

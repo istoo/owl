@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -46,7 +47,7 @@ func (tr *tracer) repoOf(s *Skill) string {
 	if !linked(dir) {
 		// the library's own copy: the skills CLI's, moved in, by its name,
 		// when the CLI wrote it (lockRepo)
-		if e := tr.lockRepo(s.Name, dir); e != "" && (s.Source == nil || within(realDir(s.Source.Dir), realDir(sharedSkillsDir()))) {
+		if e := tr.lockRepo(s.Name, dir); e != "" && (s.Source == nil || pathwithin.Within(realDir(s.Source.Dir), realDir(sharedSkillsDir()))) {
 			return e
 		}
 		return ""
@@ -57,7 +58,7 @@ func (tr *tracer) repoOf(s *Skill) string {
 // folder is the repository a skill's folder elsewhere came from: the
 // skills CLI's lock for one in ~/.agents/skills, else its git checkout.
 func (tr *tracer) folder(dir string) string {
-	if within(dir, realDir(sharedSkillsDir())) {
+	if pathwithin.Within(dir, realDir(sharedSkillsDir())) {
 		if e := tr.lockRepo(filepath.Base(dir), dir); e != "" {
 			return e
 		}
@@ -73,7 +74,7 @@ func (tr *tracer) staleFrom(s *Skill) bool {
 		return false
 	}
 	dir := realDir(s.Source.Dir)
-	if !within(dir, realDir(sharedSkillsDir())) {
+	if !pathwithin.Within(dir, realDir(sharedSkillsDir())) {
 		return false
 	}
 	e, ok := tr.lock()[filepath.Base(dir)]
@@ -129,7 +130,7 @@ func (tr *tracer) lockRepo(name, dir string) string {
 // user's own elsewhere, or a skill with a source of its own, is not the
 // CLI's to be taken over by an update.
 func lockOrigin(s *Skill) (Source, bool) {
-	if s.Source != nil && !within(realDir(s.Source.Dir), realDir(sharedSkillsDir())) {
+	if s.Source != nil && !pathwithin.Within(realDir(s.Source.Dir), realDir(sharedSkillsDir())) {
 		return Source{}, false
 	}
 	tr := &tracer{}

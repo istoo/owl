@@ -48,6 +48,8 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 const (
@@ -228,7 +230,7 @@ func installed() string {
 // AppImage starts inherits both, a owl started from an AppImage
 // terminal too.
 func Beside(exe string) string {
-	if img := os.Getenv("APPIMAGE"); img != "" && runtime.GOOS == "linux" && within(exe, os.Getenv("APPDIR")) {
+	if img := os.Getenv("APPIMAGE"); img != "" && runtime.GOOS == "linux" && pathwithin.Within(exe, os.Getenv("APPDIR")) {
 		return filepath.Dir(img)
 	}
 	dir := filepath.Dir(exe)
@@ -239,15 +241,6 @@ func Beside(exe string) string {
 		}
 	}
 	return dir
-}
-
-// within says whether path lies in the absolute folder dir.
-func within(path, dir string) bool {
-	if !filepath.IsAbs(dir) {
-		return false
-	}
-	rel, err := filepath.Rel(dir, path)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func absolute(p string) string {

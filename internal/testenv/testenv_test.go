@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A stand-in is the program a lookup finds, before an installed one of the
@@ -57,11 +59,11 @@ func TestIsolate(t *testing.T) {
 		}
 	}
 	for _, f := range []func() (string, error){os.UserHomeDir, os.UserConfigDir, os.UserCacheDir} {
-		if p, err := f(); err != nil || !within(p, home) {
+		if p, err := f(); err != nil || !pathwithin.Within(p, home) {
 			t.Errorf("%q (%v) is outside %q", p, err, home)
 		}
 	}
-	if p := os.Getenv("XDG_CONFIG_DIRS"); !within(p, home) {
+	if p := os.Getenv("XDG_CONFIG_DIRS"); !pathwithin.Within(p, home) {
 		t.Errorf("XDG_CONFIG_DIRS is %q, outside %q", p, home)
 	}
 	if _, ok := os.LookupEnv("CODEX_HOME"); ok {
@@ -87,7 +89,7 @@ func TestIsolateStandsInForWSL(t *testing.T) {
 	}
 	t.Cleanup(func() { remove(home) })
 	got, err := exec.LookPath("wsl.exe")
-	if err != nil || !within(got, home) {
+	if err != nil || !pathwithin.Within(got, home) {
 		t.Fatalf("wsl.exe is %q (%v), not a stand-in in %s", got, err, home)
 	}
 	if out, err := exec.Command(got, "-l", "-q").Output(); err == nil || len(out) > 0 {

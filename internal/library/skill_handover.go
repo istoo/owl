@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // HandOverSkills gives skills kept in ~/.agents/skills to the library to
@@ -105,7 +107,7 @@ func handOver(l *Library, found *[]FoundSkill, ts []*Target, name string) (left 
 			*found = foundSkills(l)
 		}
 		i := slices.IndexFunc(*found, func(f FoundSkill) bool { return f.Name == name })
-		if i < 0 || (*found)[i].Shared == "" && !within((*found)[i].real, sh) {
+		if i < 0 || (*found)[i].Shared == "" && !pathwithin.Within((*found)[i].real, sh) {
 			return "", fmt.Errorf("no skill called %s in %s", name, sharedSkillsDir())
 		}
 		if err := importSkill(l, *found, name); err != nil {
@@ -133,7 +135,7 @@ func handOver(l *Library, found *[]FoundSkill, ts []*Target, name string) (left 
 			agents = append(agents, t.Agent.ID)
 		}
 	}
-	if within(r, sh) {
+	if pathwithin.Within(r, sh) {
 		// the folder itself is in the shared one: it moves in
 		if !linked(lib) {
 			return "", fmt.Errorf("%s is in the library's folder and in %s at once", name, sharedSkillsDir())

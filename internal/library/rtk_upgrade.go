@@ -22,6 +22,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/source"
 	"github.com/istoo/owl/internal/steady"
@@ -741,11 +742,7 @@ var wingetListTimeout = 15 * time.Second
 // inFolder says whether path is folder dir or inside it, case aside, as
 // Windows has paths.
 func inFolder(path, dir string) bool {
-	if dir == "" {
-		return false
-	}
-	p, d := strings.ToLower(filepath.Clean(path)), strings.ToLower(filepath.Clean(dir))
-	return p == d || strings.HasPrefix(p, strings.TrimRight(d, `\/`)+string(filepath.Separator))
+	return dir != "" && pathwithin.Within(path, dir)
 }
 
 // UpgradeRTK brings rtk up to its latest release the way it was installed.

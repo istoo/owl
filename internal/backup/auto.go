@@ -10,7 +10,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -18,6 +17,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -566,7 +566,7 @@ type AutoView struct {
 func AutoStatus() AutoView {
 	c, err := LoadAuto()
 	v := AutoView{On: !c.Off, Hours: int(c.every() / time.Hour), Keep: c.keep(), Dir: c.dir(), Custom: c.Dir != "", Backups: []AutoBackup{},
-		Inside: inside(c.dir(), settings.Dir()), SignIns: c.SignIns, Passphrase: c.Passphrase != ""}
+		Inside: pathwithin.Within(c.dir(), settings.Dir()), SignIns: c.SignIns, Passphrase: c.Passphrase != ""}
 	if err != nil {
 		v.On, v.Error = false, err.Error()
 		return v
@@ -584,20 +584,6 @@ func AutoStatus() AutoView {
 		v.Backups = list
 	}
 	return v
-}
-
-// inside says whether dir is root or a folder in it, letter case aside on
-// Windows and a Mac, whose disks mostly ignore it.
-func inside(dir, root string) bool {
-	if dir == "" || root == "" {
-		return false
-	}
-	dir, root = filepath.Clean(dir), filepath.Clean(root)
-	if runtime.GOOS != "linux" {
-		dir, root = strings.ToLower(dir), strings.ToLower(root)
-	}
-	rel, err := filepath.Rel(root, dir)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 // autoPoll is how often RunAuto looks whether a backup is due, and

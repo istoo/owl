@@ -33,6 +33,7 @@
 | 事情 | 标准实现 | 不要做 | 强制方式 |
 | --- | --- | --- | --- |
 | 整体替换 owl 自己的文件 | `steady.WriteFile` | 手写临时文件 + `os.Rename`；`os.WriteFile` 原地覆盖已有文件 | `internal/steady` 的 `TestNoHandRolledAtomicWrite`、`TestNoPlainWholeFileWrite`（[ADR 0002](decisions/0002-whole-file-writes.md)） |
+| 判断路径 p 是否在目录 dir 里 | `pathwithin.Within`（realpath 调用方先自己解析双方，再传进来） | 手写 `filepath.Rel` 结果与 `".."` 比较；`strings.HasPrefix(x, dir+sep)` 前缀 | `internal/pathwithin` 的 `TestPathWithinHasOneCheck` |
 | 修改别的应用的配置文件 | `edit.WriteAtomic` / `edit.WriteAtomicMode` | 直接 `os.WriteFile` 覆盖 | 同上 |
 | 读别的进程可能正在替换的文件 | `steady.ReadFile` / `steady.Stat` | `os.ReadFile`（Windows 上会读到"拒绝访问"） | 评审 |
 | 启动子进程 | `proc.Command` | `exec.Command` | `TestNoCommandBypassesProc` |

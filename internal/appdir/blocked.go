@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // Blocked is the folder that keeps owl from writing its own files, or ""
@@ -24,7 +26,7 @@ func Blocked() string {
 		return ""
 	}
 	for _, dir := range []string{Config(), Cache()} {
-		if b := blockedAt(dir); b != "" && inside(b, h) {
+		if b := blockedAt(dir); b != "" && pathwithin.Within(b, h) {
 			return b
 		}
 	}
@@ -58,22 +60,12 @@ func writable(dir string) bool {
 	return syscall.Access(dir, 0x2|0x1) == nil // W_OK|X_OK
 }
 
-// inside says whether p is strictly inside dir.
-func inside(p, dir string) bool {
-	rel, err := filepath.Rel(filepath.Clean(dir), filepath.Clean(p))
-	return err == nil && rel != "." && rel != ".." && !filepath.IsAbs(rel) && !startsUp(rel)
-}
-
-func startsUp(rel string) bool {
-	return len(rel) >= 3 && rel[:3] == ".."+string(filepath.Separator)
-}
-
 // Own says whether p is owl's own folder or inside it: its config or
 // cache folder. A repair may take back everything in it; anything above
 // it is changed only by itself.
 func Own(p string) bool {
 	for _, dir := range []string{Config(), Cache()} {
-		if c := filepath.Clean(p); c == filepath.Clean(dir) || inside(c, dir) {
+		if pathwithin.Within(p, dir) {
 			return true
 		}
 	}

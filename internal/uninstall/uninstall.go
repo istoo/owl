@@ -23,7 +23,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
@@ -32,6 +31,7 @@ import (
 	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/library"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/pii"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
@@ -217,7 +217,7 @@ func Folders() (remove []string, keep string) {
 	// a folder inside another is removed with it
 	var out []string
 	for _, p := range remove {
-		if !slices.ContainsFunc(remove, func(q string) bool { return q != p && within(p, q) }) {
+		if !slices.ContainsFunc(remove, func(q string) bool { return q != p && pathwithin.Within(p, q) }) {
 			out = append(out, p)
 		}
 	}
@@ -274,7 +274,7 @@ func Data(r *Report) {
 		// link to a dotfiles or data folder): only the link goes, never
 		// its files (#H48).
 		if at != p && !appdir.MovedOwns(at) {
-			if keep != "" && within(keep, p) {
+			if keep != "" && pathwithin.Within(keep, p) {
 				// An agent still reads the Library through this link's
 				// own path: the link and the folder it names stay, or
 				// its skills and servers go with the folder
@@ -290,7 +290,7 @@ func Data(r *Report) {
 			continue
 		}
 		var err error
-		if keep != "" && within(keep, p) {
+		if keep != "" && pathwithin.Within(keep, p) {
 			keepAt := keep
 			if at != p {
 				if rel, rerr := filepath.Rel(p, keep); rerr == nil {
@@ -333,7 +333,7 @@ func removeAllBut(dir, keep string) error {
 		p := filepath.Join(dir, e.Name())
 		switch {
 		case samePath(p, keep):
-		case within(keep, p):
+		case pathwithin.Within(keep, p):
 			errs = append(errs, removeAllBut(p, keep))
 		default:
 			errs = append(errs, os.RemoveAll(p))
@@ -404,13 +404,7 @@ func DataAfterExit() error {
 // that holds more than owl's, as the home, a root or a relative path
 // would, from a variable set to one.
 func removable(p, home string) bool {
-	return p != "" && filepath.IsAbs(p) && filepath.Dir(p) != p && (home == "" || !within(home, p))
-}
-
-// within says whether p is dir or inside it.
-func within(p, dir string) bool {
-	rel, err := filepath.Rel(dir, p)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
+	return p != "" && filepath.IsAbs(p) && filepath.Dir(p) != p && (home == "" || !pathwithin.Within(home, p))
 }
 
 func samePath(a, b string) bool { return filepath.Clean(a) == filepath.Clean(b) }

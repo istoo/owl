@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -469,9 +470,5 @@ func sameBytes(a, b string) bool {
 
 // inFolder says whether path is dir or lies in it, in any case.
 func inFolder(path, dir string) bool {
-	if dir == "" || !filepath.IsAbs(dir) {
-		return false
-	}
-	rel, err := filepath.Rel(strings.ToLower(filepath.Clean(dir)), strings.ToLower(filepath.Clean(path)))
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	return dir != "" && filepath.IsAbs(dir) && pathwithin.Within(path, dir)
 }

@@ -21,6 +21,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -271,7 +272,7 @@ func mirrorDir(from, to string) error {
 			} else {
 				target = realBelow(target)
 			}
-			if !within(target, realDir(from)) {
+			if !pathwithin.Within(target, realDir(from)) {
 				return nil
 			}
 			if cur, err := os.Readlink(dst); err == nil && cur == t {

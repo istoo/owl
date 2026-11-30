@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -181,8 +182,8 @@ func Window(target string) (w *WindowSpec, only bool) {
 		if file, ok := htmlInside(target, pg.File); ok {
 			p := &PageSpec{Title: strings.TrimSpace(pg.Title), Titles: titles(pg.Titles), File: file, Dir: filepath.Dir(file), KeepAlive: string(pg.KeepAlive) == "true"}
 			// the icon is served with the page, so it sits in the page's folder
-			if icon, ok := inside(target, pg.Icon); ok {
-				if rel, err := filepath.Rel(p.Dir, icon); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			if icon, ok := inside(target, pg.Icon); ok && pathwithin.Within(icon, p.Dir) {
+				if rel, err := filepath.Rel(p.Dir, icon); err == nil {
 					p.Icon = filepath.ToSlash(rel)
 				}
 			}
@@ -328,7 +329,7 @@ func inside(dir, rel string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	if r, err := filepath.Rel(realDir, real); err != nil || r == ".." || strings.HasPrefix(r, ".."+string(filepath.Separator)) {
+	if !pathwithin.Within(real, realDir) {
 		return "", false
 	}
 	return full, true

@@ -18,6 +18,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/memory"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // The part of an agent's instructions file owl writes sits between
@@ -815,7 +816,7 @@ func (l *Library) linkable(file string) (string, error) {
 	if strings.Contains(readText(file), blockBegin) {
 		return "", fmt.Errorf("owl writes its instructions into %s: a set can't be kept there too", file)
 	}
-	if lib := realBelow(Dir()); real == lib || strings.HasPrefix(real, lib+string(filepath.Separator)) || real == realBelow(path()) {
+	if lib := realBelow(Dir()); pathwithin.Within(real, lib) || real == realBelow(path()) {
 		return "", fmt.Errorf("%s is the library's own", file)
 	}
 	for _, s := range l.Instructions.Sets {

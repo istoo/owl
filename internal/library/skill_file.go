@@ -22,6 +22,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 const (
@@ -123,7 +124,7 @@ func skillFilePath(root, rel string) (string, error) {
 		return "", err
 	} else if r, err := filepath.EvalSymlinks(root); err != nil {
 		return "", err
-	} else if dir != r && !strings.HasPrefix(dir, r+string(filepath.Separator)) {
+	} else if dir != r && !pathwithin.Within(dir, r) {
 		return "", fmt.Errorf("%s is outside the skill's folder", filepath.ToSlash(rel))
 	}
 	return p, nil

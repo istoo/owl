@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // Project is a folder of the user's whose agents get some of the library's
@@ -285,7 +286,7 @@ func (p *Project) place(e, name string, asCopy bool) error {
 // which owl made.
 func (p *Project) mkdirs(dir string) error {
 	var made []string
-	for d := dir; d != p.Dir && strings.HasPrefix(d, p.Dir+string(filepath.Separator)); d = filepath.Dir(d) {
+	for d := dir; d != p.Dir && pathwithin.Within(d, p.Dir); d = filepath.Dir(d) {
 		if _, err := os.Lstat(d); err == nil {
 			break
 		}

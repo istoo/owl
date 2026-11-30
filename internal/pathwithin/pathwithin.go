@@ -6,6 +6,7 @@
 package pathwithin
 
 import (
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -24,6 +25,11 @@ var foldCase = runtime.GOOS == "darwin" || runtime.GOOS == "windows"
 // folders, and there the comparison is exact. An empty path is in
 // nothing. Both must be whole paths, or both relative to the working
 // folder.
+//
+// It holds no bytes of its own: the checks run on every file of a
+// listing and on a poll's every reply, so a string prefix and a
+// separator, not filepath.Rel's fresh path or a lowercased copy, do the
+// work.
 func Within(p, dir string) bool {
 	if p == "" || dir == "" {
 		return false
@@ -32,13 +38,22 @@ func Within(p, dir string) bool {
 	if filepath.IsAbs(p) != filepath.IsAbs(dir) {
 		return false
 	}
-	if foldCase {
-		p, dir = strings.ToLower(p), strings.ToLower(dir)
+	if dir == "." {
+		// the working folder itself; Clean keeps it as "."
+		return p == "." || !(p == ".." || len(p) > 2 && p[0] == '.' && p[1] == '.' && os.IsPathSeparator(p[2]))
 	}
-	rel, err := filepath.Rel(dir, p)
-	if err != nil {
-		// another volume on Windows, or nothing both can be said from
-		return false
+	same := func(a, b string) bool {
+		if foldCase {
+			return strings.EqualFold(a, b)
+		}
+		return a == b
 	}
-	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	if same(p, dir) {
+		return true
+	}
+	if os.IsPathSeparator(dir[len(dir)-1]) {
+		// a root: everything of its volume is in it
+		return len(p) >= len(dir) && same(p[:len(dir)], dir)
+	}
+	return len(p) > len(dir) && same(p[:len(dir)], dir) && os.IsPathSeparator(p[len(dir)])
 }

@@ -40,6 +40,7 @@ import (
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
@@ -468,7 +469,7 @@ func Target(spec string) string {
 	// repository writes: one with .. or an absolute path in it must not
 	// name a folder outside node_modules (a folder Bun made under it is
 	// its base name, still inside)
-	if rel, err := filepath.Rel(root, at); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+	if !pathwithin.Within(at, root) {
 		safe := filepath.Base(base)
 		if safe == "" || safe == "." || safe == ".." || safe == string(filepath.Separator) {
 			safe = ".owl-invalid-name"

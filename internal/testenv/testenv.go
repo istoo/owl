@@ -28,6 +28,7 @@ import (
 
 	"github.com/istoo/owl/internal/agentenv"
 	"github.com/istoo/owl/internal/localzone"
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 const (
@@ -165,7 +166,7 @@ func Isolate() (string, error) {
 		return "", err
 	}
 	for _, name := range tools {
-		if p, err := exec.LookPath(name); err != nil || !within(p, home) {
+		if p, err := exec.LookPath(name); err != nil || !pathwithin.Within(p, home) {
 			return "", fmt.Errorf("%s resolves to %q, not the stand-in in %s (%v)", name, p, home, err)
 		}
 	}
@@ -173,7 +174,7 @@ func Isolate() (string, error) {
 		"home": os.UserHomeDir, "config": os.UserConfigDir, "cache": os.UserCacheDir,
 	} {
 		p, err := dir()
-		if err != nil || !within(p, home) {
+		if err != nil || !pathwithin.Within(p, home) {
 			return "", fmt.Errorf("the %s folder %q is outside the test home %s (%v)", name, p, home, err)
 		}
 	}
@@ -190,7 +191,7 @@ func checkChild(home string) error {
 		return errors.New("a test started this binary again without TMP or TEMP: pass them along")
 	}
 	tmp := os.TempDir()
-	if !within(home, tmp) {
+	if !pathwithin.Within(home, tmp) {
 		return fmt.Errorf("%s is %q, outside the temporary folder %s", Marker, home, tmp)
 	}
 	vars := append([]string{}, folderVars...)
@@ -200,7 +201,7 @@ func checkChild(home string) error {
 		}
 	}
 	for _, k := range vars {
-		if v := os.Getenv(k); v != "" && !within(v, tmp) {
+		if v := os.Getenv(k); v != "" && !pathwithin.Within(v, tmp) {
 			return fmt.Errorf("%s is %q, outside the temporary folder %s", k, v, tmp)
 		}
 	}
@@ -369,12 +370,6 @@ func settleWarming(limit time.Duration) {
 	}
 	warmers.Unlock()
 	<-done
-}
-
-// within says whether path lies in dir.
-func within(path, dir string) bool {
-	rel, err := filepath.Rel(dir, path)
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 // remove deletes the temporary home Isolate made, and nothing else: a

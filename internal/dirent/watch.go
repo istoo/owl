@@ -10,6 +10,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/pidexists"
 )
 
@@ -134,7 +135,7 @@ func rootMoved(dir string) bool {
 	watched.Lock()
 	var r watchRoot
 	for _, x := range watched.roots {
-		if within(dir, x.given) {
+		if pathwithin.Within(dir, x.given) {
 			r = x
 			break
 		}
@@ -150,7 +151,7 @@ func rootMoved(dir string) bool {
 	defer watched.Unlock()
 	watched.roots = slices.DeleteFunc(slices.Clone(watched.roots), func(x watchRoot) bool { return x.given == r.given })
 	for d := range watched.tried {
-		if within(d, r.given) {
+		if pathwithin.Within(d, r.given) {
 			delete(watched.tried, d)
 		}
 	}
@@ -180,7 +181,7 @@ func add(dir string) bool {
 	}
 	watched.tried[dir] = true
 	for _, r := range watched.roots {
-		if within(dir, r.given) || within(real, r.real) {
+		if pathwithin.Within(dir, r.given) || pathwithin.Within(real, r.real) {
 			watched.Unlock()
 			return true
 		}
@@ -324,10 +325,6 @@ func sync1() {
 	watched.all = watched.seq
 }
 
-func within(dir, root string) bool {
-	return dir == root || strings.HasPrefix(dir, root) && (strings.HasSuffix(root, string(filepath.Separator)) || dir[len(root)] == filepath.Separator)
-}
-
 // heard is the system's word that something in each folder of paths
 // changed, or, with all, that anything may have.
 func heard(paths []string, all bool) {
@@ -352,7 +349,7 @@ func heard(paths []string, all bool) {
 		p = filepath.Clean(p)
 		watched.dirty[p] = watched.seq
 		for _, r := range watched.roots {
-			if r.given != r.real && within(p, r.real) {
+			if r.given != r.real && pathwithin.Within(p, r.real) {
 				watched.dirty[r.given+p[len(r.real):]] = watched.seq
 			}
 		}
@@ -373,7 +370,7 @@ func begin(dir string) uint64 {
 
 func watchedDir(dir string) bool {
 	for _, r := range watched.roots {
-		if within(dir, r.given) || within(dir, r.real) {
+		if pathwithin.Within(dir, r.given) || pathwithin.Within(dir, r.real) {
 			// the probe's word vouches for a change made on its own volume
 			return r.dev == watched.probe.dev
 		}
@@ -438,7 +435,7 @@ func current(dir string, l Listing) bool {
 	// and unheard
 	for _, r := range watched.roots {
 		for _, top := range [2]string{r.given, r.real} {
-			if !within(dir, top) {
+			if !pathwithin.Within(dir, top) {
 				continue
 			}
 			for p := dir; len(p) > len(top); p = filepath.Dir(p) {

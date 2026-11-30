@@ -5,37 +5,38 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
-
-	"github.com/istoo/owl/internal/testenv"
 )
-
-func TestMain(m *testing.M) { testenv.Main(m) }
 
 func TestWithinAtFolderBoundaries(t *testing.T) {
 	cases := []struct {
 		p, dir string
 		want   bool
 	}{
-		{"/a/b", "/a/b", true},         // itself
-		{"/a/b/c", "/a/b", true},       // inside
-		{"/a/b/c/d", "/a/b", true},     // deeper
-		{"/a/bc", "/a/b", false},       // a longer name, not a child
-		{"/a/b", "/a/bc", false},       // the other way
-		{"/a/b/..foo", "/a/b", true},   // "..foo" is a name, not the parent
-		{"/a/b/../c", "/a/b", false},   // Clean leaves it
-		{"/a/b/../b/c", "/a/b", true},  // ...and this one comes back
-		{"/a/b/", "/a/b", true},        // trailing separator
-		{"/a/./b/c", "/a/b", true},     // a "." in the middle
-		{"/a", "/", true},              // a root holds everything
-		{"/", "/", true},               // and itself
-		{"/a/b", "/", true},            // even a deep path
-		{"", "/a", false},              // no path
-		{"/a", "", false},              // no folder
-		{"", "", false},                // neither
-		{"b/c", "b", true},             // both relative
-		{"b", "b/c", false},            // relative, the other way
-		{"/a/b", "a", false},           // one whole, one not
-		{"a", "/a/b", false},           // ...and the other way
+		{"/a/b", "/a/b", true},        // itself
+		{"/a/b/c", "/a/b", true},      // inside
+		{"/a/b/c/d", "/a/b", true},    // deeper
+		{"/a/bc", "/a/b", false},      // a longer name, not a child
+		{"/a/b", "/a/bc", false},      // the other way
+		{"/a/b/..foo", "/a/b", true},  // "..foo" is a name, not the parent
+		{"/a/b/../c", "/a/b", false},  // Clean leaves it
+		{"/a/b/../b/c", "/a/b", true}, // ...and this one comes back
+		{"/a/b/", "/a/b", true},       // trailing separator
+		{"/a/./b/c", "/a/b", true},    // a "." in the middle
+		{"/a", "/", true},             // a root holds everything
+		{"/", "/", true},              // and itself
+		{"/a/b", "/", true},           // even a deep path
+		{"", "/a", false},             // no path
+		{"/a", "", false},             // no folder
+		{"", "", false},               // neither
+		{"b/c", "b", true},            // both relative
+		{"b", "b/c", false},           // relative, the other way
+		{".codex", ".", true},         // in the working folder
+		{".", ".", true},              // the working folder itself
+		{"..", ".", false},            // its parent is not in it
+		{"../x", ".", false},          // nor a path through it
+		{"..foo", ".", true},          // a name starting ".." is in it
+		{"/a/b", "a", false},          // one whole, one not
+		{"a", "/a/b", false},          // ...and the other way
 	}
 	for _, c := range cases {
 		if got := Within(c.p, c.dir); got != c.want {
