@@ -94,11 +94,11 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | --- | --- | --- | --- | --- |
 | ~~P1~~ | （批次 1 完成）手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
 | ~~P2~~ | （批次 2 完成）依赖方向无机器约束 | 高 | 低 | |
-| P3 | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
+| ~~P3~~ | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
 | ~~P4~~ | （批次 15 完成，遗留见下）改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | P5 | 同名同义小工具各包自定义：`oneLine` ×5（逐字相同）、`contains` ×4（`slices.Contains`）、`alive(pid)` ×3 包、`detach(cmd)` ×4 包 | 低-中 | 低 | `alive`/`detach` 适合归到 `proc`；`oneLine` 收益小 |
 | P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
-| P8 | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
+| ~~P8~~ | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
 | ~~P9~~ | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
 | P10 | （评估后不做）routing 插件 6 处直接 fetch：都是有意的——404 表示"已过期"、长轮询 `wait=1`、批量标题请求失败即放弃、历史加载整体包在 try 里静默；改走 `api()` 会带上状态栏报错，改变行为 | — | — | plugins/routing/client.js:2885 3279 3559 3622 3649 5099 |
 | ~~P11~~ | ~~localStorage~~ → 不做，见下 | | | |
@@ -109,7 +109,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P16 | `detach(cmd)` 4 个包 7 份相同实现（update、codexrelay、uninstall、tui）→ `proc.Detach` | 低-中 | 低 | tui 的 windows 版是空操作，但 windows 上从不调用 |
 | P17 | `contains` 4 份 = `slices.Contains`（provider、agent、sessions、mcpauth，60 处调用；`library/rtk.go:68` 同名不同义） | 低 | 低 | |
 | ~~P18~~ | （批次 4 完成）文件夹类环境变量绕过 `appdir.Getenv`（不检查绝对路径）：update/cli_path.go:177 326 344、daemon/systemd.go:20、agent/cliupdate_shim.go:84、agent/claudescience.go:86 | 中 | 低 | code-standards 已有规则，缺守卫 |
-| P20 | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
+| ~~P20~~ | 核心 `i18n.js` 2.2MB，4 种语言同载（zh 6、zh-TW 4677、ja 9332、de 13989 行起）；按语言拆分每个用户少载约 1.6MB。插件页已有就近的 `owl.strings({...})` 机制 | 中 | 中 | 改变资源加载方式，需评估 Go 侧对 i18n.js 的读取（api.go、traymenu.go、quota_alert.go）与 `i18n-keys` 测试 |
 | ~~P19~~ | （批次 10 完成）按字节截断会切断 UTF-8 的 `clip`：oidc/verify.go:133、gateway/claude_warmup.go:536 | 低-中 | 低 | 先确认是否会显示给用户 |
 | ~~P21~~ | （批次 8 完成）设置页保存 `Merge` 是手抄黑名单：Settings 新增字段若忘了抄回，每次保存清零（靠反射测试兜底） | 高 | 中 | → 批次 8 |
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
@@ -134,7 +134,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P41~~ | 读失败后紧接写入会以空内存映射整体覆盖文件（`keepPlugIcon`、`quotas.json`、`about.json`、pii `saveCache`）：既有，批次 26 未加重；彻底防丢需"未成功读出前不覆盖"或先留存坏文件（`lastgood.KeepUnparsed`） | 中 | 中 | 批次 26 发现 |
 | ~~P42~~ | ~~安全路径读失败未拒绝~~ → 批次 28 | | | |
 | ~~P43~~ | 测试给导出函数变量赋值 79 处（`usage.Clock`、`provider.Described`、`mcpauth.Changed` 等），被后台协程读的会是下一个 -race 红；`mcpauth.Changed` 由 library init 接线、在登录路径调用，优先核查；`time.Local` 仍在 usage 两个测试里被写（白名单） | 中 | 中 | 批次 27 发现；批次 29 以全仓库 -race 实证修掉会撞上的那些，其余赋值未被后台读到 |
-| P44 | `site/worker.test.mjs` 期望 sitemap 为 `usemagpie.ai`，本 fork 是 `github.com/istoo/owl`：品牌差异下的既有红（CI 的 site 步骤） | 低-中 | 低 | 批次 28 发现；需确认 fork 的站点域名（产品决定） |
+| ~~P44~~ | `site/worker.test.mjs` 期望 sitemap 为 `usemagpie.ai`，本 fork 是 `github.com/istoo/owl`：品牌差异下的既有红（CI 的 site 步骤） | 低-中 | 低 | 批次 28 发现；需确认 fork 的站点域名（产品决定） |
 | ~~P45~~ | usage 包仍以 `time.Local` 的指针身份为缓存键（`f.Zone == time.Local`、`Zone()` 返回 `time.Local`），两个测试仍写 `time.Local`（globalSwap 白名单）；gui `quota_alert`/`context`/`sessions` 读 `time.Local`（测试不换时区） | 低-中 | 中-高 | 批次 29 发现；迁 localzone 需改缓存键语义 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
@@ -152,17 +152,14 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 待确认（需要用户决定）
 
-1. **治理深度与上游 backport 成本的取舍。**（2026-11-30 澄清：agent、library 位于第 5 层，gateway 位于第 4 层，agent/library → gateway 是分层表允许的向下依赖，并由 testenv 的 `layersHere` 在每个包的测试运行里强制，目前没有跨层违规，Go 也不允许循环导入。P3 处理的是依赖粒度：agent 用到 `URL`/`Token` 这类契约时，依赖的是整个 gateway。其中"纯模型知识挪到 catalog"这一项单独看并不消除任何重复，也不减少耦合，单独做就是目录搬迁，所以只和阶段 1 一起考虑。） owl 持续从上游 yetone/magpie 挑提交 backport（`UPSTREAM`、`scripts/upstream-sync`）。
-   本轮各批都是局部改动，但批次 9 重写了 `gateway.go` 的 `routes()` 注册（117 处加一个参数）、批次 3/6 机械替换了
-   约 170 处调用：之后从上游 cherry-pick 碰到这些行会有冲突（可机械解决，例如上游新增路由时补上访问声明）。
-   P3 的大部分阶段（把 `gateway.URL` 等契约搬到新包，约 65 个文件改导入；把 MCP hub 契约搬到新包，约 20 个文件）
-   会让上游对 agent/library 的修改更难直接套用。阶段 0 的接线问题已由批次 12 定案（init 注册为标准、守卫强制），
-   阶段 1–6 等你决定"更看重解耦还是更看重跟上游"。设计全文见下方 P3。
-2. **P3 阶段 5–6**（网关策略查询改为启动时注入；抽出 Claude Desktop 模型目录包）属重大架构变更，无论上题如何都需确认。
-3. **P8 前端数字格式统一**：7 个实现的显示各不相同（K/k、小数位、是否用万/亿），统一会改变用户看到的数字样式，属产品决定。
-4. **P20 i18n 按语言拆分**：改变资源加载方式（每个用户少载约 1.6MB），需确认是否值得。
-5. **P44 站点域名**：`site/worker.test.mjs` 仍期望上游的 usemagpie.ai，本 fork 的站点与更新源是自有品牌；改测试还是改站点配置取决于 fork 是否发布自己的站点，属产品决定（这一项在 main 上同样红）。
-6. **已按标准采纳、请知悉的用户可见变化**：批次 28 让鉴权路径失败关闭——本进程从未成功读过 `logins.json` 时，内置订阅账号的请求以 401 拒发并说明原因，文件恢复可读后 1 秒内恢复（以前按"没有撤销"放行）。依据代码标准"读失败即未知"与 ADR 0005。
+无。2026-11-30 用户授权"自行决定，给最优方案"，原四项已按 [ADR 0006](decisions/0006-upstream-first.md)（上游优先）定案：
+
+| 项 | 决定 | 依据 |
+| --- | --- | --- |
+| P3 拆 gateway 契约包 | 不做 | 分层方向已强制且无违规；只改善粒度，约 85 个文件的同步冲突每次都付 |
+| P8 计数格式 | 做（批次 38） | 5 处计数无视用户的"中文单位"设置，用户可见缺陷；`ctxShort`（上下文窗口规格）按惯例保留 K/M |
+| P20 i18n 按语言拆分 | 不做 | 实测 V8 编译 4.9ms、执行 0.7ms，本地内嵌资源；该文件 11 月改了 17 次 |
+| P44 站点 worker 测试 | 不改 | 本 fork 不部署该 worker，test.yml 已有意排除；改动只会与上游冲突 |
 
 ## 不做的（及理由）
 
