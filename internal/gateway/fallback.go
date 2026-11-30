@@ -3261,8 +3261,9 @@ func (h *holdWriter) scan() {
 		return
 	}
 	if h.alive.tooQuiet(0) {
-		// Codex has gone as long as it waits for an event: what is held
-		// goes now, or it hangs up (agentQuietMost)
+		// the agent has gone as long as it waits for an event: what is
+		// held goes now, or it hangs up (agentQuietMost: Codex on
+		// Responses, Claude Code on Messages)
 		h.flow()
 		return
 	}
@@ -3329,6 +3330,10 @@ type keptAlive struct {
 	streams bool
 	// codex, whether Codex sent the request (fromCodex)
 	codex bool
+	// claudeCode, whether Claude Code is the agent behind the request
+	// (claudeCodeAsks): it counts an event toward its 300s stream idle
+	// timeout, and a ": keepalive" comment is no event to it either
+	claudeCode bool
 	// whole, a reply wanted only whole (wantsWhole): a compaction's summary
 	// ask, written into codexCompact's recorder, which Codex never reads.
 	// It is never sent a 200 or a comment: once one went, a refusal after
@@ -3345,14 +3350,17 @@ type keptAlive struct {
 	cacheReportUntil time.Time
 }
 
-// agentQuietMost is the longest a streaming Responses agent goes with no
-// event while its tries are held, one after another, and the pauses
-// between them. Codex counts only events toward its stream idle timeout,
-// 300s by default, not the SSE comments keepAlive sends: codex-cli 0.162
-// on a server sending nothing but ": keepalive" every 2s, with
+// agentQuietMost is the longest a streaming agent goes with no event
+// while its tries are held, one after another, and the pauses between
+// them. Codex counts only events toward its stream idle timeout, 300s by
+// default, not the SSE comments keepAlive sends: codex-cli 0.162 on a
+// server sending nothing but ": keepalive" every 2s, with
 // stream_idle_timeout_ms 6000, failed "stream disconnected before
 // completion: idle timeout waiting for SSE" and reconnected (fadenoob on
-// Discord). Each try was held for up to holdThinking or holdLead by
+// Discord). Claude Code's watch across /v1/messages is the same shape:
+// Math.max(CLAUDE_STREAM_IDLE_TIMEOUT_MS ?? 0, 300000), reset by each
+// event, not by a comment, so its floor is the same 300s and this is
+// under it. Each try was held for up to holdThinking or holdLead by
 // itself, so a second held try, or a group's pause (#1418), went past it.
 var agentQuietMost = 4 * time.Minute
 
@@ -3370,10 +3378,16 @@ func (a *keptAlive) compactsInStream(status int, msg string) bool {
 	return a.codex && !a.whole && a.streams && a.proto == provider.Responses && (status == http.StatusRequestEntityTooLarge || tooLong(status, msg))
 }
 
-// tooQuiet says whether a Responses agent that has had no event of its
-// reply would go agentQuietMost without one after d more.
+// tooQuiet says whether the agent that asked for the stream would go
+// agentQuietMost without an event of its reply after d more: Codex on
+// Responses, and Claude Code on Messages, each counting only events
+// toward its stream idle timeout, not the SSE comments keepAlive sends.
+// told is when the agent was last sent anything of a reply (sent), so a
+// held stream's comments don't move it.
 func (a *keptAlive) tooQuiet(d time.Duration) bool {
-	return a != nil && a.streams && a.proto == provider.Responses && !a.told.IsZero() && time.Since(a.told)+d >= agentQuietMost
+	return a != nil && a.streams && !a.told.IsZero() &&
+		(a.proto == provider.Responses || a.claudeCode && a.proto == provider.Anthropic) &&
+		time.Since(a.told)+d >= agentQuietMost
 }
 
 // clientRoom is how long a client that said how long it waits is left,
@@ -3880,8 +3894,9 @@ func (h *holdWriter) keepQuiet() {
 		return // a stream stuck this long is left for a timeout to end
 	}
 	if !h.passing && h.stream && h.failure == 0 && !h.whole && !h.wantWhole && h.held.Len() > 0 && h.alive.tooQuiet(0) {
-		// a stream held while its vendor is quiet: Codex would hang up
-		// before the next event let it through (agentQuietMost)
+		// a stream held while its vendor is quiet: the agent would hang up
+		// before the next event let it through (agentQuietMost: Codex on
+		// Responses, Claude Code on Messages)
 		h.flow()
 		return
 	}

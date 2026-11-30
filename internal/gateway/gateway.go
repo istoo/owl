@@ -3762,6 +3762,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	streams := streamOf(body)
 	kept.streams = streams
 	kept.codex = fromCodex(r.Header) || codexForClaudeCode(r.Header)
+	kept.claudeCode = claudeCodeAsks(r)
 	if from == provider.Gemini {
 		streams = strings.Contains(r.URL.Path, "streamGenerateContent")
 	}
