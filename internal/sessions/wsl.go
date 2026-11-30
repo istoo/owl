@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -382,12 +383,13 @@ func wslCold(path string) bool {
 	return in != "" && !wslUp(in)
 }
 
-// under reports whether path is dir or in it, its case aside (Windows').
+// under reports whether path is dir or in it, its case aside: a distro's
+// paths are Windows' paths, so case and "\" are read the Windows way on
+// every host owl runs on, not only Windows, and a listing a Windows owl
+// wrote reads the same beside a Linux one.
 func under(path, dir string) bool {
-	if len(path) < len(dir) || !strings.EqualFold(path[:len(dir)], dir) {
-		return false
-	}
-	return len(path) == len(dir) || os.IsPathSeparator(path[len(dir)]) || os.IsPathSeparator(dir[len(dir)-1])
+	win := func(p string) string { return strings.ToLower(strings.ReplaceAll(p, `\`, "/")) }
+	return pathwithin.Within(win(path), win(dir))
 }
 
 // wslDirs are the agents' folders in the distros sessions were found in.
