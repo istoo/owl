@@ -132,6 +132,8 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 - `$TMPDIR` 下 `owl-test-home-*` 空目录残留（最早 11-26），早于本轮。
 - 本机 testenv 沙箱 PATH 无 bun，gateway 依赖 Bun 的插件测试在本机跳过。
+- #53：本地全量的 62s 插件宿主启动超时，根因是 macOS 的 `syspolicyd` 在扫描 Mach-O 签名时崩溃（11-23 以来 10 份崩溃报告），与 owl 无关，不改代码，证据在 issue 上。
+- #27：Linux WebKit 的 click-scroll 偶发红。`12c7deed0` 让滚轮在回滚落定后再发、移动窗口 2s→5s、失败信息记录视图是否动过；本机双引擎 12/12 通过，但未在 ubuntu WebKit 上复现，issue 保持开放，下次红时据此定位。
 
 ## 待确认（需要用户决定）
 
