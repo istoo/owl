@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
@@ -664,7 +665,10 @@ func sessionPaths(agent, id string, fs []file) []string {
 
 func inside(p string, dirs []string) bool {
 	for _, d := range dirs {
-		if strings.HasPrefix(p, d+string(filepath.Separator)) {
+		// inside one of them, but not the same folder: a path equal to
+		// one already there (or spelled with another case) is not a
+		// second path
+		if pathwithin.Within(p, d) && !pathwithin.Within(d, p) {
 			return true
 		}
 	}
