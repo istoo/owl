@@ -50,6 +50,7 @@ build/darwin
 build/conpty
 internal/agentenv
 internal/appdir
+internal/pathwithin
 internal/filememo
 internal/lastgood
 internal/redact
