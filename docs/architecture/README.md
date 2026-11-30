@@ -16,7 +16,7 @@
 
 | 层 | 名称 | 职责 | 代表包 |
 | --- | --- | --- | --- |
-| 0 | base | 不含 owl 领域知识的基础设施：文件、锁、路径、正则、编辑别的应用的配置 | `steady` `edit` `appdir` `filelock` `lazyre` `redact` `retryafter` `sse` `testenv` |
+| 0 | base | 不含 owl 领域知识的基础设施：文件、锁、路径、正则、进程、编辑别的应用的配置 | `steady` `edit` `appdir` `filelock` `lazyre` `redact` `retryafter` `sse` `pidexists` `testenv` |
 | 1 | config | 设置、模型目录、平台服务（进程、代理、WSL、更新） | `settings` `catalog` `proc` `netproxy` `update` `wslrun` |
 | 2 | runtime | 插件运行时与隐私脱敏 | `plugin` `pii` `masking` `mcpauth` |
 | 3 | domain | provider、账号、会话、用量、权限、预算 | `provider` `access` `sessions` `usage` `budget` `middleware` |
@@ -43,6 +43,7 @@
 | 日志 | 标准库 `log`，由 `applog` 接到文件 | 自建日志器 | 评审 |
 | 读 `Retry-After` 头 | `retryafter.Parse`（上限、钳零留在调用方） | 各自 `strconv`/`http.ParseTime` | `TestRetryAfterHasOneParser` |
 | 切分 SSE 事件（边界、注释行、单行 JSON data） | `sse.CommentLines` / `EventEnd` / `SplitEvent` | 各包手写 `eventEnd` 等 | `TestNoHandWrittenEventSplitters` |
+| 判断一个 pid 是否有进程 | `pidexists.Exists`（别的用户的进程算存在；Windows 上无权打开算不存在） | 各自 `syscall.Kill(pid, 0)` / `WaitForSingleObject(h, 0)` | `TestProcessExistenceHasOneCheck` |
 | 按 `provider.StampNow` 缓存构建结果 | `provider.Cache[K,V]` | 各包自建 stamp+TTL map | 评审 |
 | 按 mtime/size 缓存一个文件的解析结果 | `filememo.Read`（鉴权路径用 `ReadNow`）；失败保留上次好结果用 provider 的 `readKeepingGood` | 手写 stat+mtime 缓存 | 评审 |
 | 测试换时区 | `testenv.Zone`（代码读 `localzone.Local()`） | 测试写 `time.Local` | testenv `globalSwapHere`、`localZoneHere`（[ADR 0005](decisions/0005-failed-read-and-test-hygiene.md)） |

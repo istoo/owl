@@ -35,6 +35,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/pidexists"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
@@ -218,7 +219,7 @@ func bind(ctx context.Context, addr string) (net.Listener, error) {
 
 func anyAlive(pids []int) bool {
 	for _, p := range pids {
-		if alive(p) {
+		if pidexists.Exists(p) {
 			return true
 		}
 	}
@@ -267,7 +268,7 @@ func Leave() {
 	if !ok {
 		return
 	}
-	if !alive(st.Pid) {
+	if !pidexists.Exists(st.Pid) {
 		os.Remove(statePath())
 		return
 	}

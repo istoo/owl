@@ -37,5 +37,3 @@ func Take(dir, exe string, hello Hello, timeout time.Duration) (*Taken, error) {
 
 func (t *Taken) Ack() error { return ErrUnsupported }
 func (t *Taken) Close()     {}
-
-func alive(pid int) bool { return false }

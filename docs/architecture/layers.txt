@@ -55,6 +55,7 @@ internal/lastgood
 internal/redact
 internal/retryafter
 internal/sse
+internal/pidexists
 internal/testenv
 internal/edit
 internal/applog

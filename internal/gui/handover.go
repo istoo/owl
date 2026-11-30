@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/handoff"
+	"github.com/istoo/owl/internal/pidexists"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/update"
 )
@@ -299,7 +300,7 @@ var handedOffWait = 16 * time.Minute
 
 // awaitExit waits, most at most, for the process pid to end.
 func awaitExit(pid int, most time.Duration) {
-	for deadline := time.Now().Add(most); handoffAlive(pid) && time.Now().Before(deadline); {
+	for deadline := time.Now().Add(most); pidexists.Exists(pid) && time.Now().Before(deadline); {
 		time.Sleep(200 * time.Millisecond)
 	}
 }

@@ -4,26 +4,19 @@ import (
 	"os"
 	"syscall"
 
+	"github.com/istoo/owl/internal/pidexists"
 	"github.com/istoo/owl/internal/proc"
 )
 
 const (
-	synchronize = 0x00100000
-	waitTimeout = 0x00000102
-	suspended   = 0x00000004
-	noWindow    = 0x08000000
+	suspended = 0x00000004
+	noWindow  = 0x08000000
 )
 
-// alive reports whether pid is still running.
-func alive(pid int) bool {
-	h, err := syscall.OpenProcess(synchronize, false, uint32(pid))
-	if err != nil {
-		return false
-	}
-	defer syscall.CloseHandle(h)
-	ev, _ := syscall.WaitForSingleObject(h, 0)
-	return ev == waitTimeout
-}
+// alive reports whether pid is still running, as pidexists.Exists does on
+// Windows too: there is no wait for owl's own old process here, so the
+// Unix file's EPERM rule has nothing to say.
+func alive(pid int) bool { return pidexists.Exists(pid) }
 
 // Reexec starts exe with args and env in this console and returns, for
 // the caller to exit: Windows can't run another program in a process's

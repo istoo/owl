@@ -9,6 +9,8 @@ import (
 	"sync"
 	"time"
 	"unsafe"
+
+	"github.com/istoo/owl/internal/pidexists"
 )
 
 // Every 15 s Sessions poll lists every Codex day folder and Claude Code
@@ -254,7 +256,7 @@ func sweepWatchDirs() {
 			continue
 		}
 		if pid, ok := watchPID(filepath.Base(d)); ok {
-			if !watchAlive(pid) {
+			if !pidexists.Exists(pid) {
 				os.RemoveAll(d)
 			}
 			continue

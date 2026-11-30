@@ -18,6 +18,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/istoo/owl/internal/pidexists"
 )
 
 // ErrUnsupported is Open's error where a socket can't be handed
@@ -77,7 +79,7 @@ func readPointer(dir, exe string) (pointer, bool) {
 	if time.Since(p.At) > pointerFresh || p.At.After(time.Now().Add(time.Minute)) {
 		return pointer{}, false
 	}
-	if !sameExe(p.Exe, exe) || !alive(p.PID) {
+	if !sameExe(p.Exe, exe) || !pidexists.Exists(p.PID) {
 		return pointer{}, false
 	}
 	return p, true

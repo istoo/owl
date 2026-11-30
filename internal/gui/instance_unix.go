@@ -92,9 +92,3 @@ func retakeInstance() {
 		time.Sleep(100 * time.Millisecond)
 	}
 }
-
-// handoffAlive is whether the process pid runs.
-func handoffAlive(pid int) bool {
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
-}

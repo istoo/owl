@@ -9,9 +9,11 @@ import (
 	"github.com/istoo/owl/internal/proc"
 )
 
-// alive reports whether pid is still running. A relaunched owl is that
-// process's child, so its exit shows as a new parent even before the
-// process table lets go of it.
+// alive reports whether pid is still running. It is not pidexists.Exists:
+// here the process waited for is owl's own old one, so a pid another user
+// has taken over means that process has ended, and EPERM counts as gone.
+// A relaunched owl is that process's child, so its exit shows as a new
+// parent even before the process table lets go of it.
 func alive(pid int) bool {
 	if os.Getppid() != pid {
 		return syscall.Kill(pid, 0) == nil

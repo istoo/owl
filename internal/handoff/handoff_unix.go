@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/istoo/owl/internal/steady"
@@ -283,10 +282,4 @@ func ownUser(c *net.UnixConn) bool {
 	uid := -1
 	raw.Control(func(fd uintptr) { uid = peerUID(int(fd)) })
 	return uid == os.Getuid()
-}
-
-// alive is whether a process pid is running.
-func alive(pid int) bool {
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
 }
