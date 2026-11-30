@@ -1242,8 +1242,8 @@ func untar(r io.Reader, dst string) error {
 			continue
 		}
 		p := filepath.Join(dst, filepath.FromSlash(rel))
-		if !pathwithin.Within(p, dst) {
-			continue // never outside
+		if !pathwithin.Within(p, dst) || pathwithin.Within(dst, p) {
+			continue // never outside, nor dst itself
 		}
 		switch h.Typeflag {
 		case tar.TypeDir:

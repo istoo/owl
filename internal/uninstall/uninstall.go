@@ -214,14 +214,22 @@ func Folders() (remove []string, keep string) {
 	for _, p := range webData() {
 		add(p)
 	}
-	// a folder inside another is removed with it
+	return outermost(remove), keep
+}
+
+// outermost is paths less each one inside another of them, which is
+// removed with it. Two spellings of one folder (another case, on a disk
+// that ignores it) are one folder: the first is kept, not both dropped as
+// each inside the other.
+func outermost(paths []string) []string {
 	var out []string
-	for _, p := range remove {
-		if !slices.ContainsFunc(remove, func(q string) bool { return q != p && pathwithin.Within(p, q) }) {
+	for i, p := range paths {
+		if !slices.ContainsFunc(paths[:i], func(q string) bool { return pathwithin.Within(p, q) }) &&
+			!slices.ContainsFunc(paths[i+1:], func(q string) bool { return pathwithin.Within(p, q) && !pathwithin.Within(q, p) }) {
 			out = append(out, p)
 		}
 	}
-	return out, keep
+	return out
 }
 
 // libraryInUse says whether the Library holds skills, servers or hooks:

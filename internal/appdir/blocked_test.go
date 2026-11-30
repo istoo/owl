@@ -47,3 +47,23 @@ func TestBlockedNamesTheFolderInTheWay(t *testing.T) {
 		t.Fatalf("Blocked = %q outside the home folder, want empty: not the user's to take back", b)
 	}
 }
+
+// Only a folder inside the home folder is named, not the home folder
+// itself: one the user can't write is no ~/.config sudo made, and not
+// theirs to take back from here. The containment check counts a folder as
+// inside itself, so this is said apart from it (pathwithin, batch 43).
+func TestBlockedNeverNamesTheHomeFolder(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root writes any folder")
+	}
+	UseExecutable("")
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("XDG_CACHE_HOME", "")
+	os.Chmod(home, 0o555)
+	t.Cleanup(func() { os.Chmod(home, 0o755) })
+	if b := Blocked(); b != "" {
+		t.Fatalf("Blocked = %q for an unwritable home folder, want empty: only a folder inside it is named", b)
+	}
+}

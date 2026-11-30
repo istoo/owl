@@ -169,7 +169,7 @@ func fetchSkillFiles(src Source, name string) (string, error) {
 	}
 	place := func(p string) (string, bool) {
 		dst := filepath.Join(tmp, filepath.FromSlash(p))
-		return dst, pathwithin.Within(dst, tmp) // never outside
+		return dst, pathwithin.Within(dst, tmp) && !pathwithin.Within(tmp, dst) // never outside, nor tmp itself
 	}
 	for _, e := range tree.Tree {
 		// only the named skills' folders when narrowed to them: the rest

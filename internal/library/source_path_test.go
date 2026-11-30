@@ -123,3 +123,28 @@ func TestFreeSkillNameWithALongBase(t *testing.T) {
 		t.Fatal("freeSkillName never returned: a name too long for its suffix loops")
 	}
 }
+
+// An entry that names the folder unpacked into itself ("repo/.") is no
+// file of the download: it is skipped as before, not written over the
+// folder, which failed the whole install once the containment check came
+// to count a folder as inside itself (batch 43).
+func TestUntarSkipsAnEntryNamingTheFolderItself(t *testing.T) {
+	var b bytes.Buffer
+	gz := gzip.NewWriter(&b)
+	tw := tar.NewWriter(gz)
+	for _, e := range []struct{ name, body string }{{"repo/.", "x"}, {"repo/y", "hello"}} {
+		if err := tw.WriteHeader(&tar.Header{Name: e.name, Typeflag: tar.TypeReg, Size: int64(len(e.body)), Mode: 0o644}); err != nil {
+			t.Fatal(err)
+		}
+		tw.Write([]byte(e.body))
+	}
+	tw.Close()
+	gz.Close()
+	dst := t.TempDir()
+	if err := untar(bytes.NewReader(b.Bytes()), dst); err != nil {
+		t.Fatalf("untar = %v, want the entry naming the folder skipped", err)
+	}
+	if got := read(t, filepath.Join(dst, "y")); got != "hello" {
+		t.Errorf("unpacked %q", got)
+	}
+}

@@ -26,7 +26,7 @@ func Blocked() string {
 		return ""
 	}
 	for _, dir := range []string{Config(), Cache()} {
-		if b := blockedAt(dir); b != "" && pathwithin.Within(b, h) {
+		if b := blockedAt(dir); b != "" && pathwithin.Within(b, h) && !pathwithin.Within(h, b) {
 			return b
 		}
 	}
