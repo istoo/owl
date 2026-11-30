@@ -135,12 +135,17 @@ func (e *wholeEncoder) event(ev Event) {
 // wholeResult is a whole reply with its calls' arguments' zero fractions
 // dropped.
 func wholeResult(res Result) Result {
+	return argsFixed(res, wholeArgs)
+}
+
+// argsFixed is a whole reply with each call's arguments fixed by fix.
+func argsFixed(res Result, fix func(string) string) Result {
 	var parts []Part
 	for i, p := range res.Parts {
 		if p.Kind != ToolCall || len(p.Args) == 0 {
 			continue
 		}
-		if a := wholeArgs(string(p.Args)); a != string(p.Args) {
+		if a := fix(string(p.Args)); a != string(p.Args) {
 			if parts == nil {
 				parts = append([]Part(nil), res.Parts...)
 			}

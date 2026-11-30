@@ -2534,22 +2534,28 @@ func roomy(cs []candidate, pl planned, from provider.Protocol, body []byte) (out
 // accounts where the member is in the group: after Sonnet, first in it,
 // when Codex's gpt-6.1-sol refused.
 func matesFirst(left []candidate, c candidate) {
-	mate := func(x candidate) bool {
+	mates, others := matesOf(left, c)
+	copy(left, append(mates, others...))
+}
+
+// matesOf splits left into c's mates, the same member's other keys or
+// accounts that aren't resting, and the rest, each in left's order.
+func matesOf(left []candidate, c candidate) (mates, others []candidate) {
+	isMate := func(x candidate) bool {
 		if x.p.ID != c.p.ID || x.model != c.model || x.effort != c.effort || x.who() == c.who() {
 			return false
 		}
 		_, resting := restOf(x.restKey())
 		return !resting
 	}
-	var mates, others []candidate
 	for _, x := range left {
-		if mate(x) {
+		if isMate(x) {
 			mates = append(mates, x)
 		} else {
 			others = append(others, x)
 		}
 	}
-	copy(left, append(mates, others...))
+	return mates, others
 }
 
 // retellMost is the size, in tokens, of a refused conversation past which
@@ -2592,21 +2598,7 @@ func otherThanClaudeAccounts(left []candidate) []candidate {
 // member that answers (#666). Antigravity refuses Claude Code's and its
 // Agent SDK's system prompt whichever account is asked.
 func matesLast(left []candidate, c candidate) {
-	mate := func(x candidate) bool {
-		if x.p.ID != c.p.ID || x.model != c.model || x.effort != c.effort || x.who() == c.who() {
-			return false
-		}
-		_, resting := restOf(x.restKey())
-		return !resting
-	}
-	var mates, others []candidate
-	for _, x := range left {
-		if mate(x) {
-			mates = append(mates, x)
-		} else {
-			others = append(others, x)
-		}
-	}
+	mates, others := matesOf(left, c)
 	copy(left, append(others, mates...))
 }
 

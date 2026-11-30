@@ -2,9 +2,6 @@ package gateway
 
 import (
 	"bytes"
-	"encoding/base64"
-	"encoding/json"
-	"strings"
 
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
@@ -45,45 +42,7 @@ func mayHoldWebP(body []byte) bool {
 // webpAsJPEG is the body with each webp in it written again as JPEG (PNG
 // with transparency); the body as it came when there is none.
 func webpAsJPEG(proto provider.Protocol, body []byte) []byte {
-	if !mayHoldWebP(body) {
-		return body
-	}
-	out, err := walkImages(proto, body, func(im imageAt) (json.RawMessage, error) {
-		raw := webpOf(im.Src)
-		if raw == nil {
-			return nil, nil
-		}
-		mime, data := webpConverted(raw)
-		if data == nil {
-			return nil, nil
-		}
-		return withImageData(proto, im.Block, mime, base64.StdEncoding.EncodeToString(data)), nil
-	})
-	if err != nil {
-		return body
-	}
-	return out
-}
-
-// webpOf is the bytes of a data: URL's image when they are a webp's.
-func webpOf(src string) []byte {
-	rest, ok := strings.CutPrefix(src, "data:")
-	if !ok {
-		return nil
-	}
-	head, b64, ok := strings.Cut(rest, ",")
-	if !ok || !strings.HasSuffix(head, ";base64") || len(b64) < 16 || len(b64) > heicMaxBase64 {
-		return nil
-	}
-	sniff, err := base64.StdEncoding.DecodeString(b64[:16])
-	if err != nil || !isWebP(sniff) {
-		return nil
-	}
-	raw, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(b64, "="))
-	if err != nil {
-		return nil
-	}
-	return raw
+	return imageAsJPEG(proto, body, mayHoldWebP, isWebP, webpConverted)
 }
 
 // isWebP is whether b starts as a webp's file does.

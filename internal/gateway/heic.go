@@ -94,15 +94,23 @@ func mayHoldHEIC(body []byte) bool {
 // heicAsJPEG is the body with each HEIC image in it written as JPEG (PNG
 // with transparency); the body as it came when there is none.
 func heicAsJPEG(proto provider.Protocol, body []byte) []byte {
-	if !mayHoldHEIC(body) {
+	return imageAsJPEG(proto, body, mayHoldHEIC, isHEIC, heicConverted)
+}
+
+// imageAsJPEG is body with each image of a kind written again as JPEG
+// (PNG with transparency): mayHold says the body may hold one, is tells
+// whether a data: URL's bytes are one, and conv writes it. The body comes
+// back as it came when it holds none.
+func imageAsJPEG(proto provider.Protocol, body []byte, mayHold func([]byte) bool, is func([]byte) bool, conv func([]byte) (string, []byte)) []byte {
+	if !mayHold(body) {
 		return body
 	}
 	out, err := walkImages(proto, body, func(im imageAt) (json.RawMessage, error) {
-		raw := heicOf(im.Src)
+		raw := imageInDataURL(im.Src, is)
 		if raw == nil {
 			return nil, nil
 		}
-		mime, data := heicConverted(raw)
+		mime, data := conv(raw)
 		if data == nil {
 			return nil, nil
 		}
@@ -114,8 +122,9 @@ func heicAsJPEG(proto provider.Protocol, body []byte) []byte {
 	return out
 }
 
-// heicOf is the bytes of a data: URL's image when they are a HEIC's.
-func heicOf(src string) []byte {
+// imageInDataURL is the bytes of a data: URL's image, when they are one
+// `is` accepts; nil otherwise.
+func imageInDataURL(src string, is func([]byte) bool) []byte {
 	rest, ok := strings.CutPrefix(src, "data:")
 	if !ok {
 		return nil
@@ -125,7 +134,7 @@ func heicOf(src string) []byte {
 		return nil
 	}
 	sniff, err := base64.StdEncoding.DecodeString(b64[:16])
-	if err != nil || !isHEIC(sniff) {
+	if err != nil || !is(sniff) {
 		return nil
 	}
 	raw, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(b64, "="))

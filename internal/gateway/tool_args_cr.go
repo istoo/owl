@@ -199,22 +199,7 @@ func (e *crEncoder) say(tail string) {
 // crResult is a whole reply from one of those models with the stitched CR
 // of its calls' arguments dropped.
 func crResult(res Result) Result {
-	var parts []Part
-	for i, p := range res.Parts {
-		if p.Kind != ToolCall || len(p.Args) == 0 {
-			continue
-		}
-		if a := dropCR(string(p.Args)); a != string(p.Args) {
-			if parts == nil {
-				parts = append([]Part(nil), res.Parts...)
-			}
-			parts[i].Args = json.RawMessage(a)
-		}
-	}
-	if parts != nil {
-		res.Parts = parts
-	}
-	return res
+	return argsFixed(res, dropCR)
 }
 
 // crSeq is the two bytes every JSON \r escape begins with.
