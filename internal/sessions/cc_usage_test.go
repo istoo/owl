@@ -3,6 +3,7 @@ package sessions
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/istoo/owl/internal/testenv"
 	"math/rand"
 	"runtime"
 	"runtime/debug"
@@ -62,7 +63,7 @@ func TestCCUsageReadInPlace(t *testing.T) {
 	if _, ok := ccUsageInPlace(b); !ok {
 		t.Fatal("Claude Code's usage was left to json.Unmarshal")
 	}
-	n := testing.AllocsPerRun(100, func() { ccDecodeUsage(b, &u) })
+	n := testenv.Allocs(100, func() { ccDecodeUsage(b, &u) })
 	// the cache_creation it points at
 	if n > 1 {
 		t.Fatalf("a usage read made %v allocations, want at most 1", n)
