@@ -12,10 +12,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -99,39 +99,22 @@ type ombStore struct {
 	usage map[string][]ombUse
 }
 
-// ombRead is a file read once and kept until it changes: bots.json and
-// the usage files are read on every Sessions poll otherwise.
-type ombRead[T any] struct {
-	size int64
-	mod  time.Time
-	v    T
+// ombTasksAt is bots.json's conversations, kept while the file's size and
+// time stay: it is read on every Sessions poll otherwise.
+func ombTasksAt(path string) map[string]ombTask {
+	m, _ := filememo.Read("sessions omb tasks", path, func(b []byte) (map[string]ombTask, error) {
+		return ombTasks(b), nil
+	})
+	return m
 }
 
-var (
-	ombMu        sync.Mutex
-	ombTasksRead = map[string]ombRead[map[string]ombTask]{}
-	ombUsageRead = map[string]ombRead[map[string][]ombUse]{}
-)
-
-// ombCached is read(path), or what it gave last while the file's size and
-// time are the same.
-func ombCached[T any](cache map[string]ombRead[T], path string, read func([]byte) T) (T, bool) {
-	var zero T
-	info, err := os.Stat(path)
-	if err != nil || !info.Mode().IsRegular() {
-		delete(cache, path)
-		return zero, false
-	}
-	if c, ok := cache[path]; ok && c.size == info.Size() && c.mod.Equal(info.ModTime()) {
-		return c.v, true
-	}
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return zero, false
-	}
-	v := read(b)
-	cache[path] = ombRead[T]{size: info.Size(), mod: info.ModTime(), v: v}
-	return v, true
+// ombUsageAt is one usage file's rows, kept while the file's size and time
+// stay.
+func ombUsageAt(path string) map[string][]ombUse {
+	m, _ := filememo.Read("sessions omb usage", path, func(b []byte) (map[string][]ombUse, error) {
+		return ombUsage(b), nil
+	})
+	return m
 }
 
 // ombTasks are bots.json's conversations by thread id. A file that can't
@@ -210,22 +193,14 @@ func openmausbotFiles() []file {
 	}
 	dir := filepath.Dir(path)
 	st := &ombStore{db: db, usage: map[string][]ombUse{}}
-	ombMu.Lock()
-	st.tasks, _ = ombCached(ombTasksRead, filepath.Join(dir, "bots.json"), ombTasks)
+	st.tasks = ombTasksAt(filepath.Join(dir, "bots.json"))
 	months, _ := filepath.Glob(filepath.Join(dir, "usage", "*.jsonl"))
 	slices.Sort(months)
-	for m := range ombUsageRead {
-		if !slices.Contains(months, m) {
-			delete(ombUsageRead, m)
-		}
-	}
 	for _, m := range months {
-		rows, _ := ombCached(ombUsageRead, m, ombUsage)
-		for id, r := range rows {
+		for id, r := range ombUsageAt(m) {
 			st.usage[id] = append(st.usage[id], r...)
 		}
 	}
-	ombMu.Unlock()
 
 	rows, err := db.Query("SELECT thread_id, COUNT(*), MAX(at), SUM(octet_length(json)), " +
 		"SUM(CASE WHEN role = 'user' AND kind = 'text' THEN 1 ELSE 0 END) FROM messages GROUP BY thread_id")

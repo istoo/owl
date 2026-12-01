@@ -241,6 +241,52 @@ func TestOpenMausBotReadAgainWhenItChanges(t *testing.T) {
 	}
 }
 
+// bots.json that can't be read is no tasks, not the tasks kept from
+// before, and one written again is read again.
+func TestOpenMausBotBotsFileUnreadableIsNoTasks(t *testing.T) {
+	setup(t)
+	dir := filepath.Join(t.TempDir(), "omb")
+	t.Setenv("OMB_DATA_DIR", dir)
+	ombFixture(t, dir)
+	bots := filepath.Join(dir, "bots.json")
+	b, err := os.ReadFile(bots)
+	if err != nil {
+		t.Fatal(err)
+	}
+	named := func(title string) []byte {
+		out := bytes.Replace(b, []byte(`"title":"TOOL: who is on the team?"`), []byte(`"title":"`+title+`"`), 1)
+		if bytes.Equal(out, b) {
+			t.Fatal("the sample's bots.json changed shape")
+		}
+		return out
+	}
+	if err := os.WriteFile(bots, named("A title kept"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s := ombManaged(t, ombTeam); s.Title != "A title kept" {
+		t.Fatalf("a title written since not read: %+v", s)
+	}
+	// a folder at bots.json's name: it is there, and reading it fails
+	if err := os.Remove(bots); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(bots, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if s := ombManaged(t, ombTeam); s.Title == "A title kept" {
+		t.Fatalf("bots.json unreadable, and the tasks kept: %+v", s)
+	}
+	if err := os.Remove(bots); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bots, named("A title newer"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s := ombManaged(t, ombTeam); s.Title != "A title newer" {
+		t.Fatalf("a title written again not read: %+v", s)
+	}
+}
+
 // ombParts is a transcript's parts as role/kind/name: text, for a
 // comparison that reads as the conversation does.
 func ombParts(t *testing.T, s Session) []string {
