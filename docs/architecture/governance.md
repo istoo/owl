@@ -165,6 +165,14 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P52 | 前端错误进不了 app.log：没有全局 `onerror` 或 `unhandledrejection`，`console.error` 有 6 处；测试捕获日志的写法不统一（21 个文件直接调用 `log.SetOutput`） | 低-中 | 中 | L13/L14 |
 | P53 | 崩溃栈和 fd 直写绕过脱敏：`debug.SetCrashOutput` 把 runtime 的 panic 栈直接写进 app.log；launchd 的 StandardOut/ErrorPath 接的是进程 fd，panic 时 runtime 直接写 stderr，也不经过 `Scrubbed`；redact 原有的 `key=` 规则遇到较长的值时，会把后面的查询参数一起遮掉（只是多遮，不会泄露） | 中 | 中 | 批次 46 发现；panic 栈一般只含函数参数的地址，泄露密钥的可能性低 |
 | ~~P54~~ | （批次 48 完成）测试中的分配计数：76 个测试文件直接用的 `testing.AllocsPerRun` 会把其他 goroutine 的分配也算进去（`TestCCUsageReadInPlace` 在 CI 上把 1 次测成 4 次）；已全部迁到取 5 轮最小值的 `testenv.Allocs`，两个重复的 `leastAllocs` helper 一并删除 | 中 | 中 | 批次 48；`raceOn` 分支与数值上界原样保留；`TestAllocsThroughTestenv` 守卫禁止非 testenv 测试再直接调用 |
+| P55 | 读失败等于未知：Claude 的 `claudeOwnRefused` 和 Copilot 的失效标记读取都经过 `readLogins()`，logins.json 读不出时会被当成"没有标记"，失效的凭证照样发出去；只有 revoked 那一套用了 `readLoginsKnown`（审计 C2） | 中 | 小 | 2026-12-02 认证审计；批次 28 的先例 |
+| P56 | gateway key 的模型判定有 3 种写法：`isGroup && !groupGiven || held && !modelAllowed` 约 10 处，`held && !modelAllowed` 约 4 处，`keyAllows` 1 处；而且缺少"受限 key 请求范围外模型时必须被拒"的全路由行为测试（B1/B2） | 中 | 中 | 抽出 `keyRefusesRef`，加 AST 守卫，并复用 slot_behavior 的"真实服务栈 + 假厂商"框架 |
+| P57 | 路由访问级别只声明了一半：远端免 key 的 8 个豁免是 lanGuard 里的路径谓词；"只许本机 / 只许共享"散在约 29 处 handler；"是否来自浏览器"有 5 种写法，Host 判定 2 套，"本机"判定 3 套，"是否带有效 key"有 4 种写法（A1–A5） | 高 | 大 | 给 `routeAccess` 加 reach 枚举，不声明就 panic；本机、浏览器、Host 的判断各收进一个文件，并写清语义表。A5 中"本机另一个 OS 用户经 LAN IP 访问时豁免 mTLS"的语义需确认 |
+| P58 | 凭证失效标记：Claude、Copilot、revoked 共用 `savedLogin.Refused`，但三者编码各不相同；凭证摘要函数有 5 个（C1） | 中 | 中 | 统一成一个 `refusedMark`，并兼容读取旧格式 |
+| P59 | 刷新加锁不一致：Codex 的 `savedTokenMu`/`codexMu` 拿不到锁 10 秒后就无锁继续，可能并发轮换 refresh token；`siwcMu` 用 LockStrict，mcpauth 拿不到锁先复查再报错（C3） | 中 | 小 | 改为 LockStrict 或"拿不到就复查"；Kiro 是否轮换 refresh token 待核实 |
+| P60 | keychain 读取有 5 处、错误语义 4 种；Codex 的 keyring 模式被 `CodexSignedInAccount` 等 3 处绕过，直接读 auth.json；`keychainPut` 在三种情况下把密钥放进 `-w` 参数（D1/D2 及审计第六节） | 中 | 中 | provider 内只留一个 keychain 实现，加 AST 守卫；`-w` 的取舍需确认 macOS 是否允许其他用户读进程参数 |
+| P61 | 认证小项：两份令牌桶（auththrottle/join）；StepFun 手写 JWT 解码；Codex 的 5 分钟过期提前量写死了 3 次；codex-signin-gone.json 不经 steady 读取；logins.json 有两套降级语义；只读拒绝文案手列 6 条路径；`takeAgentPath` 连续调用两次；没有 gateway-access 设计文档（B4/B5/C4/D3/D4/E1/E2） | 低 | 小 | 合成一批 |
+| P62 | `Identity` 的能力字段如何从发行者继承，有两种表示，而且没有字段覆盖守卫：新增能力字段时可能漏掉继承规则（B3） | 中 | 小 | 加反射守卫，每个字段都要登记为"折叠 / 指针 / 不继承 / 禁止"之一 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
