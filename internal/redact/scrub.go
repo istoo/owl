@@ -54,6 +54,18 @@ func scrub(s string) string {
 	if len(s) >= 256 {
 		scrubRuns.Add(1)
 	}
+	out, _ := mask(s, Options{Secrets: true}, scrubbed, false)
+	return out
+}
+
+// ScrubLog is Scrub for a line of owl's own log: the looser shapes of
+// scrubRules too (a ?token= of any length, a 12-character sk-, Basic
+// with no digit). A log line is owl's own words about a request, read
+// by whoever the log is shown to; what Scrub keeps (a session's turns,
+// the request archive) is the user's own text, shown back to them, where
+// ?code=python in their code is no secret. A log line is short, so it is
+// not memoised.
+func ScrubLog(s string) string {
 	out, _ := mask(s, Options{Secrets: true, scrub: true}, scrubbed, false)
 	return out
 }

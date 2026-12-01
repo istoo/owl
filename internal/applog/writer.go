@@ -16,7 +16,7 @@ import (
 // or guard test away.
 func UseLog(w io.Writer) { log.SetOutput(Scrubbed(w)) }
 
-// Scrubbed is w with each line's secrets masked (redact.Scrub). It
+// Scrubbed is w with each line's secrets masked (redact.ScrubLog). It
 // writes only whole lines: a line is scrubbed once its newline has
 // arrived, so a token split between two writes is still masked, and a
 // tail without a newline waits for the next write. The standard logger
@@ -52,7 +52,7 @@ func (s *scrubbed) Write(p []byte) (int, error) {
 			line = append(s.buf, line...)
 			s.buf = s.buf[:0]
 		}
-		if _, err := io.WriteString(s.w, redact.Scrub(string(line))); err != nil {
+		if _, err := io.WriteString(s.w, redact.ScrubLog(string(line))); err != nil {
 			return n, err
 		}
 		p = p[i+1:]

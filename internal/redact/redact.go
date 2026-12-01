@@ -100,8 +100,8 @@ type Options struct {
 	// before on Route has the model's finds and the known values it had
 	// then (sentSpans)
 	sent bool
-	// scrub is masking a kept text (Scrub), not one sent to a vendor:
-	// the loose shapes of scrubRules apply to it alone
+	// scrub is masking a line of owl's log (ScrubLog): the loose shapes
+	// of scrubRules apply to it alone
 	scrub bool
 }
 
@@ -259,12 +259,13 @@ var rules = append([]rule{
 	{kind: "BANK_CARD", re: lazyre.New(`[3-6]\d{3}(?:[ -]?\d{4}){2,3}(?:[ -]?\d{1,3})?`), bound: alnum, ok: luhn, cat: catPersonal},
 }, slices.Concat(credRules, moreRules, cryptoRules)...)
 
-// scrubRules are the shapes only what owl keeps is read for (Scrub): the
+// scrubRules are the shapes only owl's log is read for (ScrubLog): the
 // app's log scrub knew them before the log used redact, and they are too
 // loose for what a request carries. A user's code reads
 // fetch('/api?token=${t}') and ?code=python; a 12-character sk- is no key;
 // Basic dXNlcjpwYXNz is a scheme's credential even with no digit in it.
-// Mask and MaskJSON send what the user wrote, so they never see these.
+// Mask and MaskJSON send what the user wrote, and Scrub keeps it as
+// written, so neither sees these.
 var scrubRules = []rule{
 	// the log's own thresholds: sk- from 12, Google's AIza from 20,
 	// GitHub's gh?_ from 20, and a JWT whose payload is not JSON (its
@@ -284,8 +285,8 @@ var scrubRules = []rule{
 	},
 }
 
-// scrubAll is what Scrub reads: every rule, then the ones only a kept
-// text is read by. The clone keeps the two lists from sharing a backing
+// scrubAll is what ScrubLog reads: every rule, then the ones only a log
+// line is read by. The clone keeps the two lists from sharing a backing
 // array.
 var scrubAll = append(slices.Clone(rules), scrubRules...)
 

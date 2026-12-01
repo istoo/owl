@@ -213,5 +213,5 @@ func (q quiet) Write(p []byte) (int, error) {
 // which missed a signed URL's X-Amz-Signature and the values of short
 // query parameters, and disagreed with redact on how long a key must be.
 func scrub(p []byte) []byte {
-	return []byte(redact.Scrub(string(p)))
+	return []byte(redact.ScrubLog(string(p)))
 }

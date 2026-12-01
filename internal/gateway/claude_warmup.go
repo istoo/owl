@@ -424,7 +424,7 @@ func logOneOff(what, configDir, stderr string, err error) {
 // Linux, with either slash: what follows it is kept, the user's name not.
 var homePath = lazyre.New(`(?i)(?:\b[a-z]:)?[\\/]+(?:users|home)[\\/]+[^\\/\s"'│:]+`)
 
-// logSafe is s for app.log: secrets out (redact.Scrub), this user's home
+// logSafe is s for app.log: secrets out (redact.ScrubLog), this user's home
 // folder and any other home folder in it written ~, its spaces
 // collapsed, and only its start and end kept when it is long.
 func logSafe(s string) string {
@@ -435,7 +435,7 @@ func logSafe(s string) string {
 		}
 	}
 	s = homePath.ReplaceAllString(s, "~")
-	s = redact.Scrub(s)
+	s = redact.ScrubLog(s)
 	const head, tail = 300, 500
 	if len(s) > head+tail {
 		i := head
