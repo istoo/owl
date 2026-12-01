@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/autostart"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/proc"
@@ -115,7 +116,10 @@ func serveInBackground() (int, string, error) {
 	}
 	defer f.Close()
 	cmd := proc.Command(exe, "serve")
-	cmd.Stdout, cmd.Stderr = f, f
+	// the gateway's log, and a panic's trace, land in serve.log: mask a
+	// secret before it does, as `owl serve` itself does for its log
+	out := applog.Scrubbed(f)
+	cmd.Stdout, cmd.Stderr = out, out
 	proc.Detach(cmd)
 	// reaped if it ends while this process runs: a released one stayed
 	// <defunct> until it quit

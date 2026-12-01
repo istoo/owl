@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/backup"
 	"github.com/istoo/owl/internal/browsermcp"
 	"github.com/istoo/owl/internal/catalog"
@@ -276,6 +277,10 @@ func Main(v string) {
 // runTUI runs the TUI, which quits on Ctrl+C and SIGTERM itself once it
 // has started; it asks CLIs first, and a signal then ends those.
 func runTUI() error {
+	// The terminal serves the gateway in-process while it is open, and
+	// its log lines are the gateway's: mask a secret before they reach
+	// the terminal, as app.log and `owl serve` do.
+	applog.UseLog(os.Stderr)
 	return tuiRun(ownSignals)
 }
 

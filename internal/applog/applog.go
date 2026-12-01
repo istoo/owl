@@ -72,7 +72,7 @@ func Start(version, how string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	log.SetOutput(io.MultiWriter(quiet{os.Stderr}, w))
+	log.SetOutput(io.MultiWriter(quiet{Scrubbed(os.Stderr)}, w))
 	if was := active.Swap(w); was != nil {
 		was.Close()
 	}

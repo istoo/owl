@@ -4,6 +4,7 @@ package cli
 
 import (
 	"log"
+	"os"
 
 	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/gui"
@@ -64,6 +65,8 @@ var openPanel = func() error {
 // test can tell runGUI starts it without starting the app.
 var startLog = func(how string) {
 	if _, err := applog.Start(version, how); err != nil {
+		// no app.log to scrub into: the app's stderr alone still does
+		log.SetOutput(applog.Scrubbed(os.Stderr))
 		log.Println("log:", err)
 	}
 }

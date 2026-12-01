@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"maps"
 	"math"
@@ -18,6 +19,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 
 	"github.com/istoo/owl/internal/agent"
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
@@ -1732,7 +1734,13 @@ func advertisedURL() string {
 }
 
 // serve: `owl serve` — the gateway alone, in the foreground.
+// serveLog sends what a gateway logs to w with its secrets masked. The
+// gateway writes that to stderr: a terminal, serve.log under launchd,
+// journald under systemd, or the file a `owl tui` left it in.
+func serveLog(w io.Writer) { applog.UseLog(w) }
+
 func serve() error {
+	serveLog(os.Stderr)
 	s := gateway.New()
 	go stats.Run(version, "serve")
 	catalog.Seed()         // the shipped copy, when models.dev can't be reached

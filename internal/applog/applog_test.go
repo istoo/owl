@@ -82,21 +82,50 @@ func TestStartWritesTheLog(t *testing.T) {
 	}
 }
 
-// The log goes to stderr as well, as before; a stderr that fails (the app
-// opened from Explorer has none) never keeps a line from the file.
+// The log goes to stderr as well, as before, with what looks like a key
+// masked there too: stderr is a terminal, serve.log or journald, not only
+// the app's own file. A stderr that fails (the app opened from Explorer
+// has none) never keeps a line from the file.
 func TestStderrToo(t *testing.T) {
 	dir := t.TempDir()
 	w := opened(t, filepath.Join(dir, Name), Limit)
 	var errOut bytes.Buffer
-	l := log.New(io.MultiWriter(quiet{&errOut}, w), "", 0)
-	l.Println("both")
-	l2 := log.New(io.MultiWriter(quiet{failing{}}, w), "", 0)
+	l := log.New(io.MultiWriter(quiet{Scrubbed(&errOut)}, w), "", 0)
+	l.Println("both", "Authorization: Bearer abcdefghijklmnop1234")
+	l2 := log.New(io.MultiWriter(quiet{Scrubbed(failing{})}, w), "", 0)
 	l2.Println("stderr gone")
-	if !strings.Contains(errOut.String(), "both") {
-		t.Errorf("stderr got %q", errOut.String())
+	if got := errOut.String(); !strings.Contains(got, "both") || strings.Contains(got, "abcdefghijklmnop1234") {
+		t.Errorf("stderr got %q, want the line with its token masked", got)
 	}
-	if got := read(t, filepath.Join(dir, Name)); !strings.Contains(got, "both") || !strings.Contains(got, "stderr gone") {
+	if got := read(t, filepath.Join(dir, Name)); !strings.Contains(got, "both") || !strings.Contains(got, "stderr gone") || strings.Contains(got, "abcdefghijklmnop1234") {
 		t.Errorf("the file got %q", got)
+	}
+}
+
+// TestScrubbedWritesWholeLines: a token split between two writes is
+// masked once its line is whole, and a write holding several lines masks
+// each of them.
+func TestScrubbedWritesWholeLines(t *testing.T) {
+	var out bytes.Buffer
+	w := Scrubbed(&out)
+	if _, err := w.Write([]byte("first: sk-ant-api03-abcd")); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() != 0 {
+		t.Fatalf("a line without its newline was written already: %q", out.String())
+	}
+	if _, err := w.Write([]byte("efghijklmnopqrstuv\nsecond: clean\n")); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	if strings.Contains(got, "abcdefghijklmnopqrstuv") {
+		t.Errorf("a token split across writes was not masked: %q", got)
+	}
+	if !strings.Contains(got, "second: clean") {
+		t.Errorf("the second line is missing: %q", got)
+	}
+	if n := strings.Count(got, "\n"); n != 2 {
+		t.Errorf("wrote %d lines, want 2: %q", n, got)
 	}
 }
 
