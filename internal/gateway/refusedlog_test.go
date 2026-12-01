@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"log"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -54,5 +55,19 @@ func TestRefusedLoggedOncePerMinute(t *testing.T) {
 	}
 	if want := "and 1000 times more like it since the last line"; !strings.Contains(got[1], want) {
 		t.Errorf("the line after the minute doesn't say %q: %q", want, got[1])
+	}
+}
+
+// TestRepeatLogKeepsAtMostItsKeys: a peer that names a new path on every
+// request within one minute (a scanner) makes a key a request; the log
+// keeps no more than most of them, however many it is sent.
+func TestRepeatLogKeepsAtMostItsKeys(t *testing.T) {
+	l := repeatLog{every: time.Minute, most: 256}
+	now := time.Unix(1_800_000_000, 0)
+	for i := range 100_000 {
+		l.allow("10.0.0.9|GET|/scan/"+strconv.Itoa(i)+"|not on the allow list", now)
+		if n := len(l.last); n > l.most {
+			t.Fatalf("after %d new keys in one minute the log keeps %d, more than %d", i+1, n, l.most)
+		}
 	}
 }

@@ -859,6 +859,13 @@ func (l *repeatLog) allow(key string, now time.Time) (skipped int, ok bool) {
 				delete(l.last, k)
 			}
 		}
+		// every key is still within its minute: a peer naming a new path
+		// on each request (a scanner) makes a key a request, and kept
+		// they would grow with it. Forgetting them all keeps the memory
+		// at most keys; what it costs is a key logged again early.
+		if len(l.last) >= l.most {
+			clear(l.last)
+		}
 	}
 	l.last[key] = repeatSeen{at: now}
 	return seen.skipped, true
