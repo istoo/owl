@@ -234,7 +234,8 @@ func (s *Server) servedSession(r *http.Request, to string) string {
 	if !ok {
 		return ""
 	}
-	if who, held := keyHolds(r); held && !modelAllowed(who, p, model) {
+	who, held := keyHolds(r)
+	if keyRefuses(r, keyRef{who: who, held: held, p: p, model: model, ok: true}) {
 		return ""
 	}
 	return to

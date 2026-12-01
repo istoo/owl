@@ -320,6 +320,48 @@ func groupGiven(r *http.Request, who access.Identity, held bool, g provider.Grou
 	return !groupBarred(access.Caller(r.Context()), g)
 }
 
+// keyRef is a route's model reference as that route resolved it: a
+// routing group (isGroup, g, ms) — provider.FindGroup's chat members, or
+// the members a drawing, video, embedding, rerank, speech or transcription
+// route found itself — or a model (p, model; ok is provider.Resolve's,
+// false for a model no provider serves).
+type keyRef struct {
+	who     access.Identity
+	held    bool
+	isGroup bool
+	g       provider.Group
+	ms      []provider.Member
+	p       provider.Provider
+	model   string
+	ok      bool
+}
+
+// keyRefAt is keyRef for ref resolved by provider.FindGroup and
+// provider.Resolve, for the routes whose routing group is FindGroup's (a
+// chat, a decision, a subagent's target, count_tokens, a Codex side
+// call's model).
+func keyRefAt(r *http.Request, ref string) keyRef {
+	who, held := keyHolds(r)
+	g, ms, isGroup := provider.FindGroup(ref)
+	p, model, ok := provider.Resolve(ref)
+	return keyRef{who: who, held: held, isGroup: isGroup, g: g, ms: ms, p: p, model: model, ok: ok}
+}
+
+// keyRefuses says a request for the key reference is refused for the
+// calling key (#882): a routing group it wasn't given (groupGiven, which
+// holds a key held to none from a group bound to other keys too), or a
+// model it doesn't list (modelAllowed). A model provider.Resolve doesn't
+// know (ok false) is refused a key held to some models, as it was before.
+// It is the one place a route asks whether the key holds what the request
+// names; the status and message of a refusal stay the caller's
+// (keyModelRefusal), as each route answers its own way.
+func keyRefuses(r *http.Request, ref keyRef) bool {
+	if ref.isGroup {
+		return !groupGiven(r, ref.who, ref.held, ref.g, ref.ms)
+	}
+	return ref.held && (!ref.ok || !modelAllowed(ref.who, ref.p, ref.model))
+}
+
 // withGatewayKey says r comes with a gateway key that a routing group bound to
 // other keys bars (groupBarred): any key, but on a call owl makes for
 // a model the user picked (owlChose).
@@ -825,7 +867,7 @@ func countHeld(w http.ResponseWriter, r *http.Request, proto provider.Protocol, 
 		return false // counted nowhere: a local estimate, as before
 	}
 	g, ms, isGroup := provider.FindGroup(id)
-	if isGroup && !groupGiven(r, keyWho, held, g, ms) || held && !isGroup && !modelAllowed(keyWho, p, model) {
+	if keyRefuses(r, keyRef{who: keyWho, held: held, isGroup: isGroup, g: g, ms: ms, p: p, model: model, ok: true}) {
 		st, msg := keyModelRefusal(w, keyWho, id)
 		writeError(w, proto, st, msg)
 		return true

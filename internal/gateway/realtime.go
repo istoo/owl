@@ -198,7 +198,7 @@ func (s *Server) realtime(w http.ResponseWriter, r *http.Request) {
 		refuse(http.StatusForbidden, msg)
 		return
 	}
-	if keyWho, held := keyHolds(r); held && !modelAllowed(keyWho, p, model) {
+	if keyWho, held := keyHolds(r); keyRefuses(r, keyRef{who: keyWho, held: held, p: p, model: model, ok: true}) {
 		st, msg := keyModelRefusal(w, keyWho, asked)
 		refuse(st, msg)
 		return

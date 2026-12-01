@@ -3067,7 +3067,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	keyWho, keyHeld := keyHolds(r)
 	_, accHeld := accountHolds(r)
 	chose, _ := r.Context().Value(owlChoseKey{}).(bool)
-	if isGroup && !groupGiven(r, keyWho, keyHeld, g, ms) || keyHeld && !isGroup && !modelAllowed(keyWho, p, model) {
+	if keyRefuses(r, keyRef{who: keyWho, held: keyHeld, isGroup: isGroup, g: g, ms: ms, p: p, model: model, ok: true}) {
 		// the model the key was checked against is named, not the one the
 		// client sent: an agent that stands a request on another model
 		// (Desktop's check on its list's first, a stand-in, a tier) was

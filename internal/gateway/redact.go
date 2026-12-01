@@ -562,12 +562,8 @@ func maskRouteFor(r *http.Request, h maskHits) string {
 	if !MaskRoute(to) {
 		return ""
 	}
-	if who, held := keyHolds(r); held || withGatewayKey(r) {
-		p, model, _ := provider.Resolve(to)
-		g, ms, isGroup := provider.FindGroup(to)
-		if isGroup && !groupGiven(r, who, held, g, ms) || held && !isGroup && !modelAllowed(who, p, model) {
-			return ""
-		}
+	if keyRefuses(r, keyRefAt(r, to)) {
+		return ""
 	}
 	return to
 }

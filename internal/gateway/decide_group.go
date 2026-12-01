@@ -96,7 +96,7 @@ func (s *Server) serveDecisionGroup(w http.ResponseWriter, r *http.Request, body
 	accWho, accHeld := accountHolds(r)
 	// a gateway key held to some models (#882) names the group, or the
 	// models of it it may use
-	if !groupGiven(r, keyWho, keyHeld, g, ms) {
+	if keyRefuses(r, keyRef{who: keyWho, held: keyHeld, isGroup: true, g: g, ms: ms}) {
 		msg := keyModelError(keyWho, asked)
 		if groupBarred(keyWho, g) { // bound to other keys
 			msg = groupKeysError(keyWho, g)

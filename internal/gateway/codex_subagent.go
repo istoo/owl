@@ -98,15 +98,11 @@ func (s *Server) codexSubagentPick(r *http.Request, agent, kind, asked string, b
 		pick.Kept = sealedKept
 		return pick
 	}
-	if who, held := keyHolds(r); held || withGatewayKey(r) {
-		// as a request to it is held: a routing group by groupGiven
-		// (groupAllowed for a key held to some models, groupBarred for
-		// one held to none), a model by modelAllowed
-		g, ms, isGroup := provider.FindGroup(to)
-		p, model, ok := provider.Resolve(to)
-		if isGroup && !groupGiven(r, who, held, g, ms) || held && !isGroup && (!ok || !modelAllowed(who, p, model)) {
-			pick.Kept = "the gateway key may not use it"
-		}
+	// as a request to it is held: a routing group by groupGiven
+	// (groupAllowed for a key held to some models, groupBarred for
+	// one held to none), a model by modelAllowed (keyRefuses)
+	if keyRefuses(r, keyRefAt(r, to)) {
+		pick.Kept = "the gateway key may not use it"
 	}
 	return pick
 }

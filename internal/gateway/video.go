@@ -1121,7 +1121,7 @@ func (s *Server) videosCreate(w http.ResponseWriter, r *http.Request) {
 	// owl's pick, not the caller's, but it is the model that serves the
 	// caller's request; the key's models are a budget of their own, not
 	// overridden by it (owlChose is for calls the caller never asked for)
-	if isGroup && !groupGiven(r, keyWho, keyHeld, g, ms) || keyHeld && !isGroup && !modelAllowed(keyWho, p, model) {
+	if keyRefuses(r, keyRef{who: keyWho, held: keyHeld, isGroup: isGroup, g: g, ms: ms, p: p, model: model, ok: true}) {
 		fail(keyModelRefusal(w, keyWho, f.Model))
 		return
 	}

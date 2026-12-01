@@ -50,12 +50,8 @@ func compactRefused(r *http.Request, to string) string {
 	if w := provider.Unserved(to); w != "" {
 		return w
 	}
-	if who, held := keyHolds(r); held || withGatewayKey(r) {
-		g, ms, isGroup := provider.FindGroup(to)
-		p, model, ok := provider.Resolve(to)
-		if isGroup && !groupGiven(r, who, held, g, ms) || held && !isGroup && (!ok || !modelAllowed(who, p, model)) {
-			return "the gateway key may not use it"
-		}
+	if keyRefuses(r, keyRefAt(r, to)) {
+		return "the gateway key may not use it"
 	}
 	return ""
 }

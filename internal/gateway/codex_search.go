@@ -98,7 +98,7 @@ func chatGPTSearchers(r *http.Request, model string) ([]provider.Provider, strin
 		return nil, ""
 	}
 	who, keyHeld := keyHolds(r)
-	if keyHeld && !modelAllowed(who, p, bare) {
+	if keyRefuses(r, keyRef{who: who, held: keyHeld, p: p, model: bare, ok: true}) {
 		return nil, ""
 	}
 	var all []provider.Provider
