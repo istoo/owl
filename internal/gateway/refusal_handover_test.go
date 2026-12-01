@@ -3,6 +3,7 @@ package gateway
 import (
 	"bufio"
 	"encoding/json"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -97,10 +98,15 @@ func TestRefusalAfterShownThinkingGoesToTheNext(t *testing.T) {
 				if !strings.Contains(body, "first thought") || !strings.Contains(body, " second thought") || !strings.Contains(body, "from b") {
 					t.Fatalf("not the reasoning and then the next member's answer: %s", body)
 				}
-				for _, w := range []string{"sensitive", "content_filter", "refusal", "1301", "safety filter"} {
+				for _, w := range []string{"sensitive", "content_filter", "refusal", "safety filter"} {
 					if strings.Contains(body, w) {
 						t.Fatalf("the refusal (%s) reached the agent: %s", w, body)
 					}
+				}
+				// the code alone, not four digits of the stream's own
+				// "created" time (1796130121 holds 1301)
+				if refusalCode.MatchString(body) {
+					t.Fatalf("the refusal (1301) reached the agent: %s", body)
 				}
 				client.check(t, body)
 				r := lastRoute(s)
@@ -386,6 +392,27 @@ func TestTrustedThinkingFailsOverOnEveryPath(t *testing.T) {
 					}
 				})
 			}
+		}
+	}
+}
+
+// refusalCode is GLM's refusal code 1301 standing alone, not inside a
+// longer number.
+var refusalCode = regexp.MustCompile(`(^|[^0-9])1301([^0-9]|$)`)
+
+// TestRefusalCodeIsTheCodeAlone: the check that 1301 didn't reach the
+// agent finds the code and not a stream's own "created" time that holds
+// its digits (red on ubuntu -race CI at 64d326eab: created 1796130121).
+func TestRefusalCodeIsTheCodeAlone(t *testing.T) {
+	for in, want := range map[string]bool{
+		`"created":1796130121`:  false,
+		`{"code":"1301"}`:       true,
+		`{"code":1301,"x":1}`:   true,
+		"1301":                  true,
+		`"id":"chatcmpl-13010"`: false,
+	} {
+		if got := refusalCode.MatchString(in); got != want {
+			t.Errorf("%s: %v, want %v", in, got, want)
 		}
 	}
 }
