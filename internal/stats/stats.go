@@ -42,14 +42,10 @@ func Host() string {
 	return "https://us.i.posthog.com"
 }
 
-// Off reports whether the user said not to send it.
+// Off reports whether the user said not to send it: the DO_NOT_TRACK or
+// OWL_NO_STATS switches, or Settings → Privacy (settings.StatsOff).
 func Off() bool {
-	for _, k := range []string{"DO_NOT_TRACK", "OWL_NO_STATS"} {
-		if v := os.Getenv(k); v != "" && v != "0" && v != "false" {
-			return true
-		}
-	}
-	return settings.Shared().NoStats
+	return settings.StatsOff()
 }
 
 // Run sends the day's event while owl runs, as what ("app", "serve"): at

@@ -55,16 +55,9 @@ var partnerCountMu sync.Mutex
 func partnerCountFile() string { return filepath.Join(appdir.Cache(), "partner-counts.json") }
 
 // partnerCounting reports whether the user lets it be counted: the stats
-// on, and what owl is used with sent with them. internal/stats reads
-// the same switches.
+// on, and what owl is used with sent with them (settings.UsageStatsOff).
 func partnerCounting() bool {
-	for _, k := range []string{"DO_NOT_TRACK", "OWL_NO_STATS"} {
-		if v := os.Getenv(k); v != "" && v != "0" && v != "false" {
-			return false
-		}
-	}
-	s := settings.Load()
-	return !s.NoStats && !s.NoUsageStats
+	return !settings.UsageStatsOff()
 }
 
 // livePartner reports whether id is a partner listed now: only those are
