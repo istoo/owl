@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 )
@@ -292,25 +293,20 @@ type plistInfo struct {
 }
 
 // bundleInfo reads bundle's Info.plist, false when there is none. The
-// Agents page reads every desktop app's on every poll, so what a file said
-// is kept while its size and modification time stay, and a time too recent
-// to tell two writes apart is read again (racyDir).
+// Agents page reads every desktop app's on every poll; filememo keeps what
+// the file said while its size and time stay, and reads a file written too
+// recently to tell two writes apart again.
 func bundleInfo(bundle string) (plistInfo, bool) {
 	p := filepath.Join(bundle, "Contents", "Info.plist")
-	mod, size, ok := statStamp(p)
-	if !ok {
-		return plistInfo{}, false
-	}
-	plists.Lock()
-	k, ok := plists.m[p]
-	plists.Unlock()
-	if ok && k.mod.Equal(mod) && k.size == size && time.Since(mod) > racyDir {
-		return k.info, true
-	}
-	b, err := os.ReadFile(p)
+	info, err := filememo.Read("agent bundle info", p, parsePlistInfo)
 	if err != nil {
 		return plistInfo{}, false
 	}
+	return info, true
+}
+
+// parsePlistInfo is what a bundle's Info.plist says of it.
+func parsePlistInfo(b []byte) (plistInfo, error) {
 	var info plistInfo
 	if id := plistIDRe.FindSubmatch(b); id != nil {
 		info.id, info.hasID = strings.TrimSpace(string(id[1])), true
@@ -318,24 +314,7 @@ func bundleInfo(bundle string) (plistInfo, bool) {
 	if v := plistVersionRe.FindSubmatch(b); v != nil {
 		info.version, info.hasVersion = strings.TrimSpace(string(v[1])), true
 	}
-	plists.Lock()
-	if plists.m == nil {
-		plists.m = map[string]keptPlist{}
-	}
-	plists.m[p] = keptPlist{mod: mod, size: size, info: info}
-	plists.Unlock()
-	return info, true
-}
-
-var plists struct {
-	sync.Mutex
-	m map[string]keptPlist
-}
-
-type keptPlist struct {
-	mod  time.Time
-	size int64
-	info plistInfo
+	return info, nil
 }
 
 // macBundles are where app's bundle may be on a Mac, the likeliest first:

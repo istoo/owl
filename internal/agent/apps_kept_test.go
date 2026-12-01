@@ -8,6 +8,51 @@ import (
 	"time"
 )
 
+// An Info.plist written again, the same size, is read again; one that
+// can't be read is no bundle, not the parse kept from before.
+func TestBundleInfoReadAgainWhenItChanges(t *testing.T) {
+	bundle := filepath.Join(t.TempDir(), "Read.app")
+	contents := filepath.Join(bundle, "Contents")
+	if err := os.MkdirAll(contents, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(contents, "Info.plist")
+	write := func(id string) {
+		t.Helper()
+		b := []byte("<plist><dict><key>CFBundleIdentifier</key><string>" + id +
+			"</string><key>CFBundleShortVersionString</key><string>1.2.3</string></dict></plist>")
+		if err := os.WriteFile(p, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("test.one")
+	if info, ok := bundleInfo(bundle); !ok || info.id != "test.one" {
+		t.Fatalf("first read: %+v, %v", info, ok)
+	}
+	write("test.two") // the same size
+	if info, ok := bundleInfo(bundle); !ok || info.id != "test.two" {
+		t.Fatalf("a plist written again: %+v, %v", info, ok)
+	}
+	// a folder at the plist's name reads as nothing there, not as the id
+	// it held before
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(p, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if info, ok := bundleInfo(bundle); ok {
+		t.Fatalf("an unreadable Info.plist read as %+v", info)
+	}
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	write("test.three")
+	if info, ok := bundleInfo(bundle); !ok || info.id != "test.three" {
+		t.Fatalf("after it was readable again: %+v, %v", info, ok)
+	}
+}
+
 // The Agents page asks every desktop app whether it is installed on each
 // poll. An app folder of many entries is listed again only when it
 // changed, and an Info.plist is read again only when it changed.
