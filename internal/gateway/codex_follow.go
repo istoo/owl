@@ -235,7 +235,8 @@ func (s *Server) servedSession(r *http.Request, to string) string {
 		return ""
 	}
 	who, held := keyHolds(r)
-	if keyRefuses(r, keyRef{who: who, held: held, p: p, model: model, ok: true}) {
+	g, ms, isGroup := provider.FindGroup(to)
+	if keyRefuses(r, keyRef{who: who, held: held, isGroup: isGroup, g: g, ms: ms, p: p, model: model, ok: true}) {
 		return ""
 	}
 	return to

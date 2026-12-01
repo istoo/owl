@@ -98,7 +98,8 @@ func chatGPTSearchers(r *http.Request, model string) ([]provider.Provider, strin
 		return nil, ""
 	}
 	who, keyHeld := keyHolds(r)
-	if keyRefuses(r, keyRef{who: who, held: keyHeld, p: p, model: bare, ok: true}) {
+	g, ms, isGroup := provider.FindGroup(model)
+	if keyRefuses(r, keyRef{who: who, held: keyHeld, isGroup: isGroup, g: g, ms: ms, p: p, model: bare, ok: true}) {
 		return nil, ""
 	}
 	var all []provider.Provider
