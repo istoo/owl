@@ -73,7 +73,12 @@ func TestHostRunsAsOwlBun(t *testing.T) {
 	}
 	placeBun(t, real, old)
 
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	// The host's start is allowed two minutes of its own (host.go's init),
+	// and this deadline covers Add as well: it is the room both need, not
+	// a number picked here. One minute was what a full `go test ./...`
+	// outran — "starting plugins: context deadline exceeded" at 62.02s,
+	// reproduced by a Bun made to sleep 65s before the host starts.
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	abs, _ := filepath.Abs("testdata/fake/index.js")
 	if _, err := Add(ctx, abs); err != nil {
