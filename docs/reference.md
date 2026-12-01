@@ -3263,7 +3263,9 @@ cached. Clicked, one opens the Requests tab at that period.
 
 The *Gateway* tab in the app has this as copy buttons and ready-made
 snippets (shell, curl, Python, Node) for each API, the list of model ids,
-and the recent calls; `OWL_DEBUG=1` logs every call to the terminal.
+and the recent calls; `OWL_DEBUG=1` logs every call the gateway serves
+(model, provider, protocols, status, time and error, cut to 300
+characters), wherever owl's log goes.
 
 **Claude Code** gets `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and the
 model variables in the `env` block of `settings.json`; picking a native
@@ -3994,8 +3996,8 @@ configs out of it:
 HOME=/tmp/owl-home XDG_CONFIG_HOME=/tmp/owl-home/.config make dev
 ```
 
-`OWL_THEME=light|dark` forces the palette and `OWL_DEBUG=1` prints what the
-gateway translates.
+`OWL_THEME=light|dark` forces the palette and `OWL_DEBUG=1` logs every call
+the gateway serves.
 
 ## Use
 

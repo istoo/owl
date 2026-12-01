@@ -777,10 +777,20 @@ func (s *Server) record(c Call) {
 	c.ID = s.calls
 	s.recent = keepRecent(s.recent, c)
 	if s.debug {
-		log.Printf("%s %s → %s (%s→%s) %d %dms %s", c.Model, c.Provider, c.Provider, c.From, c.To, c.Status, c.Millis, c.Error)
+		log.Printf("%s %s (%s→%s) %d %dms %s", c.Model, c.Provider, c.From, c.To, c.Status, c.Millis, logClip(c.Error, 300))
 	} else if line, ok := failedCallLine(c, time.Now()); ok {
 		log.Print(line)
 	}
+}
+
+// logClip is s cut to n runes for a log line: a vendor's error can be a
+// whole HTML page. The cut is at a character, so no UTF-8 sequence is
+// broken.
+func logClip(s string, n int) string {
+	if r := []rune(s); len(r) > n {
+		return string(r[:n]) + "…"
+	}
+	return s
 }
 
 // failedCallLine is the app.log line of a call that failed: its status,
@@ -795,10 +805,7 @@ func failedCallLine(c Call, now time.Time) (string, bool) {
 	if c.Status < 400 && c.Error == "" {
 		return "", false
 	}
-	said := c.Error
-	if r := []rune(said); len(r) > 300 {
-		said = string(r[:300]) + "…"
-	}
+	said := logClip(c.Error, 300)
 	key := c.Agent + "|" + c.Provider + "|" + c.Model + "|" + strconv.Itoa(c.Status) + "|" + said
 	failedLog.Lock()
 	defer failedLog.Unlock()

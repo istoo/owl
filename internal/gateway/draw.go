@@ -15,6 +15,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -867,7 +868,7 @@ func (s *Server) images(edit bool) http.HandlerFunc {
 				if b, mt, err := FetchImage(p.Via(r.Context()), vendorClient(p), im.URL); err == nil {
 					im = picture{Mime: mt, Data: b}
 				} else if s.debug {
-					log.Printf("images: %s's image at %s is answered by its URL: %v", p.ID, im.URL, err)
+					log.Printf("images: %s's image at %s is answered by its URL: %v", p.ID, urlForLog(im.URL), err)
 				}
 			}
 			e := map[string]any{}
@@ -889,6 +890,18 @@ func (s *Server) images(edit bool) http.HandlerFunc {
 		}
 		writeJSON(w, 200, res)
 	}
+}
+
+// urlForLog is a URL as a log line names it: its host and path, never its
+// query. A presigned URL's signature is in its query (X-Amz-Signature and
+// the like), and a debug line is no place for one. A URL that doesn't
+// parse is not written at all.
+func urlForLog(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "(a URL that doesn't parse)"
+	}
+	return u.Host + u.Path
 }
 
 // drawingGroup is the routing group a drawing names, with its members
