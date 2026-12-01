@@ -7,6 +7,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Each account's row on the Providers page is named for its agent, and
@@ -28,13 +29,13 @@ func TestAccountLabelsBuildTheAgentsOnce(t *testing.T) {
 	if name, icon := accountLabel(p); name != codex.Name || icon != codex.Icon {
 		t.Fatalf("not held: %q %q, want %q %q", name, icon, codex.Name, codex.Icon)
 	}
-	all := testing.AllocsPerRun(3, func() { agent.All() })
+	all := testenv.Allocs(3, func() { agent.All() })
 
 	// as a GET /api/* is served (held)
 	defer provider.Hold()()
 	defer filememo.Hold()()
 	accountLabel(p) // the request's first row builds them
-	row := testing.AllocsPerRun(50, func() {
+	row := testenv.Allocs(50, func() {
 		if name, icon := accountLabel(p); name != codex.Name || icon != codex.Icon {
 			t.Errorf("held: %q %q, want %q %q", name, icon, codex.Name, codex.Icon)
 		}

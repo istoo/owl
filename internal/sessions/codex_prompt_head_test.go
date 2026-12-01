@@ -6,6 +6,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // oldTextPrompt is what a prompt's title was read as before: its whole
@@ -124,8 +126,8 @@ func TestCxTextPromptDecodesItsHead(t *testing.T) {
 	}
 	short := []byte(`"` + strings.Repeat("plain words é ", 100) + `"`)
 	words := string(short[1 : len(short)-1])
-	own := testing.AllocsPerRun(20, func() { title(words) })
-	if n := testing.AllocsPerRun(20, func() { cxTextPrompt(short) }); n > own {
+	own := testenv.Allocs(20, func() { title(words) })
+	if n := testenv.Allocs(20, func() { cxTextPrompt(short) }); n > own {
 		t.Fatalf("a plain prompt's title made %v allocations, want %v, its title's own", n, own)
 	}
 }

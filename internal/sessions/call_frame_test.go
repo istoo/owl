@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 func encodedFrame(t *testing.T, v any) []byte {
@@ -81,13 +83,13 @@ func TestDecodeFrameKeepsDefinitions(t *testing.T) {
 	if err := decodeFrame(data, &f); err != nil {
 		t.Fatal(err)
 	}
-	kept := testing.AllocsPerRun(50, func() {
+	kept := testenv.Allocs(50, func() {
 		var f callFrame
 		if err := decodeFrame(data, &f); err != nil {
 			t.Fatal(err)
 		}
 	})
-	fresh := testing.AllocsPerRun(50, func() {
+	fresh := testenv.Allocs(50, func() {
 		var f callFrame
 		if err := gob.NewDecoder(bytes.NewReader(data)).Decode(&f); err != nil {
 			t.Fatal(err)

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A folder a Sessions poll looks at again, unchanged, costs its listing
@@ -43,7 +44,7 @@ func TestDirStatAsOSStat(t *testing.T) {
 		return // os.Stat there
 	}
 	// the path's C string is all an unchanged folder's look allocates
-	if n := testing.AllocsPerRun(50, func() { readDirectory(dir) }); n > 1 {
+	if n := testenv.Allocs(50, func() { readDirectory(dir) }); n > 1 {
 		t.Fatalf("an unchanged folder's look allocated %.0f times", n)
 	}
 }

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 type rowsBufRow struct {
@@ -92,7 +94,7 @@ func TestJSONRowsNotCopiedEach(t *testing.T) {
 	writeJSONRows(w, httptest.NewRequest("GET", "/x", nil), "rows", rows, struct{}{})
 	r := httptest.NewRequest("GET", "/x", nil)
 	r.Header.Set("X-Magpie-Had", w.Header().Get("X-Magpie-Tag"))
-	allocs := testing.AllocsPerRun(5, func() {
+	allocs := testenv.Allocs(5, func() {
 		writeJSONRows(httptest.NewRecorder(), r, "rows", rows, struct{}{})
 	})
 	if allocs > float64(len(rows))/10 {
