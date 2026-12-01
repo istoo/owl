@@ -22,7 +22,7 @@ func codexWorkspaceSignIn(t *testing.T, home, email, workspace, refresh string) 
 		"tokens": map[string]any{
 			"id_token": fakeJWT(map[string]any{"email": email, "https://api.openai.com/auth": map[string]any{
 				"chatgpt_plan_type": "team", "chatgpt_account_id": workspace}}),
-			"access_token":  fakeJWT(map[string]any{"exp": exp}),
+			"access_token":  fakeJWT(map[string]any{"exp": exp, "sub": email + "/" + workspace + "/" + refresh}),
 			"refresh_token": refresh, "account_id": workspace,
 		},
 	})

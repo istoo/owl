@@ -218,16 +218,21 @@ func TestRevokedCodexRefreshedFirst(t *testing.T) {
 	refuse = true
 	// the token the account has now, as a 401's request carries it: with
 	// another, the sign-in was refreshed since and isn't refreshed again
-	// (#H11)
-	b, _, err := readCodexLogin(codexHome(), true)
-	if err != nil {
-		t.Fatal(err)
-	}
+	// (#H11). old@'s own saved token, not Codex's: Codex is signed in to
+	// work@, whose fake token matched old@'s only when both were made in
+	// the same second, so a full run that crossed one went red.
 	var cur codexAuth
-	if err := json.Unmarshal(b, &cur); err != nil {
-		t.Fatal(err)
+	for _, l := range readLogins() {
+		if l.Agent == "codex" && l.User == "old@example.com" {
+			if err := json.Unmarshal(l.Auth, &cur); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	stale := cur.Tokens.AccessToken
+	if stale == "" {
+		t.Fatal("old@ has no saved token")
+	}
 	NoteRevokedSignIn(context.Background(), a, revokedReq(t, stale))
 	if _, ok := RevokedSignIn(a, revokedReq(t, stale)); !ok {
 		t.Fatal("its refresh refused, the account isn't marked")

@@ -16,8 +16,10 @@ func codexSignIn(t *testing.T, home, email, refresh string) {
 	writeFile(t, filepath.Join(home, ".codex", "auth.json"), map[string]any{
 		"auth_mode": "chatgpt",
 		"tokens": map[string]any{
-			"id_token":      fakeJWT(map[string]any{"email": email, "https://api.openai.com/auth": map[string]any{"chatgpt_plan_type": "plus"}}),
-			"access_token":  fakeJWT(map[string]any{"exp": exp}),
+			"id_token": fakeJWT(map[string]any{"email": email, "https://api.openai.com/auth": map[string]any{"chatgpt_plan_type": "plus"}}),
+			// each sign-in's own token, as OpenAI's are: with exp alone, two
+			// accounts signed in within one second had the same one
+			"access_token":  fakeJWT(map[string]any{"exp": exp, "sub": email + "/" + refresh}),
 			"refresh_token": refresh, "account_id": "acct-" + email,
 		},
 	})
