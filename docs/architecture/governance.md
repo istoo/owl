@@ -164,7 +164,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | P51 | 日志位置与轮转：launchd 的 serve.log 路径写死，不走 `appdir.Logs()`，便携模式下不一致；serve.log 不轮转；`owl log` 不列 relaunch.log；`lastgood.KeepUnparsed` 失败被 lastgood 和 4 个调用方各记一次 | 低-中 | 中 | L10/L11 |
 | P52 | 前端错误进不了 app.log：没有全局 `onerror` 或 `unhandledrejection`，`console.error` 有 6 处；测试捕获日志的写法不统一（21 个文件直接调用 `log.SetOutput`） | 低-中 | 中 | L13/L14 |
 | P53 | 崩溃栈和 fd 直写绕过脱敏：`debug.SetCrashOutput` 把 runtime 的 panic 栈直接写进 app.log；launchd 的 StandardOut/ErrorPath 接的是进程 fd，panic 时 runtime 直接写 stderr，也不经过 `Scrubbed`；redact 原有的 `key=` 规则遇到较长的值时，会把后面的查询参数一起遮掉（只是多遮，不会泄露） | 中 | 中 | 批次 46 发现；panic 栈一般只含函数参数的地址，泄露密钥的可能性低 |
-| P54 | 测试中的分配计数：77 个测试文件直接用 `testing.AllocsPerRun`，它会把其他 goroutine 的分配也算进去（`TestCCUsageReadInPlace` 在 CI 上把 1 次测成 4 次）。标准 helper `testenv.Allocs` 已建好，目前只迁了这一处 | 中 | 中 | 批次 48 发现；迁移时逐个确认是否带 `raceOn` 分支，并加守卫禁止直接调用 `AllocsPerRun` |
+| ~~P54~~ | （批次 48 完成）测试中的分配计数：76 个测试文件直接用的 `testing.AllocsPerRun` 会把其他 goroutine 的分配也算进去（`TestCCUsageReadInPlace` 在 CI 上把 1 次测成 4 次）；已全部迁到取 5 轮最小值的 `testenv.Allocs`，两个重复的 `leastAllocs` helper 一并删除 | 中 | 中 | 批次 48；`raceOn` 分支与数值上界原样保留；`TestAllocsThroughTestenv` 守卫禁止非 testenv 测试再直接调用 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
