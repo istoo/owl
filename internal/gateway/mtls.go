@@ -110,7 +110,7 @@ func refuseWithoutClientCert(w http.ResponseWriter, r *http.Request) bool {
 	if why == "" {
 		return false
 	}
-	log.Printf("refused %s %s from %s: no good client certificate", r.Method, r.URL.Path, r.RemoteAddr)
+	logRefused(r, refusalSource(r), "no good client certificate")
 	http.Error(w, why, http.StatusForbidden)
 	return true
 }

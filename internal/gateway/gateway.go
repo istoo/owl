@@ -807,31 +807,16 @@ func failedCallLine(c Call, now time.Time) (string, bool) {
 	}
 	said := logClip(c.Error, 300)
 	key := c.Agent + "|" + c.Provider + "|" + c.Model + "|" + strconv.Itoa(c.Status) + "|" + said
-	failedLog.Lock()
-	defer failedLog.Unlock()
-	if failedLog.last == nil {
-		failedLog.last = map[string]failedSeen{}
-	}
-	seen := failedLog.last[key]
-	if !seen.at.IsZero() && now.Sub(seen.at) < failedLogEvery {
-		seen.skipped++
-		failedLog.last[key] = seen
+	skipped, ok := failedLog.allow(key, now)
+	if !ok {
 		return "", false
 	}
-	if len(failedLog.last) >= 256 {
-		for k, v := range failedLog.last {
-			if now.Sub(v.at) >= failedLogEvery {
-				delete(failedLog.last, k)
-			}
-		}
-	}
-	failedLog.last[key] = failedSeen{at: now}
 	agent := cmp.Or(c.Agent, "a client")
 	line := fmt.Sprintf("gateway: %s's call to %s on %s failed: %d after %s: %s",
 		agent, cmp.Or(c.Model, "(no model)"), cmp.Or(c.Provider, "(none)"), c.Status,
 		(time.Duration(c.Millis) * time.Millisecond).Round(time.Millisecond), cmp.Or(said, "(nothing said)"))
-	if seen.skipped > 0 {
-		line += fmt.Sprintf(" (and %d times more like it since the last line)", seen.skipped)
+	if skipped > 0 {
+		line += fmt.Sprintf(" (and %d times more like it since the last line)", skipped)
 	}
 	return line, true
 }
@@ -839,15 +824,47 @@ func failedCallLine(c Call, now time.Time) (string, bool) {
 // failedLogEvery is how often the same failure is logged at most.
 const failedLogEvery = time.Minute
 
-type failedSeen struct {
+// repeatLog keeps one line a minute for each key, and counts the lines it
+// held back, so a source that repeats the same line can't fill the log.
+// failedCallLine and logRefused both use one.
+type repeatLog struct {
+	sync.Mutex
+	last  map[string]repeatSeen
+	every time.Duration // how often a key may log
+	most  int           // how many keys it keeps before dropping the stale
+}
+
+type repeatSeen struct {
 	at      time.Time
 	skipped int
 }
 
-var failedLog struct {
-	sync.Mutex
-	last map[string]failedSeen
+// allow reports whether key may log at now, and how many lines of that key
+// were held back since the last line that was.
+func (l *repeatLog) allow(key string, now time.Time) (skipped int, ok bool) {
+	l.Lock()
+	defer l.Unlock()
+	if l.last == nil {
+		l.last = map[string]repeatSeen{}
+	}
+	seen := l.last[key]
+	if !seen.at.IsZero() && now.Sub(seen.at) < l.every {
+		seen.skipped++
+		l.last[key] = seen
+		return 0, false
+	}
+	if len(l.last) >= l.most {
+		for k, v := range l.last {
+			if now.Sub(v.at) >= l.every {
+				delete(l.last, k)
+			}
+		}
+	}
+	l.last[key] = repeatSeen{at: now}
+	return seen.skipped, true
 }
+
+var failedLog = repeatLog{every: failedLogEvery, most: 256}
 
 // recentMost is how many calls the Recent-calls ring keeps.
 const recentMost = 40

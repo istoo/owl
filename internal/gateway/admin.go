@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -52,7 +53,11 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	// a page, whatever it says it is: its headers aren't its script's to drop
 	if r.Header.Get("Origin") != "" || r.Header.Get("Sec-Fetch-Site") != "" || r.Header.Get("Sec-Fetch-Mode") != "" {
-		log.Printf("refused %s %s: the management API answers no web page (Origin %q)", r.Method, r.URL.Path, r.Header.Get("Origin"))
+		from := "a web page"
+		if origin := r.Header.Get("Origin"); origin != "" {
+			from = "the web page " + origin
+		}
+		logRefused(r, from, fmt.Sprintf("the management API answers no web page (Origin %q)", r.Header.Get("Origin")))
 		adminRefuse(w, http.StatusForbidden, "admin_browser_refused", "owl's management API is for scripts, not web pages: a request that carries Origin or Sec-Fetch headers is refused, with a key or without")
 		return
 	}
@@ -62,18 +67,18 @@ func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if who.Admin == "" {
-		log.Printf("refused %s %s: gateway key %q may not manage owl", r.Method, r.URL.Path, who.KeyName)
+		logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q may not manage owl", who.KeyName))
 		adminRefuse(w, http.StatusForbidden, AdminCode, "this gateway key may not manage owl: allow it with `owl gateway-key admin <id> local` (or `any` for other machines)")
 		return
 	}
 	if local(r) {
 		if !ownHost(r.Host) {
-			log.Printf("refused %s %s: reached loopback as %q", r.Method, r.URL.Path, r.Host)
+			logRefused(r, refusalSource(r), fmt.Sprintf("reached loopback as %q", r.Host))
 			adminRefuse(w, http.StatusForbidden, "admin_host_refused", "owl's management API doesn't answer a request that reached this computer under the name "+r.Host+": call it as localhost or 127.0.0.1")
 			return
 		}
 	} else if who.Admin != access.AdminAny {
-		log.Printf("refused %s %s from another machine: gateway key %q may manage owl from this computer only", r.Method, r.URL.Path, who.KeyName)
+		logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q may manage owl from this computer only", who.KeyName))
 		adminRefuse(w, http.StatusForbidden, AdminCode, "this gateway key may manage owl from this computer only: allow other machines with `owl gateway-key admin <id> any`")
 		return
 	}

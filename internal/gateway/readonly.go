@@ -1,7 +1,7 @@
 package gateway
 
 import (
-	"log"
+	"fmt"
 	"net/http"
 
 	"github.com/istoo/owl/internal/access"
@@ -104,7 +104,7 @@ func readOnlyGuard(mux *routeMux, next http.Handler) http.Handler {
 		who := access.Caller(r.Context())
 		if who.Browser {
 			if _, pattern := mux.Handler(r); pattern != browserKeyRoute {
-				log.Printf("refused %s %s: gateway key %q is Owl Browser's", r.Method, r.URL.Path, who.KeyName)
+				logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q is Owl Browser's", who.KeyName))
 				writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{
 					"message": "this gateway key is the Owl Browser extension's: it connects the extension and nothing else, no model, MCP server, stats or write. Use another gateway key for those (Gateway → Gateway keys)",
 					"type":    "permission_error", "code": BrowserKeyCode}})
@@ -117,7 +117,7 @@ func readOnlyGuard(mux *routeMux, next http.Handler) http.Handler {
 			// a path that isn't clean is routed to a redirect under the
 			// pattern of where it goes, and judged again when it gets there
 			if !mux.accessOf(r).readOnly {
-				log.Printf("refused %s %s: gateway key %q is read-only", r.Method, r.URL.Path, who.KeyName)
+				logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q is read-only", who.KeyName))
 				writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{
 					"message": "this gateway key is read-only: it may read owl's quotas and usage (GET /v1/owl/quotas, /v1/owl/quotas/history, /v1/owl/usage, /v1/owl/usage/requests, /v1/owl/limit, /v1/owl/route-events) and use no model, MCP server or write. Use a key with full access for that (Gateway → Gateway keys, or owl gateway-key access <id> full)",
 					"type":    "permission_error", "code": ReadOnlyCode}})

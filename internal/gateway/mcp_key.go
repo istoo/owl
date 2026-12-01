@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"strings"
 
@@ -66,7 +65,7 @@ func mcpKeyServe(w http.ResponseWriter, r *http.Request, server string) bool {
 	if ok, _ := who.MCPServer(server); ok {
 		return true
 	}
-	log.Printf("refused %s %s: gateway key %q may not use the MCP server %s", r.Method, r.URL.Path, who.KeyName, server)
+	logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q may not use the MCP server %s", who.KeyName, server))
 	http.Error(w, keyMCPServerRefused(who, server), http.StatusForbidden)
 	return false
 }
@@ -186,7 +185,7 @@ func mcpKeyGuard(w http.ResponseWriter, r *http.Request, server string) (_ http.
 	}
 	allowed, every := who.MCPServer(server)
 	if !allowed {
-		log.Printf("refused %s %s: gateway key %q may not use the MCP server %s", r.Method, r.URL.Path, who.KeyName, server)
+		logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q may not use the MCP server %s", who.KeyName, server))
 		http.Error(w, keyMCPServerRefused(who, server), http.StatusForbidden)
 		return nil, nil, nil, false
 	}
@@ -212,7 +211,7 @@ func mcpKeyGuard(w http.ResponseWriter, r *http.Request, server string) (_ http.
 				continue
 			}
 			if tool := mcpCallName(m.Params); !who.MCPAllows(server, tool) {
-				log.Printf("refused %s %s: gateway key %q may not use the tool %s of the MCP server %s", r.Method, r.URL.Path, who.KeyName, tool, server)
+				logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q may not use the tool %s of the MCP server %s", who.KeyName, tool, server))
 				if len(msgs) > 1 {
 					http.Error(w, keyMCPToolRefused(who, server, tool), http.StatusForbidden)
 					return nil, nil, nil, false

@@ -133,7 +133,7 @@ func joinRefusal(r *http.Request) string {
 func (s *Server) joinKey(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	if why := joinRefusal(r); why != "" {
-		log.Printf("refused %s %s from %s: %s", r.Method, r.URL.Path, r.RemoteAddr, why)
+		logRefused(r, refusalSource(r), why)
 		writeError(w, provider.Chat, http.StatusForbidden, why)
 		return
 	}
@@ -158,7 +158,7 @@ func (s *Server) joinKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !access.JoinPasswordOK(in.Password) {
-		log.Printf("refused %s %s from %s: wrong join password", r.Method, r.URL.Path, r.RemoteAddr)
+		logRefused(r, refusalSource(r), "wrong join password")
 		writeError(w, provider.Chat, http.StatusUnauthorized, "wrong password")
 		return
 	}

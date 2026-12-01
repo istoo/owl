@@ -1,7 +1,6 @@
 package gateway
 
 import (
-	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -53,17 +52,17 @@ func corsGuard(next http.Handler) http.Handler {
 		app := appOrigin(origin)
 		if origin == "" || !app && !corsAllowed(origin) {
 			if foreignPage(r, origin) {
-				log.Printf("refused %s %s from the web page %s: not one listed in Settings", r.Method, r.URL.Path, origin)
+				logRefused(r, "the web page "+origin, "not one listed in Settings")
 				writeError(w, provider.Chat, http.StatusForbidden, "owl doesn't answer the web page "+origin+": list it in Settings → Network and sharing → Web pages to let it call owl with a gateway key")
 				return
 			}
 			if origin == "null" && !keyedCaller(r) {
-				log.Printf("refused %s %s from Origin: null: a sandboxed frame or a local page, with no gateway key", r.Method, r.URL.Path)
+				logRefused(r, "Origin: null", "a sandboxed frame or a local page, with no gateway key")
 				writeError(w, provider.Chat, http.StatusForbidden, "owl doesn't answer a sandboxed frame or a local page (Origin: null) without a gateway key: create one in owl's Gateway page and send it as Authorization: Bearer <key> (or x-api-key)")
 				return
 			}
 			if localhostSubdomain(origin) && !keyedCaller(r) {
-				log.Printf("refused %s %s from the web page %s: a localhost subdomain, with no gateway key", r.Method, r.URL.Path, origin)
+				logRefused(r, "the web page "+origin, "a localhost subdomain, with no gateway key")
 				writeError(w, provider.Chat, http.StatusForbidden, "owl doesn't answer the web page "+origin+" without a gateway key: Safari and other WebKit browsers ask the network's DNS for a localhost subdomain, so the page may not be on this computer. Open it at localhost or 127.0.0.1, or create a key in owl's Gateway page and send it as Authorization: Bearer <key> (or x-api-key)")
 				return
 			}

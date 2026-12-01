@@ -85,7 +85,7 @@ func restartRefused(r *http.Request) string {
 
 func (s *Server) restartToUpdate(w http.ResponseWriter, r *http.Request) {
 	if why := restartRefused(r); why != "" {
-		log.Printf("refused %s %s from %s: %s", r.Method, r.URL.Path, r.RemoteAddr, why)
+		logRefused(r, refusalSource(r), why)
 		writeError(w, provider.Chat, http.StatusForbidden, why)
 		return
 	}

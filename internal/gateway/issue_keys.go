@@ -64,7 +64,7 @@ func keyIssuer(r *http.Request) (string, int, string) {
 func (s *Server) issueKey(w http.ResponseWriter, r *http.Request) {
 	by, status, why := keyIssuer(r)
 	if why != "" {
-		log.Printf("refused %s %s: %s", r.Method, r.URL.Path, why)
+		logRefused(r, refusalSource(r), why)
 		writeError(w, provider.Chat, status, why)
 		return
 	}

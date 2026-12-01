@@ -204,7 +204,7 @@ func notAllowed(addr string, unknown bool) string {
 func AllowGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if addr, why, ok := allowed(r); !ok {
-			log.Printf("refused %s %s from %s: not on the allow list", r.Method, r.URL.Path, addr)
+			logRefused(r, addr, "not on the allow list")
 			http.Error(w, why, http.StatusForbidden)
 			return
 		}
@@ -219,7 +219,7 @@ func refuseNotAllowed(w http.ResponseWriter, r *http.Request) bool {
 	if ok {
 		return false
 	}
-	log.Printf("refused %s %s from %s: not on the allow list", r.Method, r.URL.Path, addr)
+	logRefused(r, addr, "not on the allow list")
 	writeError(w, provider.Chat, http.StatusForbidden, why)
 	return true
 }

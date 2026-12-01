@@ -76,7 +76,7 @@ func cpuRefused(r *http.Request) string {
 // that hangs up ends the recording, and nothing is sent.
 func (s *Server) cpuProfile(w http.ResponseWriter, r *http.Request) {
 	if why := cpuRefused(r); why != "" {
-		log.Printf("refused %s %s from %s: %s", r.Method, r.URL.Path, r.RemoteAddr, why)
+		logRefused(r, refusalSource(r), why)
 		writeError(w, provider.Chat, http.StatusForbidden, why)
 		return
 	}
