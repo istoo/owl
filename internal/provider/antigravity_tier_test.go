@@ -242,9 +242,10 @@ func TestAntigravityProInvalidTierAsksWithoutOne(t *testing.T) {
 	if asked != "[map[entitlement:map[userTier:g1-pro-tier] project:aicode-consumers] map[project:aicode-consumers]]" {
 		t.Errorf("asked %s", asked)
 	}
+	// the account is named as redact.LogAccount does (#P47)
 	for _, w := range []string{
-		`antigravity paid@gmail.com: loadCodeAssist at ` + codeAssistProd + `: current tier free-tier (Antigravity), paid tier g1-pro-tier (Google AI Pro), project "aicode-consumers"`,
-		`antigravity paid@gmail.com: fetchAvailableModels with entitlement g1-pro-tier: Antigravity: Request contains an invalid argument.; asking with none next`,
+		`antigravity p***@gmail.com: loadCodeAssist at ` + codeAssistProd + `: current tier free-tier (Antigravity), paid tier g1-pro-tier (Google AI Pro), project "aicode-consumers"`,
+		`antigravity p***@gmail.com: fetchAvailableModels with entitlement g1-pro-tier: Antigravity: Request contains an invalid argument.; asking with none next`,
 		`project "aicode-consumers", current tier "free-tier", paid tier "g1-pro-tier", entitlement ""): 4 models, 2 kept`,
 	} {
 		if !strings.Contains(buf.String(), w) {
@@ -262,8 +263,8 @@ func TestAntigravityProInvalidTierAsksWithoutOne(t *testing.T) {
 		t.Fatalf("kept: %v, %v", ms, err)
 	}
 	for _, w := range []string{
-		`antigravity paid@gmail.com: fetchAvailableModels at ` + codeAssistDaily + ` (project "aicode-consumers", no entitlement): Antigravity: The service is currently unavailable.`,
-		`antigravity paid@gmail.com: models not refreshed: Antigravity: The service is currently unavailable.; keeping the 2 it listed before`,
+		`antigravity p***@gmail.com: fetchAvailableModels at ` + codeAssistDaily + ` (project "aicode-consumers", no entitlement): Antigravity: The service is currently unavailable.`,
+		`antigravity p***@gmail.com: models not refreshed: Antigravity: The service is currently unavailable.; keeping the 2 it listed before`,
 	} {
 		if !strings.Contains(buf.String(), w) {
 			t.Errorf("log lacks %q:\n%s", w, buf.String())

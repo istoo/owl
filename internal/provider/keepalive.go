@@ -34,6 +34,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -319,7 +320,7 @@ func KeepLoginsAlive(ctx context.Context) {
 		c, cancel := context.WithTimeout(ctx, 2*time.Minute)
 		for _, r := range renewLogins(c, keepAliveEvery, keepAliveAtOnce) {
 			if r.Err != "" {
-				log.Printf("keeping %s account %s signed in: %s", r.Agent, r.User, r.Err)
+				log.Printf("keeping %s account %s signed in: %s", r.Agent, redact.LogAccount(r.User), r.Err)
 			}
 		}
 		cancel()

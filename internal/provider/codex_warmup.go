@@ -35,6 +35,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -662,9 +663,9 @@ func keepWarm(ctx context.Context, name string, w codexWarmer, prefs func() (whi
 			c, cancel := context.WithTimeout(ctx, 2*time.Minute)
 			for _, r := range w.warmNow(c, which, at) {
 				if r.Err != "" {
-					log.Printf("%s warm-up: %s's %s window: %s", name, r.User, strings.Join(r.Windows, ", "), r.Err)
+					log.Printf("%s warm-up: %s's %s window: %s", name, redact.LogAccount(r.User), strings.Join(r.Windows, ", "), r.Err)
 				} else {
-					log.Printf("%s warm-up: started %s's %s window", name, r.User, strings.Join(r.Windows, ", "))
+					log.Printf("%s warm-up: started %s's %s window", name, redact.LogAccount(r.User), strings.Join(r.Windows, ", "))
 				}
 			}
 			cancel()

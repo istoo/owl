@@ -23,6 +23,7 @@ import (
 
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -292,7 +293,7 @@ func WatchQuotas(ctx context.Context, wake <-chan struct{}, send func(QuotaAlert
 			qs = ShownQuotas(qs, s)
 			lead := time.Duration(s.ResetReminder) * time.Hour
 			for _, a := range checkAlerts(quotaAlertPath(), qs, s.UsageAlert, s.BalanceAlert, lead, time.Now()) {
-				log.Printf("usage alert: %s %s %s %s %.0f%% %s", a.Kind, a.Name, a.User, a.Window, a.Used, a.Balance)
+				log.Printf("usage alert: %s %s %s %s %.0f%% %s", a.Kind, a.Name, redact.LogAccount(a.User), a.Window, a.Used, a.Balance)
 				send(a)
 			}
 		}

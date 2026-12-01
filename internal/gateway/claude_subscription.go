@@ -71,6 +71,7 @@ import (
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/wslrun"
@@ -7156,7 +7157,7 @@ func (r *subscriptionRun) takeNamedOwner(owner string) bool {
 	if !r.owner.CompareAndSwap(o, &owner) {
 		return false
 	}
-	log.Printf("claude: the run on Claude Code's own sign-in, %q until it was named, goes on as %q", w[1], n[1])
+	log.Printf("claude: the run on Claude Code's own sign-in, %q until it was named, goes on as %q", redact.LogAccount(w[1]), redact.LogAccount(n[1]))
 	return true
 }
 

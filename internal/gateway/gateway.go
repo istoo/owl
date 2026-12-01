@@ -1587,7 +1587,7 @@ func (s *Server) codexReset(w http.ResponseWriter, r *http.Request) {
 		delete(codexResetsAsked.m, key)
 		codexResetsAsked.Unlock()
 	}()
-	log.Printf("Codex reset of %s asked by gateway key %q", user, who.KeyName)
+	log.Printf("Codex reset of %s asked by gateway key %q", redact.LogAccount(user), who.KeyName)
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	out, err := provider.SpendCodexReset(ctx, user, credit)
 	cancel()
@@ -5079,7 +5079,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				// members are still asked
 				cands = append(cands[:i+1], otherThanClaudeAccounts(cands[i+1:])...)
 				last = i == len(cands)-1
-				log.Printf("claude: %s refused a conversation of ~%dK tokens; the subscription's other accounts aren't told it again", c.label(), retell/1000)
+				log.Printf("claude: %s refused a conversation of ~%dK tokens; the subscription's other accounts aren't told it again", c.logLabel(), retell/1000)
 			}
 		}
 		if !last && hw.failed() && hw.refused {

@@ -32,6 +32,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/netproxy"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/jsonc"
 )
@@ -112,7 +113,7 @@ func claudeAccountProxy(user string) string {
 		return ""
 	}
 	if netproxy.IsSOCKS(u) {
-		log.Printf("claude: %s's proxy %s is SOCKS, which Claude Code can't use; its sessions go the way they did", user, netproxy.Redact(v))
+		log.Printf("claude: %s's proxy %s is SOCKS, which Claude Code can't use; its sessions go the way they did", redact.LogAccount(user), netproxy.Redact(v))
 		return ""
 	}
 	return u.String()

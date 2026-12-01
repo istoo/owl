@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // Antigravity rolls models out per account. The first account's catalog
@@ -67,7 +68,7 @@ func antigravityPoolModels(ctx context.Context) ([]catalog.Model, error) {
 			lastErr = err
 			// A failed refresh does not erase a working account's catalog.
 			ms, _, _ = catalog.Live(key)
-			log.Printf("antigravity %s: models not refreshed: %v; keeping the %d it listed before", l.User, err, len(ms))
+			log.Printf("antigravity %s: models not refreshed: %v; keeping the %d it listed before", redact.LogAccount(l.User), err, len(ms))
 		} else if err := catalog.SaveLive(key, l.acct.app.base, ms); err != nil {
 			return nil, err
 		}
@@ -144,7 +145,7 @@ func noteAntigravityList(user, base string, ms []catalog.Model) {
 		return
 	}
 	if err := catalog.SaveLive(key, base, ms); err != nil {
-		log.Printf("antigravity %s: models listed by its reading not kept: %v", user, err)
+		log.Printf("antigravity %s: models listed by its reading not kept: %v", redact.LogAccount(user), err)
 		return
 	}
 	pooled, _, listed := catalog.Live("antigravity")

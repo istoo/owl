@@ -48,6 +48,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // ClaudeThroughOwl is set by the agent package: whether Claude Code's
@@ -535,9 +536,9 @@ func SwitchWhenSpent(ctx context.Context, agent string) (string, error) {
 	if back {
 		setLoginReturn(agent, loginReturn{})
 		if keptAs(agent) != "" {
-			log.Printf("%s: kept signed in to %s; signed it back in to it from %s", agent, to, from)
+			log.Printf("%s: kept signed in to %s; signed it back in to it from %s", agent, redact.LogAccount(to), redact.LogAccount(from))
 		} else {
-			log.Printf("%s: %s has room again; signed it back in to it", agent, to)
+			log.Printf("%s: %s has room again; signed it back in to it", agent, redact.LogAccount(to))
 		}
 	} else {
 		if r.Back == "" {
@@ -546,7 +547,7 @@ func SwitchWhenSpent(ctx context.Context, agent string) (string, error) {
 		r.To = to
 		setLoginReturn(agent, r)
 		share, _ := loginSwitching(agent)
-		log.Printf("%s: %s has used %g%% or more of its allowance; signed it in to %s", agent, from, share, to)
+		log.Printf("%s: %s has used %g%% or more of its allowance; signed it in to %s", agent, redact.LogAccount(from), share, redact.LogAccount(to))
 		if agent == "codex" {
 			codexAppSwitched(true, true)
 		}
@@ -556,9 +557,9 @@ func SwitchWhenSpent(ctx context.Context, agent string) (string, error) {
 			// a switch off a spent account restarts it either way: left on
 			// that account, the app greys Send for every model
 			if codexRestartsApp() || !back {
-				log.Printf("codex: the Codex app is still signed in to %s, and shows its limits, until its app-server is restarted once no Codex turn runs", was)
+				log.Printf("codex: the Codex app is still signed in to %s, and shows its limits, until its app-server is restarted once no Codex turn runs", redact.LogAccount(was))
 			} else {
-				log.Printf("codex: the Codex app is still signed in to %s, and shows its limits, until it is restarted: owl restarts it for a switch back only with \"Restart the Codex app to follow\" on", was)
+				log.Printf("codex: the Codex app is still signed in to %s, and shows its limits, until it is restarted: owl restarts it for a switch back only with \"Restart the Codex app to follow\" on", redact.LogAccount(was))
 			}
 		}
 	}
@@ -751,7 +752,7 @@ func restartCodexAppLeftOnSpent(ctx context.Context) {
 		codexDaemonMu.Lock()
 		codexAppLeftRestarted = left
 		codexDaemonMu.Unlock()
-		log.Printf("codex: the Codex app is still signed in to %s, which is used up; its app-server is restarted once no Codex turn runs, for the app to read the account Codex is signed in to", was)
+		log.Printf("codex: the Codex app is still signed in to %s, which is used up; its app-server is restarted once no Codex turn runs, for the app to read the account Codex is signed in to", redact.LogAccount(was))
 		codexAppSwitched(true, false)
 		return
 	}

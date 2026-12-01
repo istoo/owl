@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // expiredWords: a 401 that says the access token has expired and asks
@@ -136,6 +137,6 @@ func NoteExpiredSignIn(ctx context.Context, a *Account, req *http.Request) {
 	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 20*time.Second)
 	defer cancel()
 	if _, _, err := a.renew(rctx, stale); err != nil {
-		log.Printf("codex: %s's token was called expired and couldn't be renewed: %v", a.User, err)
+		log.Printf("codex: %s's token was called expired and couldn't be renewed: %v", redact.LogAccount(a.User), err)
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // autoResetTimeout bounds the look at an account's week and the reset.
@@ -77,11 +78,11 @@ func autoResetOf(ctx context.Context, agent, user string) (provider.ResetOutcome
 	out, err := provider.AutoUseCodexReset(ctx, user)
 	switch {
 	case err != nil:
-		log.Printf("%s reset for %s not used: %v", agent, user, err)
+		log.Printf("%s reset for %s not used: %v", agent, redact.LogAccount(user), err)
 	case out.Code == "reset":
-		log.Printf("%s reset used for %s, its week used up: %s", agent, user, out.Text())
+		log.Printf("%s reset used for %s, its week used up: %s", agent, redact.LogAccount(user), out.Text())
 	case out.Code != "":
-		log.Printf("%s reset for %s not used: %s", agent, user, out.Text())
+		log.Printf("%s reset for %s not used: %s", agent, redact.LogAccount(user), out.Text())
 	}
 	return out, err == nil && out.Code == "reset"
 }

@@ -46,6 +46,7 @@ import (
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/plugin"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/update"
 )
@@ -771,7 +772,7 @@ func move(ctx context.Context, id string, mv *mover) (err error) {
 		case err == nil && (c.Refused != "" || refused(c.Usage)):
 			notePluginLapse(pp, moved[i].Key, http.StatusUnauthorized)
 		case err != nil:
-			log.Printf("moving %s's %s to its plugin untried: %s", id, a.User, err)
+			log.Printf("moving %s's %s to its plugin untried: %s", id, redact.LogAccount(a.User), err)
 		}
 	}
 	return commitMove(id, mv, moved, installed, host)

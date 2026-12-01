@@ -26,6 +26,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/redact"
 )
 
 // SignInAlert is a sign-in to tell the user of. Kind is "lapsed" for an
@@ -232,7 +234,7 @@ func WatchSignIns(ctx context.Context, send func(SignInAlert)) {
 		case <-t.C:
 		}
 		for _, a := range checkSignIns(signInAlertPath(), signInStates(), time.Now()) {
-			log.Printf("sign-in alert: %s %s %s", a.Kind, a.Name, a.User)
+			log.Printf("sign-in alert: %s %s %s", a.Kind, a.Name, redact.LogAccount(a.User))
 			send(a)
 		}
 		t.Reset(signInAlertEvery)

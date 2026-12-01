@@ -17,6 +17,7 @@ import (
 
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // signInEvent is what a hook's onSignIn is handed for a: the provider,
@@ -37,7 +38,7 @@ func tellHooksOfSignIns(ctx context.Context) {
 		return
 	}
 	for _, a := range provider.SignInAlertsAt(provider.SignInHooksPath()) {
-		log.Printf("sign-in hook: %s %s %s", a.Kind, a.Name, a.User)
+		log.Printf("sign-in hook: %s %s %s", a.Kind, a.Name, redact.LogAccount(a.User))
 		signInToHooks(ctx, signInEvent(a))
 	}
 }

@@ -48,6 +48,7 @@ import (
 
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/plugin"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -633,13 +634,13 @@ func keepCheckedIn(ctx context.Context, label string, c checkinRunner, on func()
 				switch {
 				case !r.Asked:
 				case r.Outcome == CheckinClaimed && r.Streak == 0:
-					log.Printf("%s check-in: %s +%g", label, r.User, r.Credit)
+					log.Printf("%s check-in: %s +%g", label, redact.LogAccount(r.User), r.Credit)
 				case r.Outcome == CheckinClaimed:
-					log.Printf("%s check-in: %s +%g, a %d-day streak", label, r.User, r.Credit, r.Streak)
+					log.Printf("%s check-in: %s +%g, a %d-day streak", label, redact.LogAccount(r.User), r.Credit, r.Streak)
 				case r.Outcome == CheckinFailed:
-					log.Printf("%s check-in: %s: %s", label, r.User, r.Msg)
+					log.Printf("%s check-in: %s: %s", label, redact.LogAccount(r.User), r.Msg)
 				default:
-					log.Printf("%s check-in: %s: %s", label, r.User, r.Outcome)
+					log.Printf("%s check-in: %s: %s", label, redact.LogAccount(r.User), r.Outcome)
 				}
 			}
 		}

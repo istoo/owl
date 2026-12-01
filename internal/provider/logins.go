@@ -35,6 +35,7 @@ import (
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/plugin"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -1497,9 +1498,9 @@ func switchLoginBy(agent, user string, byOwl bool) error {
 	if err == nil && agent == "claude" {
 		// the account's own way out goes with it (#1807)
 		if p, perr := SyncClaudeProxyEnv(user); perr != nil {
-			log.Printf("claude: writing %s's proxy to settings.json: %v", user, perr)
+			log.Printf("claude: writing %s's proxy to settings.json: %v", redact.LogAccount(user), perr)
 		} else if p != "" {
-			log.Printf("claude: Claude Code sessions started from now on go through %s's proxy %s", user, netproxy.Redact(p))
+			log.Printf("claude: Claude Code sessions started from now on go through %s's proxy %s", redact.LogAccount(user), netproxy.Redact(p))
 		}
 	}
 	return err

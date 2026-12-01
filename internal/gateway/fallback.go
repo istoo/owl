@@ -36,6 +36,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	ssewire "github.com/istoo/owl/internal/sse"
 	"github.com/istoo/owl/internal/usage"
@@ -182,6 +183,18 @@ func (c candidate) label() string {
 		return c.p.ID + " (" + c.p.KeyName + ")"
 	}
 	return c.p.ID + " (" + provider.Mask(c.p.Key) + ")"
+}
+
+// logLabel is label with an account's name masked for app.log: the same
+// candidate in a log line, not in a call's record the user reads.
+func (c candidate) logLabel() string {
+	if c.rest == c.p.ID {
+		return c.p.ID
+	}
+	if c.p.Account != nil {
+		return c.p.ID + " (" + redact.LogAccount(c.p.Account.User) + ")"
+	}
+	return c.label()
 }
 
 // restKey is what a candidate rests by: an account by its user, whether

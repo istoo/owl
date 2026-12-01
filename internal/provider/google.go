@@ -42,6 +42,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/probelog"
+	"github.com/istoo/owl/internal/redact"
 )
 
 // CodeAssist is Google's Code Assist API, which owl only speaks
@@ -668,10 +669,10 @@ func (g googleAccount) antigravityTiers(ctx context.Context, p googleProject) go
 	var load loadCodeAssistReply
 	body := map[string]any{"metadata": map[string]any{"ideType": "ANTIGRAVITY"}}
 	if err := g.call(ctx, g.app.loadBase, "loadCodeAssist", body, &load, nil); err != nil {
-		log.Printf("antigravity %s: loadCodeAssist at %s: %v; naming the tiers it gave before (current %q, paid %q)", g.user, g.app.loadBase, err, p.tier, p.paid)
+		log.Printf("antigravity %s: loadCodeAssist at %s: %v; naming the tiers it gave before (current %q, paid %q)", redact.LogAccount(g.user), g.app.loadBase, err, p.tier, p.paid)
 	} else if cur, paid := load.tiers(); cur != "" || paid != "" {
 		if cur != p.tier || paid != p.paid {
-			log.Printf("antigravity %s: loadCodeAssist at %s: %s (was current tier %q, paid tier %q)", g.user, g.app.loadBase, load.describe(), p.tier, p.paid)
+			log.Printf("antigravity %s: loadCodeAssist at %s: %s (was current tier %q, paid tier %q)", redact.LogAccount(g.user), g.app.loadBase, load.describe(), p.tier, p.paid)
 		}
 		p.tier, p.paid = cur, paid
 		if pl := load.plan(); pl != "" {
@@ -836,12 +837,12 @@ func (g googleAccount) antigravityProject(ctx context.Context) (googleProject, e
 	body := map[string]any{"metadata": map[string]any{"ideType": "ANTIGRAVITY"}}
 	err := g.call(ctx, g.app.loadBase, "loadCodeAssist", body, &load, nil)
 	if err == nil {
-		log.Printf("antigravity %s: loadCodeAssist at %s: %s", g.user, g.app.loadBase, load.describe())
+		log.Printf("antigravity %s: loadCodeAssist at %s: %s", redact.LogAccount(g.user), g.app.loadBase, load.describe())
 	}
 	cur, paid := load.tiers()
 	if g.auth.Project != "" {
 		if err != nil {
-			log.Printf("antigravity %s: loadCodeAssist: %v; using the project kept with the sign-in, its tier not known", g.user, err)
+			log.Printf("antigravity %s: loadCodeAssist: %v; using the project kept with the sign-in, its tier not known", redact.LogAccount(g.user), err)
 			return googleProject{id: g.auth.Project}, nil
 		}
 		return googleProject{id: g.auth.Project, plan: load.plan(), tier: cur, paid: paid}, nil
@@ -1142,11 +1143,11 @@ func (g googleAccount) modelInfo(ctx context.Context) ([]googleModelInfo, error)
 			}
 			switch {
 			case t == "":
-				log.Printf("antigravity %s: fetchAvailableModels at %s (project %q, no entitlement): %v", g.user, g.app.base, p.id, err)
+				log.Printf("antigravity %s: fetchAvailableModels at %s (project %q, no entitlement): %v", redact.LogAccount(g.user), g.app.base, p.id, err)
 			case tiers[i+1] == "":
-				log.Printf("antigravity %s: fetchAvailableModels with entitlement %s: %v; asking with none next", g.user, t, err)
+				log.Printf("antigravity %s: fetchAvailableModels with entitlement %s: %v; asking with none next", redact.LogAccount(g.user), t, err)
 			default:
-				log.Printf("antigravity %s: fetchAvailableModels with entitlement %s: %v; asking with %s next", g.user, t, err, tiers[i+1])
+				log.Printf("antigravity %s: fetchAvailableModels with entitlement %s: %v; asking with %s next", redact.LogAccount(g.user), t, err, tiers[i+1])
 			}
 		}
 		if err != nil {
@@ -1234,7 +1235,7 @@ func (g googleAccount) modelInfo(ctx context.Context) ([]googleModelInfo, error)
 			slices.Sort(l)
 		}
 		log.Printf("antigravity %s: fetchAvailableModels at %s (%s; project %q, current tier %q, paid tier %q, entitlement %q): %d models, %d kept; left out %d not for chat %v, %d completion-only %v; disabled %v; Claude %v",
-			g.user, g.app.base, g.app.userAgent(""), p.id, p.tier, p.paid, sent, len(res.Models), len(out),
+			redact.LogAccount(g.user), g.app.base, g.app.userAgent(""), p.id, p.tier, p.paid, sent, len(res.Models), len(out),
 			len(hidden), hidden, len(internal), internal, disabled, claude)
 	} else {
 		var res struct {
@@ -1580,7 +1581,8 @@ var summaryShapes sync.Map
 
 // noteQuotaSummary logs the groups and bucket ids a quota summary had,
 // (parts), when they differ from the last read's: what a report of a missing or
-// misnamed group needs. No token, no account: the account is a hash.
+// misnamed group needs. The line names the account as LogAccount does; the
+// map is keyed by a hash because two masked names of one domain can collide.
 func noteQuotaSummary(user string, parts []string) {
 	text := strings.Join(parts, "; ")
 	if text == "" {
@@ -1591,7 +1593,7 @@ func noteQuotaSummary(user string, parts []string) {
 	if old, ok := summaryShapes.Swap(key, text); ok && old == text {
 		return
 	}
-	log.Printf("antigravity account %s: quota summary groups: %s", key, text)
+	log.Printf("antigravity account %s: quota summary groups: %s", redact.LogAccount(user), text)
 }
 
 // poolNames is whether a quota group's name (pool) is a model's own: the

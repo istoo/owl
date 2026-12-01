@@ -26,6 +26,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -301,9 +302,9 @@ func SpendExpiringCodexResets(ctx context.Context) {
 		})
 		switch {
 		case err != nil:
-			log.Printf("codex reset about to run out: %s: %v", user, err)
+			log.Printf("codex reset about to run out: %s: %v", redact.LogAccount(user), err)
 		case out.Code != "":
-			log.Printf("codex reset about to run out: %s used it: %s", user, out.Text())
+			log.Printf("codex reset about to run out: %s used it: %s", redact.LogAccount(user), out.Text())
 		}
 	}
 }
