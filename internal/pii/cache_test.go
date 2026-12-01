@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/redact"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // oldEncodeCache is encodeCache as it was before the size was counted
@@ -169,7 +170,7 @@ func TestEncodeCacheSkipsTooManySpans(t *testing.T) {
 // it allocates its output once: no buffer that doubles, no reflection.
 func TestEncodeCacheAllocsOnce(t *testing.T) {
 	c := sampleLRU(20000)
-	if n := testing.AllocsPerRun(5, func() { _ = encodeCache(c) }); n > 3 {
+	if n := testenv.Allocs(5, func() { _ = encodeCache(c) }); n > 3 {
 		t.Fatalf("encodeCache allocated %v times per call, want at most 3", n)
 	}
 }

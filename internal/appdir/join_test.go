@@ -3,6 +3,8 @@ package appdir
 import (
 	"path/filepath"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // owl's folders and the files named from them are joined once, not on
@@ -21,7 +23,7 @@ func TestFoldersJoinedOnce(t *testing.T) {
 		"JoinFile": func() { JoinFile(Cache(), "openai", ".json") },
 	} {
 		f()
-		if n := testing.AllocsPerRun(20, f); n > 0 {
+		if n := testenv.Allocs(20, f); n > 0 {
 			t.Errorf("%s with the folders unchanged: %.0f allocations", name, n)
 		}
 	}
