@@ -153,6 +153,13 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P43~~ | 测试给导出函数变量赋值 79 处（`usage.Clock`、`provider.Described`、`mcpauth.Changed` 等），被后台协程读的会是下一个 -race 红；`mcpauth.Changed` 由 library init 接线、在登录路径调用，优先核查；`time.Local` 仍在 usage 两个测试里被写（白名单） | 中 | 中 | 批次 27 发现；批次 29 以全仓库 -race 实证修掉会撞上的那些，其余赋值未被后台读到 |
 | ~~P44~~ | `site/worker.test.mjs` 期望 sitemap 为 `usemagpie.ai`，本 fork 是 `github.com/istoo/owl`：品牌差异下的既有红（CI 的 site 步骤） | 低-中 | 低 | 批次 28 发现；需确认 fork 的站点域名（产品决定） |
 | ~~P45~~ | usage 包仍以 `time.Local` 的指针身份为缓存键（`f.Zone == time.Local`、`Zone()` 返回 `time.Local`），两个测试仍写 `time.Local`（globalSwap 白名单）；gui `quota_alert`/`context`/`sessions` 读 `time.Local`（测试不换时区） | 低-中 | 中-高 | 批次 29 发现；迁 localzone 需改缓存键语义 |
+| P46 | 日志不脱敏与多套脱敏规则：`applog.Start` 只在 GUI 入口调用，`owl serve`、tui 后台、launchd、systemd 打出的日志原样写进 serve.log 或 journald；GUI 本身写到 stderr 的那一路也不脱敏；`applog.scrub`、`redact.Scrub`、`gateway.logSafe` 三套规则并存；`OWL_DEBUG` 日志行把 `c.Provider` 传了两次，而且会打印签名图片 URL；"只有一个日志出口"的结论还没有守卫（L1/L2/L6/L12） | 高 | 小-中 | 2026-12-01 日志审计；批次 46 |
+| P47 | 日志里的账号标识：34 行直接打印邮箱或账号，只有 `google.go` 对账号做哈希 | 中 | 中 | 需定标准（L3）：按业界惯例只遮盖本地部分（`a***@x.com`），排查问题仍能区分账号 |
+| P48 | 插件输出进日志的策略有三种：plugin host 的 stderr 和 agentplug 的 console 不限频、不截断，middleware 每分钟限 60 行、单行截到 2000 B | 中 | 小 | L4：限流抽成共享函数，带上插件名 |
+| P49 | 29 行 `refused` 日志不限频，其中 8 行格式逐字相同，`allow.go:207,222` 是重复的 | 中 | 小-中 | L5：`logRefused(r, why)` 复用 `failedCallLine` 的限频 |
+| P50 | 环境开关有两份：`DO_NOT_TRACK`/`OWL_NO_STATS` 的判断在 `stats` 和 `provider/partner_events` 里逐字重复；`OWL_OTEL_*` 的变量名在 `settings/otel.go` 和 `gui/api.go:942` 各列一份 | 低 | 小 | L8/L9：下沉到 settings |
+| P51 | 日志位置与轮转：launchd 的 serve.log 路径写死，不走 `appdir.Logs()`，便携模式下不一致；serve.log 不轮转；`owl log` 不列 relaunch.log；`lastgood.KeepUnparsed` 失败被 lastgood 和 4 个调用方各记一次 | 低-中 | 中 | L10/L11 |
+| P52 | 前端错误进不了 app.log：没有全局 `onerror` 或 `unhandledrejection`，`console.error` 有 6 处；测试捕获日志的写法不统一（21 个文件直接调用 `log.SetOutput`） | 低-中 | 中 | L13/L14 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
 
