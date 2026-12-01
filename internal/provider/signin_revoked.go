@@ -117,8 +117,8 @@ func revokedLoad() bool {
 // loginsUnknownText is why a request isn't sent while logins.json can't
 // be read: whether its credential was refused (revoked, refused to
 // refresh) is unknown, and one that may have been refused isn't sent as
-// though it weren't. The revoked marks and Claude's own sign-in say it the
-// same way.
+// though it weren't. The revoked marks, Claude's own sign-in and Copilot's
+// say it the same way.
 func loginsUnknownText(user string) string {
 	return user + "'s sign-ins can't be read (logins.json), so whether its sign-in was refused is unknown; the request wasn't sent"
 }

@@ -245,6 +245,20 @@ type copilotLoginApp struct {
 func copilotLogins(cfg string) []copilotLoginApp {
 	own, _ := copilotLogin(cfg)
 	ownUser := copilotOwnUser(cfg)
+	if _, known := copilotMarks.accounts(); !known {
+		// logins.json can't be read: whether GitHub refused the editors' or
+		// CLI's own sign-in is unknown, never "not refused" (P55). It is
+		// listed as such, and not sent with; owl's own accounts are in that
+		// file, and can't be listed at all.
+		if ownUser == "" {
+			return nil
+		}
+		app := own
+		app.User = ownUser
+		app.unknown = loginsUnknownText(ownUser)
+		return []copilotLoginApp{{Login: Login{Agent: "copilot", User: ownUser, Seen: time.Now().UTC().Truncate(time.Second),
+			On: true, Active: true, Own: true, Lapsed: app.unknown}, app: app}}
+	}
 	var out []copilotLoginApp
 	for _, l := range sideLogins("copilot", ownUser, func(l savedLogin) bool {
 		_, ok := copilotSaved(l)

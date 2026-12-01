@@ -34,6 +34,10 @@ func copilotTokenMark(token string) string {
 	return hex.EncodeToString(sum[:12])
 }
 
+// copilotMarks is the refused marks logins.json keeps for Copilot's
+// accounts. A read that fails is unknown, never "no mark" (P55).
+var copilotMarks loginsMarks
+
 // copilotLapsedOn says a saved Copilot account is signed out with token:
 // it was marked so while it had this very token.
 func copilotLapsedOn(l savedLogin, token string) bool {

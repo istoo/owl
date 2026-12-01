@@ -360,3 +360,94 @@ func TestCopilotCLIRefusedSignsOut(t *testing.T) {
 		t.Fatalf("the new sign-in: %v", err)
 	}
 }
+
+// A logins.json that can't be read says nothing of whether GitHub refused
+// the sign-in Copilot's editors or CLI keep: that is unknown, never "not
+// refused", so the account isn't listed as taken and no request goes with
+// its token. Read again, the accounts are listed as the file says, as
+// before. (P55: the marks are read as the revoked ones are,
+// signin_revoked.go.)
+func TestCopilotLapsedUnknownWhenLoginsUnreadable(t *testing.T) {
+	signIn(t) // the editors' own sign-in, octocat/gho_x
+	restore := fileLookRetry.Load()
+	fileLookRetry.Store(0)
+	t.Cleanup(func() { fileLookRetry.Store(restore) })
+	resetCopilotState()
+	t.Cleanup(resetCopilotState)
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false // owl just started: nothing read before
+	lastLoginsMu.Unlock()
+	path := loginsPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// a directory where the file belongs: a read that fails, as a file
+	// being renamed over on Windows does
+	if err := os.Mkdir(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// listed, but said unknown: not taken for unmarked
+	ls := Logins("copilot")
+	if len(ls) != 1 || !strings.EqualFold(ls[0].User, "octocat") || !ls[0].Own ||
+		!strings.Contains(ls[0].Lapsed, "logins.json") || !strings.Contains(ls[0].Lapsed, "unknown") {
+		t.Fatalf("a read that failed was taken as \"not refused\": %+v", ls)
+	}
+	// nor does a request go with that sign-in's token
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	old := CopilotTokenURL
+	CopilotTokenURL = srv.URL
+	t.Cleanup(func() { CopilotTokenURL = old })
+	p, ok := copilotAccount(copilotConfigDir())
+	if !ok {
+		t.Fatal("the editors' own account isn't there")
+	}
+	req, _ := http.NewRequest("POST", "https://api.githubcopilot.com/chat/completions", nil)
+	err := p.Sign(context.Background(), req, Chat, []byte(`{"model":"gpt-4o","messages":[{"role":"user","content":"hi"}]}`))
+	if err == nil || !strings.Contains(err.Error(), "logins.json") || !strings.Contains(err.Error(), "unknown") {
+		t.Fatalf("a possibly refused sign-in was sent: %v", err)
+	}
+	if n := hits.Load(); n != 0 {
+		t.Fatalf("a request went to GitHub with a sign-in that may have been refused (%d asks)", n)
+	}
+
+	// the file reads now, but the failed read stands until fileLookRetry
+	fileLookRetry.Store(int64(time.Hour))
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	saveLogins(t,
+		savedLogin{Agent: "copilot", User: "hubot", Auth: json.RawMessage(`{"oauth_token":"gho_hubot"}`),
+			Lapsed: copilotLapsedText, Refused: copilotTokenMark("gho_hubot")},
+	)
+	if ls := Logins("copilot"); len(ls) != 1 || !strings.Contains(ls[0].Lapsed, "unknown") {
+		t.Fatalf("read again before fileLookRetry: %+v", ls)
+	}
+
+	// after it, the accounts are listed as logins.json says: the editors'
+	// own unmarked, and hubot marked as it was
+	fileLookRetry.Store(0)
+	ls = Logins("copilot")
+	if len(ls) != 2 {
+		t.Fatalf("logins.json was never read again: %+v", ls)
+	}
+	var own, hubot *Login
+	for i := range ls {
+		switch {
+		case strings.EqualFold(ls[i].User, "octocat"):
+			own = &ls[i]
+		case strings.EqualFold(ls[i].User, "hubot"):
+			hubot = &ls[i]
+		}
+	}
+	if own == nil || !own.Own || own.Lapsed != "" {
+		t.Fatalf("the editors' own sign-in: %+v", own)
+	}
+	if hubot == nil || hubot.Lapsed != copilotLapsedText {
+		t.Fatalf("the mark read from logins.json wasn't given: %+v", hubot)
+	}
+}

@@ -1419,6 +1419,10 @@ type copilotApp struct {
 	Host string `json:"host,omitempty"`
 	cli  bool   // the standalone Copilot CLI's sign-in
 	src  string // the editors' file it was read from, "" for any other
+	// unknown is why this sign-in isn't sent: logins.json, where its
+	// refused mark is kept, couldn't be read, so whether GitHub refused it
+	// is unknown (copilot_lapsed.go, P55). "" when known.
+	unknown string
 }
 
 // copilotLogin finds the GitHub token Copilot's editors and CLI keep: an
@@ -1556,6 +1560,11 @@ func copilotStandIn(a copilotApp) (copilotApp, bool) {
 // it is kept on its account: refused, it is signed out; served, it isn't
 // (copilotSessionDone).
 func (a copilotApp) session(ctx context.Context) (copilotSession, error) {
+	if a.unknown != "" {
+		// possibly refused: not sent as though it weren't (P55), and not
+		// marked either way, since logins.json can't be read
+		return copilotSession{}, errors.New(a.unknown)
+	}
 	s, err := a.trade(ctx)
 	copilotSessionDone(a, err)
 	return s, err
