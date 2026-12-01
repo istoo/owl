@@ -102,6 +102,14 @@ func describe(b []byte) string {
 	return "it doesn't parse"
 }
 
+// Blank is whether b is what describe calls empty or every one zero: a
+// file with no account in it to recover, so a writer may copy it aside
+// and write over it. A file with any other content, even one that doesn't
+// parse, has something to keep and is not Blank.
+func Blank(b []byte) bool {
+	return len(bytes.TrimSpace(b)) == 0 || len(b) > 0 && len(bytes.Trim(b, "\x00")) == 0
+}
+
 // Keep is called before path is replaced, under the lock its writer
 // holds: the file there now, when valid, becomes the last good generation,
 // path.bak, written to the disk before path is; one that isn't valid is

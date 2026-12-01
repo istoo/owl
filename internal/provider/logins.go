@@ -302,7 +302,8 @@ func sharedLoginsKnown() ([]savedLogin, bool) {
 	default:
 		// owl just started on a file that doesn't read (all zero after
 		// a crash, #1505): the accounts are its last good generation's
-		b, ferr := lastgood.Fallback(loginsPath(), unreadBytes(loginsPath()), validLogins)
+		bad, _ := unreadBytes(loginsPath())
+		b, ferr := lastgood.Fallback(loginsPath(), bad, validLogins)
 		if ferr != nil {
 			log.Printf("logins.json: %v; %v", err, ferr)
 			return nil, false // unknown: neither file nor backup reads
@@ -313,11 +314,11 @@ func sharedLoginsKnown() ([]savedLogin, bool) {
 	}
 }
 
-// unreadBytes are a file's bytes, nil when it can't be read: for the log
-// to say what was wrong with it.
-func unreadBytes(path string) []byte {
-	b, _ := os.ReadFile(path)
-	return b
+// unreadBytes are a file's bytes and why it couldn't be read: for the log
+// to say what was wrong with it, and for a writer to tell a file with
+// nothing in it from one it couldn't read at all.
+func unreadBytes(path string) ([]byte, error) {
+	return os.ReadFile(path)
 }
 
 func writeLogins(ls []savedLogin) error { return writeLoginsTold(ls, true) }
@@ -345,7 +346,18 @@ func writeLoginsTold(ls []savedLogin, tell bool) error {
 	// a missing one, and a write after a successful read (lastLogins) are
 	// all known, so they are written as before.
 	if _, known := sharedLoginsKnown(); !known {
-		return fmt.Errorf("%w: %s; nothing was written and the file is as it was — fix it or restore it from a .bak or .bad-* copy beside it, then try again", ErrLoginsUnknown, loginsPath())
+		// A file with nothing in it holds no account to lose: empty, only
+		// whitespace, or every byte zero after a crash (#1505). That one
+		// is written as before, lastgood.Keep copying it aside first. A
+		// file with any other content, however it fails to parse, has
+		// accounts that this write (read as none) would drop.
+		b, err := unreadBytes(loginsPath())
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			// gone since the read above: a missing file is created as usual
+		case err != nil || !lastgood.Blank(b):
+			return fmt.Errorf("%w: %s; nothing was written and the file is as it was — fix it or restore it from a .bak or .bad-* copy beside it, then try again", ErrLoginsUnknown, loginsPath())
+		}
 	}
 	// every account gets its stable id before it is written (#905): the
 	// one it has, or the stand-in made of its name, there to stay

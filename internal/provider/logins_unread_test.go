@@ -2,7 +2,6 @@ package provider
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -73,67 +72,104 @@ func TestUnreadLoginsWriteErrorsKeepCredentials(t *testing.T) {
 	}
 }
 
-// Valid JSON can still be unreadable as saved accounts. On a cold start,
-// with no last good generation either, the accounts are unknown: adding one
-// is refused, the file is left byte for byte as it was, and nothing is
-// copied aside because nothing is written. Once the file reads again, an
-// account added is written with the one it holds.
+// loginsCutShort is logins.json as a crash cut it short: real-shaped
+// accounts, the last one's auth unfinished.
+const loginsCutShort = `[
+  {
+    "id": "3f2a1c0d9e8b7a65",
+    "agent": "claude",
+    "user": "ops@example.com",
+    "plan": "max",
+    "seen": "2026-11-30T08:14:03Z",
+    "on": true,
+    "auth": {
+      "claudeAiOauth": {
+        "accessToken": "sk-ant-oat01-5Qx0a",
+        "refreshToken": "sk-ant-ort01-7Ky2b",
+        "expiresAt": 1796000000000,
+        "scopes": ["user:inference"]
+      }
+    }
+  },
+  {
+    "id": "8c4b2d1e0f9a8b76",
+    "agent": "codex",
+    "user": "work@example.com",
+    "plan": "plus",
+    "seen": "2026-11-30T08:14:04Z",
+    "auth": {
+      "auth_mode": "chatgpt",
+      "tokens": {
+        "access_token": "eyJhbGciOiJSUzI1NiIs",
+        "refresh_token": "rt_9mK2pQ",
+        "id_token": "eyJhbGciOiJSUzI1NiIs"
+      },
+      "last_refresh": "2026-11-30T08:14:00Z"
+    }
+  },
+  {
+    "id": "d5e6f708192a3b4c",
+    "agent": "grok",
+    "user": "grk@example.com",
+    "seen": "2026-11-30T08:14:05Z",
+    "home": "/home/ops/.grok",
+    "auth": {
+      "accessToken": "grok-at-4Vb",
+      "refreshToken": "grok-rt-`
+
+// loginsFixed is those accounts whole: the file a user restores.
+const loginsFixed = `[
+  {"id":"3f2a1c0d9e8b7a65","agent":"claude","user":"ops@example.com","plan":"max","seen":"2026-11-30T08:14:03Z","on":true,"auth":{"claudeAiOauth":{"accessToken":"sk-ant-oat01-5Qx0a","refreshToken":"sk-ant-ort01-7Ky2b","expiresAt":1796000000000}}},
+  {"id":"8c4b2d1e0f9a8b76","agent":"codex","user":"work@example.com","plan":"plus","seen":"2026-11-30T08:14:04Z","auth":{"auth_mode":"chatgpt","tokens":{"access_token":"eyJhbGciOiJSUzI1NiIs","refresh_token":"rt_9mK2pQ","id_token":"eyJhbGciOiJSUzI1NiIs"},"last_refresh":"2026-11-30T08:14:00Z"}},
+  {"id":"d5e6f708192a3b4c","agent":"grok","user":"grk@example.com","seen":"2026-11-30T08:14:05Z","home":"/home/ops/.grok","auth":{"accessToken":"grok-at-4Vb","refreshToken":"grok-rt-8Wc"}}
+]`
+
+// A file cut short holds accounts, so on a cold start with no last good
+// generation the accounts are unknown: adding one is refused, the file is
+// left byte for byte as it was, and nothing is copied aside because
+// nothing is written. Once the file reads again, an account added is
+// written with the ones it holds.
 func TestUnreadLoginsColdStartAddRefusedThenResumes(t *testing.T) {
 	t.Cleanup(AntigravityBuiltinForTest()) // the retired built-in route
-	fixed := `[{"agent":"antigravity","user":"old@example.com","auth":{"refresh_token":"old-refresh-token"}}]`
-	for _, tc := range []struct {
-		name string
-		text string
-	}{
-		{"boolean as string", `[{"agent":"antigravity","user":"old@example.com","on":"true","auth":{"refresh_token":"old-refresh-token"}}]`},
-		{"invalid time", `[{"agent":"antigravity","user":"old@example.com","seen":"yesterday","auth":{"refresh_token":"old-refresh-token"}}]`},
-		{"object instead of list", `{"agent":"antigravity","user":"old@example.com","auth":{"refresh_token":"old-refresh-token"}}`},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			googleSandbox(t, &fakeGoogle{})
-			if !json.Valid([]byte(tc.text)) {
-				t.Fatal("fixture must be syntactically valid JSON")
-			}
-			p := loginsPath()
-			if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(p, []byte(tc.text), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			lastLoginsMu.Lock()
-			lastLogins, loginsKnown = nil, false // owl just started: no previously read accounts
-			lastLoginsMu.Unlock()
-			err := addGoogleLogin("antigravity", "new@example.com", "", googleAuth{RefreshToken: "new-refresh-token", Project: "p"})
-			if !errors.Is(err, ErrLoginsUnknown) {
-				t.Fatalf("a write over a logins.json that doesn't read was not refused: %v", err)
-			}
-			if !strings.Contains(err.Error(), p) || !strings.Contains(err.Error(), "nothing was written") {
-				t.Fatalf("the refusal doesn't say what happened and where: %v", err)
-			}
-			if b, rerr := os.ReadFile(p); rerr != nil || string(b) != tc.text {
-				t.Fatalf("logins.json became %q (%v), want %q", b, rerr, tc.text)
-			}
-			if kept, _ := filepath.Glob(p + ".bad-*"); len(kept) != 0 {
-				t.Fatalf("a refused write kept a copy: %v", kept)
-			}
+	googleSandbox(t, &fakeGoogle{})
+	p := loginsPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(loginsCutShort), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false // owl just started: no previously read accounts
+	lastLoginsMu.Unlock()
+	err := addGoogleLogin("antigravity", "new@example.com", "", googleAuth{RefreshToken: "new-refresh-token", Project: "p"})
+	if !errors.Is(err, ErrLoginsUnknown) {
+		t.Fatalf("a write over a logins.json that doesn't read was not refused: %v", err)
+	}
+	if !strings.Contains(err.Error(), p) || !strings.Contains(err.Error(), "nothing was written") {
+		t.Fatalf("the refusal doesn't say what happened and where: %v", err)
+	}
+	if b, rerr := os.ReadFile(p); rerr != nil || string(b) != loginsCutShort {
+		t.Fatalf("logins.json became %q (%v), want %q", b, rerr, loginsCutShort)
+	}
+	if kept, _ := filepath.Glob(p + ".bad-*"); len(kept) != 0 {
+		t.Fatalf("a refused write kept a copy: %v", kept)
+	}
 
-			// fixed: the account it held, as saved accounts are written
-			if err := os.WriteFile(p, []byte(fixed), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if err := addGoogleLogin("antigravity", "new@example.com", "", googleAuth{RefreshToken: "new-refresh-token", Project: "p"}); err != nil {
-				t.Fatalf("adding an account after the file was fixed: %v", err)
-			}
-			var users []string
-			for _, l := range readLogins() {
-				users = append(users, l.User)
-			}
-			slices.Sort(users)
-			if strings.Join(users, ",") != "new@example.com,old@example.com" {
-				t.Fatalf("accounts after the fix: %v", users)
-			}
-		})
+	// fixed on disk: the accounts it held, whole
+	if err := os.WriteFile(p, []byte(loginsFixed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := addGoogleLogin("antigravity", "new@example.com", "", googleAuth{RefreshToken: "new-refresh-token", Project: "p"}); err != nil {
+		t.Fatalf("adding an account after the file was fixed: %v", err)
+	}
+	var users []string
+	for _, l := range readLogins() {
+		users = append(users, l.User)
+	}
+	slices.Sort(users)
+	if strings.Join(users, ",") != "grk@example.com,new@example.com,ops@example.com,work@example.com" {
+		t.Fatalf("accounts after the fix: %v", users)
 	}
 }
 
@@ -228,7 +264,7 @@ func TestUnreadLoginsColdStartSideListLeavesFile(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	broken := []byte(`[{"agent":"grok","user":"saved@example.com","auth":{"refreshToken":"saved"}}`)
+	broken := []byte(loginsCutShort)
 	if err := os.WriteFile(p, broken, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -334,6 +370,46 @@ func TestLoginsWriteWhenReadableOrMissing(t *testing.T) {
 			}
 			if again, err := os.ReadFile(p); err != nil || !bytes.Equal(again, written) {
 				t.Fatalf("an unchanged write changed the file (%v): %q, was %q", err, again, written)
+			}
+		})
+	}
+}
+
+// A file with nothing in it holds no account to lose: empty, only
+// whitespace, or every byte zero (#1505, zeroed_1505_test.go) is written
+// over as before, the file copied aside by lastgood.Keep first.
+func TestBlankLoginsWriteAllowed(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		body []byte
+	}{
+		{"empty", nil},
+		{"whitespace", []byte(" \t\r\n \n")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			azureHome(t)
+			p := loginsPath()
+			if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(p, tc.body, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			lastLoginsMu.Lock()
+			lastLogins, loginsKnown = nil, false // owl just started
+			lastLoginsMu.Unlock()
+			if err := writeLogins([]savedLogin{{Agent: "grok", User: "new@example.com", On: true}}); err != nil {
+				t.Fatalf("a blank logins.json was not written over: %v", err)
+			}
+			if ls := readLogins(); len(ls) != 1 || ls[0].User != "new@example.com" {
+				t.Fatalf("accounts: %v", ls)
+			}
+			kept, _ := filepath.Glob(p + ".bad-*")
+			if len(kept) != 1 {
+				t.Fatalf("the blank file not kept aside: %v", kept)
+			}
+			if b, err := os.ReadFile(kept[0]); err != nil || !bytes.Equal(b, tc.body) {
+				t.Fatalf("kept %q (%v), want %q", b, err, tc.body)
 			}
 		})
 	}

@@ -434,7 +434,8 @@ func readMigrationsFile() map[string]Migration {
 		// one that doesn't read (all zero after a crash, #1505) is not
 		// "nothing moved": a moved subscription would come back as its
 		// built-in, and the next move write that over every other's
-		if b, ferr := lastgood.Fallback(migrationsPath(), unreadBytes(migrationsPath()), validMigrations); ferr == nil {
+		bad, _ := unreadBytes(migrationsPath())
+		if b, ferr := lastgood.Fallback(migrationsPath(), bad, validMigrations); ferr == nil {
 			m, _ = parseMigrations(b)
 		} else {
 			log.Printf("migrations.json: %v", ferr)
