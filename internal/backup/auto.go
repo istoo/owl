@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
@@ -232,16 +233,7 @@ var (
 	autoMu      sync.Mutex
 	autoChecked time.Time // when the schedule last looked and found its backup made or not needed
 	autoErr     string    // why the last scheduled backup failed, "" once one goes
-	// what was read of each file, by name, while its size and time stay
-	autoSeen = map[string]autoSeenFile{}
 )
-
-type autoSeenFile struct {
-	size int64
-	mod  time.Time
-	b    AutoBackup
-	ok   bool
-}
 
 // bundleBytes is the bundle as a backup holds it, with what changes on
 // every collect (when, by which owl) taken out, so the same setup is the
@@ -315,6 +307,11 @@ func readAuto(path string) (AutoBackup, autoFile, error) {
 	if err != nil {
 		return AutoBackup{}, autoFile{}, err
 	}
+	return parseAuto(path, data)
+}
+
+// parseAuto is readAuto's parse of a backup's bytes.
+func parseAuto(path string, data []byte) (AutoBackup, autoFile, error) {
 	var f autoFile
 	if err := json.Unmarshal(data, &f); err != nil || f.Format != autoFormat {
 		return AutoBackup{}, f, ErrCorrupt
@@ -346,22 +343,13 @@ func listAuto(dir string) ([]AutoBackup, error) {
 		if !e.Type().IsRegular() || !autoName.MatchString(e.Name()) {
 			continue
 		}
-		fi, err := e.Info()
-		if err != nil {
-			continue
-		}
 		p := filepath.Join(dir, e.Name())
-		seen, ok := autoSeen[p]
-		if !ok || seen.size != fi.Size() || !seen.mod.Equal(fi.ModTime()) {
-			b, _, err := readAuto(p)
-			seen = autoSeenFile{size: fi.Size(), mod: fi.ModTime(), b: b, ok: err == nil}
-			if len(autoSeen) > 1000 {
-				clear(autoSeen)
-			}
-			autoSeen[p] = seen
-		}
-		if seen.ok {
-			out = append(out, seen.b)
+		b, err := filememo.Read("backup auto", p, func(raw []byte) (AutoBackup, error) {
+			ab, _, err := parseAuto(p, raw)
+			return ab, err
+		})
+		if err == nil {
+			out = append(out, b)
 		}
 	}
 	slices.SortFunc(out, func(a, b AutoBackup) int {

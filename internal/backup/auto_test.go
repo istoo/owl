@@ -26,7 +26,6 @@ func autoHome(t *testing.T) {
 	setUp(t)
 	autoMu.Lock()
 	autoChecked, autoErr = time.Time{}, ""
-	clear(autoSeen)
 	autoMu.Unlock()
 }
 
@@ -95,7 +94,6 @@ func TestAutoBackupAfterRestartWaits(t *testing.T) {
 	setTheme(t, "light")
 	autoMu.Lock()
 	autoChecked = time.Time{}
-	clear(autoSeen)
 	autoMu.Unlock()
 	if b, err := AutoTick(t0.Add(2*time.Hour), "test"); err != nil || b != nil {
 		t.Fatalf("made %+v, %v two hours after the last", b, err)
@@ -365,6 +363,48 @@ func TestAutoHalfWrittenNeverListed(t *testing.T) {
 	tmps, _ := filepath.Glob(filepath.Join(dir, autoTemp))
 	if len(tmps) != 1 { // the test's own, not the stopped write's
 		t.Fatalf("temporary files left: %v", tmps)
+	}
+}
+
+// A backup file written again is read again, and one that can't be read
+// is no backup, not the one kept from before.
+func TestAutoBackupReadAgainWhenTheFileChanges(t *testing.T) {
+	autoHome(t)
+	a, err := AutoTick(t0, "test")
+	if err != nil || a == nil {
+		t.Fatal(a, err)
+	}
+	p := filepath.Join(AutoDefaultDir(), a.Name)
+	// another backup, valid, at the first one's name
+	otherDir := t.TempDir()
+	o, err := writeAuto(otherDir, ReasonRestore, Bundle{}, autoSealed{}, t0.Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(otherDir, o.Name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if l := autoList(t); len(l) != 1 || !l[0].Made.Equal(o.Made) || l[0].Reason != ReasonRestore {
+		t.Fatalf("a backup written again: %+v", l)
+	}
+	// written again and unreadable: nothing at its name, not what it said
+	changed := strings.Replace(string(raw), `"reason":"restore"`, `"reason":"test"`, 1)
+	if changed == string(raw) {
+		t.Fatal("the backup changed shape")
+	}
+	if err := os.WriteFile(p, []byte(changed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(p, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(p, 0o600) })
+	if l := autoList(t); len(l) != 0 {
+		t.Fatalf("an unreadable backup listed: %+v", l)
 	}
 }
 
