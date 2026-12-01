@@ -114,11 +114,41 @@ func revokedLoad() bool {
 	return true
 }
 
-// revokedUnknownText is why a request isn't sent while logins.json can't
-// be read: whether its credential was revoked is unknown, and one that
-// may have been revoked isn't sent as though it weren't.
-func revokedUnknownText(user string) string {
-	return user + "'s sign-ins can't be read (logins.json), so whether its sign-in was revoked is unknown; the request wasn't sent"
+// loginsUnknownText is why a request isn't sent while logins.json can't
+// be read: whether its credential was refused (revoked, refused to
+// refresh) is unknown, and one that may have been refused isn't sent as
+// though it weren't. The revoked marks and Claude's own sign-in say it the
+// same way.
+func loginsUnknownText(user string) string {
+	return user + "'s sign-ins can't be read (logins.json), so whether its sign-in was refused is unknown; the request wasn't sent"
+}
+
+// loginsMarks reads logins.json for a mark it keeps, as revokedLoad does:
+// a read that fails is unknown, never "none", and the file is read again
+// after fileLookRetry instead of standing as read for good.
+type loginsMarks struct {
+	mu       sync.Mutex
+	failedAt time.Time
+}
+
+// accounts is logins.json's accounts, only to be read, and whether they
+// were read: false when neither the file nor its last good generation
+// reads, and when the last failed read is less than fileLookRetry old.
+func (m *loginsMarks) accounts() ([]savedLogin, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !m.failedAt.IsZero() && time.Since(m.failedAt) < time.Duration(fileLookRetry.Load()) {
+		return nil, false
+	}
+	// as sideLogins reads it (a look, not a change): a failed read is the
+	// memo's to read again, and the lock is only for a write
+	ls, known := sharedLoginsKnown()
+	if !known {
+		m.failedAt = time.Now()
+		return nil, false
+	}
+	m.failedAt = time.Time{}
+	return ls, true
 }
 
 // resetRevoked forgets what is known, to be read from logins.json again.
@@ -148,7 +178,7 @@ func RevokedSignIn(a *Account, req *http.Request) (why string, ok bool) {
 	defer revoked.Unlock()
 	if !revokedLoad() {
 		// unknown: possibly revoked, so not sent as though it weren't
-		return revokedUnknownText(a.User), true
+		return loginsUnknownText(a.User), true
 	}
 	why, ok = revoked.marks[m]
 	return why, ok

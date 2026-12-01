@@ -149,18 +149,26 @@ func NoteClaudeSignInFailure(user, version, message string) {
 	}
 }
 
+// claudeOwnMarks is the refusal marks logins.json keeps for Claude's own
+// sign-in. A read that fails is unknown, never "no mark" (P55).
+var claudeOwnMarks loginsMarks
+
 // claudeOwnRefused is why the account Claude Code itself is signed in to,
 // user, can't be used: Anthropic refused the credential Claude Code holds
-// for it now; "" when it didn't.
+// for it now; "" when it didn't. A logins.json that can't be read says
+// nothing of that, so the sign-in isn't used as though nothing had been
+// refused (loginsUnknownText).
 func claudeOwnRefused(user string) string {
 	c, _, ok := claudeCredential()
 	if !ok {
 		return ""
 	}
 	v := c.version()
-	loginsMu.Lock()
-	defer loginsMu.Unlock()
-	for _, l := range readLogins() {
+	ls, known := claudeOwnMarks.accounts()
+	if !known {
+		return loginsUnknownText(user)
+	}
+	for _, l := range ls {
 		if l.Agent == "claude" && strings.EqualFold(l.User, user) && l.Refused == v && l.Lapsed != "" {
 			return l.Lapsed
 		}

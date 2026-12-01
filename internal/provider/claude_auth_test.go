@@ -194,6 +194,64 @@ func TestClaudeOwnLoginLapsesOnlyForWhatHappened(t *testing.T) {
 	}
 }
 
+// A logins.json that can't be read says nothing of whether Anthropic
+// refused the credential Claude Code itself holds: that is unknown, never
+// "not refused", so the request isn't sent. Read again, the account is
+// usable or refused as the file says, as before. (P55: the marks are read
+// as the revoked ones are, signin_revoked.go.)
+func TestClaudeOwnRefusedUnknownWhenLoginsUnreadable(t *testing.T) {
+	p, _ := claudeAuthFixture(t, "")
+	restore := fileLookRetry.Load()
+	fileLookRetry.Store(0)
+	t.Cleanup(func() { fileLookRetry.Store(restore) })
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false // owl just started: nothing read before
+	lastLoginsMu.Unlock()
+	path := loginsPath()
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	// no last good generation either: neither file reads
+	os.Remove(path + ".bak")
+	// a directory where the file belongs: a read that fails, as a file
+	// being renamed over on Windows does
+	if err := os.Mkdir(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := p.Account.Token(context.Background()); err == nil ||
+		!strings.Contains(err.Error(), "logins.json") || !strings.Contains(err.Error(), "unknown") ||
+		!strings.Contains(err.Error(), "wasn't sent") {
+		t.Fatalf("a read that failed was taken as \"not refused\": %v", err)
+	}
+
+	// the file reads now, but the failed read stands until fileLookRetry
+	fileLookRetry.Store(int64(time.Hour))
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	saveLogins(t, savedLogin{Agent: "claude", User: "own@example.com"})
+	if _, _, err := p.Account.Token(context.Background()); err == nil || !strings.Contains(err.Error(), "unknown") {
+		t.Fatalf("read again before fileLookRetry: %v", err)
+	}
+
+	// after it, the file is read: unmarked, the own sign-in is run
+	fileLookRetry.Store(0)
+	if _, _, err := p.Account.Token(context.Background()); err != nil {
+		t.Fatalf("logins.json was never read again: %v", err)
+	}
+	// marked for the credential Claude Code holds now, it is refused as it
+	// was before this change
+	c, _, ok := claudeCredential()
+	if !ok {
+		t.Fatal("the own sign-in isn't there")
+	}
+	saveLogins(t, savedLogin{Agent: "claude", User: "own@example.com", Refused: c.version(), Lapsed: claudeAuthLapse})
+	if _, _, err := p.Account.Token(context.Background()); err == nil ||
+		!strings.Contains(err.Error(), claudeAuthLapse) || strings.Contains(err.Error(), "unknown") {
+		t.Fatalf("the mark read from logins.json wasn't given: %v", err)
+	}
+}
+
 func TestClaudeSignInRequiredDoesNotBlameTemporaryFailures(t *testing.T) {
 	for _, tc := range []struct {
 		message string
