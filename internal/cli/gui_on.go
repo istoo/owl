@@ -66,7 +66,7 @@ var openPanel = func() error {
 var startLog = func(how string) {
 	if _, err := applog.Start(version, how); err != nil {
 		// no app.log to scrub into: the app's stderr alone still does
-		log.SetOutput(applog.Scrubbed(os.Stderr))
+		applog.UseLog(os.Stderr)
 		log.Println("log:", err)
 	}
 }
