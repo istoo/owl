@@ -1,13 +1,17 @@
 package provider
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
+)
 
 // The Providers page asks PeakOf of every model of every list: a model no
 // vendor bills by the hour is answered without parsing the provider's
 // URLs, and the ones billed so still are.
 func TestPeakOfPlainModelsAllocateNothing(t *testing.T) {
 	gw := Provider{ID: "og", Chat: "https://opencode.ai/zen/go/v1", Responses: "https://opencode.ai/zen/go/v1"}
-	if n := testing.AllocsPerRun(100, func() { gw.PeakOf("glm-5.1") }); n != 0 {
+	if n := testenv.Allocs(100, func() { gw.PeakOf("glm-5.1") }); n != 0 {
 		t.Fatalf("PeakOf of a model billed one price allocated %v times", n)
 	}
 	if gw.PeakOf("glm-5.1") != "" {

@@ -3,6 +3,8 @@ package provider
 import (
 	"fmt"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Find under a hold copies the provider it gives, and no other: it copied
@@ -32,7 +34,7 @@ func TestFindCopiesTheOneItGives(t *testing.T) {
 			t.Fatalf("a change to what Find gave reached All: %v", q.Keys)
 		}
 	}
-	n := leastAllocs(20, func() { Find("p7") })
+	n := testenv.Allocs(20, func() { Find("p7") })
 	if n > 60 {
 		t.Fatalf("Find of one of 40 providers made %v allocations, want at most 60", n)
 	}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // makerOwnCatalog is models.dev's api.json as owl had it on 2026-10-29,
@@ -119,7 +120,7 @@ func TestMakerPriceKnownAllocatesNothing(t *testing.T) {
 	}
 	for _, id := range []string{"glm-5-2", "meta/muse-spark-1.2"} {
 		makerListPrice(id)
-		if a := testing.AllocsPerRun(50, func() { catalog.MakerPriced(makerPriceCatalogs(), id) }); a != 0 {
+		if a := testenv.Allocs(50, func() { catalog.MakerPriced(makerPriceCatalogs(), id) }); a != 0 {
 			t.Errorf("MakerPriced(%q) asked again made %v allocations, want 0", id, a)
 		}
 	}

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A model's price looks its provider up by id (byIDOrWas) and copied every
@@ -36,8 +38,8 @@ func TestByIDOrWasCopiesOnlyItsOwn(t *testing.T) {
 	if again, _ := byIDOrWas("p7"); again.Keys[0].Key == "changed" {
 		t.Fatal("a caller's change reached the shared providers")
 	}
-	all := testing.AllocsPerRun(10, func() { All() })
-	one := testing.AllocsPerRun(10, func() { byIDOrWas("p7") })
+	all := testenv.Allocs(10, func() { All() })
+	one := testenv.Allocs(10, func() { byIDOrWas("p7") })
 	if one > all/10 {
 		t.Errorf("byIDOrWas: %.0f allocations, against %.0f for All", one, all)
 	}
