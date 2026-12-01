@@ -8,6 +8,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A look at Alma's providers decodes an answer once: the Agents page's
@@ -46,7 +48,7 @@ func TestAlmaProvidersSeenDecodeOnce(t *testing.T) {
 	if err != nil || len(ps) != 1 || ps[0].Name != "owl" || len(ps[0].Known) != 400 || ps[0].Models[0] != "gpt-5.4" {
 		t.Fatalf("first look: %v %+v", err, ps)
 	}
-	if n := leastAllocs(20, func() {
+	if n := testenv.Allocs(20, func() {
 		if ps, err := almaProvidersSeen(); err != nil || len(ps) != 1 {
 			t.Fatal(err, ps)
 		}
@@ -65,7 +67,7 @@ func TestAlmaProvidersSeenDecodeOnce(t *testing.T) {
 	if raceOn {
 		bound = 1000
 	}
-	if n := leastAllocs(5, func() {
+	if n := testenv.Allocs(5, func() {
 		if ps, err := almaProvidersSeen(); err != nil || len(ps) != 1 {
 			t.Fatal(err, ps)
 		}

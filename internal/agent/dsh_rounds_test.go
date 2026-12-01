@@ -9,6 +9,7 @@ import (
 
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // dshSettled is a profile with owl's route, and keepDshWired's rounds
@@ -47,7 +48,7 @@ func dshListed(web, model string) bool {
 func TestDshRoundWithNothingChangedBuildsNothing(t *testing.T) {
 	r, web := dshSettled(t)
 	before, _ := os.ReadFile(web)
-	few := testing.AllocsPerRun(10, func() { r.once() })
+	few := testenv.Allocs(10, func() { r.once() })
 	if after, _ := os.ReadFile(web); string(after) != string(before) {
 		t.Fatalf("a round with nothing changed wrote:\n%s", after)
 	}
@@ -66,7 +67,7 @@ func TestDshRoundWithNothingChangedBuildsNothing(t *testing.T) {
 	if !r.done {
 		t.Fatal("a round with nothing to write over 400 models is not kept")
 	}
-	many := testing.AllocsPerRun(10, func() { r.once() })
+	many := testenv.Allocs(10, func() { r.once() })
 	if many > few*1.5+50 {
 		t.Fatalf("a round with nothing changed made %.0f allocations over 402 models, %.0f over 2", many, few)
 	}

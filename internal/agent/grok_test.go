@@ -13,6 +13,7 @@ import (
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 func TestGrok(t *testing.T) {
@@ -260,7 +261,7 @@ func TestGrokFoldsItsOwnAccount(t *testing.T) {
 	if again := a.Field("model").Options(vals); len(again) == 0 || &again[0] != &first[0] {
 		t.Error("a look again made the list again, want the one kept")
 	}
-	if n := testing.AllocsPerRun(20, func() { a.Field("model").Options(vals) }); n > 40 {
+	if n := testenv.Allocs(20, func() { a.Field("model").Options(vals) }); n > 40 {
 		t.Errorf("a look again allocates %v times, want at most 40", n)
 	}
 	release()

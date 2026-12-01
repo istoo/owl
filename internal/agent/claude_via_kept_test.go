@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Claude Code's owl list is kept as viaOwl is: its model and tier
@@ -33,8 +34,8 @@ func TestClaudeViaOwlKept(t *testing.T) {
 	if got := values(); !got["oa/gpt-5.4"] {
 		t.Fatalf("oa's models not offered: %v", got)
 	}
-	built := testing.AllocsPerRun(5, func() { buildClaudeVia(false) })
-	kept := testing.AllocsPerRun(20, func() { claudeViaOwl(false) })
+	built := testenv.Allocs(5, func() { buildClaudeVia(false) })
+	kept := testenv.Allocs(20, func() { claudeViaOwl(false) })
 	if kept > 20 || kept*5 > built {
 		t.Fatalf("Claude Code's options already built took %.0f allocations, building them %.0f", kept, built)
 	}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 func dshRouteHome(t *testing.T) (home, dir, web string) {
@@ -835,7 +836,7 @@ func TestDshCheckSaysWhenNoCatalogAndAProfilesStartIsOwls(t *testing.T) {
 func TestDshRoundWithoutDshBuildsNoCatalog(t *testing.T) {
 	_, dir, _ := dshRouteHome(t)
 	os.RemoveAll(dir)
-	if n := testing.AllocsPerRun(5, func() { dshWiredOnce() }); n > 50 {
+	if n := testenv.Allocs(5, func() { dshWiredOnce() }); n > 50 {
 		t.Fatalf("a round without dsh made %.0f allocations", n)
 	}
 }

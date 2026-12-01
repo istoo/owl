@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Codex's own models follow the ones ticked on its ChatGPT subscription.
@@ -49,7 +50,7 @@ func TestCodexOwnModelsFollowPicks(t *testing.T) {
 	}
 	// the ticks are read once while nothing changed, not by building every
 	// provider again on each look (each poll of the Agents page)
-	if n := leastAllocs(20, func() { codexPicks() }); n > 20 {
+	if n := testenv.Allocs(20, func() { codexPicks() }); n > 20 {
 		t.Fatalf("a look at Codex's ticks made %v allocations, want at most 20", n)
 	}
 	if err := provider.Save(provider.Provider{ID: "codex", Models: []string{"gpt-b"}}); err != nil {

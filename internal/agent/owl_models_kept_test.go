@@ -5,6 +5,7 @@ import (
 
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // owlModels answers from the list it built while nothing the catalog
@@ -27,8 +28,8 @@ func TestOwlModelsKeptWhileCatalogStays(t *testing.T) {
 	if got := ids(); !got["oa/gpt-5.5"] || !got["oa/gpt-5.4"] {
 		t.Fatalf("oa's models not listed: %v", got)
 	}
-	built := testing.AllocsPerRun(5, func() { buildModels("pi") })
-	kept := testing.AllocsPerRun(20, func() { owlModels("pi") })
+	built := testenv.Allocs(5, func() { buildModels("pi") })
+	kept := testenv.Allocs(20, func() { owlModels("pi") })
 	// StampNow's look at three files and the copy; a list built is far more
 	if kept > 200 || kept*10 > built {
 		t.Fatalf("a list already built took %.0f allocations, building it %.0f", kept, built)
@@ -81,8 +82,8 @@ func TestViaOwlKeptWhileCatalogStays(t *testing.T) {
 	if got := refs("owl/"); !got["owl/oa/gpt-5.5"] {
 		t.Fatalf("the prefixed list: %v", got)
 	}
-	built := testing.AllocsPerRun(5, func() { buildVia("pi", "") })
-	kept := testing.AllocsPerRun(20, func() { viaOwl("pi", "") })
+	built := testenv.Allocs(5, func() { buildVia("pi", "") })
+	kept := testenv.Allocs(20, func() { viaOwl("pi", "") })
 	if kept > 100 || kept*5 > built {
 		t.Fatalf("options already built took %.0f allocations, building them %.0f", kept, built)
 	}

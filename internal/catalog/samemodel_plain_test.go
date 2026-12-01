@@ -3,6 +3,8 @@ package catalog
 import (
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // sameModelAsBefore is SameModel as it was before its plain ids were
@@ -40,7 +42,7 @@ func TestSameModelPlainIDsAllocateNothing(t *testing.T) {
 		}
 	}
 	for _, id := range []string{"claude-opus-5-5-20260801", "gpt-6-sol", "deepseek-v4-1-flash"} {
-		if n := testing.AllocsPerRun(100, func() { SameModel(id) }); n != 0 {
+		if n := testenv.Allocs(100, func() { SameModel(id) }); n != 0 {
 			t.Errorf("SameModel(%q) allocated %v times", id, n)
 		}
 	}

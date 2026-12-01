@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // isOwl answers again from what it kept while nothing the catalog is
@@ -22,7 +23,7 @@ func TestIsOwlKeptWhileCatalogStays(t *testing.T) {
 	if isOwl("nb/x") {
 		t.Fatal("nb/x owl's before it is added")
 	}
-	allocs := testing.AllocsPerRun(20, func() {
+	allocs := testenv.Allocs(20, func() {
 		isOwl("oa/gpt-5.5")
 		isOwl("nb/x")
 	})
