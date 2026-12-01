@@ -69,24 +69,30 @@ func TestZeroedLoginsReadFromBackup(t *testing.T) {
 	}
 }
 
-// With no backup, a zeroed logins.json is copied aside before an account
-// added writes over it.
-func TestZeroedLoginsWithoutBackupKeptAside(t *testing.T) {
+// With no backup, a zeroed logins.json is unknown, never no accounts: an
+// account added is refused and the file is left as it is (P63). Copied
+// aside and written over, it would drop every account it held.
+func TestZeroedLoginsWithoutBackupWriteRefused(t *testing.T) {
 	t.Cleanup(AntigravityBuiltinForTest()) // the retired built-in route
 	googleSandbox(t, &fakeGoogle{})
 	lastgood.Reset()
 	t.Cleanup(lastgood.Reset)
 	p := loginsPath()
 	os.MkdirAll(filepath.Dir(p), 0o700)
-	os.WriteFile(p, make([]byte, 10783), 0o600)
+	zeroed := make([]byte, 10783)
+	os.WriteFile(p, zeroed, 0o600)
 	lastLoginsMu.Lock()
 	lastLogins, loginsKnown = nil, false
 	lastLoginsMu.Unlock()
-	if err := addGoogleLogin("antigravity", "new@x.com", "", googleAuth{RefreshToken: "1//n", Project: "p"}); err != nil {
-		t.Fatal(err)
+	err := addGoogleLogin("antigravity", "new@x.com", "", googleAuth{RefreshToken: "1//n", Project: "p"})
+	if !errors.Is(err, ErrLoginsUnknown) {
+		t.Fatalf("a write over a zeroed logins.json was not refused: %v", err)
 	}
-	if kept, _ := filepath.Glob(p + ".bad-*"); len(kept) != 1 {
-		t.Fatalf("the zeroed file not kept aside: %v", kept)
+	if b, rerr := os.ReadFile(p); rerr != nil || !bytes.Equal(b, zeroed) {
+		t.Fatalf("the zeroed file became %d bytes (%v)", len(b), rerr)
+	}
+	if kept, _ := filepath.Glob(p + ".bad-*"); len(kept) != 0 {
+		t.Fatalf("a refused write kept a copy: %v", kept)
 	}
 	if _, err := os.Stat(lastgood.Bak(p)); err == nil {
 		t.Fatal("a zeroed file kept as the last good generation")

@@ -322,6 +322,14 @@ func unreadBytes(path string) []byte {
 
 func writeLogins(ls []savedLogin) error { return writeLoginsTold(ls, true) }
 
+// ErrLoginsUnknown is why a write to logins.json is refused: the file is
+// there but neither it nor its last good generation reads, so the accounts
+// it holds are unknown, and the list being written was read as none. The
+// write would replace every saved account with the one account it holds.
+// Nothing is written, and the file is left as it is; once it reads again a
+// write goes through as before.
+var ErrLoginsUnknown = errors.New("logins.json can't be read and has no good backup")
+
 // writeLoginsTold writes the accounts, and with tell has every catalog
 // built anew (Changed). Without it the write moved only when accounts
 // were last seen, which nothing built from the accounts reads: told, an
@@ -330,6 +338,14 @@ func writeLogins(ls []savedLogin) error { return writeLoginsTold(ls, true) }
 func writeLoginsTold(ls []savedLogin, tell bool) error {
 	if settings.AccountDiscoveryOff() {
 		return errAccountDiscoveryOff
+	}
+	// Asked again here, not taken from the read the caller made: a file
+	// fixed since then is written as usual, and one that broke since is
+	// not written over from a list read as no accounts. A file that reads,
+	// a missing one, and a write after a successful read (lastLogins) are
+	// all known, so they are written as before.
+	if _, known := sharedLoginsKnown(); !known {
+		return fmt.Errorf("%w: %s; nothing was written and the file is as it was — fix it or restore it from a .bak or .bad-* copy beside it, then try again", ErrLoginsUnknown, loginsPath())
 	}
 	// every account gets its stable id before it is written (#905): the
 	// one it has, or the stand-in made of its name, there to stay
