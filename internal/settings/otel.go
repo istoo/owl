@@ -55,20 +55,42 @@ func (o OTel) Check() error {
 	return nil
 }
 
+// otelBoolVars are the OWL_OTEL_* variables that turn one saved boolean
+// on or off, and the field each sets.
+var otelBoolVars = []struct {
+	name string
+	dst  func(*OTel) *bool
+}{
+	{"OWL_OTEL_ENABLED", func(o *OTel) *bool { return &o.Enabled }},
+	{"OWL_OTEL_METRICS", func(o *OTel) *bool { return &o.Metrics }},
+	{"OWL_OTEL_BODIES", func(o *OTel) *bool { return &o.Bodies }},
+	{"OWL_OTEL_BODIES_WHOLE", func(o *OTel) *bool { return &o.BodiesWhole }},
+	{"OWL_OTEL_SESSIONS", func(o *OTel) *bool { return &o.Sessions }},
+}
+
+// OTelEnvNames are every OWL_OTEL_* variable OTelExport reads: the
+// booleans above, then the endpoint and headers. Settings' page shows its
+// hint when any is set, so it asks here: a variable added above reaches
+// the hint without a second list to update.
+func OTelEnvNames() []string {
+	names := make([]string, 0, len(otelBoolVars)+2)
+	for _, v := range otelBoolVars {
+		names = append(names, v.name)
+	}
+	return append(names, "OWL_OTEL_ENDPOINT", "OWL_OTEL_HEADERS")
+}
+
 // OTelExport applies explicit OWL_OTEL_* overrides without changing the
 // saved preferences. Merely setting an endpoint never enables export.
 func OTelExport() (OTel, error) {
 	o := Load().OTel
-	for _, x := range []struct {
-		name string
-		dst  *bool
-	}{{"OWL_OTEL_ENABLED", &o.Enabled}, {"OWL_OTEL_METRICS", &o.Metrics}, {"OWL_OTEL_BODIES", &o.Bodies}, {"OWL_OTEL_BODIES_WHOLE", &o.BodiesWhole}, {"OWL_OTEL_SESSIONS", &o.Sessions}} {
+	for _, x := range otelBoolVars {
 		if v, ok := os.LookupEnv(x.name); ok {
 			b, err := strconv.ParseBool(v)
 			if err != nil {
 				return OTel{}, fmt.Errorf("%s must be true or false", x.name)
 			}
-			*x.dst = b
+			*x.dst(&o) = b
 		}
 	}
 	if v, ok := os.LookupEnv("OWL_OTEL_ENDPOINT"); ok {

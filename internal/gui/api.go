@@ -939,7 +939,7 @@ func settingsState() settingsJSON {
 	s.ProxyNow, s.ProxySource = netproxy.Describe()
 	s.Settings.Proxies, s.SavedProxies = nil, savedProxies() // passwords stay on disk
 	s.NoAccountsEnv = settings.AccountDiscoveryOff() && !s.NoAccountDiscovery
-	for _, name := range []string{"OWL_OTEL_ENABLED", "OWL_OTEL_ENDPOINT", "OWL_OTEL_HEADERS", "OWL_OTEL_METRICS", "OWL_OTEL_BODIES", "OWL_OTEL_BODIES_WHOLE", "OWL_OTEL_SESSIONS"} {
+	for _, name := range settings.OTelEnvNames() {
 		if _, ok := os.LookupEnv(name); ok {
 			s.OTelEnv = true
 		}
