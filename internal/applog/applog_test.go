@@ -163,14 +163,14 @@ func TestRotatedByAnother(t *testing.T) {
 // characters kept; the rest of the line is as written.
 func TestScrub(t *testing.T) {
 	for in, want := range map[string]string{
-		"Authorization: Bearer abcdefghijklmnop1234":                                  "Authorization: Bearer …",
-		"GET https://x.example/v1/models?key=AIzaSyAbc123&alt=sse":                    "GET https://x.example/v1/models?key=…&alt=sse",
-		"refresh https://auth.example/t?refresh_token=rt.abcdef done":                 "refresh https://auth.example/t?refresh_token=… done",
-		"upstream said: invalid key sk-ant-api03-abcdefghijklmnopqrstuv":              "upstream said: invalid key sk-ant-…",
-		"key sk-proj-abcdefghijklmnopqrstuvwx refused":                                "key sk-proj-… refused",
-		"google AIzaSyA1234567890abcdefghijklmnopq":                                   "google AIza…",
-		"github gho_abcdefghijklmnopqrstuvwxyz0123 expired":                           "github gho_… expired",
-		"jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N": "jwt eyJ…",
+		"Authorization: Bearer abcdefghijklmnop1234":                                  "Authorization: [REDACTED:SECRET]",
+		"GET https://x.example/v1/models?key=AIzaSyAbc123&alt=sse":                    "GET https://x.example/v1/models?key=[REDACTED:SECRET]",
+		"refresh https://auth.example/t?refresh_token=rt.abcdef done":                 "refresh https://auth.example/t?refresh_token=[REDACTED:SECRET] done",
+		"upstream said: invalid key sk-ant-api03-abcdefghijklmnopqrstuv":              "upstream said: invalid key [REDACTED:API_KEY]",
+		"key sk-proj-abcdefghijklmnopqrstuvwx refused":                                "key [REDACTED:API_KEY] refused",
+		"google AIzaSyA1234567890abcdefghijklmnopq":                                   "google [REDACTED:API_KEY]",
+		"github gho_abcdefghijklmnopqrstuvwxyz0123 expired":                           "github [REDACTED:API_KEY] expired",
+		"jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N": "jwt [REDACTED:TOKEN]",
 		"gateway: claude/claude-sonnet-4-5 200 in 1.2s (codex, 3 tries)":              "gateway: claude/claude-sonnet-4-5 200 in 1.2s (codex, 3 tries)",
 		"provider: sk-short is not a key":                                             "provider: sk-short is not a key",
 	} {

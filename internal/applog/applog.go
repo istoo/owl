@@ -31,7 +31,7 @@ import (
 	"sync/atomic"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/redact"
 )
 
 const (
@@ -208,27 +208,10 @@ func (q quiet) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// secrets are what a key or token looks like in a line of text: a bearer
-// or basic credential, a query parameter naming one, and the shapes
-// vendors' keys have (sk-…, Google's AIza…, GitHub's gh?_…, a JWT). Each
-// keeps its first characters, for telling which it was, and masks the
-// rest.
-var secrets = []struct {
-	re   *lazyre.RE
-	keep string
-}{
-	{lazyre.New(`(?i)\b((?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{8,}`), "${1}…"},
-	{lazyre.New(`(?i)([?&](?:key|api[_-]?key|apikey|access_token|refresh_token|id_token|token|auth|sig|signature|code)=)[^&\s"'<>]+`), "${1}…"},
-	{lazyre.New(`\b(sk-(?:ant-|proj-)?)[A-Za-z0-9_-]{12,}`), "${1}…"},
-	{lazyre.New(`\b(AIza)[0-9A-Za-z_-]{20,}`), "${1}…"},
-	{lazyre.New(`\b(gh[opsur]_)[A-Za-z0-9]{20,}`), "${1}…"},
-	{lazyre.New(`\b(eyJ)[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), "${1}…"},
-}
-
-// scrub is p with whatever looks like a key or token masked.
+// scrub is p with whatever looks like a key or token masked. It is
+// redact's one reading of a secret: applog had a second, six rules wide,
+// which missed a signed URL's X-Amz-Signature and the values of short
+// query parameters, and disagreed with redact on how long a key must be.
 func scrub(p []byte) []byte {
-	for _, s := range secrets {
-		p = s.re.ReplaceAll(p, []byte(s.keep))
-	}
-	return p
+	return []byte(redact.Scrub(string(p)))
 }
