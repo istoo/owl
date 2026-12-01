@@ -17,6 +17,7 @@
 # platforms, and the test sandbox. Every package may import these.
 tier 0 base
 internal/lazyre
+internal/lograte
 internal/steady
 internal/filelock
 internal/dirent

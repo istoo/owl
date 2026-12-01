@@ -28,6 +28,7 @@ import (
 	"github.com/MoeForge/moejs"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/jsmod"
+	"github.com/istoo/owl/internal/lograte"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -70,7 +71,7 @@ type mw struct {
 	calls, nanos, failures atomic.Int64
 	orders, rows, dropped  atomic.Int64 // strategy calls, onUsage calls, rows dropped
 	lastErr                atomic.Pointer[string]
-	logged                 atomic.Int64 // lines logged this minute, and the minute
+	log                    *lograte.Limiter // the lines it may log a minute
 }
 
 // set is the middleware in force, in plugins.json's order.
@@ -183,7 +184,8 @@ func compile(e plugin.Entry, file string) (*mw, error) {
 	if err != nil {
 		return nil, err
 	}
-	m := &mw{spec: e.Spec, name: plugin.Name(e.Spec), mod: mod, options: []byte("{}")}
+	m := &mw{spec: e.Spec, name: plugin.Name(e.Spec), mod: mod, options: []byte("{}"),
+		log: &lograte.Limiter{PerMinute: lograte.LinesAMinute, MaxBytes: lograte.LineBytes}}
 	if len(e.Options) > 0 {
 		if b, err := jsonMarshal(e.Options); err == nil {
 			m.options = b
@@ -396,29 +398,15 @@ func (in *inst) console() map[string]any {
 	return map[string]any{"log": say("info"), "info": say("info"), "debug": say("debug"), "warn": say("warn"), "error": say("error")}
 }
 
-// linesAMinute is how many lines a middleware may log a minute, so one
-// that logs every event doesn't fill owl's log.
-const linesAMinute = 60
-
+// say logs a middleware's line, at most lograte.LinesAMinute a minute so
+// one that logs every event doesn't fill owl's log. The lines held back
+// are not counted on the next one: a middleware's line has had this exact
+// shape since it could log, and a reader greps it.
 func (m *mw) say(level, msg string) {
-	minute := time.Now().Unix() / 60
-	for {
-		v := m.logged.Load()
-		n, at := v&0xffff, v>>16
-		if at != minute {
-			n = 0
-		}
-		if n >= linesAMinute {
-			return
-		}
-		if m.logged.CompareAndSwap(v, minute<<16|(n+1)) {
-			break
-		}
+	if _, ok := m.log.Allow(time.Now()); !ok {
+		return
 	}
-	if len(msg) > 2000 {
-		msg = msg[:2000] + "…"
-	}
-	log.Printf("middleware %s [%s]: %s", m.name, level, msg)
+	log.Printf("middleware %s [%s]: %s", m.name, level, m.log.Clip(msg))
 }
 
 // fail notes a hook that failed, whose input goes on as it was.

@@ -32,6 +32,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/lograte"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
@@ -1195,8 +1196,9 @@ func startOn(ctx context.Context, bun string) (*host, bool, error) {
 	}
 	live.hosts[h] = true
 	live.Unlock()
+	stderrName := hostStderr(Load())
 	go func() {
-		drainStderr(output.Err)
+		drainStderr(output.Err, stderrName)
 		output.ErrRead()
 	}()
 
@@ -1352,19 +1354,54 @@ func (h *host) recycle() {
 
 var recycles atomic.Int64
 
-// drainStderr logs the child's stderr a line at a time. A line over 4 MiB
-// stops the scanner; the rest is read and dropped, so the child is never left
-// blocked on a pipe nobody reads, and the log says from where.
-func drainStderr(r io.Reader) {
+// drainStderr logs the child's stderr a line at a time, naming the plugins
+// it can be from (one Bun process runs them all, and a line on its stderr
+// says none of them). At most lograte.LinesAMinute a minute are logged, each
+// at most lograte.LineBytes long, so a plugin that writes on every event
+// can't fill app.log; the lines held back are counted on the next one. A
+// line over 4 MiB stops the scanner; the rest is read and dropped, so the
+// child is never left blocked on a pipe nobody reads, and the log says
+// from where.
+func drainStderr(r io.Reader, name string) {
+	drainStderrAt(r, name, time.Now)
+}
+
+// drainStderrAt is drainStderr with the clock given, for tests.
+func drainStderrAt(r io.Reader, name string, now func() time.Time) {
+	lim := &lograte.Limiter{PerMinute: lograte.LinesAMinute, MaxBytes: lograte.LineBytes}
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64<<10), 4<<20)
 	for sc.Scan() {
-		log.Printf("plugin: %s", sc.Text())
+		dropped, ok := lim.Allow(now())
+		if !ok {
+			continue // read and dropped: the child must never block on the pipe
+		}
+		line := lim.Clip(sc.Text())
+		if dropped > 0 {
+			line += fmt.Sprintf(" (and %d times more like it since the last line)", dropped)
+		}
+		log.Printf("plugin %s: %s", name, line)
 	}
 	if errors.Is(sc.Err(), bufio.ErrTooLong) {
-		log.Printf("plugin: a stderr line over 4 MiB; the plugin's stderr is dropped from here on")
+		log.Printf("plugin %s: a stderr line over 4 MiB; the plugin's stderr is dropped from here on", name)
 	}
 	io.Copy(io.Discard, r)
+}
+
+// hostStderr names the plugins a host's stderr can be from, for drainStderr.
+func hostStderr(l List) string {
+	names := make([]string, 0, len(l.Plugins))
+	for _, e := range l.Plugins {
+		// a plugin that is only gateway middleware or an agent runs in owl,
+		// not in this host
+		if !e.Off && !InOwlOnly(Target(e.Spec)) {
+			names = append(names, Name(e.Spec))
+		}
+	}
+	if len(names) == 0 {
+		return "host"
+	}
+	return strings.Join(names, ", ")
 }
 
 func (h *host) read(out io.Reader) {

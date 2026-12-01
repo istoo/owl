@@ -113,6 +113,7 @@ import (
 	"github.com/MoeForge/moejs"
 	"github.com/istoo/owl/internal/jsmod"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/lograte"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -247,6 +248,7 @@ type Agent struct {
 	has     bool
 	own     moejs.Hook
 	hasOwn  bool
+	log     *lograte.Limiter // the console lines it may log a minute
 }
 
 // How long the module may take to load, and connect to answer.
@@ -384,7 +386,8 @@ func Compile(spec, file string) (*Agent, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Agent{Spec: spec, File: file, rt: moejs.NewRuntime(moejs.Options{})}
+	a := &Agent{Spec: spec, File: file, rt: moejs.NewRuntime(moejs.Options{}),
+		log: &lograte.Limiter{PerMinute: lograte.LinesAMinute, MaxBytes: lograte.LineBytes}}
 	if err := a.rt.SetGlobal("console", console(a)); err != nil {
 		return nil, err
 	}
@@ -728,7 +731,15 @@ func console(a *Agent) map[string]any {
 		for i, v := range args {
 			parts[i] = text(a.rt, v)
 		}
-		log.Printf("agent plugin %s: %s", plugin.Name(a.Spec), strings.Join(parts, " "))
+		dropped, ok := a.log.Allow(time.Now())
+		if !ok {
+			return moejs.Undefined(), nil
+		}
+		msg := a.log.Clip(strings.Join(parts, " "))
+		if dropped > 0 {
+			msg += fmt.Sprintf(" (and %d times more like it since the last line)", dropped)
+		}
+		log.Printf("agent plugin %s: %s", plugin.Name(a.Spec), msg)
 		return moejs.Undefined(), nil
 	}
 	return map[string]any{"log": moejs.NativeFunc(say), "warn": moejs.NativeFunc(say), "error": moejs.NativeFunc(say), "info": moejs.NativeFunc(say)}
