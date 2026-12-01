@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Every Claude Code subagent's turn, Desktop's or a terminal's, moved, kept
@@ -111,8 +112,8 @@ func TestSubagentTurnDoesNotDecode(t *testing.T) {
 		{"known without tools", sub, []byte(`{}`), true, "worker"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			headers := testing.AllocsPerRun(10, func() { subagentOf(tc.r.Header) })
-			allocs := testing.AllocsPerRun(10, func() {
+			headers := testenv.Allocs(10, func() { subagentOf(tc.r.Header) })
+			allocs := testenv.Allocs(10, func() {
 				if got := subagentTurnOf(tc.r, "", tc.body, tc.known); got != tc.want {
 					t.Fatalf("got %q, want %q", got, tc.want)
 				}
@@ -126,8 +127,8 @@ func TestSubagentTurnDoesNotDecode(t *testing.T) {
 	if got := subagentTurnOf(sub, "", tools, false); got != "worker" {
 		t.Fatalf("unknown turn with tools: %q", got)
 	}
-	headers := testing.AllocsPerRun(10, func() { subagentOf(sub.Header) })
-	if n := testing.AllocsPerRun(10, func() { subagentTurnOf(sub, "", tools, false) }); n <= headers {
+	headers := testenv.Allocs(10, func() { subagentOf(sub.Header) })
+	if n := testenv.Allocs(10, func() { subagentTurnOf(sub, "", tools, false) }); n <= headers {
 		t.Fatalf("reading an unknown turn's tools allocated %g times, its headers %g", n, headers)
 	}
 }

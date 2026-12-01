@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // Whether a model an agent asks for is served here is answered from the
@@ -27,7 +28,7 @@ func TestUnservedKeptWhileCatalogStays(t *testing.T) {
 	// ids with a provider in them, as owl writes into agents' configs:
 	// a bare one asks the routing groups first, which the request's
 	// routing builds too
-	allocs := testing.AllocsPerRun(20, func() {
+	allocs := testenv.Allocs(20, func() {
 		unserved("big/m150")
 		unserved("nope/claude-sonnet-4-6")
 	})
@@ -35,7 +36,7 @@ func TestUnservedKeptWhileCatalogStays(t *testing.T) {
 	// package's other tests leave background work allocating beside it:
 	// two answers built it twice (~2x), kept they are StampNow's look at
 	// three files and Find's of the providers for the id no entry has
-	built := testing.AllocsPerRun(5, func() { provider.Catalog() })
+	built := testenv.Allocs(5, func() { provider.Catalog() })
 	if allocs*3 > built {
 		t.Fatalf("%.0f allocations for two answers already given; one catalog build is %.0f", allocs, built)
 	}

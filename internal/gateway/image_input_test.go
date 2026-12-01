@@ -16,6 +16,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
@@ -614,14 +615,14 @@ func TestImageWalkReadsToolResultsInPlace(t *testing.T) {
 	if hasImage(provider.Anthropic, body) {
 		t.Fatal("an image found in a text-only body")
 	}
-	if per := testing.AllocsPerRun(5, func() { hasImage(provider.Anthropic, body) }); per > 4 {
+	if per := testenv.Allocs(5, func() { hasImage(provider.Anthropic, body) }); per > 4 {
 		t.Fatalf("looking for an image in a %d-byte body of text tool results took %v allocations", len(body), per)
 	}
 	gem := []byte(`{"contents":[{"role":"user","parts":[{"functionResponse":{"name":"f","response":{"out":"` + strings.Repeat("x", 4000) + `"}}}]}]}`)
 	if hasImage(provider.Gemini, gem) {
 		t.Fatal("an image found in a Gemini text-only function response")
 	}
-	if per := testing.AllocsPerRun(5, func() { hasImage(provider.Gemini, gem) }); per > 4 {
+	if per := testenv.Allocs(5, func() { hasImage(provider.Gemini, gem) }); per > 4 {
 		t.Fatalf("looking for an image in a Gemini function response took %v allocations", per)
 	}
 

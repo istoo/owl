@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -338,7 +339,7 @@ func TestDesktopSubagentEffortUnsetDoesNotDecode(t *testing.T) {
 	r.Header.Set("x-claude-code-agent-id", "worker")
 	body := []byte(`{"tools":[{"name":"Bash"}]}`)
 	provider.DesktopSubagentEffort()
-	if n := testing.AllocsPerRun(10, func() {
+	if n := testenv.Allocs(10, func() {
 		if desktopSubagentEffort(r, "claude-desktop", body, nil) != "" {
 			t.Fatal("unset effort changed the request")
 		}

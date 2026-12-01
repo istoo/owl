@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -366,7 +367,7 @@ func TestDesktopSubagentUnsetDoesNotDecode(t *testing.T) {
 	r.Header.Set("x-claude-code-agent-id", "worker")
 	body := []byte(`{"tools":[{"name":"Bash"}]}`)
 	provider.DesktopSubagentModel() // warm the held settings
-	allocs := testing.AllocsPerRun(10, func() {
+	allocs := testenv.Allocs(10, func() {
 		if p := desktopSubagentPick(r, "claude-desktop", "fake/m1", "fake/m1", body); p != nil {
 			t.Fatalf("unset pick %+v", p)
 		}
