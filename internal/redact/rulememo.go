@@ -45,7 +45,7 @@ func memoRules(s string, o Options, find func() []span) []span {
 	sc := memoScratchPool.Get().(*memoScratch)
 	key := sc.buf[:0]
 	key = append(key, dateClock().Format("2006-01-02")...)
-	key = append(key, 0, bit(o.Secrets), 0, bit(o.Personal), 0)
+	key = append(key, 0, bit(o.Secrets), 0, bit(o.Personal), 0, bit(o.scrub), 0)
 	kinds := make([]string, 0, len(o.Kinds))
 	for k := range o.Kinds {
 		kinds = append(kinds, k)

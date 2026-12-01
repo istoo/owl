@@ -5,6 +5,36 @@ import (
 	"testing"
 )
 
+// TestMaskSendsWhatTheUserWrote: the shapes Scrub reads for a kept line
+// are not the request's. A user's code holds ?token=${t} and ?code=python,
+// and a 12-character sk- or a Basic value with no digit is no key to mask
+// out of what the user asked a model to read. Mask and MaskJSON must send
+// these exactly as written.
+func TestMaskSendsWhatTheUserWrote(t *testing.T) {
+	Forget() // no value an earlier test masked is known here
+	for _, in := range []string{
+		"fetch('/api?token=${t}')",
+		"?code=python",
+		"sk-abc123def456",
+		"eyJhbGciOiJIUzI1NiJ9.bm90YXBheWxvYWQ.dozjgNryP4J3jVmNHl0w5N",
+		"Authorization: Basic dXNlcjpwYXNz",
+		"Basic dXNlcjpwYXNz",
+	} {
+		o := Options{Secrets: true}
+		if got, _ := Mask(in, o); got != in {
+			t.Errorf("Mask(%q) = %q, want it as the user wrote it", in, got)
+		}
+		if got, _ := MaskJSON([]byte(in), o); string(got) != in {
+			t.Errorf("MaskJSON(%q) = %q, want it as the user wrote it", in, got)
+		}
+	}
+	// a real key is still masked on the way out: the test is not vacuous
+	const key = "sk-ant-api03-aaaaaaaaaaaaaaaaaaaa"
+	if got, n := Mask("key "+key, Options{Secrets: true}); n == 0 || strings.Contains(got, key) {
+		t.Errorf("Mask masked %d of a real key: %q", n, got)
+	}
+}
+
 // TestScrubMasksEveryLogShape holds Scrub to the shapes applog's own
 // scrub masked before the log used redact, and to the ones redact knew
 // itself. A secret it starts masking must not read back in its output.

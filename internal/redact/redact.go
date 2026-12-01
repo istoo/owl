@@ -100,6 +100,9 @@ type Options struct {
 	// before on Route has the model's finds and the known values it had
 	// then (sentSpans)
 	sent bool
+	// scrub is masking a kept text (Scrub), not one sent to a vendor:
+	// the loose shapes of scrubRules apply to it alone
+	scrub bool
 }
 
 // covers says o masks what a rule of category cat finds: "" are the
@@ -173,14 +176,14 @@ const (
 
 var rules = append([]rule{
 	{kind: "PRIVATE_KEY", re: lazyre.New(`-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----[\s\S]+?-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----`), markers: []string{"PRIVATE KEY"}},
-	{kind: "API_KEY", re: lazyre.New(`sk-(?:ant-|proj-|or-|svcacct-|admin-)?[A-Za-z0-9_-]{12,}`), markers: []string{"sk-"}, bound: tokenCh, ok: notASlug},
+	{kind: "API_KEY", re: lazyre.New(`sk-(?:ant-|proj-|or-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}`), markers: []string{"sk-"}, bound: tokenCh, ok: notASlug},
 	// a gateway's or a relay's own: oc_sk_…, or_sk_… (#195)
 	{kind: "API_KEY", re: lazyre.New(`[a-z]{2,4}_sk_[A-Za-z0-9_-]{20,}`), markers: []string{"_sk_"}, bound: tokenCh, ok: secretValue},
 	// Volcano Ark and the relays in front of it issue keys with an ark-
 	// prefix (#2946)
 	{kind: "API_KEY", re: lazyre.New(`ark-[A-Za-z0-9][A-Za-z0-9_-]{15,}`), markers: []string{"ark-"}, bound: tokenCh, ok: secretValue},
-	{kind: "API_KEY", re: lazyre.New(`(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20,})`), markers: []string{"gh", "github_pat_", "glpat-"}, bound: tokenCh},
-	{kind: "API_KEY", re: lazyre.New(`AIza[0-9A-Za-z_-]{20,}`), markers: []string{"AIza"}, bound: tokenCh},
+	{kind: "API_KEY", re: lazyre.New(`(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20,})`), markers: []string{"gh", "github_pat_", "glpat-"}, bound: tokenCh},
+	{kind: "API_KEY", re: lazyre.New(`AIza[0-9A-Za-z_-]{35}`), markers: []string{"AIza"}, bound: tokenCh},
 	{kind: "API_KEY", re: lazyre.New(`xox[abposr]-[0-9A-Za-z-]{10,}`), markers: []string{"xox"}, bound: tokenCh},
 	{kind: "API_KEY", re: lazyre.New(`(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{20,}`), markers: []string{"_live_", "_test_"}, bound: tokenCh},
 	{kind: "API_KEY", re: lazyre.New(`(?:AKIA|ASIA)[0-9A-Z]{16}`), markers: []string{"AKIA", "ASIA"}, bound: alnum},
@@ -205,18 +208,7 @@ var rules = append([]rule{
 	// An R2 Access Key ID (32 hex, the id of its API token) is an id and
 	// goes as written (TestIDsGoAsWritten); its Secret Access Key (64 hex)
 	// is masked under a secret's name.
-	// A JWT's three parts are base64url; only its header, a JSON object,
-	// is sure to begin eyJ (a payload may be any JSON value). The log's
-	// own scrub masked one whose payload didn't, so this doesn't require
-	// the second part to begin eyJ.
-	{kind: "TOKEN", re: lazyre.New(`eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), markers: []string{"eyJ"}, bound: tokenCh},
-	// A URL's query parameter that names a credential, whatever the
-	// value's length: a request signed with ?key=, ?token=, ?sig=, and
-	// AWS's X-Amz-Signature and X-Amz-Credential on a presigned URL.
-	// The log's own scrub masked these before redact took over.
-	{kind: "SECRET", re: lazyre.New(`(?i)[?&](?:key|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|id[_-]?token|token|auth|sig|signature|code|x-amz-signature|x-amz-credential|x-amz-security-token)=([^&\s"'<>]+)`),
-		fold: []string{"?key=", "&key=", "?api", "&api", "?access", "&access", "?refresh", "&refresh", "?id_token", "&id_token", "?token=", "&token=", "?auth=", "&auth=", "?sig=", "&sig=", "?signature=", "&signature=", "?code=", "&code=", "?x-amz-", "&x-amz-"},
-	},
+	{kind: "TOKEN", re: lazyre.New(`eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), markers: []string{"eyJ"}, bound: tokenCh},
 	// the password of user:password@host, or of :password@host as a Redis
 	// URL has it with no user
 	{kind: "PASSWORD", re: lazyre.New(`[A-Za-z][A-Za-z0-9+.-]*://[^\s:@/?#"'<>]*:([^\s@/?#"'<>]{3,})@`), markers: []string{"://"}, ok: urlPassword, at: hiddenInURL},
@@ -266,6 +258,52 @@ var rules = append([]rule{
 	{kind: "PHONE", re: lazyre.New(`(?:\+?86[- ]?)?1[3-9]\d{9}`), bound: alnum, at: phoneAt, cat: catPersonal},
 	{kind: "BANK_CARD", re: lazyre.New(`[3-6]\d{3}(?:[ -]?\d{4}){2,3}(?:[ -]?\d{1,3})?`), bound: alnum, ok: luhn, cat: catPersonal},
 }, slices.Concat(credRules, moreRules, cryptoRules)...)
+
+// scrubRules are the shapes only what owl keeps is read for (Scrub): the
+// app's log scrub knew them before the log used redact, and they are too
+// loose for what a request carries. A user's code reads
+// fetch('/api?token=${t}') and ?code=python; a 12-character sk- is no key;
+// Basic dXNlcjpwYXNz is a scheme's credential even with no digit in it.
+// Mask and MaskJSON send what the user wrote, so they never see these.
+var scrubRules = []rule{
+	// the log's own thresholds: sk- from 12, Google's AIza from 20,
+	// GitHub's gh?_ from 20, and a JWT whose payload is not JSON (its
+	// second part need not begin eyJ)
+	{kind: "API_KEY", re: lazyre.New(`sk-(?:ant-|proj-|or-|svcacct-|admin-)?[A-Za-z0-9_-]{12,}`), markers: []string{"sk-"}, bound: tokenCh, ok: notASlug},
+	{kind: "API_KEY", re: lazyre.New(`AIza[0-9A-Za-z_-]{20,}`), markers: []string{"AIza"}, bound: tokenCh},
+	{kind: "API_KEY", re: lazyre.New(`gh[pousr]_[A-Za-z0-9]{20,}`), markers: []string{"gh"}, bound: tokenCh},
+	{kind: "TOKEN", re: lazyre.New(`eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`), markers: []string{"eyJ"}, bound: tokenCh},
+	// an Authorization value after Basic or Bearer: the scheme says the
+	// rest is a credential, even when its base64 is all letters
+	{kind: "SECRET", re: lazyre.New(`(?im)^[ \t]*(?:authorization|cookie)[ \t]*:[ \t]*(\S[^\r\n]{7,})`),
+		markers: fieldNames{{"authorization", "authorization"}, {"cookie", "cookie"}}.markers(), ok: scrubHeaderValue},
+	// a URL query parameter that names a credential, whatever its length:
+	// ?key=, ?token=, ?sig=, and AWS's X-Amz-Signature on a presigned URL
+	{kind: "SECRET", re: lazyre.New(`(?i)[?&](?:key|api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|id[_-]?token|token|auth|sig|signature|code|x-amz-signature|x-amz-credential|x-amz-security-token)=([^&\s"'<>]+)`),
+		fold: []string{"?key=", "&key=", "?api", "&api", "?access", "&access", "?refresh", "&refresh", "?id_token", "&id_token", "?token=", "&token=", "?auth=", "&auth=", "?sig=", "&sig=", "?signature=", "&signature=", "?code=", "&code=", "?x-amz-", "&x-amz-"},
+	},
+}
+
+// scrubAll is what Scrub reads: every rule, then the ones only a kept
+// text is read by. The clone keeps the two lists from sharing a backing
+// array.
+var scrubAll = append(slices.Clone(rules), scrubRules...)
+
+// scrubHeaderValue is headerValue for a kept line: an Authorization value
+// after Basic or Bearer is that scheme's credential whatever its
+// characters (Basic dXNlcjpwYXNz has no digit). A request's content goes
+// through headerValue, which leaves such a value as the user wrote it.
+func scrubHeaderValue(v string) bool {
+	t := strings.TrimSpace(v)
+	if i := strings.IndexByte(t, ' '); i >= 0 {
+		switch strings.ToLower(t[:i]) {
+		case "bearer", "basic":
+			cred := strings.TrimSpace(t[i+1:])
+			return len(cred) >= 8 && notAVariable(cred)
+		}
+	}
+	return headerValue(v)
+}
 
 // cjkPasswordNames are what a password is called in Chinese, Japanese and
 // Korean.
@@ -654,15 +692,6 @@ func headerValue(v string) bool {
 	v = strings.TrimSpace(v)
 	if v == "" || !notAVariable(v) {
 		return false
-	}
-	// A scheme says the rest is a credential: Basic dXNlcjpwYXNz is all
-	// letters, but in an Authorization line it is no prose.
-	if i := strings.IndexByte(v, ' '); i >= 0 {
-		switch strings.ToLower(v[:i]) {
-		case "bearer", "basic":
-			cred := strings.TrimSpace(v[i+1:])
-			return len(cred) >= 8 && notAVariable(cred)
-		}
 	}
 	notLetter := func(r rune) bool { return !(r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z') }
 	f := strings.Fields(v)
@@ -1344,10 +1373,13 @@ func ruleSpans(s string, o Options) []span {
 		}
 		var found []span
 		all := rules
+		if o.scrub {
+			all = scrubAll
+		}
 		if o.Secrets && len(o.Rules) > 0 {
 			// the user's first: where one of theirs and one of owl's find
 			// the same value, it goes by the name they gave it
-			all = append(customRules(o.Rules), rules...)
+			all = append(customRules(o.Rules), all...)
 		}
 		lower := ""
 		var lowerBuf *[]byte
