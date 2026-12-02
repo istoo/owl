@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -114,7 +115,7 @@ func openPastedCallback(ctx context.Context, ports []string, raw string) (next s
 		return "", 0, err
 	}
 	c := http.Client{
-		Transport:     &http.Transport{Proxy: nil},
+		Transport:     &http.Transport{Proxy: nil, DialContext: dialguard.Default()},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	resp, err := c.Do(req)

@@ -31,6 +31,7 @@ import (
 	"github.com/istoo/owl/internal/awake"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/codexrelay"
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/gwbudget"
 	"github.com/istoo/owl/internal/gwmw"
@@ -462,7 +463,11 @@ func ServedBusy() (n int, ok bool) {
 // address, whether or not it answers ServedBy's question in time: a
 // owl busy starting, or slow on a small server, still holds the port.
 func Taken() bool {
-	c, err := net.DialTimeout("tcp", strings.TrimPrefix(URL(), "http://"), 500*time.Millisecond)
+	addr := strings.TrimPrefix(URL(), "http://")
+	if err := dialguard.Check(addr); err != nil {
+		return false
+	}
+	c, err := net.DialTimeout("tcp", addr, 500*time.Millisecond)
 	if err != nil {
 		return false
 	}

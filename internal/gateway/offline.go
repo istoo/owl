@@ -25,6 +25,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -97,7 +98,7 @@ var nearHost = func(host string) bool {
 
 // dialHost dials one host:port; swapped in tests.
 var dialHost = func(ctx context.Context, hostport string) error {
-	c, err := (&net.Dialer{Timeout: offlineDial}).DialContext(ctx, "tcp", hostport)
+	c, err := dialguard.Wrap((&net.Dialer{Timeout: offlineDial}).DialContext)(ctx, "tcp", hostport)
 	if err == nil {
 		c.Close()
 	}

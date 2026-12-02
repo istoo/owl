@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/dialguard"
 )
 
 var (
@@ -165,6 +167,11 @@ func DialSOCKS(ctx context.Context, socks *url.URL, addr string) (net.Conn, erro
 		proxy = net.JoinHostPort(socks.Hostname(), "1080")
 	}
 	fail := func(err error) error { return fmt.Errorf("socks connect tcp %s->%s: %w", proxy, addr, err) }
+	// a test's guard refuses the target and the proxy before either
+	// connection is made (#57)
+	if err := dialguard.Check(addr); err != nil {
+		return nil, fail(err)
+	}
 	host, portS, err := net.SplitHostPort(addr)
 	if err != nil {
 		return nil, fail(err)
@@ -172,6 +179,9 @@ func DialSOCKS(ctx context.Context, socks *url.URL, addr string) (net.Conn, erro
 	port, err := strconv.Atoi(portS)
 	if err != nil || port < 1 || port > 65535 {
 		return nil, fail(fmt.Errorf("bad port %q", portS))
+	}
+	if err := dialguard.Check(proxy); err != nil {
+		return nil, fail(err)
 	}
 	c, err := (&net.Dialer{Timeout: 15 * time.Second}).DialContext(ctx, "tcp", proxy)
 	if err != nil {

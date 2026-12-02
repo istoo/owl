@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/iconproxy"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netguard"
@@ -122,6 +123,8 @@ func guardClient() *http.Client {
 		}
 		return publicDial(ctx, dial, network, addr)
 	}
+	// asked before any connection is made (#57)
+	t.DialContext = dialguard.Wrap(t.DialContext)
 	c.Transport = t
 	return &c
 }

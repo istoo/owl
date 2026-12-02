@@ -48,6 +48,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/lazyre"
 )
 
@@ -320,6 +321,7 @@ func proofAt(at string) string {
 var proveClient = func() *http.Client {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.Proxy = nil
+	t.DialContext = dialguard.Wrap(t.DialContext)
 	return &http.Client{Transport: t, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }()
 
@@ -367,7 +369,7 @@ func dialable(ctx context.Context, ats []string) []string {
 	ok := make([]bool, len(ats))
 	slots := make(chan struct{}, seekWide)
 	var wg sync.WaitGroup
-	d := net.Dialer{Timeout: seekDial}
+	d := dialguard.Wrap((&net.Dialer{Timeout: seekDial}).DialContext)
 	for i, at := range ats {
 		wg.Add(1)
 		go func() {
@@ -378,7 +380,7 @@ func dialable(ctx context.Context, ats []string) []string {
 				return
 			}
 			defer func() { <-slots }()
-			if c, err := d.DialContext(ctx, "tcp", at); err == nil {
+			if c, err := d(ctx, "tcp", at); err == nil {
 				c.Close()
 				ok[i] = true
 			}

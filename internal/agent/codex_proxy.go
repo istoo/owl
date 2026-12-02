@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -233,7 +234,7 @@ func realProxyProbe(base, proxy string) bool {
 	if strings.HasPrefix(strings.ToLower(p.Scheme), "socks") {
 		p.Scheme = "http"
 	}
-	c := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: http.ProxyURL(p)}}
+	c := &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: http.ProxyURL(p), DialContext: dialguard.Default()}}
 	res, err := c.Get(strings.TrimSuffix(base, "/") + "/")
 	if err != nil {
 		return false

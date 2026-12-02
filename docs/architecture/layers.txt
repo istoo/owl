@@ -58,6 +58,7 @@ internal/redact
 internal/retryafter
 internal/sse
 internal/pidexists
+internal/dialguard
 internal/testenv
 internal/edit
 internal/applog

@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -146,7 +147,7 @@ var biliFetch = func(ctx context.Context, origin string) (*biliOverview, error) 
 		return nil, err
 	}
 	// never through a proxy: it is this computer's
-	c := &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}
+	c := &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true, DialContext: dialguard.Default()}}
 	res, err := c.Do(req)
 	if err != nil {
 		return nil, err

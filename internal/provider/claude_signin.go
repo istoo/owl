@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/claudecode"
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/steady"
@@ -416,7 +417,7 @@ func (s *signInFlow) claudePaste(raw string) error {
 		// the address carries the authorization code: never hand it to a
 		// proxy this machine is set to use (#M13)
 		c := http.Client{
-			Transport:     &http.Transport{Proxy: nil},
+			Transport:     &http.Transport{Proxy: nil, DialContext: dialguard.Default()},
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		}
 		res, err := c.Do(req)

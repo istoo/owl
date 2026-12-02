@@ -35,6 +35,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/pidexists"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
@@ -277,7 +278,7 @@ func Leave() {
 		return
 	}
 	req.Header.Set(TokenHeader, st.Token)
-	c := &http.Client{Timeout: leaveWait, Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}
+	c := &http.Client{Timeout: leaveWait, Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true, DialContext: dialguard.Default()}}
 	if res, err := c.Do(req); err == nil {
 		res.Body.Close()
 	}

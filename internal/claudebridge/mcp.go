@@ -18,6 +18,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/dialguard"
 )
 
 type tool struct {
@@ -98,6 +100,7 @@ func RunMCP(args []string) error {
 	// the tool call never reached the run (#2440).
 	direct := http.DefaultTransport.(*http.Transport).Clone()
 	direct.Proxy = nil
+	direct.DialContext = dialguard.Wrap(direct.DialContext)
 	client := &http.Client{Transport: direct}
 	in := bufio.NewScanner(os.Stdin)
 	in.Buffer(make([]byte, 64<<10), 16<<20)

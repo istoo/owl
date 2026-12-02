@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/gateway"
 )
 
@@ -89,7 +90,7 @@ func serviceSelf(policy string, self []string) string {
 // proxy.
 var pageServiceTransport = &http.Transport{
 	Proxy:                 nil,
-	DialContext:           (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
+	DialContext:           dialguard.Wrap((&net.Dialer{Timeout: 5 * time.Second}).DialContext),
 	MaxIdleConns:          16,
 	IdleConnTimeout:       90 * time.Second,
 	ResponseHeaderTimeout: 0, // a chat's first token can be slow

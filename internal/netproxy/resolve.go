@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/dialguard"
 )
 
 type resolveKey struct{}
@@ -80,7 +82,7 @@ func resolveTLS(t *http.Transport, route string) {
 	host, places := parts[0], parts[1:]
 	next := t.DialContext
 	if next == nil {
-		next = (&net.Dialer{}).DialContext
+		next = dialguard.Wrap((&net.Dialer{}).DialContext)
 	}
 	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		h, port, err := net.SplitHostPort(addr)

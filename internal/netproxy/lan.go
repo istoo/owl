@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/dialguard"
 )
 
 // A host on the user's own network — another computer's owl (a Remote
@@ -104,7 +106,7 @@ var lanDial = 5 * time.Second
 func lanDialCap(t *http.Transport) {
 	dial := t.DialContext
 	if dial == nil {
-		dial = (&net.Dialer{}).DialContext
+		dial = dialguard.Wrap((&net.Dialer{}).DialContext)
 	}
 	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		if h, _, err := net.SplitHostPort(addr); err == nil {

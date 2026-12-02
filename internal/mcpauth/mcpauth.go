@@ -41,6 +41,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/lastgood"
@@ -107,7 +108,7 @@ func protectedTransport() http.RoundTripper {
 	}
 	directT := http.DefaultTransport.(*http.Transport).Clone()
 	directT.Proxy = nil
-	directT.DialContext = peer.DialContext
+	directT.DialContext = dialguard.Wrap(peer.DialContext)
 	return &guardedSignInTransport{direct: netproxy.Dispatch(directT), plain: &net.Dialer{Timeout: 30 * time.Second}, peer: peer}
 }
 
@@ -175,6 +176,9 @@ func (t *guardedSignInTransport) proxied(p *signInProxy, serverName string) http
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = func(*http.Request) (*url.URL, error) { return p.url, nil }
 	tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		if err := dialguard.Check(addr); err != nil {
+			return nil, err
+		}
 		if addr == p.addr {
 			return t.plain.DialContext(ctx, network, addr) // this request's proxy
 		}

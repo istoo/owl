@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/netguard"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
@@ -197,9 +198,11 @@ func guardDialer(ok func(netip.Addr) bool) *net.Dialer {
 }
 
 // dialPinned is how a direct request's pinned address is dialled; a test
-// stands a local server in for a TUN behind an address it can't reach.
+// stands a local server in for a TUN behind an address it can't reach. A
+// test that swaps it is the dial itself: the guard is asked by the dial
+// this one replaces, never before the test's own.
 var dialPinned = func(ctx context.Context, d *net.Dialer, network, addr string) (net.Conn, error) {
-	return d.DialContext(ctx, network, addr)
+	return dialguard.Wrap(d.DialContext)(ctx, network, addr)
 }
 
 // privateDialer dials only public addresses.
@@ -287,6 +290,10 @@ func (pt publicTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 			return dialPinned(ctx, d, network, addr)
 		}
+	} else {
+		// a proxy is dialled as net/http's own dialer did before: the
+		// guard is asked before that connection too (#57)
+		t.DialContext = dialguard.Default()
 	}
 	out := req.Clone(req.Context())
 	if byName {

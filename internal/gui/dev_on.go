@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/gateway"
 )
 
@@ -255,7 +256,7 @@ func (c remoteWindows) SetOnTop(on bool) {
 // backendClient waits out a backend's restart: a request made while the old
 // one is gone connects to the new one once it listens.
 var backendClient = &http.Client{Transport: &http.Transport{
-	DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+	DialContext: dialguard.Wrap(func(ctx context.Context, network, addr string) (net.Conn, error) {
 		var d net.Dialer
 		deadline := time.Now().Add(time.Minute)
 		for {
@@ -269,7 +270,7 @@ var backendClient = &http.Client{Transport: &http.Transport{
 			case <-time.After(200 * time.Millisecond):
 			}
 		}
-	},
+	}),
 }}
 
 // devShell is the shell's handler, a proxy to the backend, and starts the

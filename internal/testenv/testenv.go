@@ -111,7 +111,8 @@ func RunIn(m *testing.M, setup func(home string)) int {
 
 // CheckHere runs the per-package checks a test binary owes once its tests
 // are done: no package-level regexp (eagerHere), no hook wired outside an
-// init unless listed (wiringHere), no swap of a process-wide value another
+// init unless listed (wiringHere), no hand-built transport or dialer that
+// skips dialguard (dialHere), no swap of a process-wide value another
 // goroutine reads (globalSwapHere), a cleanup that puts a package-level
 // value back as the package had it (cleanupZeroHere), the docs index built
 // (docsIndexHere), and the package's imports at its tier or below
@@ -119,7 +120,7 @@ func RunIn(m *testing.M, setup func(home string)) int {
 // itself, as the gateway's does, calls it too, so its package meets the
 // same checks as one that goes through Run.
 func CheckHere() error {
-	for _, check := range []func() error{eagerHere, wiringHere, globalSwapHere, cleanupZeroHere, localZoneHere, docsIndexHere, layersHere} {
+	for _, check := range []func() error{eagerHere, wiringHere, dialHere, globalSwapHere, cleanupZeroHere, localZoneHere, docsIndexHere, layersHere} {
 		if err := check(); err != nil {
 			return err
 		}

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/wslrun"
@@ -40,7 +41,7 @@ var reachProbe = realReachProbe
 func realReachProbe(base string) bool {
 	// a certificate owl made itself isn't one this computer trusts, and
 	// whether something answers is all that is asked here
-	c := &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+	c := &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, DialContext: dialguard.Default()}}
 	res, err := c.Get(strings.TrimSuffix(base, "/") + "/v1/models")
 	if err != nil {
 		return false

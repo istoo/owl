@@ -8,6 +8,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/dialguard"
 )
 
 // IPv4 fallback (tony on Discord: models.dev and the update check failed
@@ -58,7 +60,7 @@ func markV4(addr string) {
 func v4Fallback(t *http.Transport) {
 	dial := t.DialContext
 	if dial == nil {
-		dial = (&net.Dialer{}).DialContext
+		dial = dialguard.Wrap((&net.Dialer{}).DialContext)
 	}
 	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		if network == "tcp" && !v4Since(addr).IsZero() {

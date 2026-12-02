@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/probelog"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -34,6 +35,9 @@ import (
 func Install() {
 	if t, ok := http.DefaultTransport.(*http.Transport); ok {
 		t.Proxy = Func
+		if t.DialContext != nil {
+			t.DialContext = dialguard.Wrap(t.DialContext)
+		}
 		if t.HTTP2 == nil {
 			t.HTTP2 = HTTP2Health()
 		}
@@ -219,6 +223,9 @@ var Elsewhere func(req *http.Request) (res *http.Response, ok bool, err error)
 func Transport(tune func(*http.Transport)) http.RoundTripper {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.Proxy = Func
+	// a clone may be made before a test installed its guard, so the
+	// guard is asked at dial time (testenv.Offline, #57)
+	t.DialContext = dialguard.Wrap(t.DialContext)
 	if tune != nil {
 		tune(t)
 	}
@@ -244,6 +251,10 @@ func Transport(tune func(*http.Transport)) http.RoundTripper {
 // is dialed over IPv4 (v4Fallback), and one on the user's own network
 // is given lanDial to connect (lanDialCap).
 func Dispatch(base *http.Transport) http.RoundTripper {
+	// the dial guard is asked by the dial each transport is built with:
+	// Transport and Install wrap the default one, and a transport built
+	// by hand wraps its own (testenv.Offline, #57). A dial a test puts in
+	// its own transport is the test's network, not owl's egress.
 	lanDialCap(base)
 	v4Fallback(base)
 	return &dispatch{base: base, own: map[route]*http.Transport{}, moved: Watch()}

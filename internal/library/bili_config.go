@@ -22,6 +22,7 @@ import (
 	"github.com/tidwall/jsonc"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
 )
@@ -308,7 +309,7 @@ var biliAskReload = func(ctx context.Context, origin string) error {
 	if err != nil {
 		return err
 	}
-	c := &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}
+	c := &http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true, DialContext: dialguard.Default()}}
 	res, err := c.Do(req)
 	if err != nil {
 		return err

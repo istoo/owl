@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -94,6 +95,9 @@ var (
 	shellUp   = 15 * time.Second
 	shellDown = 2 * time.Second
 	dialShell = func(addr string) bool {
+		if err := dialguard.Check(addr); err != nil {
+			return false
+		}
 		c, err := net.DialTimeout("tcp", addr, 300*time.Millisecond)
 		if err == nil {
 			c.Close()

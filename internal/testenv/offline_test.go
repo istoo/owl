@@ -24,9 +24,8 @@ func TestLocal(t *testing.T) {
 // refuses a vendor's host without dialing it.
 func TestOffline(t *testing.T) {
 	tr := http.DefaultTransport.(*http.Transport)
-	was := tr.DialContext
-	t.Cleanup(func() { tr.DialContext = was })
-	Offline()
+	restore := Offline()
+	t.Cleanup(restore)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("here")) }))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL)
