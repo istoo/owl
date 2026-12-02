@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // The route reach matrix records, for every route the gateway registers,
@@ -105,6 +106,16 @@ func routeReachMatrix(t *testing.T) []string {
 	wasSecond := cpuSecond
 	cpuSecond = time.Millisecond
 	t.Cleanup(func() { cpuSecond = wasSecond })
+	// a request that reaches a relaying route goes on upstream, and what
+	// answers there is the handler's business, not the route's reach: each
+	// upstream here is a server that drops every connection it takes (not
+	// a freed port, which another listener may be handed), so every machine
+	// and every order of tests reads the same failed call (#56: on CI the
+	// Codex backend answered 404 where the golden had 502)
+	closed := droppingUpstream(t)
+	wasCodex, wasAPI := provider.CodexBase, codexAPIBase
+	provider.CodexBase, codexAPIBase = closed+"/backend-api/codex", closed+"/v1"
+	t.Cleanup(func() { provider.CodexBase, codexAPIBase = wasCodex, wasAPI })
 
 	keys, secrets := newCaller(t, "Full", "Desk display")
 	if _, err := access.Update("access-key", access.Change{Key: keys[1].ID, ReadOnly: true}); err != nil {
@@ -235,6 +246,19 @@ func TestRouteReachMatrix(t *testing.T) {
 			t.Errorf("row %d:\n got  %s\n want %s", i, got[i], lines[i])
 		}
 	}
+}
+
+// droppingUpstream is the URL of a server that closes each connection
+// without an answer, gone when the test ends.
+func droppingUpstream(t *testing.T) string {
+	t.Helper()
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if c, _, err := w.(http.Hijacker).Hijack(); err == nil {
+			c.Close()
+		}
+	}))
+	t.Cleanup(up.Close)
+	return up.URL
 }
 
 // TestRouteReachMatrixGolden regenerates the golden when asked:
