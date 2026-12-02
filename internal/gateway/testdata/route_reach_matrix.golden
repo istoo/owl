@@ -1,0 +1,2042 @@
+# route reach matrix: pattern, request, caller, status, reached handler.
+# Recorded before routeAccess gained its reach; keep it unchanged while moving access into it.
+GET /{$}	GET /	local-no-key	200	true
+GET /{$}	GET /	local-key	200	true
+GET /{$}	GET /	lan-no-key	401	false
+GET /{$}	GET /	lan-key	200	true
+GET /{$}	GET /	lan-read-only-key	200	true
+GET /{$}	GET /	lan-wrong-key	401	false
+GET /{$}	GET /	wsl-net	200	true
+GET /{$}	GET /	browser-same-origin	200	true
+GET /{$}	GET /	browser-foreign-origin	403	false
+GET /{$}	GET /	browser-null-origin	403	false
+GET /{$}	GET /	browser-evil-localhost	403	false
+GET /{$}	GET /	rebind-foreign-host	403	false
+GET /v1	GET /v1	local-no-key	200	true
+GET /v1	GET /v1	local-key	200	true
+GET /v1	GET /v1	lan-no-key	401	false
+GET /v1	GET /v1	lan-key	200	true
+GET /v1	GET /v1	lan-read-only-key	200	true
+GET /v1	GET /v1	lan-wrong-key	401	false
+GET /v1	GET /v1	wsl-net	200	true
+GET /v1	GET /v1	browser-same-origin	200	true
+GET /v1	GET /v1	browser-foreign-origin	403	false
+GET /v1	GET /v1	browser-null-origin	403	false
+GET /v1	GET /v1	browser-evil-localhost	403	false
+GET /v1	GET /v1	rebind-foreign-host	403	false
+GET /v1/{$}	GET /v1/	local-no-key	200	true
+GET /v1/{$}	GET /v1/	local-key	200	true
+GET /v1/{$}	GET /v1/	lan-no-key	401	false
+GET /v1/{$}	GET /v1/	lan-key	200	true
+GET /v1/{$}	GET /v1/	lan-read-only-key	200	true
+GET /v1/{$}	GET /v1/	lan-wrong-key	401	false
+GET /v1/{$}	GET /v1/	wsl-net	200	true
+GET /v1/{$}	GET /v1/	browser-same-origin	200	true
+GET /v1/{$}	GET /v1/	browser-foreign-origin	403	false
+GET /v1/{$}	GET /v1/	browser-null-origin	403	false
+GET /v1/{$}	GET /v1/	browser-evil-localhost	403	false
+GET /v1/{$}	GET /v1/	rebind-foreign-host	403	false
+GET /v1/models	GET /v1/models	local-no-key	200	true
+GET /v1/models	GET /v1/models	local-key	200	true
+GET /v1/models	GET /v1/models	lan-no-key	401	false
+GET /v1/models	GET /v1/models	lan-key	200	true
+GET /v1/models	GET /v1/models	lan-read-only-key	403	false
+GET /v1/models	GET /v1/models	lan-wrong-key	401	false
+GET /v1/models	GET /v1/models	wsl-net	200	true
+GET /v1/models	GET /v1/models	browser-same-origin	200	true
+GET /v1/models	GET /v1/models	browser-foreign-origin	403	false
+GET /v1/models	GET /v1/models	browser-null-origin	403	false
+GET /v1/models	GET /v1/models	browser-evil-localhost	403	false
+GET /v1/models	GET /v1/models	rebind-foreign-host	403	false
+GET /models	GET /models	local-no-key	200	true
+GET /models	GET /models	local-key	200	true
+GET /models	GET /models	lan-no-key	401	false
+GET /models	GET /models	lan-key	200	true
+GET /models	GET /models	lan-read-only-key	403	false
+GET /models	GET /models	lan-wrong-key	401	false
+GET /models	GET /models	wsl-net	200	true
+GET /models	GET /models	browser-same-origin	200	true
+GET /models	GET /models	browser-foreign-origin	403	false
+GET /models	GET /models	browser-null-origin	403	false
+GET /models	GET /models	browser-evil-localhost	403	false
+GET /models	GET /models	rebind-foreign-host	403	false
+GET /v1/models/{id...}	GET /v1/models/x	local-no-key	404	true
+GET /v1/models/{id...}	GET /v1/models/x	local-key	404	true
+GET /v1/models/{id...}	GET /v1/models/x	lan-no-key	401	false
+GET /v1/models/{id...}	GET /v1/models/x	lan-key	404	true
+GET /v1/models/{id...}	GET /v1/models/x	lan-read-only-key	403	false
+GET /v1/models/{id...}	GET /v1/models/x	lan-wrong-key	401	false
+GET /v1/models/{id...}	GET /v1/models/x	wsl-net	404	true
+GET /v1/models/{id...}	GET /v1/models/x	browser-same-origin	404	true
+GET /v1/models/{id...}	GET /v1/models/x	browser-foreign-origin	403	false
+GET /v1/models/{id...}	GET /v1/models/x	browser-null-origin	403	false
+GET /v1/models/{id...}	GET /v1/models/x	browser-evil-localhost	403	false
+GET /v1/models/{id...}	GET /v1/models/x	rebind-foreign-host	403	false
+GET /muse-code/models	GET /muse-code/models	local-no-key	200	true
+GET /muse-code/models	GET /muse-code/models	local-key	200	true
+GET /muse-code/models	GET /muse-code/models	lan-no-key	401	false
+GET /muse-code/models	GET /muse-code/models	lan-key	200	true
+GET /muse-code/models	GET /muse-code/models	lan-read-only-key	403	false
+GET /muse-code/models	GET /muse-code/models	lan-wrong-key	401	false
+GET /muse-code/models	GET /muse-code/models	wsl-net	200	true
+GET /muse-code/models	GET /muse-code/models	browser-same-origin	200	true
+GET /muse-code/models	GET /muse-code/models	browser-foreign-origin	403	false
+GET /muse-code/models	GET /muse-code/models	browser-null-origin	403	false
+GET /muse-code/models	GET /muse-code/models	browser-evil-localhost	403	false
+GET /muse-code/models	GET /muse-code/models	rebind-foreign-host	403	false
+GET /api/hello	GET /api/hello	local-no-key	200	true
+GET /api/hello	GET /api/hello	local-key	200	true
+GET /api/hello	GET /api/hello	lan-no-key	401	false
+GET /api/hello	GET /api/hello	lan-key	200	true
+GET /api/hello	GET /api/hello	lan-read-only-key	403	false
+GET /api/hello	GET /api/hello	lan-wrong-key	401	false
+GET /api/hello	GET /api/hello	wsl-net	200	true
+GET /api/hello	GET /api/hello	browser-same-origin	200	true
+GET /api/hello	GET /api/hello	browser-foreign-origin	403	false
+GET /api/hello	GET /api/hello	browser-null-origin	403	false
+GET /api/hello	GET /api/hello	browser-evil-localhost	403	false
+GET /api/hello	GET /api/hello	rebind-foreign-host	403	false
+GET /api/version	GET /api/version	local-no-key	200	true
+GET /api/version	GET /api/version	local-key	200	true
+GET /api/version	GET /api/version	lan-no-key	401	false
+GET /api/version	GET /api/version	lan-key	200	true
+GET /api/version	GET /api/version	lan-read-only-key	403	false
+GET /api/version	GET /api/version	lan-wrong-key	401	false
+GET /api/version	GET /api/version	wsl-net	200	true
+GET /api/version	GET /api/version	browser-same-origin	200	true
+GET /api/version	GET /api/version	browser-foreign-origin	403	false
+GET /api/version	GET /api/version	browser-null-origin	403	false
+GET /api/version	GET /api/version	browser-evil-localhost	403	false
+GET /api/version	GET /api/version	rebind-foreign-host	403	false
+GET /api/tags	GET /api/tags	local-no-key	200	true
+GET /api/tags	GET /api/tags	local-key	200	true
+GET /api/tags	GET /api/tags	lan-no-key	401	false
+GET /api/tags	GET /api/tags	lan-key	200	true
+GET /api/tags	GET /api/tags	lan-read-only-key	403	false
+GET /api/tags	GET /api/tags	lan-wrong-key	401	false
+GET /api/tags	GET /api/tags	wsl-net	200	true
+GET /api/tags	GET /api/tags	browser-same-origin	200	true
+GET /api/tags	GET /api/tags	browser-foreign-origin	403	false
+GET /api/tags	GET /api/tags	browser-null-origin	403	false
+GET /api/tags	GET /api/tags	browser-evil-localhost	403	false
+GET /api/tags	GET /api/tags	rebind-foreign-host	403	false
+POST /api/show	POST /api/show	local-no-key	404	true
+POST /api/show	POST /api/show	local-key	404	true
+POST /api/show	POST /api/show	lan-no-key	401	false
+POST /api/show	POST /api/show	lan-key	404	true
+POST /api/show	POST /api/show	lan-read-only-key	403	false
+POST /api/show	POST /api/show	lan-wrong-key	401	false
+POST /api/show	POST /api/show	wsl-net	404	true
+POST /api/show	POST /api/show	browser-same-origin	404	true
+POST /api/show	POST /api/show	browser-foreign-origin	403	false
+POST /api/show	POST /api/show	browser-null-origin	403	false
+POST /api/show	POST /api/show	browser-evil-localhost	403	false
+POST /api/show	POST /api/show	rebind-foreign-host	403	false
+POST /api/chat	POST /api/chat	local-no-key	404	true
+POST /api/chat	POST /api/chat	local-key	404	true
+POST /api/chat	POST /api/chat	lan-no-key	401	false
+POST /api/chat	POST /api/chat	lan-key	404	true
+POST /api/chat	POST /api/chat	lan-read-only-key	403	false
+POST /api/chat	POST /api/chat	lan-wrong-key	401	false
+POST /api/chat	POST /api/chat	wsl-net	404	true
+POST /api/chat	POST /api/chat	browser-same-origin	404	true
+POST /api/chat	POST /api/chat	browser-foreign-origin	403	false
+POST /api/chat	POST /api/chat	browser-null-origin	403	false
+POST /api/chat	POST /api/chat	browser-evil-localhost	403	false
+POST /api/chat	POST /api/chat	rebind-foreign-host	403	false
+POST /api/generate	POST /api/generate	local-no-key	404	true
+POST /api/generate	POST /api/generate	local-key	404	true
+POST /api/generate	POST /api/generate	lan-no-key	401	false
+POST /api/generate	POST /api/generate	lan-key	404	true
+POST /api/generate	POST /api/generate	lan-read-only-key	403	false
+POST /api/generate	POST /api/generate	lan-wrong-key	401	false
+POST /api/generate	POST /api/generate	wsl-net	404	true
+POST /api/generate	POST /api/generate	browser-same-origin	404	true
+POST /api/generate	POST /api/generate	browser-foreign-origin	403	false
+POST /api/generate	POST /api/generate	browser-null-origin	403	false
+POST /api/generate	POST /api/generate	browser-evil-localhost	403	false
+POST /api/generate	POST /api/generate	rebind-foreign-host	403	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	local-no-key	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	local-key	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	lan-no-key	401	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	lan-key	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	lan-read-only-key	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	lan-wrong-key	401	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	wsl-net	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	browser-same-origin	200	true
+GET /v1/owl/quotas	GET /v1/owl/quotas	browser-foreign-origin	403	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	browser-null-origin	403	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	browser-evil-localhost	403	false
+GET /v1/owl/quotas	GET /v1/owl/quotas	rebind-foreign-host	403	false
+GET /v1/owl/usage	GET /v1/owl/usage	local-no-key	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	local-key	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	lan-no-key	401	false
+GET /v1/owl/usage	GET /v1/owl/usage	lan-key	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	lan-read-only-key	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	lan-wrong-key	401	false
+GET /v1/owl/usage	GET /v1/owl/usage	wsl-net	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	browser-same-origin	200	true
+GET /v1/owl/usage	GET /v1/owl/usage	browser-foreign-origin	403	false
+GET /v1/owl/usage	GET /v1/owl/usage	browser-null-origin	403	false
+GET /v1/owl/usage	GET /v1/owl/usage	browser-evil-localhost	403	false
+GET /v1/owl/usage	GET /v1/owl/usage	rebind-foreign-host	403	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	local-no-key	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	local-key	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	lan-no-key	401	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	lan-key	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	lan-read-only-key	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	lan-wrong-key	401	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	wsl-net	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	browser-same-origin	200	true
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	browser-foreign-origin	403	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	browser-null-origin	403	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	browser-evil-localhost	403	false
+GET /v1/owl/usage/requests	GET /v1/owl/usage/requests	rebind-foreign-host	403	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	local-no-key	400	true
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	local-key	400	true
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	lan-no-key	401	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	lan-key	400	true
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	lan-read-only-key	403	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	lan-wrong-key	401	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	wsl-net	400	true
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	browser-same-origin	403	true
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	browser-foreign-origin	403	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	browser-null-origin	403	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	browser-evil-localhost	403	false
+POST /v1/owl/usage/requests	POST /v1/owl/usage/requests	rebind-foreign-host	403	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	local-no-key	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	local-key	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	lan-no-key	401	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	lan-key	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	lan-read-only-key	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	lan-wrong-key	401	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	wsl-net	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	browser-same-origin	200	true
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	browser-foreign-origin	403	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	browser-null-origin	403	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	browser-evil-localhost	403	false
+GET /v1/owl/quotas/history	GET /v1/owl/quotas/history	rebind-foreign-host	403	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	local-no-key	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	local-key	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	lan-no-key	401	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	lan-key	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	lan-read-only-key	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	lan-wrong-key	401	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	wsl-net	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	browser-same-origin	200	true
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	browser-foreign-origin	403	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	browser-null-origin	403	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	browser-evil-localhost	403	false
+GET /v1/owl/quotas/cards	GET /v1/owl/quotas/cards	rebind-foreign-host	403	false
+GET /v1/owl/library	GET /v1/owl/library	local-no-key	404	true
+GET /v1/owl/library	GET /v1/owl/library	local-key	404	true
+GET /v1/owl/library	GET /v1/owl/library	lan-no-key	401	false
+GET /v1/owl/library	GET /v1/owl/library	lan-key	404	true
+GET /v1/owl/library	GET /v1/owl/library	lan-read-only-key	403	false
+GET /v1/owl/library	GET /v1/owl/library	lan-wrong-key	401	false
+GET /v1/owl/library	GET /v1/owl/library	wsl-net	404	true
+GET /v1/owl/library	GET /v1/owl/library	browser-same-origin	404	true
+GET /v1/owl/library	GET /v1/owl/library	browser-foreign-origin	403	false
+GET /v1/owl/library	GET /v1/owl/library	browser-null-origin	403	false
+GET /v1/owl/library	GET /v1/owl/library	browser-evil-localhost	403	false
+GET /v1/owl/library	GET /v1/owl/library	rebind-foreign-host	403	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	local-no-key	404	true
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	local-key	404	true
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	lan-no-key	401	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	lan-key	404	true
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	lan-read-only-key	403	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	lan-wrong-key	401	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	wsl-net	404	true
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	browser-same-origin	404	true
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	browser-foreign-origin	403	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	browser-null-origin	403	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	browser-evil-localhost	403	false
+GET /v1/owl/agent-models	GET /v1/owl/agent-models	rebind-foreign-host	403	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	local-no-key	200	true
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	local-key	200	true
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	lan-no-key	401	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	lan-key	200	true
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	lan-read-only-key	403	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	lan-wrong-key	401	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	wsl-net	200	true
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	browser-same-origin	200	true
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	browser-foreign-origin	403	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	browser-null-origin	403	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	browser-evil-localhost	403	false
+POST /v1/owl/quotas/refresh	POST /v1/owl/quotas/refresh	rebind-foreign-host	403	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	local-no-key	401	true
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	local-key	400	true
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	lan-no-key	401	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	lan-key	400	true
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	lan-read-only-key	403	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	lan-wrong-key	401	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	wsl-net	401	true
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	browser-same-origin	401	true
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	browser-foreign-origin	403	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	browser-null-origin	403	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	browser-evil-localhost	403	false
+POST /v1/owl/quotas/codex-reset	POST /v1/owl/quotas/codex-reset	rebind-foreign-host	403	false
+GET /v1/owl/route	GET /v1/owl/route	local-no-key	400	true
+GET /v1/owl/route	GET /v1/owl/route	local-key	400	true
+GET /v1/owl/route	GET /v1/owl/route	lan-no-key	401	false
+GET /v1/owl/route	GET /v1/owl/route	lan-key	400	true
+GET /v1/owl/route	GET /v1/owl/route	lan-read-only-key	403	false
+GET /v1/owl/route	GET /v1/owl/route	lan-wrong-key	401	false
+GET /v1/owl/route	GET /v1/owl/route	wsl-net	400	true
+GET /v1/owl/route	GET /v1/owl/route	browser-same-origin	400	true
+GET /v1/owl/route	GET /v1/owl/route	browser-foreign-origin	403	false
+GET /v1/owl/route	GET /v1/owl/route	browser-null-origin	403	false
+GET /v1/owl/route	GET /v1/owl/route	browser-evil-localhost	403	false
+GET /v1/owl/route	GET /v1/owl/route	rebind-foreign-host	403	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	local-no-key	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	local-key	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	lan-no-key	401	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	lan-key	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	lan-read-only-key	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	lan-wrong-key	401	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	wsl-net	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	browser-same-origin	200	true
+GET /v1/owl/statusline	GET /v1/owl/statusline	browser-foreign-origin	403	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	browser-null-origin	403	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	browser-evil-localhost	403	false
+GET /v1/owl/statusline	GET /v1/owl/statusline	rebind-foreign-host	403	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	local-no-key	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	local-key	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	lan-no-key	401	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	lan-key	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	lan-read-only-key	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	lan-wrong-key	401	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	wsl-net	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	browser-same-origin	200	true
+POST /v1/owl/statusline	POST /v1/owl/statusline	browser-foreign-origin	403	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	browser-null-origin	403	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	browser-evil-localhost	403	false
+POST /v1/owl/statusline	POST /v1/owl/statusline	rebind-foreign-host	403	false
+GET /v1/owl/trace	GET /v1/owl/trace	local-no-key	200	true
+GET /v1/owl/trace	GET /v1/owl/trace	local-key	200	true
+GET /v1/owl/trace	GET /v1/owl/trace	lan-no-key	401	false
+GET /v1/owl/trace	GET /v1/owl/trace	lan-key	403	true
+GET /v1/owl/trace	GET /v1/owl/trace	lan-read-only-key	403	false
+GET /v1/owl/trace	GET /v1/owl/trace	lan-wrong-key	401	false
+GET /v1/owl/trace	GET /v1/owl/trace	wsl-net	200	true
+GET /v1/owl/trace	GET /v1/owl/trace	browser-same-origin	200	true
+GET /v1/owl/trace	GET /v1/owl/trace	browser-foreign-origin	403	false
+GET /v1/owl/trace	GET /v1/owl/trace	browser-null-origin	403	false
+GET /v1/owl/trace	GET /v1/owl/trace	browser-evil-localhost	403	false
+GET /v1/owl/trace	GET /v1/owl/trace	rebind-foreign-host	403	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	local-no-key	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	local-key	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	lan-no-key	401	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	lan-key	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	lan-read-only-key	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	lan-wrong-key	401	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	wsl-net	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	browser-same-origin	200	true
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	browser-foreign-origin	403	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	browser-null-origin	403	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	browser-evil-localhost	403	false
+GET /v1/owl/route-events/snapshot	GET /v1/owl/route-events/snapshot	rebind-foreign-host	403	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	local-no-key	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	local-key	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	lan-no-key	401	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	lan-key	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	lan-read-only-key	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	lan-wrong-key	401	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	wsl-net	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	browser-same-origin	409	true
+GET /v1/owl/route-events	GET /v1/owl/route-events	browser-foreign-origin	403	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	browser-null-origin	403	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	browser-evil-localhost	403	false
+GET /v1/owl/route-events	GET /v1/owl/route-events	rebind-foreign-host	403	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	local-no-key	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	local-key	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	lan-no-key	401	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	lan-key	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	lan-read-only-key	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	lan-wrong-key	401	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	wsl-net	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	browser-same-origin	200	true
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	browser-foreign-origin	403	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	browser-null-origin	403	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	browser-evil-localhost	403	false
+GET /v1/owl/concurrency	GET /v1/owl/concurrency	rebind-foreign-host	403	false
+GET /v1/owl/limit	GET /v1/owl/limit	local-no-key	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	local-key	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	lan-no-key	401	false
+GET /v1/owl/limit	GET /v1/owl/limit	lan-key	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	lan-read-only-key	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	lan-wrong-key	401	false
+GET /v1/owl/limit	GET /v1/owl/limit	wsl-net	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	browser-same-origin	200	true
+GET /v1/owl/limit	GET /v1/owl/limit	browser-foreign-origin	403	false
+GET /v1/owl/limit	GET /v1/owl/limit	browser-null-origin	403	false
+GET /v1/owl/limit	GET /v1/owl/limit	browser-evil-localhost	403	false
+GET /v1/owl/limit	GET /v1/owl/limit	rebind-foreign-host	403	false
+/v1/owl/admin/	GET /v1/owl/admin/x	local-no-key	401	true
+/v1/owl/admin/	GET /v1/owl/admin/x	local-key	403	true
+/v1/owl/admin/	GET /v1/owl/admin/x	lan-no-key	401	false
+/v1/owl/admin/	GET /v1/owl/admin/x	lan-key	403	true
+/v1/owl/admin/	GET /v1/owl/admin/x	lan-read-only-key	403	false
+/v1/owl/admin/	GET /v1/owl/admin/x	lan-wrong-key	401	false
+/v1/owl/admin/	GET /v1/owl/admin/x	wsl-net	401	true
+/v1/owl/admin/	GET /v1/owl/admin/x	browser-same-origin	403	true
+/v1/owl/admin/	GET /v1/owl/admin/x	browser-foreign-origin	403	false
+/v1/owl/admin/	GET /v1/owl/admin/x	browser-null-origin	403	false
+/v1/owl/admin/	GET /v1/owl/admin/x	browser-evil-localhost	403	false
+/v1/owl/admin/	GET /v1/owl/admin/x	rebind-foreign-host	403	false
+/v1/owl/admin/	POST /v1/owl/admin/x	local-no-key	401	true
+/v1/owl/admin/	POST /v1/owl/admin/x	local-key	403	true
+/v1/owl/admin/	POST /v1/owl/admin/x	lan-no-key	401	false
+/v1/owl/admin/	POST /v1/owl/admin/x	lan-key	403	true
+/v1/owl/admin/	POST /v1/owl/admin/x	lan-read-only-key	403	false
+/v1/owl/admin/	POST /v1/owl/admin/x	lan-wrong-key	401	false
+/v1/owl/admin/	POST /v1/owl/admin/x	wsl-net	401	true
+/v1/owl/admin/	POST /v1/owl/admin/x	browser-same-origin	403	true
+/v1/owl/admin/	POST /v1/owl/admin/x	browser-foreign-origin	403	false
+/v1/owl/admin/	POST /v1/owl/admin/x	browser-null-origin	403	false
+/v1/owl/admin/	POST /v1/owl/admin/x	browser-evil-localhost	403	false
+/v1/owl/admin/	POST /v1/owl/admin/x	rebind-foreign-host	403	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	local-no-key	401	true
+/v1/owl/admin/	PUT /v1/owl/admin/x	local-key	403	true
+/v1/owl/admin/	PUT /v1/owl/admin/x	lan-no-key	401	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	lan-key	403	true
+/v1/owl/admin/	PUT /v1/owl/admin/x	lan-read-only-key	403	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	lan-wrong-key	401	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	wsl-net	401	true
+/v1/owl/admin/	PUT /v1/owl/admin/x	browser-same-origin	403	true
+/v1/owl/admin/	PUT /v1/owl/admin/x	browser-foreign-origin	403	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	browser-null-origin	403	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	browser-evil-localhost	403	false
+/v1/owl/admin/	PUT /v1/owl/admin/x	rebind-foreign-host	403	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	local-no-key	401	true
+/v1/owl/admin/	DELETE /v1/owl/admin/x	local-key	403	true
+/v1/owl/admin/	DELETE /v1/owl/admin/x	lan-no-key	401	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	lan-key	403	true
+/v1/owl/admin/	DELETE /v1/owl/admin/x	lan-read-only-key	403	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	lan-wrong-key	401	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	wsl-net	401	true
+/v1/owl/admin/	DELETE /v1/owl/admin/x	browser-same-origin	403	true
+/v1/owl/admin/	DELETE /v1/owl/admin/x	browser-foreign-origin	403	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	browser-null-origin	403	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	browser-evil-localhost	403	false
+/v1/owl/admin/	DELETE /v1/owl/admin/x	rebind-foreign-host	403	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	local-no-key	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	local-key	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	lan-no-key	401	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	lan-key	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	lan-read-only-key	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	lan-wrong-key	401	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	wsl-net	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	browser-same-origin	200	true
+GET /v1/owl/mcp	GET /v1/owl/mcp	browser-foreign-origin	403	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	browser-null-origin	403	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	browser-evil-localhost	403	false
+GET /v1/owl/mcp	GET /v1/owl/mcp	rebind-foreign-host	403	false
+POST /v1/owl/keys	POST /v1/owl/keys	local-no-key	400	true
+POST /v1/owl/keys	POST /v1/owl/keys	local-key	403	true
+POST /v1/owl/keys	POST /v1/owl/keys	lan-no-key	401	false
+POST /v1/owl/keys	POST /v1/owl/keys	lan-key	403	true
+POST /v1/owl/keys	POST /v1/owl/keys	lan-read-only-key	403	false
+POST /v1/owl/keys	POST /v1/owl/keys	lan-wrong-key	401	false
+POST /v1/owl/keys	POST /v1/owl/keys	wsl-net	403	true
+POST /v1/owl/keys	POST /v1/owl/keys	browser-same-origin	403	true
+POST /v1/owl/keys	POST /v1/owl/keys	browser-foreign-origin	403	false
+POST /v1/owl/keys	POST /v1/owl/keys	browser-null-origin	403	false
+POST /v1/owl/keys	POST /v1/owl/keys	browser-evil-localhost	403	false
+POST /v1/owl/keys	POST /v1/owl/keys	rebind-foreign-host	403	false
+GET /v1/owl/keys	GET /v1/owl/keys	local-no-key	200	true
+GET /v1/owl/keys	GET /v1/owl/keys	local-key	403	true
+GET /v1/owl/keys	GET /v1/owl/keys	lan-no-key	401	false
+GET /v1/owl/keys	GET /v1/owl/keys	lan-key	403	true
+GET /v1/owl/keys	GET /v1/owl/keys	lan-read-only-key	403	false
+GET /v1/owl/keys	GET /v1/owl/keys	lan-wrong-key	401	false
+GET /v1/owl/keys	GET /v1/owl/keys	wsl-net	403	true
+GET /v1/owl/keys	GET /v1/owl/keys	browser-same-origin	403	true
+GET /v1/owl/keys	GET /v1/owl/keys	browser-foreign-origin	403	false
+GET /v1/owl/keys	GET /v1/owl/keys	browser-null-origin	403	false
+GET /v1/owl/keys	GET /v1/owl/keys	browser-evil-localhost	403	false
+GET /v1/owl/keys	GET /v1/owl/keys	rebind-foreign-host	403	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	local-no-key	404	true
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	local-key	403	true
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	lan-no-key	401	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	lan-key	403	true
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	lan-read-only-key	403	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	lan-wrong-key	401	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	wsl-net	403	true
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	browser-same-origin	403	true
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	browser-foreign-origin	403	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	browser-null-origin	403	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	browser-evil-localhost	403	false
+DELETE /v1/owl/keys/{id}	DELETE /v1/owl/keys/x	rebind-foreign-host	403	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	local-no-key	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	local-key	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	lan-no-key	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	lan-key	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	lan-read-only-key	403	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	lan-wrong-key	401	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	wsl-net	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	browser-same-origin	401	true
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	browser-foreign-origin	403	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	browser-null-origin	403	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	browser-evil-localhost	403	false
+POST /v1/owl/keys/oidc	POST /v1/owl/keys/oidc	rebind-foreign-host	403	false
+POST /v1/owl/prove	POST /v1/owl/prove	local-no-key	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	local-key	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	lan-no-key	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	lan-key	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	lan-read-only-key	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	lan-wrong-key	401	false
+POST /v1/owl/prove	POST /v1/owl/prove	wsl-net	400	true
+POST /v1/owl/prove	POST /v1/owl/prove	browser-same-origin	403	true
+POST /v1/owl/prove	POST /v1/owl/prove	browser-foreign-origin	403	false
+POST /v1/owl/prove	POST /v1/owl/prove	browser-null-origin	403	false
+POST /v1/owl/prove	POST /v1/owl/prove	browser-evil-localhost	403	false
+POST /v1/owl/prove	POST /v1/owl/prove	rebind-foreign-host	403	false
+GET /me	GET /me	local-no-key	200	true
+GET /me	GET /me	local-key	200	true
+GET /me	GET /me	lan-no-key	200	true
+GET /me	GET /me	lan-key	200	true
+GET /me	GET /me	lan-read-only-key	200	true
+GET /me	GET /me	lan-wrong-key	401	false
+GET /me	GET /me	wsl-net	200	true
+GET /me	GET /me	browser-same-origin	200	true
+GET /me	GET /me	browser-foreign-origin	403	false
+GET /me	GET /me	browser-null-origin	403	false
+GET /me	GET /me	browser-evil-localhost	403	false
+GET /me	GET /me	rebind-foreign-host	403	false
+GET /deepseek-chat	GET /deepseek-chat	local-no-key	302	true
+GET /deepseek-chat	GET /deepseek-chat	local-key	302	true
+GET /deepseek-chat	GET /deepseek-chat	lan-no-key	302	true
+GET /deepseek-chat	GET /deepseek-chat	lan-key	302	true
+GET /deepseek-chat	GET /deepseek-chat	lan-read-only-key	302	true
+GET /deepseek-chat	GET /deepseek-chat	lan-wrong-key	401	false
+GET /deepseek-chat	GET /deepseek-chat	wsl-net	302	true
+GET /deepseek-chat	GET /deepseek-chat	browser-same-origin	302	true
+GET /deepseek-chat	GET /deepseek-chat	browser-foreign-origin	403	false
+GET /deepseek-chat	GET /deepseek-chat	browser-null-origin	403	false
+GET /deepseek-chat	GET /deepseek-chat	browser-evil-localhost	403	false
+GET /deepseek-chat	GET /deepseek-chat	rebind-foreign-host	403	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	local-no-key	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	local-key	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	lan-no-key	401	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	lan-key	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	lan-read-only-key	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	lan-wrong-key	401	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	wsl-net	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	browser-same-origin	404	true
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	browser-foreign-origin	403	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	browser-null-origin	403	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	browser-evil-localhost	403	false
+GET /deepseek-chat/{path...}	GET /deepseek-chat/x	rebind-foreign-host	403	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	local-no-key	200	true
+GET /deepseek-chat/models	GET /deepseek-chat/models	local-key	200	true
+GET /deepseek-chat/models	GET /deepseek-chat/models	lan-no-key	401	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	lan-key	200	true
+GET /deepseek-chat/models	GET /deepseek-chat/models	lan-read-only-key	403	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	lan-wrong-key	401	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	wsl-net	200	true
+GET /deepseek-chat/models	GET /deepseek-chat/models	browser-same-origin	200	true
+GET /deepseek-chat/models	GET /deepseek-chat/models	browser-foreign-origin	403	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	browser-null-origin	403	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	browser-evil-localhost	403	false
+GET /deepseek-chat/models	GET /deepseek-chat/models	rebind-foreign-host	403	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	local-no-key	503	true
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	local-key	503	true
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	lan-no-key	401	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	lan-key	503	true
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	lan-read-only-key	403	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	lan-wrong-key	401	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	wsl-net	503	true
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	browser-same-origin	503	true
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	browser-foreign-origin	403	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	browser-null-origin	403	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	browser-evil-localhost	403	false
+POST /deepseek-chat/anthropic/v1/messages	POST /deepseek-chat/anthropic/v1/messages	rebind-foreign-host	403	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	local-no-key	400	true
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	local-key	400	true
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	lan-no-key	401	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	lan-key	400	true
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	lan-read-only-key	403	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	lan-wrong-key	401	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	wsl-net	400	true
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	browser-same-origin	400	true
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	browser-foreign-origin	403	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	browser-null-origin	403	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	browser-evil-localhost	403	false
+POST /deepseek-chat/anthropic/v1/files	POST /deepseek-chat/anthropic/v1/files	rebind-foreign-host	403	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	local-no-key	200	true
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	local-key	200	true
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	lan-no-key	401	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	lan-key	200	true
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	lan-read-only-key	403	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	lan-wrong-key	401	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	wsl-net	200	true
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	browser-same-origin	200	true
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	browser-foreign-origin	403	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	browser-null-origin	403	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	browser-evil-localhost	403	false
+DELETE /deepseek-chat/anthropic/v1/files/{id}	DELETE /deepseek-chat/anthropic/v1/files/x	rebind-foreign-host	403	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	local-no-key	501	true
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	local-key	501	true
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	lan-no-key	401	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	lan-key	501	true
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	lan-read-only-key	403	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	lan-wrong-key	401	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	wsl-net	501	true
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	browser-same-origin	501	true
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	browser-foreign-origin	403	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	browser-null-origin	403	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	browser-evil-localhost	403	false
+POST /deepseek-chat/v1/tools/asr	POST /deepseek-chat/v1/tools/asr	rebind-foreign-host	403	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	local-no-key	501	true
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	local-key	501	true
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	lan-no-key	401	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	lan-key	501	true
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	lan-read-only-key	403	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	lan-wrong-key	401	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	wsl-net	501	true
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	browser-same-origin	501	true
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	browser-foreign-origin	403	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	browser-null-origin	403	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	browser-evil-localhost	403	false
+POST /deepseek-chat/v1/tools/tts	POST /deepseek-chat/v1/tools/tts	rebind-foreign-host	403	false
+GET /owl-ca.crt	GET /owl-ca.crt	local-no-key	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	local-key	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	lan-no-key	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	lan-key	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	lan-read-only-key	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	lan-wrong-key	401	false
+GET /owl-ca.crt	GET /owl-ca.crt	wsl-net	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	browser-same-origin	404	true
+GET /owl-ca.crt	GET /owl-ca.crt	browser-foreign-origin	403	false
+GET /owl-ca.crt	GET /owl-ca.crt	browser-null-origin	403	false
+GET /owl-ca.crt	GET /owl-ca.crt	browser-evil-localhost	403	false
+GET /owl-ca.crt	GET /owl-ca.crt	rebind-foreign-host	403	false
+GET /v1/owl/me	GET /v1/owl/me	local-no-key	401	true
+GET /v1/owl/me	GET /v1/owl/me	local-key	200	true
+GET /v1/owl/me	GET /v1/owl/me	lan-no-key	401	false
+GET /v1/owl/me	GET /v1/owl/me	lan-key	200	true
+GET /v1/owl/me	GET /v1/owl/me	lan-read-only-key	200	true
+GET /v1/owl/me	GET /v1/owl/me	lan-wrong-key	401	false
+GET /v1/owl/me	GET /v1/owl/me	wsl-net	401	true
+GET /v1/owl/me	GET /v1/owl/me	browser-same-origin	401	true
+GET /v1/owl/me	GET /v1/owl/me	browser-foreign-origin	403	false
+GET /v1/owl/me	GET /v1/owl/me	browser-null-origin	403	false
+GET /v1/owl/me	GET /v1/owl/me	browser-evil-localhost	403	false
+GET /v1/owl/me	GET /v1/owl/me	rebind-foreign-host	403	false
+GET /join	GET /join	local-no-key	200	true
+GET /join	GET /join	local-key	200	true
+GET /join	GET /join	lan-no-key	200	true
+GET /join	GET /join	lan-key	200	true
+GET /join	GET /join	lan-read-only-key	200	true
+GET /join	GET /join	lan-wrong-key	401	false
+GET /join	GET /join	wsl-net	200	true
+GET /join	GET /join	browser-same-origin	200	true
+GET /join	GET /join	browser-foreign-origin	403	false
+GET /join	GET /join	browser-null-origin	403	false
+GET /join	GET /join	browser-evil-localhost	403	false
+GET /join	GET /join	rebind-foreign-host	403	false
+GET /v1/owl/join	GET /v1/owl/join	local-no-key	200	true
+GET /v1/owl/join	GET /v1/owl/join	local-key	200	true
+GET /v1/owl/join	GET /v1/owl/join	lan-no-key	200	true
+GET /v1/owl/join	GET /v1/owl/join	lan-key	200	true
+GET /v1/owl/join	GET /v1/owl/join	lan-read-only-key	200	true
+GET /v1/owl/join	GET /v1/owl/join	lan-wrong-key	401	false
+GET /v1/owl/join	GET /v1/owl/join	wsl-net	200	true
+GET /v1/owl/join	GET /v1/owl/join	browser-same-origin	200	true
+GET /v1/owl/join	GET /v1/owl/join	browser-foreign-origin	403	false
+GET /v1/owl/join	GET /v1/owl/join	browser-null-origin	403	false
+GET /v1/owl/join	GET /v1/owl/join	browser-evil-localhost	403	false
+GET /v1/owl/join	GET /v1/owl/join	rebind-foreign-host	403	false
+POST /v1/owl/join	POST /v1/owl/join	local-no-key	404	true
+POST /v1/owl/join	POST /v1/owl/join	local-key	404	true
+POST /v1/owl/join	POST /v1/owl/join	lan-no-key	404	true
+POST /v1/owl/join	POST /v1/owl/join	lan-key	404	true
+POST /v1/owl/join	POST /v1/owl/join	lan-read-only-key	404	true
+POST /v1/owl/join	POST /v1/owl/join	lan-wrong-key	401	false
+POST /v1/owl/join	POST /v1/owl/join	wsl-net	404	true
+POST /v1/owl/join	POST /v1/owl/join	browser-same-origin	404	true
+POST /v1/owl/join	POST /v1/owl/join	browser-foreign-origin	403	false
+POST /v1/owl/join	POST /v1/owl/join	browser-null-origin	403	false
+POST /v1/owl/join	POST /v1/owl/join	browser-evil-localhost	403	false
+POST /v1/owl/join	POST /v1/owl/join	rebind-foreign-host	403	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	local-no-key	200	true
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	local-key	200	true
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	lan-no-key	401	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	lan-key	403	true
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	lan-read-only-key	403	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	lan-wrong-key	401	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	wsl-net	403	true
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	browser-same-origin	403	true
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	browser-foreign-origin	403	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	browser-null-origin	403	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	browser-evil-localhost	403	false
+GET /v1/owl/claude-runs	GET /v1/owl/claude-runs	rebind-foreign-host	403	false
+GET /v1/owl/heap	GET /v1/owl/heap	local-no-key	200	true
+GET /v1/owl/heap	GET /v1/owl/heap	local-key	200	true
+GET /v1/owl/heap	GET /v1/owl/heap	lan-no-key	401	false
+GET /v1/owl/heap	GET /v1/owl/heap	lan-key	403	true
+GET /v1/owl/heap	GET /v1/owl/heap	lan-read-only-key	403	false
+GET /v1/owl/heap	GET /v1/owl/heap	lan-wrong-key	401	false
+GET /v1/owl/heap	GET /v1/owl/heap	wsl-net	403	true
+GET /v1/owl/heap	GET /v1/owl/heap	browser-same-origin	403	true
+GET /v1/owl/heap	GET /v1/owl/heap	browser-foreign-origin	403	false
+GET /v1/owl/heap	GET /v1/owl/heap	browser-null-origin	403	false
+GET /v1/owl/heap	GET /v1/owl/heap	browser-evil-localhost	403	false
+GET /v1/owl/heap	GET /v1/owl/heap	rebind-foreign-host	403	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	local-no-key	200	true
+GET /v1/owl/cpu	GET /v1/owl/cpu	local-key	200	true
+GET /v1/owl/cpu	GET /v1/owl/cpu	lan-no-key	401	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	lan-key	403	true
+GET /v1/owl/cpu	GET /v1/owl/cpu	lan-read-only-key	403	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	lan-wrong-key	401	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	wsl-net	403	true
+GET /v1/owl/cpu	GET /v1/owl/cpu	browser-same-origin	403	true
+GET /v1/owl/cpu	GET /v1/owl/cpu	browser-foreign-origin	403	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	browser-null-origin	403	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	browser-evil-localhost	403	false
+GET /v1/owl/cpu	GET /v1/owl/cpu	rebind-foreign-host	403	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	local-no-key	200	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	local-key	200	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	lan-no-key	401	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	lan-key	403	true
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	lan-read-only-key	403	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	lan-wrong-key	401	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	wsl-net	403	true
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	browser-same-origin	403	true
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	browser-foreign-origin	403	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	browser-null-origin	403	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	browser-evil-localhost	403	false
+GET /v1/owl/goroutines	GET /v1/owl/goroutines	rebind-foreign-host	403	false
+POST /v1/owl/restart	POST /v1/owl/restart	local-no-key	200	true
+POST /v1/owl/restart	POST /v1/owl/restart	local-key	200	true
+POST /v1/owl/restart	POST /v1/owl/restart	lan-no-key	401	false
+POST /v1/owl/restart	POST /v1/owl/restart	lan-key	403	true
+POST /v1/owl/restart	POST /v1/owl/restart	lan-read-only-key	403	false
+POST /v1/owl/restart	POST /v1/owl/restart	lan-wrong-key	401	false
+POST /v1/owl/restart	POST /v1/owl/restart	wsl-net	403	true
+POST /v1/owl/restart	POST /v1/owl/restart	browser-same-origin	403	true
+POST /v1/owl/restart	POST /v1/owl/restart	browser-foreign-origin	403	false
+POST /v1/owl/restart	POST /v1/owl/restart	browser-null-origin	403	false
+POST /v1/owl/restart	POST /v1/owl/restart	browser-evil-localhost	403	false
+POST /v1/owl/restart	POST /v1/owl/restart	rebind-foreign-host	403	false
+POST /v1/owl/update	POST /v1/owl/update	local-no-key	401	true
+POST /v1/owl/update	POST /v1/owl/update	local-key	200	true
+POST /v1/owl/update	POST /v1/owl/update	lan-no-key	401	false
+POST /v1/owl/update	POST /v1/owl/update	lan-key	200	true
+POST /v1/owl/update	POST /v1/owl/update	lan-read-only-key	403	false
+POST /v1/owl/update	POST /v1/owl/update	lan-wrong-key	401	false
+POST /v1/owl/update	POST /v1/owl/update	wsl-net	401	true
+POST /v1/owl/update	POST /v1/owl/update	browser-same-origin	403	true
+POST /v1/owl/update	POST /v1/owl/update	browser-foreign-origin	403	false
+POST /v1/owl/update	POST /v1/owl/update	browser-null-origin	403	false
+POST /v1/owl/update	POST /v1/owl/update	browser-evil-localhost	403	false
+POST /v1/owl/update	POST /v1/owl/update	rebind-foreign-host	403	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	local-no-key	404	true
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	local-key	404	true
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	lan-no-key	401	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	lan-key	403	true
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	lan-read-only-key	403	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	lan-wrong-key	401	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	wsl-net	404	true
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	browser-same-origin	404	true
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	browser-foreign-origin	403	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	browser-null-origin	403	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	browser-evil-localhost	403	false
+GET /v1/owl/omarchy	GET /v1/owl/omarchy	rebind-foreign-host	403	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	local-no-key	204	true
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	local-key	204	true
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	lan-no-key	401	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	lan-key	204	true
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	lan-read-only-key	403	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	lan-wrong-key	401	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	wsl-net	204	true
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	browser-same-origin	204	true
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	browser-foreign-origin	403	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	browser-null-origin	403	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	browser-evil-localhost	403	false
+OPTIONS /v1/owl/omarchy	OPTIONS /v1/owl/omarchy	rebind-foreign-host	403	false
+POST /v1/chat/completions	POST /v1/chat/completions	local-no-key	404	true
+POST /v1/chat/completions	POST /v1/chat/completions	local-key	404	true
+POST /v1/chat/completions	POST /v1/chat/completions	lan-no-key	401	false
+POST /v1/chat/completions	POST /v1/chat/completions	lan-key	404	true
+POST /v1/chat/completions	POST /v1/chat/completions	lan-read-only-key	403	false
+POST /v1/chat/completions	POST /v1/chat/completions	lan-wrong-key	401	false
+POST /v1/chat/completions	POST /v1/chat/completions	wsl-net	404	true
+POST /v1/chat/completions	POST /v1/chat/completions	browser-same-origin	404	true
+POST /v1/chat/completions	POST /v1/chat/completions	browser-foreign-origin	403	false
+POST /v1/chat/completions	POST /v1/chat/completions	browser-null-origin	403	false
+POST /v1/chat/completions	POST /v1/chat/completions	browser-evil-localhost	403	false
+POST /v1/chat/completions	POST /v1/chat/completions	rebind-foreign-host	403	false
+POST /chat/completions	POST /chat/completions	local-no-key	404	true
+POST /chat/completions	POST /chat/completions	local-key	404	true
+POST /chat/completions	POST /chat/completions	lan-no-key	401	false
+POST /chat/completions	POST /chat/completions	lan-key	404	true
+POST /chat/completions	POST /chat/completions	lan-read-only-key	403	false
+POST /chat/completions	POST /chat/completions	lan-wrong-key	401	false
+POST /chat/completions	POST /chat/completions	wsl-net	404	true
+POST /chat/completions	POST /chat/completions	browser-same-origin	404	true
+POST /chat/completions	POST /chat/completions	browser-foreign-origin	403	false
+POST /chat/completions	POST /chat/completions	browser-null-origin	403	false
+POST /chat/completions	POST /chat/completions	browser-evil-localhost	403	false
+POST /chat/completions	POST /chat/completions	rebind-foreign-host	403	false
+POST /v1/responses	POST /v1/responses	local-no-key	404	true
+POST /v1/responses	POST /v1/responses	local-key	404	true
+POST /v1/responses	POST /v1/responses	lan-no-key	401	false
+POST /v1/responses	POST /v1/responses	lan-key	404	true
+POST /v1/responses	POST /v1/responses	lan-read-only-key	403	false
+POST /v1/responses	POST /v1/responses	lan-wrong-key	401	false
+POST /v1/responses	POST /v1/responses	wsl-net	404	true
+POST /v1/responses	POST /v1/responses	browser-same-origin	404	true
+POST /v1/responses	POST /v1/responses	browser-foreign-origin	403	false
+POST /v1/responses	POST /v1/responses	browser-null-origin	403	false
+POST /v1/responses	POST /v1/responses	browser-evil-localhost	403	false
+POST /v1/responses	POST /v1/responses	rebind-foreign-host	403	false
+POST /responses	POST /responses	local-no-key	404	true
+POST /responses	POST /responses	local-key	404	true
+POST /responses	POST /responses	lan-no-key	401	false
+POST /responses	POST /responses	lan-key	404	true
+POST /responses	POST /responses	lan-read-only-key	403	false
+POST /responses	POST /responses	lan-wrong-key	401	false
+POST /responses	POST /responses	wsl-net	404	true
+POST /responses	POST /responses	browser-same-origin	404	true
+POST /responses	POST /responses	browser-foreign-origin	403	false
+POST /responses	POST /responses	browser-null-origin	403	false
+POST /responses	POST /responses	browser-evil-localhost	403	false
+POST /responses	POST /responses	rebind-foreign-host	403	false
+GET /v1/responses	GET /v1/responses	local-no-key	405	true
+GET /v1/responses	GET /v1/responses	local-key	405	true
+GET /v1/responses	GET /v1/responses	lan-no-key	401	false
+GET /v1/responses	GET /v1/responses	lan-key	405	true
+GET /v1/responses	GET /v1/responses	lan-read-only-key	403	false
+GET /v1/responses	GET /v1/responses	lan-wrong-key	401	false
+GET /v1/responses	GET /v1/responses	wsl-net	405	true
+GET /v1/responses	GET /v1/responses	browser-same-origin	405	true
+GET /v1/responses	GET /v1/responses	browser-foreign-origin	403	false
+GET /v1/responses	GET /v1/responses	browser-null-origin	403	false
+GET /v1/responses	GET /v1/responses	browser-evil-localhost	403	false
+GET /v1/responses	GET /v1/responses	rebind-foreign-host	403	false
+GET /responses	GET /responses	local-no-key	405	true
+GET /responses	GET /responses	local-key	405	true
+GET /responses	GET /responses	lan-no-key	401	false
+GET /responses	GET /responses	lan-key	405	true
+GET /responses	GET /responses	lan-read-only-key	403	false
+GET /responses	GET /responses	lan-wrong-key	401	false
+GET /responses	GET /responses	wsl-net	405	true
+GET /responses	GET /responses	browser-same-origin	405	true
+GET /responses	GET /responses	browser-foreign-origin	403	false
+GET /responses	GET /responses	browser-null-origin	403	false
+GET /responses	GET /responses	browser-evil-localhost	403	false
+GET /responses	GET /responses	rebind-foreign-host	403	false
+POST /v1/messages	POST /v1/messages	local-no-key	404	true
+POST /v1/messages	POST /v1/messages	local-key	404	true
+POST /v1/messages	POST /v1/messages	lan-no-key	401	false
+POST /v1/messages	POST /v1/messages	lan-key	404	true
+POST /v1/messages	POST /v1/messages	lan-read-only-key	403	false
+POST /v1/messages	POST /v1/messages	lan-wrong-key	401	false
+POST /v1/messages	POST /v1/messages	wsl-net	404	true
+POST /v1/messages	POST /v1/messages	browser-same-origin	404	true
+POST /v1/messages	POST /v1/messages	browser-foreign-origin	403	false
+POST /v1/messages	POST /v1/messages	browser-null-origin	403	false
+POST /v1/messages	POST /v1/messages	browser-evil-localhost	403	false
+POST /v1/messages	POST /v1/messages	rebind-foreign-host	403	false
+POST /messages	POST /messages	local-no-key	404	true
+POST /messages	POST /messages	local-key	404	true
+POST /messages	POST /messages	lan-no-key	401	false
+POST /messages	POST /messages	lan-key	404	true
+POST /messages	POST /messages	lan-read-only-key	403	false
+POST /messages	POST /messages	lan-wrong-key	401	false
+POST /messages	POST /messages	wsl-net	404	true
+POST /messages	POST /messages	browser-same-origin	404	true
+POST /messages	POST /messages	browser-foreign-origin	403	false
+POST /messages	POST /messages	browser-null-origin	403	false
+POST /messages	POST /messages	browser-evil-localhost	403	false
+POST /messages	POST /messages	rebind-foreign-host	403	false
+POST /v1/systemone	POST /v1/systemone	local-no-key	404	true
+POST /v1/systemone	POST /v1/systemone	local-key	404	true
+POST /v1/systemone	POST /v1/systemone	lan-no-key	401	false
+POST /v1/systemone	POST /v1/systemone	lan-key	404	true
+POST /v1/systemone	POST /v1/systemone	lan-read-only-key	403	false
+POST /v1/systemone	POST /v1/systemone	lan-wrong-key	401	false
+POST /v1/systemone	POST /v1/systemone	wsl-net	404	true
+POST /v1/systemone	POST /v1/systemone	browser-same-origin	404	true
+POST /v1/systemone	POST /v1/systemone	browser-foreign-origin	403	false
+POST /v1/systemone	POST /v1/systemone	browser-null-origin	403	false
+POST /v1/systemone	POST /v1/systemone	browser-evil-localhost	403	false
+POST /v1/systemone	POST /v1/systemone	rebind-foreign-host	403	false
+POST /v1/alpha/search	POST /v1/alpha/search	local-no-key	200	true
+POST /v1/alpha/search	POST /v1/alpha/search	local-key	200	true
+POST /v1/alpha/search	POST /v1/alpha/search	lan-no-key	401	false
+POST /v1/alpha/search	POST /v1/alpha/search	lan-key	200	true
+POST /v1/alpha/search	POST /v1/alpha/search	lan-read-only-key	403	false
+POST /v1/alpha/search	POST /v1/alpha/search	lan-wrong-key	401	false
+POST /v1/alpha/search	POST /v1/alpha/search	wsl-net	200	true
+POST /v1/alpha/search	POST /v1/alpha/search	browser-same-origin	200	true
+POST /v1/alpha/search	POST /v1/alpha/search	browser-foreign-origin	403	false
+POST /v1/alpha/search	POST /v1/alpha/search	browser-null-origin	403	false
+POST /v1/alpha/search	POST /v1/alpha/search	browser-evil-localhost	403	false
+POST /v1/alpha/search	POST /v1/alpha/search	rebind-foreign-host	403	false
+POST /alpha/search	POST /alpha/search	local-no-key	200	true
+POST /alpha/search	POST /alpha/search	local-key	200	true
+POST /alpha/search	POST /alpha/search	lan-no-key	401	false
+POST /alpha/search	POST /alpha/search	lan-key	200	true
+POST /alpha/search	POST /alpha/search	lan-read-only-key	403	false
+POST /alpha/search	POST /alpha/search	lan-wrong-key	401	false
+POST /alpha/search	POST /alpha/search	wsl-net	200	true
+POST /alpha/search	POST /alpha/search	browser-same-origin	200	true
+POST /alpha/search	POST /alpha/search	browser-foreign-origin	403	false
+POST /alpha/search	POST /alpha/search	browser-null-origin	403	false
+POST /alpha/search	POST /alpha/search	browser-evil-localhost	403	false
+POST /alpha/search	POST /alpha/search	rebind-foreign-host	403	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	local-no-key	200	true
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	local-key	200	true
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	lan-no-key	401	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	lan-key	200	true
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	lan-read-only-key	403	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	lan-wrong-key	401	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	wsl-net	200	true
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	browser-same-origin	200	true
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	browser-foreign-origin	403	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	browser-null-origin	403	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	browser-evil-localhost	403	false
+POST /v1/messages/count_tokens	POST /v1/messages/count_tokens	rebind-foreign-host	403	false
+POST /v1/images/generations	POST /v1/images/generations	local-no-key	400	true
+POST /v1/images/generations	POST /v1/images/generations	local-key	400	true
+POST /v1/images/generations	POST /v1/images/generations	lan-no-key	401	false
+POST /v1/images/generations	POST /v1/images/generations	lan-key	400	true
+POST /v1/images/generations	POST /v1/images/generations	lan-read-only-key	403	false
+POST /v1/images/generations	POST /v1/images/generations	lan-wrong-key	401	false
+POST /v1/images/generations	POST /v1/images/generations	wsl-net	400	true
+POST /v1/images/generations	POST /v1/images/generations	browser-same-origin	400	true
+POST /v1/images/generations	POST /v1/images/generations	browser-foreign-origin	403	false
+POST /v1/images/generations	POST /v1/images/generations	browser-null-origin	403	false
+POST /v1/images/generations	POST /v1/images/generations	browser-evil-localhost	403	false
+POST /v1/images/generations	POST /v1/images/generations	rebind-foreign-host	403	false
+POST /images/generations	POST /images/generations	local-no-key	400	true
+POST /images/generations	POST /images/generations	local-key	400	true
+POST /images/generations	POST /images/generations	lan-no-key	401	false
+POST /images/generations	POST /images/generations	lan-key	400	true
+POST /images/generations	POST /images/generations	lan-read-only-key	403	false
+POST /images/generations	POST /images/generations	lan-wrong-key	401	false
+POST /images/generations	POST /images/generations	wsl-net	400	true
+POST /images/generations	POST /images/generations	browser-same-origin	400	true
+POST /images/generations	POST /images/generations	browser-foreign-origin	403	false
+POST /images/generations	POST /images/generations	browser-null-origin	403	false
+POST /images/generations	POST /images/generations	browser-evil-localhost	403	false
+POST /images/generations	POST /images/generations	rebind-foreign-host	403	false
+POST /v1/images/edits	POST /v1/images/edits	local-no-key	400	true
+POST /v1/images/edits	POST /v1/images/edits	local-key	400	true
+POST /v1/images/edits	POST /v1/images/edits	lan-no-key	401	false
+POST /v1/images/edits	POST /v1/images/edits	lan-key	400	true
+POST /v1/images/edits	POST /v1/images/edits	lan-read-only-key	403	false
+POST /v1/images/edits	POST /v1/images/edits	lan-wrong-key	401	false
+POST /v1/images/edits	POST /v1/images/edits	wsl-net	400	true
+POST /v1/images/edits	POST /v1/images/edits	browser-same-origin	400	true
+POST /v1/images/edits	POST /v1/images/edits	browser-foreign-origin	403	false
+POST /v1/images/edits	POST /v1/images/edits	browser-null-origin	403	false
+POST /v1/images/edits	POST /v1/images/edits	browser-evil-localhost	403	false
+POST /v1/images/edits	POST /v1/images/edits	rebind-foreign-host	403	false
+POST /images/edits	POST /images/edits	local-no-key	400	true
+POST /images/edits	POST /images/edits	local-key	400	true
+POST /images/edits	POST /images/edits	lan-no-key	401	false
+POST /images/edits	POST /images/edits	lan-key	400	true
+POST /images/edits	POST /images/edits	lan-read-only-key	403	false
+POST /images/edits	POST /images/edits	lan-wrong-key	401	false
+POST /images/edits	POST /images/edits	wsl-net	400	true
+POST /images/edits	POST /images/edits	browser-same-origin	400	true
+POST /images/edits	POST /images/edits	browser-foreign-origin	403	false
+POST /images/edits	POST /images/edits	browser-null-origin	403	false
+POST /images/edits	POST /images/edits	browser-evil-localhost	403	false
+POST /images/edits	POST /images/edits	rebind-foreign-host	403	false
+POST /v1/embeddings	POST /v1/embeddings	local-no-key	404	true
+POST /v1/embeddings	POST /v1/embeddings	local-key	404	true
+POST /v1/embeddings	POST /v1/embeddings	lan-no-key	401	false
+POST /v1/embeddings	POST /v1/embeddings	lan-key	404	true
+POST /v1/embeddings	POST /v1/embeddings	lan-read-only-key	403	false
+POST /v1/embeddings	POST /v1/embeddings	lan-wrong-key	401	false
+POST /v1/embeddings	POST /v1/embeddings	wsl-net	404	true
+POST /v1/embeddings	POST /v1/embeddings	browser-same-origin	404	true
+POST /v1/embeddings	POST /v1/embeddings	browser-foreign-origin	403	false
+POST /v1/embeddings	POST /v1/embeddings	browser-null-origin	403	false
+POST /v1/embeddings	POST /v1/embeddings	browser-evil-localhost	403	false
+POST /v1/embeddings	POST /v1/embeddings	rebind-foreign-host	403	false
+POST /embeddings	POST /embeddings	local-no-key	404	true
+POST /embeddings	POST /embeddings	local-key	404	true
+POST /embeddings	POST /embeddings	lan-no-key	401	false
+POST /embeddings	POST /embeddings	lan-key	404	true
+POST /embeddings	POST /embeddings	lan-read-only-key	403	false
+POST /embeddings	POST /embeddings	lan-wrong-key	401	false
+POST /embeddings	POST /embeddings	wsl-net	404	true
+POST /embeddings	POST /embeddings	browser-same-origin	404	true
+POST /embeddings	POST /embeddings	browser-foreign-origin	403	false
+POST /embeddings	POST /embeddings	browser-null-origin	403	false
+POST /embeddings	POST /embeddings	browser-evil-localhost	403	false
+POST /embeddings	POST /embeddings	rebind-foreign-host	403	false
+POST /v1/rerank	POST /v1/rerank	local-no-key	404	true
+POST /v1/rerank	POST /v1/rerank	local-key	404	true
+POST /v1/rerank	POST /v1/rerank	lan-no-key	401	false
+POST /v1/rerank	POST /v1/rerank	lan-key	404	true
+POST /v1/rerank	POST /v1/rerank	lan-read-only-key	403	false
+POST /v1/rerank	POST /v1/rerank	lan-wrong-key	401	false
+POST /v1/rerank	POST /v1/rerank	wsl-net	404	true
+POST /v1/rerank	POST /v1/rerank	browser-same-origin	404	true
+POST /v1/rerank	POST /v1/rerank	browser-foreign-origin	403	false
+POST /v1/rerank	POST /v1/rerank	browser-null-origin	403	false
+POST /v1/rerank	POST /v1/rerank	browser-evil-localhost	403	false
+POST /v1/rerank	POST /v1/rerank	rebind-foreign-host	403	false
+POST /rerank	POST /rerank	local-no-key	404	true
+POST /rerank	POST /rerank	local-key	404	true
+POST /rerank	POST /rerank	lan-no-key	401	false
+POST /rerank	POST /rerank	lan-key	404	true
+POST /rerank	POST /rerank	lan-read-only-key	403	false
+POST /rerank	POST /rerank	lan-wrong-key	401	false
+POST /rerank	POST /rerank	wsl-net	404	true
+POST /rerank	POST /rerank	browser-same-origin	404	true
+POST /rerank	POST /rerank	browser-foreign-origin	403	false
+POST /rerank	POST /rerank	browser-null-origin	403	false
+POST /rerank	POST /rerank	browser-evil-localhost	403	false
+POST /rerank	POST /rerank	rebind-foreign-host	403	false
+POST /v1/decisions	POST /v1/decisions	local-no-key	404	true
+POST /v1/decisions	POST /v1/decisions	local-key	404	true
+POST /v1/decisions	POST /v1/decisions	lan-no-key	401	false
+POST /v1/decisions	POST /v1/decisions	lan-key	404	true
+POST /v1/decisions	POST /v1/decisions	lan-read-only-key	403	false
+POST /v1/decisions	POST /v1/decisions	lan-wrong-key	401	false
+POST /v1/decisions	POST /v1/decisions	wsl-net	404	true
+POST /v1/decisions	POST /v1/decisions	browser-same-origin	404	true
+POST /v1/decisions	POST /v1/decisions	browser-foreign-origin	403	false
+POST /v1/decisions	POST /v1/decisions	browser-null-origin	403	false
+POST /v1/decisions	POST /v1/decisions	browser-evil-localhost	403	false
+POST /v1/decisions	POST /v1/decisions	rebind-foreign-host	403	false
+POST /decisions	POST /decisions	local-no-key	404	true
+POST /decisions	POST /decisions	local-key	404	true
+POST /decisions	POST /decisions	lan-no-key	401	false
+POST /decisions	POST /decisions	lan-key	404	true
+POST /decisions	POST /decisions	lan-read-only-key	403	false
+POST /decisions	POST /decisions	lan-wrong-key	401	false
+POST /decisions	POST /decisions	wsl-net	404	true
+POST /decisions	POST /decisions	browser-same-origin	404	true
+POST /decisions	POST /decisions	browser-foreign-origin	403	false
+POST /decisions	POST /decisions	browser-null-origin	403	false
+POST /decisions	POST /decisions	browser-evil-localhost	403	false
+POST /decisions	POST /decisions	rebind-foreign-host	403	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	local-no-key	400	true
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	local-key	400	true
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	lan-no-key	401	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	lan-key	400	true
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	lan-read-only-key	403	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	lan-wrong-key	401	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	wsl-net	400	true
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	browser-same-origin	400	true
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	browser-foreign-origin	403	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	browser-null-origin	403	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	browser-evil-localhost	403	false
+POST /v1/audio/transcriptions	POST /v1/audio/transcriptions	rebind-foreign-host	403	false
+POST /audio/transcriptions	POST /audio/transcriptions	local-no-key	400	true
+POST /audio/transcriptions	POST /audio/transcriptions	local-key	400	true
+POST /audio/transcriptions	POST /audio/transcriptions	lan-no-key	401	false
+POST /audio/transcriptions	POST /audio/transcriptions	lan-key	400	true
+POST /audio/transcriptions	POST /audio/transcriptions	lan-read-only-key	403	false
+POST /audio/transcriptions	POST /audio/transcriptions	lan-wrong-key	401	false
+POST /audio/transcriptions	POST /audio/transcriptions	wsl-net	400	true
+POST /audio/transcriptions	POST /audio/transcriptions	browser-same-origin	400	true
+POST /audio/transcriptions	POST /audio/transcriptions	browser-foreign-origin	403	false
+POST /audio/transcriptions	POST /audio/transcriptions	browser-null-origin	403	false
+POST /audio/transcriptions	POST /audio/transcriptions	browser-evil-localhost	403	false
+POST /audio/transcriptions	POST /audio/transcriptions	rebind-foreign-host	403	false
+GET /v1/realtime	GET /v1/realtime	local-no-key	426	true
+GET /v1/realtime	GET /v1/realtime	local-key	426	true
+GET /v1/realtime	GET /v1/realtime	lan-no-key	401	false
+GET /v1/realtime	GET /v1/realtime	lan-key	426	true
+GET /v1/realtime	GET /v1/realtime	lan-read-only-key	403	false
+GET /v1/realtime	GET /v1/realtime	lan-wrong-key	401	false
+GET /v1/realtime	GET /v1/realtime	wsl-net	426	true
+GET /v1/realtime	GET /v1/realtime	browser-same-origin	426	true
+GET /v1/realtime	GET /v1/realtime	browser-foreign-origin	403	false
+GET /v1/realtime	GET /v1/realtime	browser-null-origin	403	false
+GET /v1/realtime	GET /v1/realtime	browser-evil-localhost	403	false
+GET /v1/realtime	GET /v1/realtime	rebind-foreign-host	403	false
+GET /realtime	GET /realtime	local-no-key	426	true
+GET /realtime	GET /realtime	local-key	426	true
+GET /realtime	GET /realtime	lan-no-key	401	false
+GET /realtime	GET /realtime	lan-key	426	true
+GET /realtime	GET /realtime	lan-read-only-key	403	false
+GET /realtime	GET /realtime	lan-wrong-key	401	false
+GET /realtime	GET /realtime	wsl-net	426	true
+GET /realtime	GET /realtime	browser-same-origin	426	true
+GET /realtime	GET /realtime	browser-foreign-origin	403	false
+GET /realtime	GET /realtime	browser-null-origin	403	false
+GET /realtime	GET /realtime	browser-evil-localhost	403	false
+GET /realtime	GET /realtime	rebind-foreign-host	403	false
+POST /v1/audio/translations	POST /v1/audio/translations	local-no-key	400	true
+POST /v1/audio/translations	POST /v1/audio/translations	local-key	400	true
+POST /v1/audio/translations	POST /v1/audio/translations	lan-no-key	401	false
+POST /v1/audio/translations	POST /v1/audio/translations	lan-key	400	true
+POST /v1/audio/translations	POST /v1/audio/translations	lan-read-only-key	403	false
+POST /v1/audio/translations	POST /v1/audio/translations	lan-wrong-key	401	false
+POST /v1/audio/translations	POST /v1/audio/translations	wsl-net	400	true
+POST /v1/audio/translations	POST /v1/audio/translations	browser-same-origin	400	true
+POST /v1/audio/translations	POST /v1/audio/translations	browser-foreign-origin	403	false
+POST /v1/audio/translations	POST /v1/audio/translations	browser-null-origin	403	false
+POST /v1/audio/translations	POST /v1/audio/translations	browser-evil-localhost	403	false
+POST /v1/audio/translations	POST /v1/audio/translations	rebind-foreign-host	403	false
+POST /audio/translations	POST /audio/translations	local-no-key	400	true
+POST /audio/translations	POST /audio/translations	local-key	400	true
+POST /audio/translations	POST /audio/translations	lan-no-key	401	false
+POST /audio/translations	POST /audio/translations	lan-key	400	true
+POST /audio/translations	POST /audio/translations	lan-read-only-key	403	false
+POST /audio/translations	POST /audio/translations	lan-wrong-key	401	false
+POST /audio/translations	POST /audio/translations	wsl-net	400	true
+POST /audio/translations	POST /audio/translations	browser-same-origin	400	true
+POST /audio/translations	POST /audio/translations	browser-foreign-origin	403	false
+POST /audio/translations	POST /audio/translations	browser-null-origin	403	false
+POST /audio/translations	POST /audio/translations	browser-evil-localhost	403	false
+POST /audio/translations	POST /audio/translations	rebind-foreign-host	403	false
+POST /v1/audio/speech	POST /v1/audio/speech	local-no-key	404	true
+POST /v1/audio/speech	POST /v1/audio/speech	local-key	404	true
+POST /v1/audio/speech	POST /v1/audio/speech	lan-no-key	401	false
+POST /v1/audio/speech	POST /v1/audio/speech	lan-key	404	true
+POST /v1/audio/speech	POST /v1/audio/speech	lan-read-only-key	403	false
+POST /v1/audio/speech	POST /v1/audio/speech	lan-wrong-key	401	false
+POST /v1/audio/speech	POST /v1/audio/speech	wsl-net	404	true
+POST /v1/audio/speech	POST /v1/audio/speech	browser-same-origin	404	true
+POST /v1/audio/speech	POST /v1/audio/speech	browser-foreign-origin	403	false
+POST /v1/audio/speech	POST /v1/audio/speech	browser-null-origin	403	false
+POST /v1/audio/speech	POST /v1/audio/speech	browser-evil-localhost	403	false
+POST /v1/audio/speech	POST /v1/audio/speech	rebind-foreign-host	403	false
+POST /audio/speech	POST /audio/speech	local-no-key	404	true
+POST /audio/speech	POST /audio/speech	local-key	404	true
+POST /audio/speech	POST /audio/speech	lan-no-key	401	false
+POST /audio/speech	POST /audio/speech	lan-key	404	true
+POST /audio/speech	POST /audio/speech	lan-read-only-key	403	false
+POST /audio/speech	POST /audio/speech	lan-wrong-key	401	false
+POST /audio/speech	POST /audio/speech	wsl-net	404	true
+POST /audio/speech	POST /audio/speech	browser-same-origin	404	true
+POST /audio/speech	POST /audio/speech	browser-foreign-origin	403	false
+POST /audio/speech	POST /audio/speech	browser-null-origin	403	false
+POST /audio/speech	POST /audio/speech	browser-evil-localhost	403	false
+POST /audio/speech	POST /audio/speech	rebind-foreign-host	403	false
+POST /v1/videos	POST /v1/videos	local-no-key	400	true
+POST /v1/videos	POST /v1/videos	local-key	400	true
+POST /v1/videos	POST /v1/videos	lan-no-key	401	false
+POST /v1/videos	POST /v1/videos	lan-key	400	true
+POST /v1/videos	POST /v1/videos	lan-read-only-key	403	false
+POST /v1/videos	POST /v1/videos	lan-wrong-key	401	false
+POST /v1/videos	POST /v1/videos	wsl-net	400	true
+POST /v1/videos	POST /v1/videos	browser-same-origin	400	true
+POST /v1/videos	POST /v1/videos	browser-foreign-origin	403	false
+POST /v1/videos	POST /v1/videos	browser-null-origin	403	false
+POST /v1/videos	POST /v1/videos	browser-evil-localhost	403	false
+POST /v1/videos	POST /v1/videos	rebind-foreign-host	403	false
+POST /videos	POST /videos	local-no-key	400	true
+POST /videos	POST /videos	local-key	400	true
+POST /videos	POST /videos	lan-no-key	401	false
+POST /videos	POST /videos	lan-key	400	true
+POST /videos	POST /videos	lan-read-only-key	403	false
+POST /videos	POST /videos	lan-wrong-key	401	false
+POST /videos	POST /videos	wsl-net	400	true
+POST /videos	POST /videos	browser-same-origin	400	true
+POST /videos	POST /videos	browser-foreign-origin	403	false
+POST /videos	POST /videos	browser-null-origin	403	false
+POST /videos	POST /videos	browser-evil-localhost	403	false
+POST /videos	POST /videos	rebind-foreign-host	403	false
+GET /v1/videos/{id}	GET /v1/videos/x	local-no-key	404	true
+GET /v1/videos/{id}	GET /v1/videos/x	local-key	404	true
+GET /v1/videos/{id}	GET /v1/videos/x	lan-no-key	401	false
+GET /v1/videos/{id}	GET /v1/videos/x	lan-key	404	true
+GET /v1/videos/{id}	GET /v1/videos/x	lan-read-only-key	403	false
+GET /v1/videos/{id}	GET /v1/videos/x	lan-wrong-key	401	false
+GET /v1/videos/{id}	GET /v1/videos/x	wsl-net	404	true
+GET /v1/videos/{id}	GET /v1/videos/x	browser-same-origin	404	true
+GET /v1/videos/{id}	GET /v1/videos/x	browser-foreign-origin	403	false
+GET /v1/videos/{id}	GET /v1/videos/x	browser-null-origin	403	false
+GET /v1/videos/{id}	GET /v1/videos/x	browser-evil-localhost	403	false
+GET /v1/videos/{id}	GET /v1/videos/x	rebind-foreign-host	403	false
+GET /videos/{id}	GET /videos/x	local-no-key	404	true
+GET /videos/{id}	GET /videos/x	local-key	404	true
+GET /videos/{id}	GET /videos/x	lan-no-key	401	false
+GET /videos/{id}	GET /videos/x	lan-key	404	true
+GET /videos/{id}	GET /videos/x	lan-read-only-key	403	false
+GET /videos/{id}	GET /videos/x	lan-wrong-key	401	false
+GET /videos/{id}	GET /videos/x	wsl-net	404	true
+GET /videos/{id}	GET /videos/x	browser-same-origin	404	true
+GET /videos/{id}	GET /videos/x	browser-foreign-origin	403	false
+GET /videos/{id}	GET /videos/x	browser-null-origin	403	false
+GET /videos/{id}	GET /videos/x	browser-evil-localhost	403	false
+GET /videos/{id}	GET /videos/x	rebind-foreign-host	403	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	local-no-key	404	true
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	local-key	404	true
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	lan-no-key	401	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	lan-key	404	true
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	lan-read-only-key	403	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	lan-wrong-key	401	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	wsl-net	404	true
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	browser-same-origin	404	true
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	browser-foreign-origin	403	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	browser-null-origin	403	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	browser-evil-localhost	403	false
+GET /v1/videos/{id}/content	GET /v1/videos/x/content	rebind-foreign-host	403	false
+GET /videos/{id}/content	GET /videos/x/content	local-no-key	404	true
+GET /videos/{id}/content	GET /videos/x/content	local-key	404	true
+GET /videos/{id}/content	GET /videos/x/content	lan-no-key	401	false
+GET /videos/{id}/content	GET /videos/x/content	lan-key	404	true
+GET /videos/{id}/content	GET /videos/x/content	lan-read-only-key	403	false
+GET /videos/{id}/content	GET /videos/x/content	lan-wrong-key	401	false
+GET /videos/{id}/content	GET /videos/x/content	wsl-net	404	true
+GET /videos/{id}/content	GET /videos/x/content	browser-same-origin	404	true
+GET /videos/{id}/content	GET /videos/x/content	browser-foreign-origin	403	false
+GET /videos/{id}/content	GET /videos/x/content	browser-null-origin	403	false
+GET /videos/{id}/content	GET /videos/x/content	browser-evil-localhost	403	false
+GET /videos/{id}/content	GET /videos/x/content	rebind-foreign-host	403	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	local-no-key	404	true
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	local-key	404	true
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	lan-no-key	401	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	lan-key	404	true
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	lan-read-only-key	403	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	lan-wrong-key	401	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	wsl-net	404	true
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	browser-same-origin	404	true
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	browser-foreign-origin	403	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	browser-null-origin	403	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	browser-evil-localhost	403	false
+GET /v1/owl/native/{provider}/{path...}	GET /v1/owl/native/x/x	rebind-foreign-host	403	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	local-no-key	404	true
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	local-key	404	true
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	lan-no-key	401	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	lan-key	404	true
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	lan-read-only-key	403	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	lan-wrong-key	401	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	wsl-net	404	true
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	browser-same-origin	404	true
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	browser-foreign-origin	403	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	browser-null-origin	403	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	browser-evil-localhost	403	false
+POST /v1/owl/native/{provider}/{path...}	POST /v1/owl/native/x/x	rebind-foreign-host	403	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	local-no-key	404	true
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	local-key	404	true
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	lan-no-key	401	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	lan-key	404	true
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	lan-read-only-key	403	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	lan-wrong-key	401	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	wsl-net	404	true
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	browser-same-origin	404	true
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	browser-foreign-origin	403	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	browser-null-origin	403	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	browser-evil-localhost	403	false
+PUT /v1/owl/native/{provider}/{path...}	PUT /v1/owl/native/x/x	rebind-foreign-host	403	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	local-no-key	404	true
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	local-key	404	true
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	lan-no-key	401	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	lan-key	404	true
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	lan-read-only-key	403	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	lan-wrong-key	401	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	wsl-net	404	true
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	browser-same-origin	404	true
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	browser-foreign-origin	403	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	browser-null-origin	403	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	browser-evil-localhost	403	false
+PATCH /v1/owl/native/{provider}/{path...}	PATCH /v1/owl/native/x/x	rebind-foreign-host	403	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	local-no-key	404	true
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	local-key	404	true
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	lan-no-key	401	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	lan-key	404	true
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	lan-read-only-key	403	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	lan-wrong-key	401	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	wsl-net	404	true
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	browser-same-origin	404	true
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	browser-foreign-origin	403	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	browser-null-origin	403	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	browser-evil-localhost	403	false
+DELETE /v1/owl/native/{provider}/{path...}	DELETE /v1/owl/native/x/x	rebind-foreign-host	403	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	local-no-key	404	true
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	local-key	404	true
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	lan-no-key	401	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	lan-key	404	true
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	lan-read-only-key	403	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	lan-wrong-key	401	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	wsl-net	404	true
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	browser-same-origin	404	true
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	browser-foreign-origin	403	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	browser-null-origin	403	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	browser-evil-localhost	403	false
+POST /_owl/claude-mcp/{token}	POST /_owl/claude-mcp/x	rebind-foreign-host	403	false
+/mcp/{name}	GET /mcp/x	local-no-key	404	true
+/mcp/{name}	GET /mcp/x	local-key	404	true
+/mcp/{name}	GET /mcp/x	lan-no-key	401	false
+/mcp/{name}	GET /mcp/x	lan-key	404	true
+/mcp/{name}	GET /mcp/x	lan-read-only-key	403	false
+/mcp/{name}	GET /mcp/x	lan-wrong-key	401	false
+/mcp/{name}	GET /mcp/x	wsl-net	403	true
+/mcp/{name}	GET /mcp/x	browser-same-origin	403	true
+/mcp/{name}	GET /mcp/x	browser-foreign-origin	403	false
+/mcp/{name}	GET /mcp/x	browser-null-origin	403	false
+/mcp/{name}	GET /mcp/x	browser-evil-localhost	403	false
+/mcp/{name}	GET /mcp/x	rebind-foreign-host	403	false
+/mcp/{name}	POST /mcp/x	local-no-key	404	true
+/mcp/{name}	POST /mcp/x	local-key	404	true
+/mcp/{name}	POST /mcp/x	lan-no-key	401	false
+/mcp/{name}	POST /mcp/x	lan-key	404	true
+/mcp/{name}	POST /mcp/x	lan-read-only-key	403	false
+/mcp/{name}	POST /mcp/x	lan-wrong-key	401	false
+/mcp/{name}	POST /mcp/x	wsl-net	403	true
+/mcp/{name}	POST /mcp/x	browser-same-origin	403	true
+/mcp/{name}	POST /mcp/x	browser-foreign-origin	403	false
+/mcp/{name}	POST /mcp/x	browser-null-origin	403	false
+/mcp/{name}	POST /mcp/x	browser-evil-localhost	403	false
+/mcp/{name}	POST /mcp/x	rebind-foreign-host	403	false
+/mcp/{name}	PUT /mcp/x	local-no-key	404	true
+/mcp/{name}	PUT /mcp/x	local-key	404	true
+/mcp/{name}	PUT /mcp/x	lan-no-key	401	false
+/mcp/{name}	PUT /mcp/x	lan-key	404	true
+/mcp/{name}	PUT /mcp/x	lan-read-only-key	403	false
+/mcp/{name}	PUT /mcp/x	lan-wrong-key	401	false
+/mcp/{name}	PUT /mcp/x	wsl-net	403	true
+/mcp/{name}	PUT /mcp/x	browser-same-origin	403	true
+/mcp/{name}	PUT /mcp/x	browser-foreign-origin	403	false
+/mcp/{name}	PUT /mcp/x	browser-null-origin	403	false
+/mcp/{name}	PUT /mcp/x	browser-evil-localhost	403	false
+/mcp/{name}	PUT /mcp/x	rebind-foreign-host	403	false
+/mcp/{name}	DELETE /mcp/x	local-no-key	404	true
+/mcp/{name}	DELETE /mcp/x	local-key	404	true
+/mcp/{name}	DELETE /mcp/x	lan-no-key	401	false
+/mcp/{name}	DELETE /mcp/x	lan-key	404	true
+/mcp/{name}	DELETE /mcp/x	lan-read-only-key	403	false
+/mcp/{name}	DELETE /mcp/x	lan-wrong-key	401	false
+/mcp/{name}	DELETE /mcp/x	wsl-net	403	true
+/mcp/{name}	DELETE /mcp/x	browser-same-origin	403	true
+/mcp/{name}	DELETE /mcp/x	browser-foreign-origin	403	false
+/mcp/{name}	DELETE /mcp/x	browser-null-origin	403	false
+/mcp/{name}	DELETE /mcp/x	browser-evil-localhost	403	false
+/mcp/{name}	DELETE /mcp/x	rebind-foreign-host	403	false
+/mcp/run/{name}	GET /mcp/run/x	local-no-key	404	true
+/mcp/run/{name}	GET /mcp/run/x	local-key	404	true
+/mcp/run/{name}	GET /mcp/run/x	lan-no-key	401	false
+/mcp/run/{name}	GET /mcp/run/x	lan-key	403	true
+/mcp/run/{name}	GET /mcp/run/x	lan-read-only-key	403	false
+/mcp/run/{name}	GET /mcp/run/x	lan-wrong-key	401	false
+/mcp/run/{name}	GET /mcp/run/x	wsl-net	403	true
+/mcp/run/{name}	GET /mcp/run/x	browser-same-origin	403	true
+/mcp/run/{name}	GET /mcp/run/x	browser-foreign-origin	403	false
+/mcp/run/{name}	GET /mcp/run/x	browser-null-origin	403	false
+/mcp/run/{name}	GET /mcp/run/x	browser-evil-localhost	403	false
+/mcp/run/{name}	GET /mcp/run/x	rebind-foreign-host	403	false
+/mcp/run/{name}	POST /mcp/run/x	local-no-key	404	true
+/mcp/run/{name}	POST /mcp/run/x	local-key	404	true
+/mcp/run/{name}	POST /mcp/run/x	lan-no-key	401	false
+/mcp/run/{name}	POST /mcp/run/x	lan-key	403	true
+/mcp/run/{name}	POST /mcp/run/x	lan-read-only-key	403	false
+/mcp/run/{name}	POST /mcp/run/x	lan-wrong-key	401	false
+/mcp/run/{name}	POST /mcp/run/x	wsl-net	403	true
+/mcp/run/{name}	POST /mcp/run/x	browser-same-origin	403	true
+/mcp/run/{name}	POST /mcp/run/x	browser-foreign-origin	403	false
+/mcp/run/{name}	POST /mcp/run/x	browser-null-origin	403	false
+/mcp/run/{name}	POST /mcp/run/x	browser-evil-localhost	403	false
+/mcp/run/{name}	POST /mcp/run/x	rebind-foreign-host	403	false
+/mcp/run/{name}	PUT /mcp/run/x	local-no-key	404	true
+/mcp/run/{name}	PUT /mcp/run/x	local-key	404	true
+/mcp/run/{name}	PUT /mcp/run/x	lan-no-key	401	false
+/mcp/run/{name}	PUT /mcp/run/x	lan-key	403	true
+/mcp/run/{name}	PUT /mcp/run/x	lan-read-only-key	403	false
+/mcp/run/{name}	PUT /mcp/run/x	lan-wrong-key	401	false
+/mcp/run/{name}	PUT /mcp/run/x	wsl-net	403	true
+/mcp/run/{name}	PUT /mcp/run/x	browser-same-origin	403	true
+/mcp/run/{name}	PUT /mcp/run/x	browser-foreign-origin	403	false
+/mcp/run/{name}	PUT /mcp/run/x	browser-null-origin	403	false
+/mcp/run/{name}	PUT /mcp/run/x	browser-evil-localhost	403	false
+/mcp/run/{name}	PUT /mcp/run/x	rebind-foreign-host	403	false
+/mcp/run/{name}	DELETE /mcp/run/x	local-no-key	404	true
+/mcp/run/{name}	DELETE /mcp/run/x	local-key	404	true
+/mcp/run/{name}	DELETE /mcp/run/x	lan-no-key	401	false
+/mcp/run/{name}	DELETE /mcp/run/x	lan-key	403	true
+/mcp/run/{name}	DELETE /mcp/run/x	lan-read-only-key	403	false
+/mcp/run/{name}	DELETE /mcp/run/x	lan-wrong-key	401	false
+/mcp/run/{name}	DELETE /mcp/run/x	wsl-net	403	true
+/mcp/run/{name}	DELETE /mcp/run/x	browser-same-origin	403	true
+/mcp/run/{name}	DELETE /mcp/run/x	browser-foreign-origin	403	false
+/mcp/run/{name}	DELETE /mcp/run/x	browser-null-origin	403	false
+/mcp/run/{name}	DELETE /mcp/run/x	browser-evil-localhost	403	false
+/mcp/run/{name}	DELETE /mcp/run/x	rebind-foreign-host	403	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	local-no-key	405	true
+/mcp/owl/web-search	GET /mcp/owl/web-search	local-key	405	true
+/mcp/owl/web-search	GET /mcp/owl/web-search	lan-no-key	401	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	lan-key	405	true
+/mcp/owl/web-search	GET /mcp/owl/web-search	lan-read-only-key	403	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	lan-wrong-key	401	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	wsl-net	405	true
+/mcp/owl/web-search	GET /mcp/owl/web-search	browser-same-origin	403	true
+/mcp/owl/web-search	GET /mcp/owl/web-search	browser-foreign-origin	403	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	browser-null-origin	403	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	browser-evil-localhost	403	false
+/mcp/owl/web-search	GET /mcp/owl/web-search	rebind-foreign-host	403	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	local-no-key	202	true
+/mcp/owl/web-search	POST /mcp/owl/web-search	local-key	202	true
+/mcp/owl/web-search	POST /mcp/owl/web-search	lan-no-key	401	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	lan-key	202	true
+/mcp/owl/web-search	POST /mcp/owl/web-search	lan-read-only-key	403	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	lan-wrong-key	401	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	wsl-net	202	true
+/mcp/owl/web-search	POST /mcp/owl/web-search	browser-same-origin	403	true
+/mcp/owl/web-search	POST /mcp/owl/web-search	browser-foreign-origin	403	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	browser-null-origin	403	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	browser-evil-localhost	403	false
+/mcp/owl/web-search	POST /mcp/owl/web-search	rebind-foreign-host	403	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	local-no-key	405	true
+/mcp/owl/web-search	PUT /mcp/owl/web-search	local-key	405	true
+/mcp/owl/web-search	PUT /mcp/owl/web-search	lan-no-key	401	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	lan-key	405	true
+/mcp/owl/web-search	PUT /mcp/owl/web-search	lan-read-only-key	403	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	lan-wrong-key	401	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	wsl-net	405	true
+/mcp/owl/web-search	PUT /mcp/owl/web-search	browser-same-origin	403	true
+/mcp/owl/web-search	PUT /mcp/owl/web-search	browser-foreign-origin	403	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	browser-null-origin	403	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	browser-evil-localhost	403	false
+/mcp/owl/web-search	PUT /mcp/owl/web-search	rebind-foreign-host	403	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	local-no-key	405	true
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	local-key	405	true
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	lan-no-key	401	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	lan-key	405	true
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	lan-read-only-key	403	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	lan-wrong-key	401	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	wsl-net	405	true
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	browser-same-origin	403	true
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	browser-foreign-origin	403	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	browser-null-origin	403	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	browser-evil-localhost	403	false
+/mcp/owl/web-search	DELETE /mcp/owl/web-search	rebind-foreign-host	403	false
+/mcp/owl/vision	GET /mcp/owl/vision	local-no-key	405	true
+/mcp/owl/vision	GET /mcp/owl/vision	local-key	405	true
+/mcp/owl/vision	GET /mcp/owl/vision	lan-no-key	401	false
+/mcp/owl/vision	GET /mcp/owl/vision	lan-key	405	true
+/mcp/owl/vision	GET /mcp/owl/vision	lan-read-only-key	403	false
+/mcp/owl/vision	GET /mcp/owl/vision	lan-wrong-key	401	false
+/mcp/owl/vision	GET /mcp/owl/vision	wsl-net	405	true
+/mcp/owl/vision	GET /mcp/owl/vision	browser-same-origin	403	true
+/mcp/owl/vision	GET /mcp/owl/vision	browser-foreign-origin	403	false
+/mcp/owl/vision	GET /mcp/owl/vision	browser-null-origin	403	false
+/mcp/owl/vision	GET /mcp/owl/vision	browser-evil-localhost	403	false
+/mcp/owl/vision	GET /mcp/owl/vision	rebind-foreign-host	403	false
+/mcp/owl/vision	POST /mcp/owl/vision	local-no-key	202	true
+/mcp/owl/vision	POST /mcp/owl/vision	local-key	202	true
+/mcp/owl/vision	POST /mcp/owl/vision	lan-no-key	401	false
+/mcp/owl/vision	POST /mcp/owl/vision	lan-key	202	true
+/mcp/owl/vision	POST /mcp/owl/vision	lan-read-only-key	403	false
+/mcp/owl/vision	POST /mcp/owl/vision	lan-wrong-key	401	false
+/mcp/owl/vision	POST /mcp/owl/vision	wsl-net	202	true
+/mcp/owl/vision	POST /mcp/owl/vision	browser-same-origin	403	true
+/mcp/owl/vision	POST /mcp/owl/vision	browser-foreign-origin	403	false
+/mcp/owl/vision	POST /mcp/owl/vision	browser-null-origin	403	false
+/mcp/owl/vision	POST /mcp/owl/vision	browser-evil-localhost	403	false
+/mcp/owl/vision	POST /mcp/owl/vision	rebind-foreign-host	403	false
+/mcp/owl/vision	PUT /mcp/owl/vision	local-no-key	405	true
+/mcp/owl/vision	PUT /mcp/owl/vision	local-key	405	true
+/mcp/owl/vision	PUT /mcp/owl/vision	lan-no-key	401	false
+/mcp/owl/vision	PUT /mcp/owl/vision	lan-key	405	true
+/mcp/owl/vision	PUT /mcp/owl/vision	lan-read-only-key	403	false
+/mcp/owl/vision	PUT /mcp/owl/vision	lan-wrong-key	401	false
+/mcp/owl/vision	PUT /mcp/owl/vision	wsl-net	405	true
+/mcp/owl/vision	PUT /mcp/owl/vision	browser-same-origin	403	true
+/mcp/owl/vision	PUT /mcp/owl/vision	browser-foreign-origin	403	false
+/mcp/owl/vision	PUT /mcp/owl/vision	browser-null-origin	403	false
+/mcp/owl/vision	PUT /mcp/owl/vision	browser-evil-localhost	403	false
+/mcp/owl/vision	PUT /mcp/owl/vision	rebind-foreign-host	403	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	local-no-key	405	true
+/mcp/owl/vision	DELETE /mcp/owl/vision	local-key	405	true
+/mcp/owl/vision	DELETE /mcp/owl/vision	lan-no-key	401	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	lan-key	405	true
+/mcp/owl/vision	DELETE /mcp/owl/vision	lan-read-only-key	403	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	lan-wrong-key	401	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	wsl-net	405	true
+/mcp/owl/vision	DELETE /mcp/owl/vision	browser-same-origin	403	true
+/mcp/owl/vision	DELETE /mcp/owl/vision	browser-foreign-origin	403	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	browser-null-origin	403	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	browser-evil-localhost	403	false
+/mcp/owl/vision	DELETE /mcp/owl/vision	rebind-foreign-host	403	false
+/mcp/owl/memory	GET /mcp/owl/memory	local-no-key	405	true
+/mcp/owl/memory	GET /mcp/owl/memory	local-key	405	true
+/mcp/owl/memory	GET /mcp/owl/memory	lan-no-key	401	false
+/mcp/owl/memory	GET /mcp/owl/memory	lan-key	403	true
+/mcp/owl/memory	GET /mcp/owl/memory	lan-read-only-key	403	false
+/mcp/owl/memory	GET /mcp/owl/memory	lan-wrong-key	401	false
+/mcp/owl/memory	GET /mcp/owl/memory	wsl-net	405	true
+/mcp/owl/memory	GET /mcp/owl/memory	browser-same-origin	403	true
+/mcp/owl/memory	GET /mcp/owl/memory	browser-foreign-origin	403	false
+/mcp/owl/memory	GET /mcp/owl/memory	browser-null-origin	403	false
+/mcp/owl/memory	GET /mcp/owl/memory	browser-evil-localhost	403	false
+/mcp/owl/memory	GET /mcp/owl/memory	rebind-foreign-host	403	false
+/mcp/owl/memory	POST /mcp/owl/memory	local-no-key	202	true
+/mcp/owl/memory	POST /mcp/owl/memory	local-key	202	true
+/mcp/owl/memory	POST /mcp/owl/memory	lan-no-key	401	false
+/mcp/owl/memory	POST /mcp/owl/memory	lan-key	403	true
+/mcp/owl/memory	POST /mcp/owl/memory	lan-read-only-key	403	false
+/mcp/owl/memory	POST /mcp/owl/memory	lan-wrong-key	401	false
+/mcp/owl/memory	POST /mcp/owl/memory	wsl-net	202	true
+/mcp/owl/memory	POST /mcp/owl/memory	browser-same-origin	403	true
+/mcp/owl/memory	POST /mcp/owl/memory	browser-foreign-origin	403	false
+/mcp/owl/memory	POST /mcp/owl/memory	browser-null-origin	403	false
+/mcp/owl/memory	POST /mcp/owl/memory	browser-evil-localhost	403	false
+/mcp/owl/memory	POST /mcp/owl/memory	rebind-foreign-host	403	false
+/mcp/owl/memory	PUT /mcp/owl/memory	local-no-key	405	true
+/mcp/owl/memory	PUT /mcp/owl/memory	local-key	405	true
+/mcp/owl/memory	PUT /mcp/owl/memory	lan-no-key	401	false
+/mcp/owl/memory	PUT /mcp/owl/memory	lan-key	403	true
+/mcp/owl/memory	PUT /mcp/owl/memory	lan-read-only-key	403	false
+/mcp/owl/memory	PUT /mcp/owl/memory	lan-wrong-key	401	false
+/mcp/owl/memory	PUT /mcp/owl/memory	wsl-net	405	true
+/mcp/owl/memory	PUT /mcp/owl/memory	browser-same-origin	403	true
+/mcp/owl/memory	PUT /mcp/owl/memory	browser-foreign-origin	403	false
+/mcp/owl/memory	PUT /mcp/owl/memory	browser-null-origin	403	false
+/mcp/owl/memory	PUT /mcp/owl/memory	browser-evil-localhost	403	false
+/mcp/owl/memory	PUT /mcp/owl/memory	rebind-foreign-host	403	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	local-no-key	405	true
+/mcp/owl/memory	DELETE /mcp/owl/memory	local-key	405	true
+/mcp/owl/memory	DELETE /mcp/owl/memory	lan-no-key	401	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	lan-key	403	true
+/mcp/owl/memory	DELETE /mcp/owl/memory	lan-read-only-key	403	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	lan-wrong-key	401	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	wsl-net	405	true
+/mcp/owl/memory	DELETE /mcp/owl/memory	browser-same-origin	403	true
+/mcp/owl/memory	DELETE /mcp/owl/memory	browser-foreign-origin	403	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	browser-null-origin	403	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	browser-evil-localhost	403	false
+/mcp/owl/memory	DELETE /mcp/owl/memory	rebind-foreign-host	403	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	local-no-key	405	true
+/mcp/owl/sessions	GET /mcp/owl/sessions	local-key	405	true
+/mcp/owl/sessions	GET /mcp/owl/sessions	lan-no-key	401	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	lan-key	403	true
+/mcp/owl/sessions	GET /mcp/owl/sessions	lan-read-only-key	403	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	lan-wrong-key	401	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	wsl-net	405	true
+/mcp/owl/sessions	GET /mcp/owl/sessions	browser-same-origin	403	true
+/mcp/owl/sessions	GET /mcp/owl/sessions	browser-foreign-origin	403	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	browser-null-origin	403	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	browser-evil-localhost	403	false
+/mcp/owl/sessions	GET /mcp/owl/sessions	rebind-foreign-host	403	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	local-no-key	202	true
+/mcp/owl/sessions	POST /mcp/owl/sessions	local-key	202	true
+/mcp/owl/sessions	POST /mcp/owl/sessions	lan-no-key	401	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	lan-key	403	true
+/mcp/owl/sessions	POST /mcp/owl/sessions	lan-read-only-key	403	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	lan-wrong-key	401	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	wsl-net	202	true
+/mcp/owl/sessions	POST /mcp/owl/sessions	browser-same-origin	403	true
+/mcp/owl/sessions	POST /mcp/owl/sessions	browser-foreign-origin	403	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	browser-null-origin	403	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	browser-evil-localhost	403	false
+/mcp/owl/sessions	POST /mcp/owl/sessions	rebind-foreign-host	403	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	local-no-key	405	true
+/mcp/owl/sessions	PUT /mcp/owl/sessions	local-key	405	true
+/mcp/owl/sessions	PUT /mcp/owl/sessions	lan-no-key	401	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	lan-key	403	true
+/mcp/owl/sessions	PUT /mcp/owl/sessions	lan-read-only-key	403	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	lan-wrong-key	401	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	wsl-net	405	true
+/mcp/owl/sessions	PUT /mcp/owl/sessions	browser-same-origin	403	true
+/mcp/owl/sessions	PUT /mcp/owl/sessions	browser-foreign-origin	403	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	browser-null-origin	403	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	browser-evil-localhost	403	false
+/mcp/owl/sessions	PUT /mcp/owl/sessions	rebind-foreign-host	403	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	local-no-key	405	true
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	local-key	405	true
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	lan-no-key	401	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	lan-key	403	true
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	lan-read-only-key	403	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	lan-wrong-key	401	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	wsl-net	405	true
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	browser-same-origin	403	true
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	browser-foreign-origin	403	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	browser-null-origin	403	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	browser-evil-localhost	403	false
+/mcp/owl/sessions	DELETE /mcp/owl/sessions	rebind-foreign-host	403	false
+/mcp/owl/image	GET /mcp/owl/image	local-no-key	405	true
+/mcp/owl/image	GET /mcp/owl/image	local-key	405	true
+/mcp/owl/image	GET /mcp/owl/image	lan-no-key	401	false
+/mcp/owl/image	GET /mcp/owl/image	lan-key	405	true
+/mcp/owl/image	GET /mcp/owl/image	lan-read-only-key	403	false
+/mcp/owl/image	GET /mcp/owl/image	lan-wrong-key	401	false
+/mcp/owl/image	GET /mcp/owl/image	wsl-net	405	true
+/mcp/owl/image	GET /mcp/owl/image	browser-same-origin	403	true
+/mcp/owl/image	GET /mcp/owl/image	browser-foreign-origin	403	false
+/mcp/owl/image	GET /mcp/owl/image	browser-null-origin	403	false
+/mcp/owl/image	GET /mcp/owl/image	browser-evil-localhost	403	false
+/mcp/owl/image	GET /mcp/owl/image	rebind-foreign-host	403	false
+/mcp/owl/image	POST /mcp/owl/image	local-no-key	202	true
+/mcp/owl/image	POST /mcp/owl/image	local-key	202	true
+/mcp/owl/image	POST /mcp/owl/image	lan-no-key	401	false
+/mcp/owl/image	POST /mcp/owl/image	lan-key	202	true
+/mcp/owl/image	POST /mcp/owl/image	lan-read-only-key	403	false
+/mcp/owl/image	POST /mcp/owl/image	lan-wrong-key	401	false
+/mcp/owl/image	POST /mcp/owl/image	wsl-net	202	true
+/mcp/owl/image	POST /mcp/owl/image	browser-same-origin	403	true
+/mcp/owl/image	POST /mcp/owl/image	browser-foreign-origin	403	false
+/mcp/owl/image	POST /mcp/owl/image	browser-null-origin	403	false
+/mcp/owl/image	POST /mcp/owl/image	browser-evil-localhost	403	false
+/mcp/owl/image	POST /mcp/owl/image	rebind-foreign-host	403	false
+/mcp/owl/image	PUT /mcp/owl/image	local-no-key	405	true
+/mcp/owl/image	PUT /mcp/owl/image	local-key	405	true
+/mcp/owl/image	PUT /mcp/owl/image	lan-no-key	401	false
+/mcp/owl/image	PUT /mcp/owl/image	lan-key	405	true
+/mcp/owl/image	PUT /mcp/owl/image	lan-read-only-key	403	false
+/mcp/owl/image	PUT /mcp/owl/image	lan-wrong-key	401	false
+/mcp/owl/image	PUT /mcp/owl/image	wsl-net	405	true
+/mcp/owl/image	PUT /mcp/owl/image	browser-same-origin	403	true
+/mcp/owl/image	PUT /mcp/owl/image	browser-foreign-origin	403	false
+/mcp/owl/image	PUT /mcp/owl/image	browser-null-origin	403	false
+/mcp/owl/image	PUT /mcp/owl/image	browser-evil-localhost	403	false
+/mcp/owl/image	PUT /mcp/owl/image	rebind-foreign-host	403	false
+/mcp/owl/image	DELETE /mcp/owl/image	local-no-key	405	true
+/mcp/owl/image	DELETE /mcp/owl/image	local-key	405	true
+/mcp/owl/image	DELETE /mcp/owl/image	lan-no-key	401	false
+/mcp/owl/image	DELETE /mcp/owl/image	lan-key	405	true
+/mcp/owl/image	DELETE /mcp/owl/image	lan-read-only-key	403	false
+/mcp/owl/image	DELETE /mcp/owl/image	lan-wrong-key	401	false
+/mcp/owl/image	DELETE /mcp/owl/image	wsl-net	405	true
+/mcp/owl/image	DELETE /mcp/owl/image	browser-same-origin	403	true
+/mcp/owl/image	DELETE /mcp/owl/image	browser-foreign-origin	403	false
+/mcp/owl/image	DELETE /mcp/owl/image	browser-null-origin	403	false
+/mcp/owl/image	DELETE /mcp/owl/image	browser-evil-localhost	403	false
+/mcp/owl/image	DELETE /mcp/owl/image	rebind-foreign-host	403	false
+/mcp/owl/browser	GET /mcp/owl/browser	local-no-key	405	true
+/mcp/owl/browser	GET /mcp/owl/browser	local-key	405	true
+/mcp/owl/browser	GET /mcp/owl/browser	lan-no-key	401	false
+/mcp/owl/browser	GET /mcp/owl/browser	lan-key	405	true
+/mcp/owl/browser	GET /mcp/owl/browser	lan-read-only-key	403	false
+/mcp/owl/browser	GET /mcp/owl/browser	lan-wrong-key	401	false
+/mcp/owl/browser	GET /mcp/owl/browser	wsl-net	405	true
+/mcp/owl/browser	GET /mcp/owl/browser	browser-same-origin	403	true
+/mcp/owl/browser	GET /mcp/owl/browser	browser-foreign-origin	403	false
+/mcp/owl/browser	GET /mcp/owl/browser	browser-null-origin	403	false
+/mcp/owl/browser	GET /mcp/owl/browser	browser-evil-localhost	403	false
+/mcp/owl/browser	GET /mcp/owl/browser	rebind-foreign-host	403	false
+/mcp/owl/browser	POST /mcp/owl/browser	local-no-key	202	true
+/mcp/owl/browser	POST /mcp/owl/browser	local-key	202	true
+/mcp/owl/browser	POST /mcp/owl/browser	lan-no-key	401	false
+/mcp/owl/browser	POST /mcp/owl/browser	lan-key	202	true
+/mcp/owl/browser	POST /mcp/owl/browser	lan-read-only-key	403	false
+/mcp/owl/browser	POST /mcp/owl/browser	lan-wrong-key	401	false
+/mcp/owl/browser	POST /mcp/owl/browser	wsl-net	202	true
+/mcp/owl/browser	POST /mcp/owl/browser	browser-same-origin	403	true
+/mcp/owl/browser	POST /mcp/owl/browser	browser-foreign-origin	403	false
+/mcp/owl/browser	POST /mcp/owl/browser	browser-null-origin	403	false
+/mcp/owl/browser	POST /mcp/owl/browser	browser-evil-localhost	403	false
+/mcp/owl/browser	POST /mcp/owl/browser	rebind-foreign-host	403	false
+/mcp/owl/browser	PUT /mcp/owl/browser	local-no-key	405	true
+/mcp/owl/browser	PUT /mcp/owl/browser	local-key	405	true
+/mcp/owl/browser	PUT /mcp/owl/browser	lan-no-key	401	false
+/mcp/owl/browser	PUT /mcp/owl/browser	lan-key	405	true
+/mcp/owl/browser	PUT /mcp/owl/browser	lan-read-only-key	403	false
+/mcp/owl/browser	PUT /mcp/owl/browser	lan-wrong-key	401	false
+/mcp/owl/browser	PUT /mcp/owl/browser	wsl-net	405	true
+/mcp/owl/browser	PUT /mcp/owl/browser	browser-same-origin	403	true
+/mcp/owl/browser	PUT /mcp/owl/browser	browser-foreign-origin	403	false
+/mcp/owl/browser	PUT /mcp/owl/browser	browser-null-origin	403	false
+/mcp/owl/browser	PUT /mcp/owl/browser	browser-evil-localhost	403	false
+/mcp/owl/browser	PUT /mcp/owl/browser	rebind-foreign-host	403	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	local-no-key	405	true
+/mcp/owl/browser	DELETE /mcp/owl/browser	local-key	405	true
+/mcp/owl/browser	DELETE /mcp/owl/browser	lan-no-key	401	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	lan-key	405	true
+/mcp/owl/browser	DELETE /mcp/owl/browser	lan-read-only-key	403	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	lan-wrong-key	401	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	wsl-net	405	true
+/mcp/owl/browser	DELETE /mcp/owl/browser	browser-same-origin	403	true
+/mcp/owl/browser	DELETE /mcp/owl/browser	browser-foreign-origin	403	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	browser-null-origin	403	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	browser-evil-localhost	403	false
+/mcp/owl/browser	DELETE /mcp/owl/browser	rebind-foreign-host	403	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	local-no-key	403	true
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	local-key	403	true
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	lan-no-key	401	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	lan-key	403	true
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	lan-read-only-key	403	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	lan-wrong-key	401	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	wsl-net	403	true
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	browser-same-origin	403	true
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	browser-foreign-origin	403	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	browser-null-origin	403	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	browser-evil-localhost	403	false
+GET /v1/owl/browser/extension	GET /v1/owl/browser/extension	rebind-foreign-host	403	false
+GET /v1/owl/browser	GET /v1/owl/browser	local-no-key	200	true
+GET /v1/owl/browser	GET /v1/owl/browser	local-key	200	true
+GET /v1/owl/browser	GET /v1/owl/browser	lan-no-key	401	false
+GET /v1/owl/browser	GET /v1/owl/browser	lan-key	403	true
+GET /v1/owl/browser	GET /v1/owl/browser	lan-read-only-key	403	false
+GET /v1/owl/browser	GET /v1/owl/browser	lan-wrong-key	401	false
+GET /v1/owl/browser	GET /v1/owl/browser	wsl-net	200	true
+GET /v1/owl/browser	GET /v1/owl/browser	browser-same-origin	403	true
+GET /v1/owl/browser	GET /v1/owl/browser	browser-foreign-origin	403	false
+GET /v1/owl/browser	GET /v1/owl/browser	browser-null-origin	403	false
+GET /v1/owl/browser	GET /v1/owl/browser	browser-evil-localhost	403	false
+GET /v1/owl/browser	GET /v1/owl/browser	rebind-foreign-host	403	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	local-no-key	404	true
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	local-key	404	true
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	lan-no-key	401	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	lan-key	404	true
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	lan-read-only-key	403	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	lan-wrong-key	401	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	wsl-net	404	true
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	browser-same-origin	403	true
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	browser-foreign-origin	403	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	browser-null-origin	403	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	browser-evil-localhost	403	false
+/mcp/owl/image/files/{name}	GET /mcp/owl/image/files/x	rebind-foreign-host	403	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	local-no-key	405	true
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	local-key	405	true
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	lan-no-key	401	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	lan-key	405	true
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	lan-read-only-key	403	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	lan-wrong-key	401	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	wsl-net	405	true
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	browser-same-origin	405	true
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	browser-foreign-origin	403	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	browser-null-origin	403	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	browser-evil-localhost	403	false
+/mcp/owl/image/files/{name}	POST /mcp/owl/image/files/x	rebind-foreign-host	403	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	local-no-key	405	true
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	local-key	405	true
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	lan-no-key	401	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	lan-key	405	true
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	lan-read-only-key	403	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	lan-wrong-key	401	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	wsl-net	405	true
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	browser-same-origin	405	true
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	browser-foreign-origin	403	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	browser-null-origin	403	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	browser-evil-localhost	403	false
+/mcp/owl/image/files/{name}	PUT /mcp/owl/image/files/x	rebind-foreign-host	403	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	local-no-key	405	true
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	local-key	405	true
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	lan-no-key	401	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	lan-key	405	true
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	lan-read-only-key	403	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	lan-wrong-key	401	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	wsl-net	405	true
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	browser-same-origin	405	true
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	browser-foreign-origin	403	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	browser-null-origin	403	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	browser-evil-localhost	403	false
+/mcp/owl/image/files/{name}	DELETE /mcp/owl/image/files/x	rebind-foreign-host	403	false
+/mcp/owl/tools	GET /mcp/owl/tools	local-no-key	405	true
+/mcp/owl/tools	GET /mcp/owl/tools	local-key	405	true
+/mcp/owl/tools	GET /mcp/owl/tools	lan-no-key	401	false
+/mcp/owl/tools	GET /mcp/owl/tools	lan-key	405	true
+/mcp/owl/tools	GET /mcp/owl/tools	lan-read-only-key	403	false
+/mcp/owl/tools	GET /mcp/owl/tools	lan-wrong-key	401	false
+/mcp/owl/tools	GET /mcp/owl/tools	wsl-net	405	true
+/mcp/owl/tools	GET /mcp/owl/tools	browser-same-origin	403	true
+/mcp/owl/tools	GET /mcp/owl/tools	browser-foreign-origin	403	false
+/mcp/owl/tools	GET /mcp/owl/tools	browser-null-origin	403	false
+/mcp/owl/tools	GET /mcp/owl/tools	browser-evil-localhost	403	false
+/mcp/owl/tools	GET /mcp/owl/tools	rebind-foreign-host	403	false
+/mcp/owl/tools	POST /mcp/owl/tools	local-no-key	202	true
+/mcp/owl/tools	POST /mcp/owl/tools	local-key	202	true
+/mcp/owl/tools	POST /mcp/owl/tools	lan-no-key	401	false
+/mcp/owl/tools	POST /mcp/owl/tools	lan-key	202	true
+/mcp/owl/tools	POST /mcp/owl/tools	lan-read-only-key	403	false
+/mcp/owl/tools	POST /mcp/owl/tools	lan-wrong-key	401	false
+/mcp/owl/tools	POST /mcp/owl/tools	wsl-net	202	true
+/mcp/owl/tools	POST /mcp/owl/tools	browser-same-origin	403	true
+/mcp/owl/tools	POST /mcp/owl/tools	browser-foreign-origin	403	false
+/mcp/owl/tools	POST /mcp/owl/tools	browser-null-origin	403	false
+/mcp/owl/tools	POST /mcp/owl/tools	browser-evil-localhost	403	false
+/mcp/owl/tools	POST /mcp/owl/tools	rebind-foreign-host	403	false
+/mcp/owl/tools	PUT /mcp/owl/tools	local-no-key	405	true
+/mcp/owl/tools	PUT /mcp/owl/tools	local-key	405	true
+/mcp/owl/tools	PUT /mcp/owl/tools	lan-no-key	401	false
+/mcp/owl/tools	PUT /mcp/owl/tools	lan-key	405	true
+/mcp/owl/tools	PUT /mcp/owl/tools	lan-read-only-key	403	false
+/mcp/owl/tools	PUT /mcp/owl/tools	lan-wrong-key	401	false
+/mcp/owl/tools	PUT /mcp/owl/tools	wsl-net	405	true
+/mcp/owl/tools	PUT /mcp/owl/tools	browser-same-origin	403	true
+/mcp/owl/tools	PUT /mcp/owl/tools	browser-foreign-origin	403	false
+/mcp/owl/tools	PUT /mcp/owl/tools	browser-null-origin	403	false
+/mcp/owl/tools	PUT /mcp/owl/tools	browser-evil-localhost	403	false
+/mcp/owl/tools	PUT /mcp/owl/tools	rebind-foreign-host	403	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	local-no-key	405	true
+/mcp/owl/tools	DELETE /mcp/owl/tools	local-key	405	true
+/mcp/owl/tools	DELETE /mcp/owl/tools	lan-no-key	401	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	lan-key	405	true
+/mcp/owl/tools	DELETE /mcp/owl/tools	lan-read-only-key	403	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	lan-wrong-key	401	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	wsl-net	405	true
+/mcp/owl/tools	DELETE /mcp/owl/tools	browser-same-origin	403	true
+/mcp/owl/tools	DELETE /mcp/owl/tools	browser-foreign-origin	403	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	browser-null-origin	403	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	browser-evil-localhost	403	false
+/mcp/owl/tools	DELETE /mcp/owl/tools	rebind-foreign-host	403	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	local-no-key	405	true
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	local-key	405	true
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	lan-no-key	401	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	lan-key	405	true
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	lan-read-only-key	403	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	lan-wrong-key	401	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	wsl-net	405	true
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	browser-same-origin	403	true
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	browser-foreign-origin	403	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	browser-null-origin	403	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	browser-evil-localhost	403	false
+/mcp/owl/tools/{plugin}	GET /mcp/owl/tools/x	rebind-foreign-host	403	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	local-no-key	202	true
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	local-key	202	true
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	lan-no-key	401	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	lan-key	202	true
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	lan-read-only-key	403	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	lan-wrong-key	401	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	wsl-net	202	true
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	browser-same-origin	403	true
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	browser-foreign-origin	403	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	browser-null-origin	403	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	browser-evil-localhost	403	false
+/mcp/owl/tools/{plugin}	POST /mcp/owl/tools/x	rebind-foreign-host	403	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	local-no-key	405	true
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	local-key	405	true
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	lan-no-key	401	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	lan-key	405	true
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	lan-read-only-key	403	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	lan-wrong-key	401	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	wsl-net	405	true
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	browser-same-origin	403	true
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	browser-foreign-origin	403	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	browser-null-origin	403	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	browser-evil-localhost	403	false
+/mcp/owl/tools/{plugin}	PUT /mcp/owl/tools/x	rebind-foreign-host	403	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	local-no-key	405	true
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	local-key	405	true
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	lan-no-key	401	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	lan-key	405	true
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	lan-read-only-key	403	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	lan-wrong-key	401	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	wsl-net	405	true
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	browser-same-origin	403	true
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	browser-foreign-origin	403	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	browser-null-origin	403	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	browser-evil-localhost	403	false
+/mcp/owl/tools/{plugin}	DELETE /mcp/owl/tools/x	rebind-foreign-host	403	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	local-no-key	405	true
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	local-key	405	true
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	lan-no-key	401	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	lan-key	405	true
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	lan-read-only-key	403	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	lan-wrong-key	401	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	wsl-net	405	true
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	browser-same-origin	403	true
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	browser-foreign-origin	403	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	browser-null-origin	403	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	browser-evil-localhost	403	false
+/mcp/owl/hub/{agent}	GET /mcp/owl/hub/x	rebind-foreign-host	403	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	local-no-key	202	true
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	local-key	202	true
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	lan-no-key	401	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	lan-key	202	true
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	lan-read-only-key	403	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	lan-wrong-key	401	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	wsl-net	202	true
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	browser-same-origin	403	true
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	browser-foreign-origin	403	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	browser-null-origin	403	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	browser-evil-localhost	403	false
+/mcp/owl/hub/{agent}	POST /mcp/owl/hub/x	rebind-foreign-host	403	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	local-no-key	405	true
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	local-key	405	true
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	lan-no-key	401	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	lan-key	405	true
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	lan-read-only-key	403	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	lan-wrong-key	401	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	wsl-net	405	true
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	browser-same-origin	403	true
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	browser-foreign-origin	403	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	browser-null-origin	403	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	browser-evil-localhost	403	false
+/mcp/owl/hub/{agent}	PUT /mcp/owl/hub/x	rebind-foreign-host	403	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	local-no-key	405	true
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	local-key	405	true
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	lan-no-key	401	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	lan-key	405	true
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	lan-read-only-key	403	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	lan-wrong-key	401	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	wsl-net	405	true
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	browser-same-origin	403	true
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	browser-foreign-origin	403	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	browser-null-origin	403	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	browser-evil-localhost	403	false
+/mcp/owl/hub/{agent}	DELETE /mcp/owl/hub/x	rebind-foreign-host	403	false
+/mcp/owl/hub	GET /mcp/owl/hub	local-no-key	405	true
+/mcp/owl/hub	GET /mcp/owl/hub	local-key	405	true
+/mcp/owl/hub	GET /mcp/owl/hub	lan-no-key	401	false
+/mcp/owl/hub	GET /mcp/owl/hub	lan-key	405	true
+/mcp/owl/hub	GET /mcp/owl/hub	lan-read-only-key	403	false
+/mcp/owl/hub	GET /mcp/owl/hub	lan-wrong-key	401	false
+/mcp/owl/hub	GET /mcp/owl/hub	wsl-net	405	true
+/mcp/owl/hub	GET /mcp/owl/hub	browser-same-origin	403	true
+/mcp/owl/hub	GET /mcp/owl/hub	browser-foreign-origin	403	false
+/mcp/owl/hub	GET /mcp/owl/hub	browser-null-origin	403	false
+/mcp/owl/hub	GET /mcp/owl/hub	browser-evil-localhost	403	false
+/mcp/owl/hub	GET /mcp/owl/hub	rebind-foreign-host	403	false
+/mcp/owl/hub	POST /mcp/owl/hub	local-no-key	202	true
+/mcp/owl/hub	POST /mcp/owl/hub	local-key	202	true
+/mcp/owl/hub	POST /mcp/owl/hub	lan-no-key	401	false
+/mcp/owl/hub	POST /mcp/owl/hub	lan-key	202	true
+/mcp/owl/hub	POST /mcp/owl/hub	lan-read-only-key	403	false
+/mcp/owl/hub	POST /mcp/owl/hub	lan-wrong-key	401	false
+/mcp/owl/hub	POST /mcp/owl/hub	wsl-net	202	true
+/mcp/owl/hub	POST /mcp/owl/hub	browser-same-origin	403	true
+/mcp/owl/hub	POST /mcp/owl/hub	browser-foreign-origin	403	false
+/mcp/owl/hub	POST /mcp/owl/hub	browser-null-origin	403	false
+/mcp/owl/hub	POST /mcp/owl/hub	browser-evil-localhost	403	false
+/mcp/owl/hub	POST /mcp/owl/hub	rebind-foreign-host	403	false
+/mcp/owl/hub	PUT /mcp/owl/hub	local-no-key	405	true
+/mcp/owl/hub	PUT /mcp/owl/hub	local-key	405	true
+/mcp/owl/hub	PUT /mcp/owl/hub	lan-no-key	401	false
+/mcp/owl/hub	PUT /mcp/owl/hub	lan-key	405	true
+/mcp/owl/hub	PUT /mcp/owl/hub	lan-read-only-key	403	false
+/mcp/owl/hub	PUT /mcp/owl/hub	lan-wrong-key	401	false
+/mcp/owl/hub	PUT /mcp/owl/hub	wsl-net	405	true
+/mcp/owl/hub	PUT /mcp/owl/hub	browser-same-origin	403	true
+/mcp/owl/hub	PUT /mcp/owl/hub	browser-foreign-origin	403	false
+/mcp/owl/hub	PUT /mcp/owl/hub	browser-null-origin	403	false
+/mcp/owl/hub	PUT /mcp/owl/hub	browser-evil-localhost	403	false
+/mcp/owl/hub	PUT /mcp/owl/hub	rebind-foreign-host	403	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	local-no-key	405	true
+/mcp/owl/hub	DELETE /mcp/owl/hub	local-key	405	true
+/mcp/owl/hub	DELETE /mcp/owl/hub	lan-no-key	401	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	lan-key	405	true
+/mcp/owl/hub	DELETE /mcp/owl/hub	lan-read-only-key	403	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	lan-wrong-key	401	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	wsl-net	405	true
+/mcp/owl/hub	DELETE /mcp/owl/hub	browser-same-origin	403	true
+/mcp/owl/hub	DELETE /mcp/owl/hub	browser-foreign-origin	403	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	browser-null-origin	403	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	browser-evil-localhost	403	false
+/mcp/owl/hub	DELETE /mcp/owl/hub	rebind-foreign-host	403	false
+/backend-api/codex/	GET /backend-api/codex/x	local-no-key	502	true
+/backend-api/codex/	GET /backend-api/codex/x	local-key	502	true
+/backend-api/codex/	GET /backend-api/codex/x	lan-no-key	401	false
+/backend-api/codex/	GET /backend-api/codex/x	lan-key	502	true
+/backend-api/codex/	GET /backend-api/codex/x	lan-read-only-key	403	false
+/backend-api/codex/	GET /backend-api/codex/x	lan-wrong-key	401	false
+/backend-api/codex/	GET /backend-api/codex/x	wsl-net	502	true
+/backend-api/codex/	GET /backend-api/codex/x	browser-same-origin	502	true
+/backend-api/codex/	GET /backend-api/codex/x	browser-foreign-origin	403	false
+/backend-api/codex/	GET /backend-api/codex/x	browser-null-origin	403	false
+/backend-api/codex/	GET /backend-api/codex/x	browser-evil-localhost	403	false
+/backend-api/codex/	GET /backend-api/codex/x	rebind-foreign-host	403	false
+/backend-api/codex/	POST /backend-api/codex/x	local-no-key	502	true
+/backend-api/codex/	POST /backend-api/codex/x	local-key	502	true
+/backend-api/codex/	POST /backend-api/codex/x	lan-no-key	401	false
+/backend-api/codex/	POST /backend-api/codex/x	lan-key	502	true
+/backend-api/codex/	POST /backend-api/codex/x	lan-read-only-key	403	false
+/backend-api/codex/	POST /backend-api/codex/x	lan-wrong-key	401	false
+/backend-api/codex/	POST /backend-api/codex/x	wsl-net	502	true
+/backend-api/codex/	POST /backend-api/codex/x	browser-same-origin	502	true
+/backend-api/codex/	POST /backend-api/codex/x	browser-foreign-origin	403	false
+/backend-api/codex/	POST /backend-api/codex/x	browser-null-origin	403	false
+/backend-api/codex/	POST /backend-api/codex/x	browser-evil-localhost	403	false
+/backend-api/codex/	POST /backend-api/codex/x	rebind-foreign-host	403	false
+/backend-api/codex/	PUT /backend-api/codex/x	local-no-key	502	true
+/backend-api/codex/	PUT /backend-api/codex/x	local-key	502	true
+/backend-api/codex/	PUT /backend-api/codex/x	lan-no-key	401	false
+/backend-api/codex/	PUT /backend-api/codex/x	lan-key	502	true
+/backend-api/codex/	PUT /backend-api/codex/x	lan-read-only-key	403	false
+/backend-api/codex/	PUT /backend-api/codex/x	lan-wrong-key	401	false
+/backend-api/codex/	PUT /backend-api/codex/x	wsl-net	502	true
+/backend-api/codex/	PUT /backend-api/codex/x	browser-same-origin	502	true
+/backend-api/codex/	PUT /backend-api/codex/x	browser-foreign-origin	403	false
+/backend-api/codex/	PUT /backend-api/codex/x	browser-null-origin	403	false
+/backend-api/codex/	PUT /backend-api/codex/x	browser-evil-localhost	403	false
+/backend-api/codex/	PUT /backend-api/codex/x	rebind-foreign-host	403	false
+/backend-api/codex/	DELETE /backend-api/codex/x	local-no-key	502	true
+/backend-api/codex/	DELETE /backend-api/codex/x	local-key	502	true
+/backend-api/codex/	DELETE /backend-api/codex/x	lan-no-key	401	false
+/backend-api/codex/	DELETE /backend-api/codex/x	lan-key	502	true
+/backend-api/codex/	DELETE /backend-api/codex/x	lan-read-only-key	403	false
+/backend-api/codex/	DELETE /backend-api/codex/x	lan-wrong-key	401	false
+/backend-api/codex/	DELETE /backend-api/codex/x	wsl-net	502	true
+/backend-api/codex/	DELETE /backend-api/codex/x	browser-same-origin	502	true
+/backend-api/codex/	DELETE /backend-api/codex/x	browser-foreign-origin	403	false
+/backend-api/codex/	DELETE /backend-api/codex/x	browser-null-origin	403	false
+/backend-api/codex/	DELETE /backend-api/codex/x	browser-evil-localhost	403	false
+/backend-api/codex/	DELETE /backend-api/codex/x	rebind-foreign-host	403	false
+GET /v1/codex/models	GET /v1/codex/models	local-no-key	200	true
+GET /v1/codex/models	GET /v1/codex/models	local-key	200	true
+GET /v1/codex/models	GET /v1/codex/models	lan-no-key	401	false
+GET /v1/codex/models	GET /v1/codex/models	lan-key	200	true
+GET /v1/codex/models	GET /v1/codex/models	lan-read-only-key	403	false
+GET /v1/codex/models	GET /v1/codex/models	lan-wrong-key	401	false
+GET /v1/codex/models	GET /v1/codex/models	wsl-net	200	true
+GET /v1/codex/models	GET /v1/codex/models	browser-same-origin	200	true
+GET /v1/codex/models	GET /v1/codex/models	browser-foreign-origin	403	false
+GET /v1/codex/models	GET /v1/codex/models	browser-null-origin	403	false
+GET /v1/codex/models	GET /v1/codex/models	browser-evil-localhost	403	false
+GET /v1/codex/models	GET /v1/codex/models	rebind-foreign-host	403	false
+GET /v1beta/models	GET /v1beta/models	local-no-key	200	true
+GET /v1beta/models	GET /v1beta/models	local-key	200	true
+GET /v1beta/models	GET /v1beta/models	lan-no-key	401	false
+GET /v1beta/models	GET /v1beta/models	lan-key	200	true
+GET /v1beta/models	GET /v1beta/models	lan-read-only-key	403	false
+GET /v1beta/models	GET /v1beta/models	lan-wrong-key	401	false
+GET /v1beta/models	GET /v1beta/models	wsl-net	200	true
+GET /v1beta/models	GET /v1beta/models	browser-same-origin	200	true
+GET /v1beta/models	GET /v1beta/models	browser-foreign-origin	403	false
+GET /v1beta/models	GET /v1beta/models	browser-null-origin	403	false
+GET /v1beta/models	GET /v1beta/models	browser-evil-localhost	403	false
+GET /v1beta/models	GET /v1beta/models	rebind-foreign-host	403	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	local-no-key	404	true
+POST /v1beta/models/{call...}	POST /v1beta/models/x	local-key	404	true
+POST /v1beta/models/{call...}	POST /v1beta/models/x	lan-no-key	401	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	lan-key	404	true
+POST /v1beta/models/{call...}	POST /v1beta/models/x	lan-read-only-key	403	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	lan-wrong-key	401	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	wsl-net	404	true
+POST /v1beta/models/{call...}	POST /v1beta/models/x	browser-same-origin	404	true
+POST /v1beta/models/{call...}	POST /v1beta/models/x	browser-foreign-origin	403	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	browser-null-origin	403	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	browser-evil-localhost	403	false
+POST /v1beta/models/{call...}	POST /v1beta/models/x	rebind-foreign-host	403	false
+/	GET /no/such/route	local-no-key	404	true
+/	GET /no/such/route	local-key	404	true
+/	GET /no/such/route	lan-no-key	401	false
+/	GET /no/such/route	lan-key	404	true
+/	GET /no/such/route	lan-read-only-key	403	false
+/	GET /no/such/route	lan-wrong-key	401	false
+/	GET /no/such/route	wsl-net	404	true
+/	GET /no/such/route	browser-same-origin	404	true
+/	GET /no/such/route	browser-foreign-origin	403	false
+/	GET /no/such/route	browser-null-origin	403	false
+/	GET /no/such/route	browser-evil-localhost	403	false
+/	GET /no/such/route	rebind-foreign-host	403	false
+/	POST /no/such/route	local-no-key	404	true
+/	POST /no/such/route	local-key	404	true
+/	POST /no/such/route	lan-no-key	401	false
+/	POST /no/such/route	lan-key	404	true
+/	POST /no/such/route	lan-read-only-key	403	false
+/	POST /no/such/route	lan-wrong-key	401	false
+/	POST /no/such/route	wsl-net	404	true
+/	POST /no/such/route	browser-same-origin	404	true
+/	POST /no/such/route	browser-foreign-origin	403	false
+/	POST /no/such/route	browser-null-origin	403	false
+/	POST /no/such/route	browser-evil-localhost	403	false
+/	POST /no/such/route	rebind-foreign-host	403	false
+/	PUT /no/such/route	local-no-key	404	true
+/	PUT /no/such/route	local-key	404	true
+/	PUT /no/such/route	lan-no-key	401	false
+/	PUT /no/such/route	lan-key	404	true
+/	PUT /no/such/route	lan-read-only-key	403	false
+/	PUT /no/such/route	lan-wrong-key	401	false
+/	PUT /no/such/route	wsl-net	404	true
+/	PUT /no/such/route	browser-same-origin	404	true
+/	PUT /no/such/route	browser-foreign-origin	403	false
+/	PUT /no/such/route	browser-null-origin	403	false
+/	PUT /no/such/route	browser-evil-localhost	403	false
+/	PUT /no/such/route	rebind-foreign-host	403	false
+/	DELETE /no/such/route	local-no-key	404	true
+/	DELETE /no/such/route	local-key	404	true
+/	DELETE /no/such/route	lan-no-key	401	false
+/	DELETE /no/such/route	lan-key	404	true
+/	DELETE /no/such/route	lan-read-only-key	403	false
+/	DELETE /no/such/route	lan-wrong-key	401	false
+/	DELETE /no/such/route	wsl-net	404	true
+/	DELETE /no/such/route	browser-same-origin	404	true
+/	DELETE /no/such/route	browser-foreign-origin	403	false
+/	DELETE /no/such/route	browser-null-origin	403	false
+/	DELETE /no/such/route	browser-evil-localhost	403	false
+/	DELETE /no/such/route	rebind-foreign-host	403	false
