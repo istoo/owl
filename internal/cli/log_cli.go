@@ -21,12 +21,14 @@ import (
 	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/tui"
+	"github.com/istoo/owl/internal/update"
 )
 
 const logUsage = `usage: owl log [--path] [-n N] [-f]
   where owl's logs are on this computer: the app's own (the app, the menu bar and the
-  panel write it, wherever they were opened from), the one before it, and the logs of
-  owl serve as a service (owl daemon) or left running by owl tui, when there are.
+  panel write it, wherever they were opened from), the one before it, the last
+  restart's tries, and the logs of owl serve as a service (owl daemon) or left
+  running by owl tui, when there are.
   --path  the app's log alone, its path only
   -n N    the app log's last N lines (100 with -f)
   -f      the app log's last lines, then each line as it is written, until Ctrl+C
@@ -84,6 +86,9 @@ func logsHere(path string) string {
 	}
 	if old := filepath.Join(filepath.Dir(path), applog.OldName); exists(old) {
 		fmt.Fprintf(&b, "%s\n  the app's log before it, kept once it reached %d MiB\n", old, applog.Limit>>20)
+	}
+	if relaunch := update.RelaunchLogPath(); relaunch != "" && exists(relaunch) {
+		fmt.Fprintf(&b, "%s\n  the last restart's tries, written when owl opened itself again\n", relaunch)
 	}
 	if st, err := daemon.Get(); err == nil && st.Installed && st.Logs != "" {
 		fmt.Fprintf(&b, "%s\n  owl serve as a service (owl daemon)\n", st.Logs)

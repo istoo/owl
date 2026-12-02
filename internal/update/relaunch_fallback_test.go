@@ -193,6 +193,9 @@ func TestRelaunchLogInOwlsFolder(t *testing.T) {
 	if got := relaunchLog(); got != want {
 		t.Fatalf("log at %q, want %q", got, want)
 	}
+	if got := RelaunchLogPath(); got != want {
+		t.Fatalf("listed as %q, written at %q", got, want)
+	}
 	if err := os.WriteFile(want, make([]byte, 65<<10), 0o600); err != nil {
 		t.Fatal(err)
 	}

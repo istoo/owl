@@ -622,19 +622,28 @@ var openWaits = []string{"0.5", "1", "1", "2", "2", "3", "4"}
 // only the system log to say why.
 const relaunchLogName = "relaunch.log"
 
-// relaunchLog is the relaunch's log file, made ready to append to; once it
-// is past 64KB the last one is kept as relaunch.log.old. "" when owl's
-// folder can't be made: the tries then go unwritten.
-func relaunchLog() string {
+// RelaunchLogPath is where Relaunch writes each try to, or "" when owl's
+// folder can't be found. `owl log` lists the file from here, so the list
+// and the writer name the same file.
+func RelaunchLogPath() string {
 	h, err := appdir.Home()
 	if err != nil || h == "" {
 		return ""
 	}
-	dir := appdir.Config()
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	return filepath.Join(appdir.Config(), relaunchLogName)
+}
+
+// relaunchLog is the relaunch's log file, made ready to append to; once it
+// is past 64KB the last one is kept as relaunch.log.old. "" when owl's
+// folder can't be made: the tries then go unwritten.
+func relaunchLog() string {
+	p := RelaunchLogPath()
+	if p == "" {
 		return ""
 	}
-	p := filepath.Join(dir, relaunchLogName)
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return ""
+	}
 	if fi, err := os.Stat(p); err == nil && fi.Size() > 64<<10 {
 		os.Rename(p, p+".old")
 	}

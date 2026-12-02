@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/applog"
+	"github.com/istoo/owl/internal/update"
 )
 
 // logOut runs `owl log` with args and returns what it printed.
@@ -57,6 +58,30 @@ func TestLogSaysWhere(t *testing.T) {
 	}
 	if out, err = logOut(t, "--path"); err != nil || out != applog.Path()+"\n" {
 		t.Errorf("owl log --path: %v, %q, want the path alone", err, out)
+	}
+}
+
+// The log the relaunch writes is listed from the file its writer names,
+// and only while it is there.
+func TestLogListsRelaunchLog(t *testing.T) {
+	relaunch := update.RelaunchLogPath()
+	if relaunch == "" {
+		t.Fatal("no relaunch log path in this home")
+	}
+	if err := os.MkdirAll(filepath.Dir(relaunch), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(relaunch, []byte("open try 1: exit 0\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(relaunch) })
+	out, err := logOut(t)
+	if err != nil || !strings.Contains(out, relaunch) || !strings.Contains(out, "restart's tries") {
+		t.Fatalf("owl log without the relaunch log: %v\n%s", err, out)
+	}
+	os.Remove(relaunch)
+	if out, err = logOut(t); err != nil || strings.Contains(out, relaunch) {
+		t.Errorf("owl log lists a relaunch log that isn't there: %v\n%s", err, out)
 	}
 }
 
