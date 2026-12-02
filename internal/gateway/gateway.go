@@ -1005,6 +1005,13 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	pruned := make(chan struct{})
 	go func() { defer close(pruned); keepHubPruned(freshCtx) }()
 	defer func() { stopFresh(); <-pruned }()
+	// and asks the keys resting after an outage whether they are back
+	// (rest_probe.go): routing marks such a rest Probed and the Routing
+	// page says it is checked in the background, so the loop runs
+	// wherever the gateway does; ListenAndServe returns once its asks have
+	probing := make(chan struct{})
+	go func() { defer close(probing); s.keepProbingRests(freshCtx) }()
+	defer func() { stopFresh(); <-probing }()
 	srv := s.gatewayServer()
 	// the owl serving the gateway, and only it, keeps the saved accounts
 	// signed in, so two never refresh one sign-in at once

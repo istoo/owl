@@ -236,3 +236,30 @@ func TestRestProbeOnlyByARunningLoop(t *testing.T) {
 		t.Fatal("an ask cut short lifted the rest")
 	}
 }
+
+// The gateway that serves runs the probe loop, and stops it when it stops:
+// routing marks a 5xx rest Probed and the Routing page says it is checked
+// in the background, which only the running loop makes true. Upstream
+// documented the loop as started by ListenAndServe and never started it,
+// so every such rest waited out its time.
+func TestServingProbesRests(t *testing.T) {
+	fresh(t)
+	t.Setenv("OWL_ADDR", "127.0.0.1:0") // never where a owl runs
+	s := New()
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan error, 1)
+	go func() { done <- s.ListenAndServe(ctx) }()
+	asking := func() bool {
+		restProbes.Lock()
+		defer restProbes.Unlock()
+		return restProbes.asking[s]
+	}
+	untilState(t, "the serving gateway's probe loop", asking)
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if asking() {
+		t.Fatal("the probe loop outlived ListenAndServe")
+	}
+}
