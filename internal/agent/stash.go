@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io/fs"
-	"log"
 	"maps"
 	"os"
 	"path/filepath"
@@ -70,7 +69,6 @@ func stashWrite(m map[string]string) error {
 	// array too, not only one cut short) as empty: it is copied aside, and
 	// one that can't be copied isn't written over
 	if err := lastgood.KeepUnparsed(p, lastgood.Into[map[string]string]); err != nil {
-		log.Printf("stash.json wasn't written over: %v", err)
 		return err
 	}
 	// made 0600 first: WriteAtomic keeps a file's mode, and the stash holds

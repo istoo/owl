@@ -1,8 +1,12 @@
 package sessions
 
 import (
+	"bytes"
+	"log"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -40,6 +44,57 @@ func TestUnreadWSLSessionListArrayKeptAside(t *testing.T) {
 	wslSettle()
 	if kept := keptWSLAside(t, p); string(kept) != string(arr) {
 		t.Fatalf("the file kept aside isn't the one that was there: %s", kept)
+	}
+}
+
+// A listing that can't be kept aside is reported once, by lastgood, which
+// knows what stopped it; the listing's writer writes no second line.
+func TestWSLListLogsAFailureOnce(t *testing.T) {
+	p := wslListHome(t)
+	dir := filepath.Dir(p)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(`[]`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("a folder's mode doesn't stop a new file on Windows")
+	}
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(dir, 0o700) })
+	probe := filepath.Join(dir, "probe-wsl-list")
+	if f, err := os.Create(probe); err == nil {
+		f.Close()
+		os.Remove(probe)
+		t.Skip("the filesystem does not enforce the read-only folder")
+	}
+	prevListed := WSLListed
+	WSLListed = nil
+	t.Cleanup(func() { WSLListed = prevListed })
+
+	wslSess.Lock()
+	wslSess.gen = 0
+	wslSess.lists = map[string]*wslListing{"Ubuntu": {Home: "/home/me", Running: true}}
+	wslSess.kept = nil
+	wslSess.Unlock()
+
+	var logs bytes.Buffer
+	old := log.Writer()
+	log.SetOutput(&logs)
+	defer log.SetOutput(old)
+	wslList(0, make(chan struct{}))
+
+	var lines []string
+	for _, line := range strings.Split(logs.String(), "\n") {
+		if strings.Contains(line, "sessions-wsl.json") {
+			lines = append(lines, line)
+		}
+	}
+	if len(lines) != 1 {
+		t.Fatalf("sessions-wsl.json's failure logged %d lines, want 1:\n%s", len(lines), strings.Join(lines, "\n"))
 	}
 }
 

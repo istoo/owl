@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -219,6 +220,31 @@ func TestKeepUnparsed(t *testing.T) {
 		if got := bads(); len(got) != i+1 {
 			t.Fatalf("%q: kept %v, want %d copies", bad, got, i+1)
 		}
+	}
+}
+
+// A file that can't be read at all stops the write and is reported once,
+// here: the callers write no line of their own.
+func TestKeepUnparsedLogsAReadFailureOnce(t *testing.T) {
+	p := setup(t)
+	if err := os.Mkdir(p, 0o700); err != nil { // the record's path, a directory
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	old := log.Writer()
+	log.SetOutput(&buf)
+	defer log.SetOutput(old)
+	if err := KeepUnparsed(p, Into[map[string]string]); err == nil {
+		t.Fatal("a directory read as a file, and the write let go on")
+	}
+	var lines []string
+	for _, line := range strings.Split(buf.String(), "\n") {
+		if strings.Contains(line, filepath.Base(p)) {
+			lines = append(lines, line)
+		}
+	}
+	if len(lines) != 1 {
+		t.Fatalf("%s's failure logged %d lines, want 1:\n%s", filepath.Base(p), len(lines), strings.Join(lines, "\n"))
 	}
 }
 

@@ -57,7 +57,6 @@ func appliedLoad() map[string]applied {
 // over (#2263).
 func appliedSave(m map[string]applied) {
 	if err := lastgood.KeepUnparsed(appliedPath(), lastgood.Into[map[string]applied]); err != nil {
-		log.Printf("applied.json wasn't written over: %v", err)
 		return
 	}
 	b, _ := json.MarshalIndent(m, "", "  ")

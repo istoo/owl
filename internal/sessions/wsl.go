@@ -3,7 +3,6 @@ package sessions
 import (
 	"bytes"
 	"encoding/json"
-	"log"
 	"os"
 	"path/filepath"
 	"slices"
@@ -353,7 +352,6 @@ func wslList(gen uint64, done chan struct{}) {
 		// copied aside before this one goes over it, and one that can't be
 		// copied isn't written over (#2263)
 		if err := lastgood.KeepUnparsed(p, lastgood.Into[map[string]*wslListing]); err != nil {
-			log.Printf("sessions-wsl.json wasn't written over: %v", err)
 		} else if os.MkdirAll(filepath.Dir(p), 0o755) == nil {
 			if steady.WriteFile(p, b, 0o644) == nil {
 				wslSess.kept = b

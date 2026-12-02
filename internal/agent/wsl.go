@@ -1898,7 +1898,6 @@ func wslSaveLocked() {
 		return
 	}
 	if err := lastgood.KeepUnparsed(wslStatePath(), lastgood.Into[map[string]*distro]); err != nil {
-		log.Printf("wsl.json wasn't written over: %v", err)
 		return
 	}
 	if b, err := json.MarshalIndent(wsl.seen, "", "  "); err == nil && edit.WriteAtomic(wslStatePath(), b) == nil {

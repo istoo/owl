@@ -155,6 +155,7 @@ func KeepUnparsed(path string, parses Valid) error {
 		return nil
 	}
 	if err != nil {
+		log.Printf("%s can't be read and wasn't written over: %v", filepath.Base(path), err)
 		return err
 	}
 	if len(bytes.TrimSpace(b)) == 0 || parses(b) {
@@ -207,7 +208,9 @@ func KeepBad(path string, b []byte) (string, error) {
 		log.Printf("%s can't be read (%s); it is kept as %s", filepath.Base(path), describe(b), filepath.Base(name))
 		return name, nil
 	}
-	return "", fmt.Errorf("%s can't be read and there is no free name to keep it under", filepath.Base(path))
+	err := fmt.Errorf("%s can't be read and there is no free name to keep it under", filepath.Base(path))
+	log.Printf("%s can't be read and couldn't be kept: %v", filepath.Base(path), err)
+	return "", err
 }
 
 // keptAlready gives the name of a copy of b kept aside for path before,
