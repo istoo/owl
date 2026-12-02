@@ -2144,7 +2144,7 @@ func saysLength(status int, body []byte) bool {
 	if status != 400 && status != 422 {
 		return false
 	}
-	said := vendorMessage(body)
+	said := vendorMatchText(body)
 	return lengthWords.MatchString(said) && !partWords.MatchString(said) && !paceWords.MatchString(said)
 }
 

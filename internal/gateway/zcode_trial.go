@@ -34,7 +34,7 @@ func zcodeTrialRefused(c candidate, status int, body []byte) bool {
 	if c.p.PluginProvider() != "zcode" || !strings.HasSuffix(strings.ToLower(c.model), "-trial") {
 		return false
 	}
-	said := strings.TrimSpace(vendorMessage(body))
+	said := strings.TrimSpace(vendorMatchText(body))
 	switch status {
 	case http.StatusBadRequest:
 		m := zcodeEndedWords.FindStringSubmatch(said)

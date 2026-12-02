@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/probelog"
@@ -1323,38 +1324,14 @@ func ErrorType(b []byte) string {
 }
 
 func apiError(b []byte, fallback string) string {
-	var v struct {
-		Error   json.RawMessage `json:"error"`
-		Message string          `json:"message"`
-		Msg     string          `json:"msg"`    // Tencent's (WorkBuddy): {code, msg}
-		Detail  json.RawMessage `json:"detail"` // FastAPI's (TypeSafe)
-		Errors  []struct {
-			Message string `json:"message"`
-		} `json:"errors"` // Cloudflare's
-	}
-	if json.Unmarshal(b, &v) == nil {
-		if len(v.Detail) > 0 {
-			v.Error = v.Detail
+	if said := apierror.Extract(b); said.Message != "" && said.Parseable &&
+		said.Shape != apierror.ErrorsObject &&
+		!(said.OpaqueDetail && (said.Shape == apierror.ErrorObject || said.Shape == apierror.ErrorString)) {
+		msg := said.Message
+		if said.Shape == apierror.ErrorObject || said.Shape == apierror.DetailObject {
+			msg = withErrorFields(msg, said.Type, said.Code, said.Param)
 		}
-		if len(v.Errors) > 0 && v.Errors[0].Message != "" {
-			return v.Errors[0].Message
-		}
-		var e struct {
-			Message string `json:"message"`
-			Type    string `json:"type"`
-			Code    any    `json:"code"`
-			Param   string `json:"param"`
-		}
-		if json.Unmarshal(v.Error, &e) == nil && e.Message != "" {
-			return withErrorFields(e.Message, e.Type, e.Code, e.Param)
-		}
-		var s string
-		if json.Unmarshal(v.Error, &s) == nil && s != "" {
-			return s
-		}
-		if m := cmp.Or(v.Message, v.Msg); m != "" {
-			return m
-		}
+		return msg
 	}
 	// a web page in place of the API's answer is said for what it is, and
 	// an HTTP error with an empty body as refused with no details (a bare

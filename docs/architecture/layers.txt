@@ -16,6 +16,7 @@
 # Infrastructure with no owl domain knowledge: files, processes,
 # platforms, and the test sandbox. Every package may import these.
 tier 0 base
+internal/apierror
 internal/lazyre
 internal/lograte
 internal/steady

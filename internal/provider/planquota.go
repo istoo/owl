@@ -23,6 +23,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/textcut"
 )
 
@@ -704,26 +705,11 @@ func zhipuKeyRefusedErr(err error) bool {
 // ({"error":{"message":…}} or {"message":…}) when it gives one, so a card
 // that can't be read says why, not only a number.
 func vendorSaid(b []byte, status string) string {
-	var e struct {
-		Error   json.RawMessage `json:"error"`
-		Message string          `json:"message"`
-	}
-	if json.Unmarshal(b, &e) != nil {
+	msg := strings.TrimSpace(apierror.Extract(b).Message)
+	if msg == "" {
 		if said, ok := Unsaid(b); ok {
 			return status + ": " + said
 		}
-		return status
-	}
-	msg := e.Message
-	var inner struct {
-		Message string `json:"message"`
-	}
-	if json.Unmarshal(e.Error, &inner) == nil && inner.Message != "" {
-		msg = inner.Message
-	} else if s := ""; json.Unmarshal(e.Error, &s) == nil && s != "" {
-		msg = s
-	}
-	if msg = strings.TrimSpace(msg); msg == "" {
 		return status
 	}
 	msg = textcut.Clip(msg, 200, "…")

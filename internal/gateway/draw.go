@@ -22,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -1391,6 +1392,11 @@ func saidStatus(msg string) int {
 	return http.StatusBadGateway
 }
 
+// vendorMessageStatus is what an error body says a drawing's 200 stands
+// for, matched on vendorMatchText — the text this decision has always
+// read. Display reads vendorMessage; this must not.
+func vendorMessageStatus(b []byte) int { return saidStatus(vendorMatchText(b)) }
+
 // keyLacksModel says a vendor answered 404 that the model isn't one this
 // key or account serves: a relay's "Model "gpt-image-2" is not supported by
 // any configured account in this group" for a key of its text models
@@ -1602,6 +1608,39 @@ func sizeOf(n int) string {
 
 // vendorMessage is the message of a vendor's error, or its body.
 func vendorMessage(b []byte) string {
+	said := apierror.Extract(b)
+	if said.Message != "" {
+		if said.Shape == apierror.Msg {
+			if code := said.Code; code != "" && code != "0" && code != "null" {
+				return said.Message + " (" + code + ")"
+			}
+			// a msg with no usable code was shown as the raw body before
+			// the readers were one; keep that wording
+			if page, ok := provider.WebPage(b); ok {
+				return page
+			}
+			return string(b)
+		}
+		return said.Message
+	}
+	// a web page is said for what it is, not as markup
+	if said, ok := provider.WebPage(b); ok {
+		return said
+	}
+	return string(b)
+}
+
+// vendorMatchText is the text a decision has always matched: saidStatus's
+// quota and rate words, saysLength's length words and zcodeTrialRefused's
+// own wording. It is the reader vendorMessage was before the message
+// readers were made one, frozen here because decisions depend on what a
+// body says beyond the message its fields name: a top-level message, a
+// FastAPI detail string or Cloudflare's errors[] were shown as the whole
+// body, and a code ("RESOURCE_EXHAUSTED") or a param ("max_tokens") in it
+// still decides. Display uses vendorMessage; a shape whose body says
+// something the message alone does not must reach a decision as the body.
+// Do not route display through this.
+func vendorMatchText(b []byte) string {
 	var e struct {
 		Error  json.RawMessage `json:"error"`
 		Errors struct {
@@ -1908,7 +1947,7 @@ func readImagesAnswer(p provider.Provider, url string, b []byte, code int) (draw
 	}
 	if len(out.Images) == 0 {
 		// an answer with no image says why, or is shown as it came
-		return out, saidStatus(vendorMessage(b)), fmt.Errorf("%s answered with no image%s", provider.HostOf(url), vendorSaid(vendorMessage(b)))
+		return out, vendorMessageStatus(b), fmt.Errorf("%s answered with no image%s", provider.HostOf(url), vendorSaid(vendorMessage(b)))
 	}
 	return out, code, nil
 }

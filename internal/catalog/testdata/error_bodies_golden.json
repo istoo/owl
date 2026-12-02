@@ -1,24 +1,28 @@
 {
   "errorMessage": {
     "anthropic-error-message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
-    "cloudflare-errors-array": "",
+    "cloudflare-errors-array": "Authentication error",
     "empty-body": "",
     "empty-body-no-fallback": "",
     "empty-errors-array-with-error": "upstream refused the request",
     "error-string": "Model not found",
     "fastapi-detail-array": "",
-    "fastapi-detail-string": "",
+    "fastapi-detail-string": "Not Found",
+    "fastapi-detail-string-quota-code": "the request could not be served",
     "html-block-page": "",
     "html-fragment-no-title": "",
     "html-page-title": "",
-    "modelscope-errors-object": "",
+    "modelscope-errors-object": "Invalid task id: 123",
     "non-json-text": "",
     "openai-error-message": "Incorrect API key provided: sk-abc***",
     "status-line-error-object": "Bad Request",
     "top-level-message": "Rate limit reached for requests",
+    "top-level-message-resource-exhausted": "the request was refused",
+    "top-level-message-too-long-param": "the conversation is too long",
     "truncated-json": "",
     "whitespace-body": "",
-    "workbuddy-code-number-msg": "",
-    "workbuddy-code-string-msg": ""
+    "workbuddy-code-number-msg": "quota exhausted for this plan",
+    "workbuddy-code-string-msg": "the key was revoked",
+    "zcode-top-level-message-quota": "ZCode's limited quota for glm-5.3 is exhausted or temporarily unavailable"
   }
 }

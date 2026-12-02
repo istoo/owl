@@ -1,0 +1,194 @@
+{
+  "anthropic-error-message": {
+    "match": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+    "saidStatus": 402,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "cloudflare-errors-array": {
+    "match": "{\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"messages\":[],\"result\":null}",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "empty-body": {
+    "match": "",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "empty-body-no-fallback": {
+    "match": "",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "empty-errors-array-with-error": {
+    "match": "{\"errors\":[],\"error\":{\"message\":\"upstream refused the request\"}}",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "error-string": {
+    "match": "Model not found",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "fastapi-detail-array": {
+    "match": "{\"detail\":[{\"loc\":[\"body\",\"model\"],\"msg\":\"field required\",\"type\":\"value_error.missing\"}]}",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "fastapi-detail-string": {
+    "match": "{\"detail\":\"Not Found\"}",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "fastapi-detail-string-quota-code": {
+    "match": "{\"detail\":\"the request could not be served\",\"code\":\"RESOURCE_EXHAUSTED\"}",
+    "saidStatus": 429,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "html-block-page": {
+    "match": "a web page, not an API reply: “Attention Required! | Cloudflare”",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "html-fragment-no-title": {
+    "match": "a web page, not an API reply: “Access denied by the relay”",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "html-page-title": {
+    "match": "a web page, not an API reply: “Service Unavailable”",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "modelscope-errors-object": {
+    "match": "Invalid task id: 123",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "non-json-text": {
+    "match": "upstream connect error or disconnect/reset before headers. reset reason: connection termination",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "openai-error-message": {
+    "match": "Incorrect API key provided: sk-abc***",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "status-line-error-object": {
+    "match": "Bad Request",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "top-level-message": {
+    "match": "{\"message\":\"Rate limit reached for requests\"}",
+    "saidStatus": 429,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "top-level-message-resource-exhausted": {
+    "match": "{\"message\":\"the request was refused\",\"code\":\"RESOURCE_EXHAUSTED\"}",
+    "saidStatus": 429,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "top-level-message-too-long-param": {
+    "match": "{\"message\":\"the conversation is too long\",\"param\":\"max_tokens\"}",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "truncated-json": {
+    "match": "{\"error\":{\"message\":\"the model is overloaded",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "whitespace-body": {
+    "match": "\n  \t\n",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "workbuddy-code-number-msg": {
+    "match": "quota exhausted for this plan (1001)",
+    "saidStatus": 429,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "workbuddy-code-string-msg": {
+    "match": "the key was revoked (AUTH_FAILED)",
+    "saidStatus": 502,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  },
+  "zcode-top-level-message-quota": {
+    "match": "{\"message\":\"ZCode's limited quota for glm-5.3 is exhausted or temporarily unavailable\",\"code\":429}",
+    "saidStatus": 429,
+    "saysLength400": false,
+    "saysLength422": false,
+    "zcode400": false,
+    "zcode429": false
+  }
+}

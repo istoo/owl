@@ -118,5 +118,29 @@
     "body": "{\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\",\"code\":400,\"param\":\"input\"}}",
     "fallback": "400 Bad Request",
     "status": "400 Bad Request"
+  },
+  {
+    "name": "top-level-message-resource-exhausted",
+    "body": "{\"message\":\"the request was refused\",\"code\":\"RESOURCE_EXHAUSTED\"}",
+    "fallback": "429 Too Many Requests",
+    "status": "429 Too Many Requests"
+  },
+  {
+    "name": "top-level-message-too-long-param",
+    "body": "{\"message\":\"the conversation is too long\",\"param\":\"max_tokens\"}",
+    "fallback": "400 Bad Request",
+    "status": "400 Bad Request"
+  },
+  {
+    "name": "fastapi-detail-string-quota-code",
+    "body": "{\"detail\":\"the request could not be served\",\"code\":\"RESOURCE_EXHAUSTED\"}",
+    "fallback": "429 Too Many Requests",
+    "status": "429 Too Many Requests"
+  },
+  {
+    "name": "zcode-top-level-message-quota",
+    "body": "{\"message\":\"ZCode's limited quota for glm-5.3 is exhausted or temporarily unavailable\",\"code\":429}",
+    "fallback": "429 Too Many Requests",
+    "status": "429 Too Many Requests"
   }
 ]

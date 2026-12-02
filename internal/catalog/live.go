@@ -21,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/filememo"
 )
@@ -1109,26 +1110,10 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 }
 
 // errorMessage is the message of a vendor's JSON error reply
-// ({"error":{"message":…}}, {"error":"…"}, {"message":…}), cut short.
+// ({"error":{"message":…}}, {"error":"…"}, {"message":…}, and the other
+// shapes apierror.Extract reads), cut short.
 func errorMessage(b []byte) string {
-	var v struct {
-		Error   json.RawMessage `json:"error"`
-		Message string          `json:"message"`
-	}
-	if json.Unmarshal(b, &v) != nil {
-		return ""
-	}
-	msg := v.Message
-	var e struct {
-		Message string `json:"message"`
-	}
-	var s string
-	if json.Unmarshal(v.Error, &e) == nil && e.Message != "" {
-		msg = e.Message
-	} else if json.Unmarshal(v.Error, &s) == nil && s != "" {
-		msg = s
-	}
-	msg = strings.TrimSpace(msg)
+	msg := strings.TrimSpace(apierror.Extract(b).Message)
 	if r := []rune(msg); len(r) > 160 {
 		msg = string(r[:160]) + "…"
 	}
