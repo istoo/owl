@@ -108,7 +108,7 @@ var routeReach = map[string]reachKind{
 	"POST /v1/owl/restart":                          reachLocal,
 	"POST /v1/owl/update":                           reachSharing,
 	"GET /v1/owl/omarchy":                           reachLocal,
-	"OPTIONS /v1/owl/omarchy":                       reachLocal,
+	"OPTIONS /v1/owl/omarchy":                       reachAny,
 	"POST /v1/chat/completions":                     reachAny,
 	"POST /chat/completions":                        reachAny,
 	"POST /v1/responses":                            reachAny,
