@@ -51,6 +51,11 @@ func Check(addr string) error {
 	return nil
 }
 
+// On reports whether a guard is installed. netproxy reads it to leave the
+// machine's system proxy unread in a test process (testenv.Offline), so a
+// request cannot go out through a proxy owl did not choose.
+func On() bool { return guard.Load() != nil }
+
 // Wrap returns next with the guard in front of every tcp and udp dial: an
 // address the guard refuses is not connected. A nil next is net.Dialer's
 // own dial, as netproxy's other wrappers take it.

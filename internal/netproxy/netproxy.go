@@ -699,6 +699,14 @@ var (
 // lock. A read that fails keeps what was read before, and the one after
 // it holds nobody.
 func System() Proxy {
+	// a test's guard means no system proxy: the machine's proxy would
+	// carry owl's loopback dial out to a real vendor, where the dial
+	// guard can't see it. A proxy owl's settings, a provider or a test
+	// names itself is not this one and still applies (testenv.Offline
+	// sets the guard, #57).
+	if dialguard.On() {
+		return Proxy{}
+	}
 	sysCache.Lock()
 	keep := systemKeep
 	if sysCache.p.URL == "" {
