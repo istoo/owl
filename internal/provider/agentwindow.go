@@ -108,8 +108,3 @@ func SetAgentContexts(agent string, cs map[string]int) error {
 	catalog.Touched()
 	return nil
 }
-
-// AgentContextAgents are the agents that have a window of their own, sorted.
-func AgentContextAgents() []string {
-	return slices.Sorted(maps.Keys(settings.Load().AgentContexts))
-}

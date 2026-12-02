@@ -572,22 +572,6 @@ func view() (*file, error) {
 // agent: index.json keeps it to a listing and a stat a file.
 func cached() (*file, error) { return view() }
 
-// Modified is when memory last changed, zero when there is none: for a
-// reader to tell whether it changed.
-func Modified() time.Time {
-	var t time.Time
-	es, _ := os.ReadDir(Dir())
-	for _, e := range es {
-		if e.Name() == indexName {
-			continue
-		}
-		if i, err := e.Info(); err == nil && i.ModTime().After(t) {
-			t = i.ModTime()
-		}
-	}
-	return t
-}
-
 // scopeOf is a front matter's scope: as written, since a project's holds
 // a path, but "global" in any case is Global, and none is Global too.
 func scopeOf(s string) string {

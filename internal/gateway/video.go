@@ -275,13 +275,6 @@ func videomaker() (string, bool) {
 	return m, m != ""
 }
 
-// Videomaker is the model a request that names none makes its video with
-// (videomaker), as provider/model: "" when it is off or none can.
-func Videomaker() string {
-	m, _ := videomaker()
-	return m
-}
-
 // VideomakerMissing is the model Settings › Models › Images › Video generation
 // names when owl can't make videos with it any more, so that
 // AutoVideomaker's makes them in its place, as DrawerMissing is Image

@@ -46,10 +46,6 @@ var CondOps = map[string][]string{
 	"last":     {"contains", "excludes", "starts", "matches"},
 }
 
-// textField reports whether a condition's field is a text it looks for
-// words in.
-func textField(f string) bool { return f == "message" || f == "system" || f == "last" }
-
 // MaxCondText is how long a message condition's text may be, in
 // characters.
 const MaxCondText = 500

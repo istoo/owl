@@ -224,12 +224,6 @@ func (m *routeMux) accessOf(r *http.Request) routeAccess {
 	return m.access[pattern]
 }
 
-// reachOf is where the route r is for may be reached from, the zero
-// value when the mux has no pattern for it.
-func (m *routeMux) reachOf(r *http.Request) reachKind {
-	return m.accessOf(r).reach
-}
-
 // reachRegistry is routeReach as a matcher alone: one entry per declared
 // pattern, kept by sync.Once so there is one, not one per call. lanGuard
 // reads a request's declaration here, and Front serves through lanGuard,

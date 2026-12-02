@@ -51,11 +51,6 @@ var (
 	projectSkillOffAgents = []string{"claude"}
 )
 
-// ProjectOffAgents are the agents a project can turn a global server off
-// for, and ProjectSkillOffAgents a global skill.
-func ProjectOffAgents() []string      { return slices.Clone(projectOffAgents) }
-func ProjectSkillOffAgents() []string { return slices.Clone(projectSkillOffAgents) }
-
 // claudeLocal is what owl wrote in Claude Code's record of a project.
 type claudeLocal struct {
 	// Root is the record's key (claudeRoot)

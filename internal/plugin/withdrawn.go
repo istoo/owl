@@ -26,12 +26,6 @@ var withdrawn = map[string]Withdrawal{
 	"@magpie-community/opencode-antigravity-auth": {ID: "antigravity", Name: "Antigravity", Instead: "Antigravity (local agy CLI)", Package: "@magpie-community/opencode-agy-cli-auth"},
 }
 
-// WithdrawnOf is the withdrawal of the package name, if it is withdrawn.
-func WithdrawnOf(name string) (Withdrawal, bool) {
-	w, ok := withdrawn[name]
-	return w, ok
-}
-
 // WithdrawnKept are the withdrawn packages this owl still has listed,
 // on or off: their users, who are told the risk.
 func WithdrawnKept() []Withdrawal {

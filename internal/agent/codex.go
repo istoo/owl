@@ -3499,7 +3499,7 @@ func t3Move(dir, from, to string, ids []string, what string) {
 // when it isn't the one it is on ("This chat uses openai, but your current
 // provider is owl"). They go onto the provider Codex is on now, from
 // OpenAI and owl, the two ids owl moves threads between
-// (sessions.RetagLoadedCodexThreads).
+// (sessions.RetagLoadedCodexThreadsBut).
 func codexRetagOpenThreads(home string) {
 	now := sessions.CodexProviderIn(home)
 	for _, from := range []string{"openai", owlID} {

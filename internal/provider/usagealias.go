@@ -144,10 +144,7 @@ func UsageAliasFor(id string) (from, to, counted string, ok bool, err error) {
 	return e.from, e.to, usageAliasOf(s.UsageAliases)(e.from), true, nil
 }
 
-// UsageAliases are the aliases the user set, as settings.json has them.
-func UsageAliases() map[string]string { return maps.Clone(usageAliasesNow()) }
-
-// lastAliases is the last UsageAliases read, for when settings.json can't
+// lastAliases is the last aliases read, for when settings.json can't
 // be read: a failed read is not "no aliases", and usage would otherwise be
 // shown split until the file reads again.
 var lastAliases atomic.Pointer[map[string]string]

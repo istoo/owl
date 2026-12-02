@@ -129,18 +129,6 @@ func claudeTokenOursLocked() string {
 	return v
 }
 
-// ClaudeTokenUser is the saved setup-token account Claude Code itself
-// uses now (owl's token in its settings.json), "" for none.
-func ClaudeTokenUser() string {
-	tok := claudeTokenInUse()
-	if tok == "" {
-		return ""
-	}
-	loginsMu.Lock()
-	defer loginsMu.Unlock()
-	return claudeTokenUserIn(readLogins(), tok)
-}
-
 func claudeTokenUserIn(ls []savedLogin, tok string) string {
 	if tok == "" {
 		return ""

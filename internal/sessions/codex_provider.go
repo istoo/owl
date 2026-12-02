@@ -1419,8 +1419,8 @@ func retagRows(db *sql.DB, ids []string, from, to string) ([]string, error) {
 	return done, nil
 }
 
-// RetagLoadedCodexThreads moves the threads a Codex has open (their writer
-// lock held, as the Codex app holds the lock of every thread it has
+// RetagLoadedCodexThreadsBut moves the threads a Codex has open (their
+// writer lock held, as the Codex app holds the lock of every thread it has
 // loaded, the chat on screen among them) from the provider from to the
 // provider to, which every other move leaves for later because Codex
 // would write its provider back. It is called as the Codex app's
@@ -1434,14 +1434,9 @@ func retagRows(db *sql.DB, ids []string, from, to string) ([]string, error) {
 // padded when owl's id is shorter and its file rewritten when longer. A
 // packed rollout is left to the next sync. Recency is not looked
 // at: the end waits for no turn to be open. It says the ids it moved and
-// the first error it met, having gone on past it.
-func RetagLoadedCodexThreads(home, from, to string) ([]string, error) {
-	return RetagLoadedCodexThreadsBut(home, from, to, nil)
-}
-
-// RetagLoadedCodexThreadsBut is RetagLoadedCodexThreads leaving the
-// threads keep says where they are: another client's on from, which it
-// resumes there (T3 Code's on owl).
+// the first error it met, having gone on past it. keep says where a
+// thread is left: another client's on from, which it resumes there
+// (T3 Code's on owl).
 func RetagLoadedCodexThreadsBut(home, from, to string, keep func(id string) bool) ([]string, error) {
 	if !codexProviderRe.MatchString(from) || !codexProviderRe.MatchString(to) || from == to {
 		return nil, fmt.Errorf("can't move Codex's threads from %q to %q", from, to)

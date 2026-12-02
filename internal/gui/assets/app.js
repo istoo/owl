@@ -6685,7 +6685,7 @@ function renderMovable() {
   box.hidden = (!ps.length || hid === ids) && !unmoved.length && !wd.length && !agy;
   for (const p of unmoved) box.append(unmovedLine(p));
   if (agy) box.append(agy);
-  // a plugin owl gives nobody new (plugin.WithdrawnOf): it still works,
+  // a plugin owl gives nobody new (plugin.WithdrawnKept): it still works,
   // and its user is told the risk and what to use instead
   for (const w of wd) {
     if (agy && w.id === "antigravity") continue;

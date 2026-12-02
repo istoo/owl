@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	_ "embed"
-	"encoding/json"
 	"io"
 	"log"
 	"os"
@@ -148,10 +147,4 @@ func writeWhole(p string, b []byte, mtime time.Time) error {
 		return fail(err)
 	}
 	return nil
-}
-
-// parses reports whether b reads as a provider catalog.
-func parses(b []byte) bool {
-	var m map[string]json.RawMessage
-	return json.Unmarshal(b, &m) == nil && len(m) > 0
 }
