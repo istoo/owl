@@ -1161,6 +1161,31 @@ func CodexSignInAsKept() (tok, accountID string, err error) {
 	return codexTokenAsKept(codexHome())
 }
 
+// codexTokenKept is the sign-in in dir as left by the owl that held
+// codexMu, for a refresh that couldn't take the lock: the token it holds
+// when that is one to use as it is — not the stale token the backend
+// turned away, and not about to expire — so a refresh already made is
+// used rather than made again with the refresh token it spent. The store
+// is read afresh (a keychain item is asked again too), never as this owl
+// parsed it before another wrote it.
+func codexTokenKept(dir, stale string) (tok, accountID string, ok bool) {
+	b, _, err := readCodexLogin(dir, true)
+	var a codexAuth
+	if err != nil || json.Unmarshal(b, &a) != nil || a.Tokens.AccessToken == "" {
+		return "", "", false
+	}
+	if stale != "" {
+		if a.Tokens.AccessToken == stale {
+			return "", "", false
+		}
+		return a.Tokens.AccessToken, codexAccountID(a), true
+	}
+	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= 5*time.Minute {
+		return "", "", false
+	}
+	return a.Tokens.AccessToken, codexAccountID(a), true
+}
+
 // codexTokenRenewing is codexToken, and with stale, the access token the
 // backend just answered 401 "token expired" for while its exp was still
 // ahead (willz on Discord, #2973: a Team account's), refreshes the
@@ -1168,7 +1193,16 @@ func CodexSignInAsKept() (tok, accountID string, err error) {
 // refreshed meanwhile by Codex or another request, which is returned
 // instead: its refresh token is the one spent already.
 func codexTokenRenewing(ctx context.Context, dir, stale string) (tok, accountID string, err error) {
-	codexMu.Lock()
+	// A refresh that can't take the lock must not go on outside it: the
+	// refresh token rotates, and the other owl is spending the one this
+	// one holds. Read the store again instead, in case it was refreshed
+	// meanwhile, and otherwise answer "try again" (#H10, P59).
+	if lerr := codexMu.LockStrictTimeout(time.Duration(refreshLockWait.Load())); lerr != nil {
+		if tok, accountID, ok := codexTokenKept(dir, stale); ok {
+			return tok, accountID, nil
+		}
+		return "", "", &anotherOwlRefreshingError{lerr}
+	}
 	defer codexMu.Unlock()
 	// a refresh asked for: the store's own, not a kept read
 	b, st, err := readCodexLogin(dir, stale != "")

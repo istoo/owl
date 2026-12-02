@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/istoo/owl/internal/filelock"
@@ -24,6 +25,31 @@ import (
 // holds across owls too (#1674): the gateway's refresh and one by a
 // owl run from a terminal would each spend the same refresh token.
 var savedTokenMu = filelock.Mutex{Path: func() string { return loginsPath() + ".renew.lock" }}
+
+// refreshLockWait is how long a refresh that rotates a token waits for
+// another owl's lock before it reads the credential again and, unless
+// that was refreshed meanwhile, answers "try again". A test injects a
+// short wait; atomic because a background refresh may read it while the
+// test sets it.
+var refreshLockWait = func() *atomic.Int64 {
+	var d atomic.Int64
+	d.Store(int64(filelock.Wait))
+	return &d
+}()
+
+// anotherOwlRefreshingError is a refresh that couldn't take its rotation
+// lock: another owl is refreshing the same sign-in, and this one must not
+// spend the refresh token outside the lock. It reads as transient
+// (transientTokenError), so the account is marked neither lapsed nor
+// revoked and the next request asks again.
+type anotherOwlRefreshingError struct{ cause error }
+
+func (e *anotherOwlRefreshingError) Error() string {
+	return "another owl is refreshing this sign-in; try again: " + e.cause.Error()
+}
+func (e *anotherOwlRefreshingError) Unwrap() error   { return e.cause }
+func (e *anotherOwlRefreshingError) Timeout() bool   { return true }
+func (e *anotherOwlRefreshingError) Temporary() bool { return true }
 
 // SetLoginOn puts a saved account in use beside the agent's own, or takes
 // it out. The account the agent is signed in to is always in use.
@@ -224,7 +250,16 @@ func renewSavedLoginFrom(ctx context.Context, agent, user, stale string) (tok, a
 
 func renewSaved(ctx context.Context, agent, user string, force bool, stale string) (tok, accountID string, err error) {
 	ctx = ViaLogin(ctx, agent, user) // refreshed through the account's own proxy
-	savedTokenMu.Lock()
+	// A refresh that can't take the lock must not go on outside it: the
+	// refresh token rotates, and the other owl is spending the one this
+	// one holds. Read the credential again instead, in case it was
+	// refreshed meanwhile, and otherwise answer "try again" (#H10, P59).
+	if lerr := savedTokenMu.LockStrictTimeout(time.Duration(refreshLockWait.Load())); lerr != nil {
+		if tok, accountID, ok := savedLoginKept(agent, user, force, stale); ok {
+			return tok, accountID, nil
+		}
+		return "", "", &anotherOwlRefreshingError{lerr}
+	}
 	defer savedTokenMu.Unlock()
 	loginsMu.Lock()
 	var l *savedLogin
@@ -321,10 +356,67 @@ func renewSaved(ctx context.Context, agent, user string, force bool, stale strin
 	return tok, accountID, writeLogins(ls)
 }
 
+// savedLoginKept is the token of the saved account as left by the owl
+// that held savedTokenMu, for a refresh that couldn't take the lock: the
+// one in the credential store when it is to be used as it is — not the
+// stale token the backend turned away, and not about to expire — so a
+// refresh already made is used rather than made again with the refresh
+// token it spent. false when the store still holds the one a refresh must
+// replace: another owl is refreshing, and this one says try again.
+func savedLoginKept(agent, user string, force bool, stale string) (tok, accountID string, ok bool) {
+	loginsMu.Lock()
+	var l *savedLogin
+	for _, x := range readLogins() {
+		if x.Agent == agent && strings.EqualFold(x.User, user) {
+			x := x
+			l = &x
+		}
+	}
+	loginsMu.Unlock()
+	if l == nil || agent != "codex" || l.AccessOnly || force {
+		// no account to answer for, a sign-in owl never renews, or a
+		// refresh asked for by hand, which a token still in hand doesn't
+		// stand in for
+		return "", "", false
+	}
+	if heldByCodex(*l) {
+		if tok, accountID, ok := codexTokenKept(codexHome(), stale); ok {
+			return tok, codexOwnWorkspace(*l, accountID), true
+		}
+		return "", "", false
+	}
+	if home := codexHeldIn(*l); home != "" {
+		if tok, accountID, ok := codexTokenKept(home, stale); ok {
+			return tok, codexOwnWorkspace(*l, accountID), true
+		}
+		return "", "", false
+	}
+	var a codexAuth
+	if json.Unmarshal(l.Auth, &a) != nil || a.Tokens.AccessToken == "" {
+		return "", "", false
+	}
+	accountID = a.Tokens.AccountID
+	if accountID == "" {
+		accountID = claimString(jwtClaims(a.Tokens.IDToken), "https://api.openai.com/auth", "chatgpt_account_id")
+	}
+	if stale != "" {
+		if a.Tokens.AccessToken == stale {
+			return "", "", false
+		}
+		return a.Tokens.AccessToken, accountID, true
+	}
+	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= 5*time.Minute {
+		return "", "", false
+	}
+	return a.Tokens.AccessToken, accountID, true
+}
+
 // heldByCodex says the saved ChatGPT account l is the one Codex is signed
 // in to: the same login, or the same refresh token. Asked under
-// savedTokenMu, which a switch holds too, so it can't change before the
-// refresh it decides is done.
+// savedTokenMu when a refresh decides to make one, which a switch holds
+// too, so it can't change before the refresh it decides is done.
+// savedLoginKept asks it without the lock, only to pick which store to
+// read after another owl's; it refreshes nothing there.
 func heldByCodex(l savedLogin) bool {
 	live, ok := liveLogin("codex")
 	if !ok {
