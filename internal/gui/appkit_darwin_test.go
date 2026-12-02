@@ -27,12 +27,26 @@ func runAppKit(t *testing.T, timeout time.Duration, env []string, args ...string
 	return runAppKitSDK(t, 0, timeout, env, args...)
 }
 
+// appKitOnDesktop skips a test that runs AppKit for real unless it is on
+// CI or asked for: such a run puts windows and panels on the screen (the
+// tray panel shows, always on top, for up to 20s), and a developer's own
+// `go test ./...` is not to draw on the desktop they are working at. CI's
+// macOS runners run them (GitHub sets CI=true); OWL_DESKTOP_TESTS=1 runs
+// them here.
+func appKitOnDesktop(t *testing.T) {
+	t.Helper()
+	if os.Getenv("CI") == "" && os.Getenv("OWL_DESKTOP_TESTS") != "1" {
+		t.Skip("runs AppKit, which draws on the desktop: CI runs it, or set OWL_DESKTOP_TESTS=1")
+	}
+}
+
 // runAppKitSDK is runAppKit with the program naming sdk (major<<16 |
 // minor<<8) as the macOS SDK it was linked against, or the one it was, for
 // 0. AppKit gives a program the design of the SDK it names, so a test sees
 // each design whatever SDK the toolchain has.
 func runAppKitSDK(t *testing.T, sdk uint32, timeout time.Duration, env []string, args ...string) ([]byte, error) {
 	t.Helper()
+	appKitOnDesktop(t)
 	self, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
