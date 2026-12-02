@@ -181,7 +181,9 @@ func TestCopilotTransientErrorsDontSignOut(t *testing.T) {
 }
 
 // Marked signed out, an account GitHub takes again (a request served on
-// the same token) is in use again without a sign-in.
+// the same token) is in use again without a sign-in, once the quiet window
+// after the mark has passed: within it the first request isn't sent, as it
+// wasn't right after the refusal (P64).
 func TestCopilotServedAgainClearsTheMark(t *testing.T) {
 	status := lapsedCopilot(t)
 	status.Store(401)
@@ -191,11 +193,82 @@ func TestCopilotServedAgainClearsTheMark(t *testing.T) {
 	}
 	resetCopilotState()
 	status.Store(200)
+	// the mark in logins.json is kept in the refusal cache at the next
+	// listing: the probe waits copilotRefusedQuiet, as it does in a process
+	// that made the refusal itself
+	copilotLogins(copilotConfigDir())
+	copilotRefusals.Lock()
+	copilotRefusals.at["gho_kept"] = time.Now().Add(-copilotRefusedQuiet - time.Second)
+	copilotRefusals.Unlock()
 	if err := copilotTrade(t, "hubot"); err != nil {
 		t.Fatal(err)
 	}
 	if l := copilotLapsedOf(t, "hubot"); l != "" {
 		t.Fatalf("served again, the account reads %q", l)
+	}
+}
+
+// P64: a Copilot sign-in GitHub already refused is known refused after a
+// restart, from the mark logins.json keeps: the first request isn't sent
+// with that token, nor is GitHub asked for the allowance with it. After
+// the quiet window it is tried again, and served again clears the mark.
+func TestCopilotLapsedNotSentAfterRestart(t *testing.T) {
+	signIn(t) // the editors' own sign-in, octocat
+	os.RemoveAll(copilotCLIHome())
+	var hits atomic.Int32
+	var status atomic.Int32
+	status.Store(401)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		if status.Load() != 200 {
+			w.WriteHeader(int(status.Load()))
+			w.Write([]byte(`{"message":"Bad credentials","documentation_url":"https://docs.github.com/rest","status":"401"}`))
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]any{"token": "tid", "expires_at": time.Now().Add(time.Hour).Unix()})
+	}))
+	defer srv.Close()
+	old := CopilotTokenURL
+	CopilotTokenURL = srv.URL
+	t.Cleanup(func() { CopilotTokenURL = old })
+	resetCopilotState()
+	t.Cleanup(resetCopilotState)
+	copilotLoginList()
+	if err := addCopilotLogin("hubot", "Pro", "gho_kept", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := copilotTrade(t, "hubot"); err == nil || !strings.Contains(err.Error(), "signed out") {
+		t.Fatalf("refused: %v", err)
+	}
+	if l := copilotLapsedOf(t, "hubot"); l != copilotLapsedText {
+		t.Fatalf("the account reads %q", l)
+	}
+
+	// a restart: the mark is logins.json's alone
+	resetCopilotState()
+	hits.Store(0)
+	if err := copilotTrade(t, "hubot"); err == nil || !strings.Contains(err.Error(), copilotLapsedText) {
+		t.Fatalf("after a restart: %v", err)
+	}
+	if n := hits.Load(); n != 0 {
+		t.Fatalf("the first request after a restart was sent with a sign-in GitHub refused (%d asks)", n)
+	}
+
+	// after the quiet window the first probe goes, and an answer clears
+	// the mark
+	status.Store(200)
+	copilotLogins(copilotConfigDir())
+	copilotRefusals.Lock()
+	copilotRefusals.at["gho_kept"] = time.Now().Add(-copilotRefusedQuiet - time.Second)
+	copilotRefusals.Unlock()
+	if err := copilotTrade(t, "hubot"); err != nil {
+		t.Fatalf("the probe after the quiet window: %v", err)
+	}
+	if l := copilotLapsedOf(t, "hubot"); l != "" {
+		t.Fatalf("served again, the account reads %q", l)
+	}
+	if n := hits.Load(); n == 0 {
+		t.Fatal("the probe reached GitHub for nothing")
 	}
 }
 

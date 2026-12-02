@@ -273,6 +273,9 @@ func copilotLogins(cfg string) []copilotLoginApp {
 		if copilotLapsedOn(l.saved, app.Token) {
 			l.Login.Lapsed = l.saved.Lapsed
 			copilotLapsedNote(l.User, true)
+			// known refused before this owl traded it: not sent as though
+			// taken, on the first request after a restart too
+			copilotLapsedRead(app)
 		}
 		out = append(out, copilotLoginApp{l.Login, app})
 	}

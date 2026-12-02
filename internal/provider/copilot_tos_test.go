@@ -62,6 +62,13 @@ func TestCopilotToSRefusalIsNoSignOut(t *testing.T) {
 	if l := copilotLapsedOf(t, "hubot"); l != copilotLapsedText {
 		t.Fatalf("not marked to begin with: %q", l)
 	}
+	// P64: the mark logins.json keeps stops the first request after a
+	// restart from being sent; this probe goes once the quiet window has
+	// passed, and the 403 then clears the mark as it did before
+	copilotLogins(copilotConfigDir())
+	copilotRefusals.Lock()
+	copilotRefusals.at["gho_kept"] = time.Now().Add(-copilotRefusedQuiet - time.Second)
+	copilotRefusals.Unlock()
 	for i := range 5 {
 		err := copilotTrade(t, "hubot")
 		if err == nil || !strings.Contains(err.Error(), "For more on scraping GitHub") || !strings.HasSuffix(err.Error(), CopilotToSHint) {

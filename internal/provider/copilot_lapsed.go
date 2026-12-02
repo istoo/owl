@@ -20,9 +20,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"net/http"
 	"slices"
 	"strings"
 	"sync"
+	"time"
 )
 
 // copilotLapsedText is what a lapsed Copilot account's row says.
@@ -42,6 +44,35 @@ var copilotMarks loginsMarks
 // it was marked so while it had this very token.
 func copilotLapsedOn(l savedLogin, token string) bool {
 	return l.Lapsed != "" && token != "" && slices.Contains(strings.Split(l.Refused, ","), copilotTokenMark(token))
+}
+
+// copilotMarked is the refusal a sign-in read from logins.json gets: the
+// allowance read skips it rather than asking, as requests are, while a
+// refusal this owl's own trade made is asked again as before (its row's
+// read clears the mark when GitHub serves it).
+type copilotMarked struct{ error }
+
+// copilotLapsedRead keeps a refusal logins.json holds for a sign-in this
+// owl hasn't traded yet: GitHub refused this token, and the first request
+// after a restart would be refused again. It is put where a refusal this
+// owl made lives (copilotRefusals), for copilotRefusedQuiet, so that
+// request isn't sent as though the sign-in were taken; after that it is
+// tried again, and a served answer clears the mark (copilotUnlapse).
+func copilotLapsedRead(app copilotApp) {
+	if app.Token == "" {
+		return
+	}
+	copilotRefusals.Lock()
+	defer copilotRefusals.Unlock()
+	if _, ok := copilotRefusals.at[app.Token]; ok {
+		return // this owl traded it, or made the mark, already
+	}
+	if copilotRefusals.said == nil {
+		copilotRefusals.said = map[string]error{}
+	}
+	copilotRefusals.at[app.Token] = time.Now()
+	copilotRefusals.status[app.Token] = http.StatusUnauthorized
+	copilotRefusals.said[app.Token] = copilotMarked{errors.New(copilotLapsedText)}
 }
 
 // copilotLapsedSeen is the Copilot accounts known marked lapsed, by
