@@ -228,3 +228,26 @@ func TestStepFunBookmarklet(t *testing.T) {
 		}
 	}
 }
+
+// A StepFun token's claims are read by jwtClaims (account.go), not a
+// decoder of this file's own: the same fields, and a string that isn't a
+// token still says nothing. The refresh token's device id is read the
+// same way.
+func TestStepFunTokenClaims(t *testing.T) {
+	exp := time.Now().Add(time.Hour).Unix()
+	c, ok := readStepFunToken(fakeJWT(map[string]any{"activated": true, "exp": exp, "oasis_id": 4161}))
+	if !ok || !c.Activated || c.Exp != exp || c.account() != "4161" {
+		t.Fatalf("claims %+v ok=%v account=%q", c, ok, c.account())
+	}
+	if c, ok := readStepFunToken(fakeJWT(map[string]any{"activated": true, "oasis_id": "a"})); !ok || c.Exp != 0 {
+		t.Fatalf("a token without exp: %+v ok=%v", c, ok)
+	}
+	for _, bad := range []string{"", "a.b", "h.%%%.sig"} {
+		if _, ok := readStepFunToken(bad); ok {
+			t.Errorf("%q read as a token", bad)
+		}
+	}
+	if got := jwtClaims(fakeJWT(map[string]any{"device_id": "web-1"}))["device_id"]; got != "web-1" {
+		t.Errorf("device id %v", got)
+	}
+}

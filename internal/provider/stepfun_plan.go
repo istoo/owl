@@ -24,7 +24,6 @@ package provider
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -256,15 +255,16 @@ type stepfunClaims struct {
 }
 
 func readStepFunToken(raw string) (stepfunClaims, bool) {
+	m := jwtClaims(raw)
+	if m == nil {
+		return stepfunClaims{}, false
+	}
 	var c stepfunClaims
-	parts := strings.Split(raw, ".")
-	if len(parts) != 3 {
-		return c, false
+	c.Activated, _ = m["activated"].(bool)
+	if exp, ok := m["exp"].(float64); ok {
+		c.Exp = int64(exp)
 	}
-	b, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
-	if err != nil || json.Unmarshal(b, &c) != nil {
-		return c, false
-	}
+	c.OasisID = m["oasis_id"]
 	return c, true
 }
 
@@ -315,18 +315,12 @@ func SaveStepFunSession(ctx context.Context, id, site, access, refresh, webID st
 	if !ok || !c.Activated || c.account() == "" {
 		return errors.New("not signed in to StepFun yet")
 	}
-	var dev struct {
-		DeviceID any `json:"device_id"`
-	}
-	if parts := strings.Split(refresh, "."); len(parts) == 3 {
-		if b, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "=")); err == nil {
-			_ = json.Unmarshal(b, &dev)
-		}
-	}
 	// the page's web id is the refresh token's device, which the
 	// platform wants them to agree on
-	if id := fmt.Sprint(dev.DeviceID); dev.DeviceID != nil && id != "" {
-		webID = id
+	if device := jwtClaims(refresh)["device_id"]; device != nil {
+		if id := fmt.Sprint(device); id != "" {
+			webID = id
+		}
 	}
 	if _, ok := readStepFunToken(refresh); !ok || webID == "" {
 		return errors.New("the sign-in gave no session to keep")
