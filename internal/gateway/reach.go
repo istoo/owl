@@ -164,8 +164,7 @@ func pageOrigin(r *http.Request) bool { return r.Header.Get("Origin") != "" }
 // fromBrowser: the request carries what a browser puts on every request
 // and a page's script can't take off.
 func fromBrowser(r *http.Request) bool {
-	return pageOrigin(r) || r.Header.Get("Sec-Fetch-Site") != "" ||
-		r.Header.Get("Sec-Fetch-Mode") != "" || strings.HasPrefix(r.UserAgent(), "Mozilla/")
+	return hubFromPage(r) || r.Header.Get("Sec-Fetch-Mode") != ""
 }
 
 // hubFromPage: a hub request is a web page's. Sec-Fetch-Mode alone is not
