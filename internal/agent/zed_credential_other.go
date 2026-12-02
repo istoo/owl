@@ -13,34 +13,27 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
+	"github.com/istoo/owl/internal/keychain"
 	"github.com/istoo/owl/internal/proc"
 )
 
 func saveZedCredential(url string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	var name string
-	var args []string
 	switch runtime.GOOS {
 	case "darwin":
-		name = "security"
 		app, err := zedAppPath(ctx)
 		if err != nil {
 			return err
 		}
 		// GPUI uses an Internet Password whose server is the full API URL.
 		// Keep security trusted as well so it can update the key on later picks.
-		args = []string{"add-internet-password", "-U", "-T", app, "-T", "/usr/bin/security", "-s", url, "-a", "Bearer", "-w", agentKeyAt("zed", url)}
+		return keychain.PutInternet(ctx, url, "Bearer", []byte(agentKeyAt("zed", url)), []string{app, "/usr/bin/security"})
 	case "linux", "freebsd":
 		return saveZedSecret(ctx, url)
 	default:
 		return fmt.Errorf("unsupported system credential store on %s", runtime.GOOS)
 	}
-	cmd := proc.CommandContext(ctx, name, args...)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("%s: %w: %s", name, err, strings.TrimSpace(string(out)))
-	}
-	return nil
 }
 
 // Trust the installed Zed bundle, including a CLI symlink to a custom location.

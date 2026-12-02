@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -30,17 +31,26 @@ func TestZedCredentialCommand(t *testing.T) {
 	}
 	t.Setenv("PATH", bin)
 	args := filepath.Join(bin, "args")
+	stdin := filepath.Join(bin, "stdin")
 	t.Setenv("ZED_TEST_ARGS", args)
+	t.Setenv("ZED_TEST_STDIN", stdin)
 	name := "security"
-	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$ZED_TEST_ARGS\"\n"
+	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$ZED_TEST_ARGS\"\nIFS= read -r line\nprintf '%s' \"$line\" > \"$ZED_TEST_STDIN\"\n"
 	testenv.Program(t, filepath.Join(bin, name), script)
 	url := "http://127.0.0.1:7654/v1"
 	if err := saveZedCredential(url); err != nil {
 		t.Fatal(err)
 	}
-	want := "add-internet-password\n-U\n-T\n" + app + "\n-T\n/usr/bin/security\n-s\n" + url + "\n-a\nBearer\n-w\nowl-zed\n"
-	if got := readFile(args); got != want {
-		t.Fatalf("credential arguments: %q, want %q", got, want)
+	if got := strings.TrimSpace(readFile(args)); got != "-i" {
+		t.Fatalf("credential arguments: %q, want only -i", got)
+	}
+	gotStdin := strings.TrimSpace(readFile(stdin))
+	want := "add-internet-password -U -T " + strconv.Quote(app) + " -T \"/usr/bin/security\" -s " + strconv.Quote(url) + " -a \"Bearer\" -w \"owl-zed\""
+	if gotStdin != want {
+		t.Fatalf("credential command: %q, want %q", gotStdin, want)
+	}
+	if strings.Contains(readFile(args), "owl-zed") {
+		t.Fatalf("the secret reached the process arguments: %q", readFile(args))
 	}
 	testenv.Program(t, filepath.Join(bin, name), "#!/bin/sh\necho locked >&2\nexit 1\n")
 	if err := saveZedCredential(url); err == nil || !strings.Contains(err.Error(), "locked") {
