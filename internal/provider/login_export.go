@@ -70,7 +70,14 @@ func ExportLogins(agent, format string, users []string) (ExportResult, error) {
 		return ExportResult{}, fmt.Errorf("format %q: sub2api or cliproxyapi", format)
 	}
 	loginsMu.Lock()
-	ls := slices.DeleteFunc(readLogins(), func(l savedLogin) bool { return l.Agent != agent })
+	ls, known := readLoginsKnown()
+	if !known {
+		// the accounts and which of them users names are unknown: an
+		// export of what could be read would quietly leave the rest out
+		loginsMu.Unlock()
+		return ExportResult{}, fmt.Errorf("%w: nothing was exported", ErrLoginsUnknown)
+	}
+	ls = slices.DeleteFunc(ls, func(l savedLogin) bool { return l.Agent != agent })
 	// the account the agent is signed in to is read from its own file: that
 	// is fresher than owl's copy
 	if live, ok := liveLogin(agent); ok {

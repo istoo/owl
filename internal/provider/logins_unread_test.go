@@ -483,3 +483,30 @@ func TestClaudeLoginVersionUnknownKeepsTheRefusal(t *testing.T) {
 		t.Fatalf("the version read again: %q, known %v, want %q", v, known, got.Refused)
 	}
 }
+
+// P64, found by the same sweep: an export read logins.json through
+// readLogins, so a file that didn't read looked like the only account
+// being the live one, and the export quietly left every saved account out.
+// Unknown is an error now, and nothing is exported.
+func TestExportLoginsUnknownWritesNothing(t *testing.T) {
+	azureHome(t)
+	p := loginsPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(loginsCutShort), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Remove(p + ".bak")
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false // owl just started: nothing read before
+	lastLoginsMu.Unlock()
+	filememo.Forget()
+	res, err := ExportLogins("claude", ExportSub2API, nil)
+	if !errors.Is(err, ErrLoginsUnknown) {
+		t.Fatalf("an export from a logins.json that doesn't read: %v", err)
+	}
+	if len(res.Files) != 0 || len(res.Accounts) != 0 {
+		t.Fatalf("an export was made from an unknown list: %+v", res)
+	}
+}
