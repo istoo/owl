@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -96,14 +95,6 @@ func corsGuard(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
-}
-
-// keyedCaller: the request carries an enabled gateway key — the caller
-// lanGuard recorded, or one in its own headers, which is where a handler
-// called without lanGuard finds it (the web app's embedded calls, tests).
-func keyedCaller(r *http.Request) bool {
-	return access.Caller(r.Context()).KeyID != "" ||
-		slices.ContainsFunc(callerKeys(r), func(k string) bool { _, ok := access.Authenticate(k); return ok })
 }
 
 // foreignPage: origin is an http(s) web page that is neither on this

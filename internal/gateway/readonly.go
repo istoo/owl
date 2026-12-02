@@ -29,59 +29,6 @@ import (
 // ReadOnlyCode is the error code a read-only key is refused a route with.
 const ReadOnlyCode = provider.KeyReadOnlyCode
 
-// reachKind is where a route may be reached from, declared at its
-// registration (routeAccess.reach, in routeReach). It is where the access
-// checks that used to live in lanGuard's path predicates and in handlers
-// read it.
-//
-// The meanings, and what each caller sees:
-//
-//   - reachAny: this computer, and another machine carrying an enabled
-//     gateway key while owl is shared or listens on the network. A route
-//     with no further rule of its own (a model API, a list, a probe that
-//     names its own key).
-//   - reachRemoteNoKey: another machine may reach it without a gateway
-//     key, because the route carries something else the handler judges: a
-//     join password, an image's token, an OIDC token, a proof, a page
-//     whose bytes are everyone's (the key page, owl's CA, the chat page,
-//     the join page). The handler refuses what opens nothing.
-//   - reachLocal: this computer only (loopback, this computer's own
-//     address, or a WSL distro with the WSL key, which lanGuard makes
-//     loopback). Another machine is refused in the handler even with a
-//     gateway key: a profile of this process, the management API's local
-//     actions, an MCP server that runs commands here, the browser's state.
-//   - reachSharing: this computer, and another machine carrying a gateway
-//     key while owl is shared. The handler names what it tells only to a
-//     caller it is shared with (quotas, usage, routes, the Library, the
-//     MCP servers it lends). Another machine without a key never reaches
-//     it, so it is not reachRemoteNoKey.
-//
-// The zero value, reachUnset, is refused at registration: a route added
-// without a word can't be reached by anything, silently.
-type reachKind uint8
-
-const (
-	reachUnset reachKind = iota
-	reachAny
-	reachRemoteNoKey
-	reachLocal
-	reachSharing
-)
-
-func (k reachKind) String() string {
-	switch k {
-	case reachAny:
-		return "any"
-	case reachRemoteNoKey:
-		return "remote-no-key"
-	case reachLocal:
-		return "local"
-	case reachSharing:
-		return "sharing"
-	}
-	return "unset"
-}
-
 // routeAccess is what a route says about itself where it is registered:
 // whether a read-only gateway key may reach it, how a key's
 // MaxConcurrency holds it, and where it may be reached from. A

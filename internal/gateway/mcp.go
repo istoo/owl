@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"log"
-	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -47,7 +46,7 @@ var RunMCP func(w http.ResponseWriter, r *http.Request, name string)
 // the user gave their agents, and no other machine, and no web page (one
 // posting a form, or of a name pointed at 127.0.0.1), may have it started.
 func runMCP(w http.ResponseWriter, r *http.Request) {
-	if !local(r) || r.Header.Get("Origin") != "" || !loopbackHost(r.Host) {
+	if !local(r) || pageOrigin(r) || !loopbackHost(r.Host) {
 		http.Error(w, "owl runs the Library's MCP servers for the agents on this computer alone", http.StatusForbidden)
 		return
 	}
@@ -80,7 +79,7 @@ func (s *Server) mcpProxy(w http.ResponseWriter, r *http.Request) {
 	// a hostname of its own pointed at 127.0.0.1), and owl would carry
 	// it to the server with the user's sign-in; agents send no Origin and
 	// name this computer, as the MCP spec has servers check
-	if r.Header.Get("Origin") != "" || !sharedWith(r) && !loopbackHost(r.Host) {
+	if pageOrigin(r) || !sharedWith(r) && !loopbackHost(r.Host) {
 		http.Error(w, "owl lends its MCP sign-ins to agents, not to web pages", http.StatusForbidden)
 		return
 	}
@@ -203,18 +202,4 @@ func mcpRefused(w http.ResponseWriter, name string, err error) {
 		msg = "owl's sign-in to the MCP server " + name + " has run out: sign in to it again in owl's Library"
 	}
 	http.Error(w, msg, status)
-}
-
-// loopbackHost: a Host header naming this computer, localhost or a loopback
-// address, with or without a port.
-func loopbackHost(host string) bool {
-	if h, _, err := net.SplitHostPort(host); err == nil {
-		host = h
-	}
-	host = strings.Trim(host, "[]")
-	if strings.EqualFold(host, "localhost") {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback()
 }

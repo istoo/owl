@@ -768,44 +768,7 @@ func rebound(r *http.Request) bool {
 	if !fromBrowser(r) || ownHost(r.Host) {
 		return false
 	}
-	return !slices.ContainsFunc(callerKeys(r), func(k string) bool { _, ok := access.Authenticate(k); return ok })
-}
-
-// fromBrowser: the request carries what a browser puts on every request
-// and a page's script can't take off.
-func fromBrowser(r *http.Request) bool {
-	return r.Header.Get("Origin") != "" || r.Header.Get("Sec-Fetch-Site") != "" ||
-		r.Header.Get("Sec-Fetch-Mode") != "" || strings.HasPrefix(r.UserAgent(), "Mozilla/")
-}
-
-// containerHostNames are the names container runtimes give the host.
-var containerHostNames = []string{"host.docker.internal", "gateway.docker.internal", "host.containers.internal", "host.orb.internal", "docker.for.mac.localhost"}
-
-// ownHost: host (a Host header) names this computer — an IP, localhost,
-// or one of the names above. A subdomain of localhost doesn't (#2256):
-// Safari and other WebKit views ask the DNS for it, so a page served at
-// one from anywhere can have it turned to 127.0.0.1 after it loads.
-func ownHost(host string) bool {
-	if h, _, err := net.SplitHostPort(host); err == nil {
-		host = h
-	}
-	host = strings.TrimSuffix(strings.ToLower(strings.Trim(host, "[]")), ".")
-	if host == "" || net.ParseIP(host) != nil || host == "localhost" || slices.Contains(containerHostNames, host) {
-		return true
-	}
-	if strings.EqualFold(host, PublicHost()) {
-		return true
-	}
-	if h, _, err := net.SplitHostPort(Addr()); err == nil && strings.EqualFold(host, h) {
-		return true
-	}
-	if name, err := os.Hostname(); err == nil {
-		name = strings.TrimSuffix(strings.ToLower(name), ".local")
-		if name != "" && (host == name || host == name+".local") {
-			return true
-		}
-	}
-	return false
+	return !keyedCaller(r)
 }
 
 // callerGuard also covers embedded handlers used by the web app and tests.
@@ -981,41 +944,4 @@ func refusedKey(key string) string {
 		which = "the API key ending in " + key[len(key)-4:]
 	}
 	return which + " is not an enabled owl gateway key: it is disabled, removed or mistyped"
-}
-
-// local is a request from this computer: one that reached the gateway on
-// loopback, from a process of this user (sameOSUser), wasn't passed on by
-// a proxy or tunnel running here, and didn't come through `owl web`'s
-// page port (viaPagePort).
-func local(r *http.Request) bool {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return false
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback() && !proxied(r) && !viaPagePort(r) && sameOSUser(r)
-}
-
-// forwardHeaders are what a proxy or tunnel adds to a request it passes
-// on: cloudflared (Cf-Connecting-IP, and X-Forwarded-For beside it),
-// ngrok, Tailscale serve and funnel, frp's and Caddy's and nginx's HTTP
-// proxies. An agent calling owl sends none of them.
-var forwardHeaders = []string{"Forwarded", "X-Forwarded-For", "X-Real-IP", "Cf-Connecting-IP", "True-Client-IP", "Tailscale-User-Login"}
-
-// proxied: the request came to loopback through a proxy or tunnel on this
-// computer (#1022, znjhahaha: a Cloudflare Tunnel to 127.0.0.1:3425), so it
-// is someone else's, from wherever the proxy reaches, and is treated as
-// from another machine: answered only while owl is shared, with an
-// enabled gateway key. OWL_TRUST_PROXY=1 says a proxy here signs its
-// clients in itself, and keeps what it forwards local, as before.
-func proxied(r *http.Request) bool {
-	if trustProxy() {
-		return false
-	}
-	return slices.ContainsFunc(forwardHeaders, func(h string) bool { return r.Header.Get(h) != "" })
-}
-
-func trustProxy() bool {
-	v, _ := strconv.ParseBool(strings.TrimSpace(os.Getenv("OWL_TRUST_PROXY")))
-	return v
 }

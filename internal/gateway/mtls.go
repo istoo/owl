@@ -57,19 +57,6 @@ func clientCertAdmitted(r *http.Request) bool {
 	return MTLSStore().Admits(r.TLS.PeerCertificates[0]) == nil
 }
 
-// ownAddress: r is this computer calling one of its own addresses (the
-// kernel answers it without the network), not through a proxy.
-func ownAddress(r *http.Request) bool {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return false
-	}
-	ip := net.ParseIP(host)
-	la, _ := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
-	tcp, ok := la.(*net.TCPAddr)
-	return ip != nil && ok && tcp.IP.Equal(ip) && !proxied(r) && !viaPagePort(r)
-}
-
 // mtlsRefuses says why r, with mTLS on, is refused: "" when it is let
 // through (mTLS off, a good certificate, or from this computer or WSL).
 // Whether r would be let through is asked first, so this computer's own

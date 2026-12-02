@@ -38,7 +38,7 @@ func CodexRelay() http.Handler {
 			relayError(w, http.StatusServiceUnavailable, relayGone)
 			return
 		}
-		if !loopbackHost(r.Host) || r.Header.Get("Origin") != "" {
+		if !loopbackHost(r.Host) || pageOrigin(r) {
 			// as the gateway's corsGuard: a rebound or foreign page, an
 			// extension, or a frame's null, never reaches the sign-in
 			// Codex sends

@@ -52,7 +52,7 @@ func adminRefuse(w http.ResponseWriter, status int, code, msg string) {
 func (s *Server) admin(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	// a page, whatever it says it is: its headers aren't its script's to drop
-	if r.Header.Get("Origin") != "" || r.Header.Get("Sec-Fetch-Site") != "" || r.Header.Get("Sec-Fetch-Mode") != "" {
+	if adminFromPage(r) {
 		from := "a web page"
 		if origin := r.Header.Get("Origin"); origin != "" {
 			from = "the web page " + origin

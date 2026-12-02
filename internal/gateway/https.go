@@ -45,10 +45,6 @@ func HTTPSOn() bool { return settings.Shared().HTTPS }
 // update-ca-certificates reads, as PEM, which every system takes.
 const CAPath = "/owl-ca.crt"
 
-// FromThisComputer: r came from this computer, over loopback or to one of
-// its own addresses, not through a proxy.
-func FromThisComputer(r *http.Request) bool { return local(r) || ownAddress(r) }
-
 func httpsDir() string { return filepath.Join(settings.Dir(), "https") }
 
 // ImportedFiles are the certificate and key Settings imported, "" for
