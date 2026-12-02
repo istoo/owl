@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -111,11 +112,72 @@ func TestCollectSignInsCarriesOwlsOwnCopiesOnly(t *testing.T) {
 	if strings.Join(users, ",") != "a@x.com" {
 		t.Fatalf("carried: %v", users)
 	}
+	// a cold start that can't read it, with no .bak, is unknown: an error,
+	// never none (a sync would take them away elsewhere)
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false
+	lastLoginsMu.Unlock()
 	if err := os.WriteFile(loginsPath(), []byte("{not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := CollectSignIns(); err == nil {
 		t.Fatal("an unreadable logins.json is carried as no sign-ins")
+	}
+}
+
+// Once this owl has read logins.json, a file that stops reading is the
+// last good accounts to a sync too, not "unknown": readLoginsFile now
+// reads sharedLoginsKnown's fallback chain (what was read before, else
+// the .bak, else unknown) instead of a second, stricter one. A cold start
+// with neither is still an error (TestCollectSignInsCarriesOwlsOwnCopiesOnly).
+func TestReadLoginsFileAfterAReadKeepsTheLastGood(t *testing.T) {
+	signIn(t)
+	if err := writeLogins([]savedLogin{geminiLogin("kept@x.com", "tok", 2000)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(loginsPath(), []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readLoginsFile()
+	if err != nil || len(got) != 1 || got[0].User != "kept@x.com" {
+		t.Fatalf("readLoginsFile after the file broke: %+v, %v", got, err)
+	}
+	s, err := CollectSignIns()
+	if err != nil || len(s.Logins) != 1 || s.Logins[0].User != "kept@x.com" {
+		t.Fatalf("CollectSignIns after the file broke: %+v, %v", s, err)
+	}
+}
+
+// readLoginsFile is the base a sync writes from, so it looks at the file
+// even while a request holds what was read: another owl's write inside
+// the held second is seen. sharedLoginsKnown, for readers, keeps serving
+// the parse it already has there until the hold ends.
+func TestReadLoginsFileIsFreshWhileHeld(t *testing.T) {
+	signIn(t)
+	p := loginsPath()
+	if err := writeLogins([]savedLogin{geminiLogin("first@x.com", "1", 2000)}); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(p, old, old); err != nil { // settled: filememo needn't keep its bytes
+		t.Fatal(err)
+	}
+	release := filememo.Hold()
+	defer release()
+	if ls, _ := sharedLoginsKnown(); len(ls) != 1 || ls[0].User != "first@x.com" {
+		t.Fatalf("the held parse: %v", ls)
+	}
+	// another owl adds an account while the read is held
+	b, _ := json.Marshal([]savedLogin{geminiLogin("second@x.com", "2", 3000)})
+	if err := os.WriteFile(p, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if ls, _ := sharedLoginsKnown(); len(ls) != 1 || ls[0].User != "first@x.com" {
+		t.Fatalf("a reader under the hold saw the write: %v", ls)
+	}
+	got, err := readLoginsFile()
+	if err != nil || len(got) != 1 || got[0].User != "second@x.com" {
+		t.Fatalf("the write base under the hold: %+v, %v", got, err)
 	}
 }
 

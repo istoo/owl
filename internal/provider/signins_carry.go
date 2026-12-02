@@ -41,7 +41,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -237,21 +236,17 @@ func (s *SignIns) Hashes() map[string]string {
 	return out
 }
 
-// readLoginsFile is logins.json's accounts, read now: an error when it
-// can't be read, never none.
+// readLoginsFile is logins.json's accounts, read now (not from a held
+// parse): an error when they are unknown, never none. It reads through
+// sharedLoginsAt, so a file that doesn't parse falls back the way every
+// other reader does (what was read before, else the .bak) rather than
+// being a second, stricter decoder.
 func readLoginsFile() ([]savedLogin, error) {
-	b, err := lastgood.Read(loginsPath(), validLogins)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+	ls, known := sharedLoginsAt(true)
+	if !known {
+		return nil, errors.New("logins.json can't be read and has no good backup: " + loginsPath())
 	}
-	if err != nil {
-		return nil, fmt.Errorf("logins.json can't be read: %w", err)
-	}
-	ls, err := parseLogins(b)
-	if err != nil {
-		return nil, fmt.Errorf("logins.json can't be read: %w", err)
-	}
-	return ls, nil
+	return slices.Clone(ls), nil
 }
 
 // CollectSignIns gathers the sign-ins to carry. Codex's own sign-in here

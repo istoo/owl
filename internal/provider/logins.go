@@ -278,7 +278,15 @@ func sharedLogins() []savedLogin {
 // sharedLoginsKnown is sharedLogins with whether the file was read, so a
 // reader can tell its "unknown" from its "none": a first read that fails
 // with no last good generation is not "no accounts".
-func sharedLoginsKnown() ([]savedLogin, bool) {
+func sharedLoginsKnown() ([]savedLogin, bool) { return sharedLoginsAt(false) }
+
+// sharedLoginsAt is sharedLoginsKnown, and with now the file is looked at
+// even while a request holds what was read: for the accounts a write is
+// made from (readLoginsFile), where a write another process made inside
+// the held second would otherwise be lost. The fallback is the same
+// either way: the file, else what was read before, else its .bak, else
+// unknown.
+func sharedLoginsAt(now bool) ([]savedLogin, bool) {
 	if settings.AccountDiscoveryOff() {
 		return nil, true
 	}
@@ -286,7 +294,13 @@ func sharedLoginsKnown() ([]savedLogin, bool) {
 	// dozens of times (every agent's drift and models), and with the
 	// accounts' credentials in it the file is large — a Save of a profile
 	// waited seconds on it
-	ls, err := filememo.Read("logins", loginsPath(), parseLogins)
+	var ls []savedLogin
+	var err error
+	if now {
+		ls, err = filememo.ReadNow("logins", loginsPath(), parseLogins)
+	} else {
+		ls, err = filememo.Read("logins", loginsPath(), parseLogins)
+	}
 	lastLoginsMu.Lock()
 	defer lastLoginsMu.Unlock()
 	switch {
