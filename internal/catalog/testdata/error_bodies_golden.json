@@ -1,0 +1,24 @@
+{
+  "errorMessage": {
+    "anthropic-error-message": "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.",
+    "cloudflare-errors-array": "",
+    "empty-body": "",
+    "empty-body-no-fallback": "",
+    "empty-errors-array-with-error": "upstream refused the request",
+    "error-string": "Model not found",
+    "fastapi-detail-array": "",
+    "fastapi-detail-string": "",
+    "html-block-page": "",
+    "html-fragment-no-title": "",
+    "html-page-title": "",
+    "modelscope-errors-object": "",
+    "non-json-text": "",
+    "openai-error-message": "Incorrect API key provided: sk-abc***",
+    "status-line-error-object": "Bad Request",
+    "top-level-message": "Rate limit reached for requests",
+    "truncated-json": "",
+    "whitespace-body": "",
+    "workbuddy-code-number-msg": "",
+    "workbuddy-code-string-msg": ""
+  }
+}

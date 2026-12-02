@@ -1,0 +1,122 @@
+[
+  {
+    "name": "openai-error-message",
+    "body": "{\"error\":{\"message\":\"Incorrect API key provided: sk-abc***\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\",\"param\":null}}",
+    "fallback": "400 Bad Request",
+    "status": "400 Bad Request"
+  },
+  {
+    "name": "anthropic-error-message",
+    "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"}}",
+    "fallback": "400 Bad Request",
+    "status": "400 Bad Request"
+  },
+  {
+    "name": "error-string",
+    "body": "{\"error\":\"Model not found\"}",
+    "fallback": "404 Not Found",
+    "status": "404 Not Found"
+  },
+  {
+    "name": "top-level-message",
+    "body": "{\"message\":\"Rate limit reached for requests\"}",
+    "fallback": "429 Too Many Requests",
+    "status": "429 Too Many Requests"
+  },
+  {
+    "name": "workbuddy-code-number-msg",
+    "body": "{\"code\":1001,\"msg\":\"quota exhausted for this plan\"}",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "workbuddy-code-string-msg",
+    "body": "{\"code\":\"AUTH_FAILED\",\"msg\":\"the key was revoked\"}",
+    "fallback": "401 Unauthorized",
+    "status": "401 Unauthorized"
+  },
+  {
+    "name": "fastapi-detail-string",
+    "body": "{\"detail\":\"Not Found\"}",
+    "fallback": "404 Not Found",
+    "status": "404 Not Found"
+  },
+  {
+    "name": "fastapi-detail-array",
+    "body": "{\"detail\":[{\"loc\":[\"body\",\"model\"],\"msg\":\"field required\",\"type\":\"value_error.missing\"}]}",
+    "fallback": "422 Unprocessable Entity",
+    "status": "422 Unprocessable Entity"
+  },
+  {
+    "name": "cloudflare-errors-array",
+    "body": "{\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"messages\":[],\"result\":null}",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "modelscope-errors-object",
+    "body": "{\"request_id\":\"7d2b\",\"errors\":{\"message\":\"Invalid task id: 123\"}}",
+    "fallback": "400 Bad Request",
+    "status": "400 Bad Request"
+  },
+  {
+    "name": "empty-errors-array-with-error",
+    "body": "{\"errors\":[],\"error\":{\"message\":\"upstream refused the request\"}}",
+    "fallback": "502 Bad Gateway",
+    "status": "502 Bad Gateway"
+  },
+  {
+    "name": "html-page-title",
+    "body": "<html><head><title>Service Unavailable</title></head><body><h1>try again later</h1></body></html>",
+    "fallback": "503 Service Unavailable",
+    "status": "503 Service Unavailable"
+  },
+  {
+    "name": "html-block-page",
+    "body": "<!DOCTYPE html>\n<html>\n<head><title>Attention Required! | Cloudflare</title></head>\n<body>\n<h1>Sorry, you have been blocked</h1>\n</body>\n</html>",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "html-fragment-no-title",
+    "body": "<html><body><p>Access denied by the relay</p></body></html>",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "empty-body",
+    "body": "",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "whitespace-body",
+    "body": "\n  \t\n",
+    "fallback": "403 Forbidden",
+    "status": "403 Forbidden"
+  },
+  {
+    "name": "empty-body-no-fallback",
+    "body": "",
+    "fallback": "",
+    "status": ""
+  },
+  {
+    "name": "non-json-text",
+    "body": "upstream connect error or disconnect/reset before headers. reset reason: connection termination",
+    "fallback": "502 Bad Gateway",
+    "status": "502 Bad Gateway"
+  },
+  {
+    "name": "truncated-json",
+    "body": "{\"error\":{\"message\":\"the model is overloaded",
+    "fallback": "500 Internal Server Error",
+    "status": "500 Internal Server Error"
+  },
+  {
+    "name": "status-line-error-object",
+    "body": "{\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\",\"code\":400,\"param\":\"input\"}}",
+    "fallback": "400 Bad Request",
+    "status": "400 Bad Request"
+  }
+]
