@@ -119,7 +119,7 @@ func readOnlyGuard(mux *routeMux, next http.Handler) http.Handler {
 			if !mux.accessOf(r).readOnly {
 				logRefused(r, refusalSource(r), fmt.Sprintf("gateway key %q is read-only", who.KeyName))
 				writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{
-					"message": "this gateway key is read-only: it may read owl's quotas and usage (GET /v1/owl/quotas, /v1/owl/quotas/history, /v1/owl/usage, /v1/owl/usage/requests, /v1/owl/limit, /v1/owl/route-events) and use no model, MCP server or write. Use a key with full access for that (Gateway → Gateway keys, or owl gateway-key access <id> full)",
+					"message": "this gateway key is read-only: it may read this owl's stats and pages, and use no model, MCP server or write. Use a key with full access for that (Gateway → Gateway keys, or owl gateway-key access <id> full)",
 					"type":    "permission_error", "code": ReadOnlyCode}})
 				return
 			}

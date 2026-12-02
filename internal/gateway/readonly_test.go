@@ -164,3 +164,33 @@ func TestReadOnlyKeyEveryRoute(t *testing.T) {
 		t.Error("the display's key given full access:", c, b)
 	}
 }
+
+// The refusal says what a read-only key may do in words, not by listing
+// routes: the written list had six of them when it was added and the
+// router registered 24 when P61 looked, so it would go stale again. The
+// message is shown to the user, so it still names the fix.
+func TestReadOnlyRefusalNamesNoRoute(t *testing.T) {
+	fresh(t)
+	t.Setenv("OWL_ADDR", "")
+	keys, secrets := newCaller(t, "Desk display")
+	if _, err := access.Update("access-key", access.Change{Key: keys[0].ID, ReadOnly: true}); err != nil {
+		t.Fatal(err)
+	}
+	h := lanGuard(New().Handler())
+	r := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(chatReq))
+	r.RemoteAddr = "192.168.1.9:5000"
+	r.Header.Set("Authorization", "Bearer "+secrets[0])
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	b := w.Body.String()
+	if w.Code != http.StatusForbidden || !strings.Contains(b, ReadOnlyCode) {
+		t.Fatalf("refusal: %d %s", w.Code, b)
+	}
+	if strings.Contains(b, "/v1/") {
+		t.Fatalf("the refusal lists a route again: %s", b)
+	}
+	if !strings.Contains(b, "stats and pages") || !strings.Contains(b, "gateway-key access") {
+		t.Fatalf("the refusal doesn't say what it reads and how to fix it: %s", b)
+	}
+}
