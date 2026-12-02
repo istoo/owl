@@ -36,7 +36,10 @@ var handCut = map[string]string{
 // The shape is narrow, like the other guards: a slice with only its end
 // (`s[:n]`, not `s[i:]`) in a `+` chain with an ellipsis literal. A
 // conversion (`string(r[:n]) + "…"`) is over runes already and is not
-// flagged, nor is an id, path or hash joined with a plain literal.
+// flagged, nor is an id, path or hash joined with a plain literal. A
+// format's %.Ns precision is not flagged: for %s it counts runes, not
+// bytes, so it cannot split a character (fmt's documented width and
+// precision; see TestFormatPrecisionCountsRunes).
 func TestTextCutsGoThroughTextcut(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {

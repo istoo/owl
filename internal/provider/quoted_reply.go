@@ -1,6 +1,10 @@
 package provider
 
-import "github.com/istoo/owl/internal/redact"
+import (
+	"unicode/utf8"
+
+	"github.com/istoo/owl/internal/redact"
+)
 
 // quotedReplyMax is the most of a reply QuotedReply scrubs whole, as JSON;
 // past it the head alone is scrubbed, as text.
@@ -16,7 +20,13 @@ const quotedReplyMax = 64 << 10
 // through it, a sign-in's or a token's above all.
 func QuotedReply(raw []byte) string {
 	if len(raw) > quotedReplyMax {
-		return redact.Scrub(string(raw[:quotedReplyMax]))
+		// cut at a character's start: the head is quoted in an error, and
+		// half a Chinese character reads as "\xe7\xad…"
+		n := quotedReplyMax
+		for n > 0 && !utf8.RuneStart(raw[n]) {
+			n--
+		}
+		return redact.Scrub(string(raw[:n]))
 	}
 	return string(redact.ScrubJSON(raw))
 }

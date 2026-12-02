@@ -1,6 +1,8 @@
 package textcut
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 	"unicode/utf8"
 )
@@ -42,6 +44,24 @@ func TestASCIICutIsUnchanged(t *testing.T) {
 	}
 	if got, want := ClipTail(s, 8, "…"), "…"+s[len(s)-8:]; got != want {
 		t.Fatalf("ClipTail = %q, want %q", got, want)
+	}
+}
+
+// A format's %.Ns on %s counts runes, not bytes (fmt's documented width
+// and precision), so it cannot split a Chinese character; a byte budget of
+// the same N would. The gateway's four %.200s sites are safe for that
+// reason, which is why the guard does not flag them.
+func TestFormatPrecisionCountsRunes(t *testing.T) {
+	s := strings.Repeat("a", 199) + "签" + "tail"
+	got := fmt.Sprintf("%.200s", s)
+	if !utf8.ValidString(got) {
+		t.Fatalf("a format precision split a character: %q", got)
+	}
+	if n := utf8.RuneCountInString(got); n != 200 {
+		t.Fatalf("%%.200s kept %d runes, want 200", n)
+	}
+	if len(got) <= 200 {
+		t.Fatalf("a byte cut would stop at 200; a rune cut kept %d bytes", len(got))
 	}
 }
 
