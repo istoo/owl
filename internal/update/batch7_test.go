@@ -323,6 +323,72 @@ func TestInstallBinaryAsAdminScript(t *testing.T) {
 	}
 }
 
+// GNU cp refuses a source that another install renamed over between its
+// stat and its open (#58); the script copies exe's metadata again from
+// whatever exe is then. A cp in PATH refuses the first such copy as GNU's
+// does, which the old script took for a failed install; one that refuses
+// every time still fails the install, leaving exe and no temporary file.
+func TestInstallBinaryAsAdminScriptCopiesAReplacedExeAgain(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the script runs under /bin/sh")
+	}
+	for _, c := range []struct {
+		name    string
+		refuses string // how many -p copies of exe the cp refuses
+		ok      bool
+	}{{"once", "1", true}, {"always", "99", false}} {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			exe := filepath.Join(dir, "owl")
+			staged := filepath.Join(dir, "downloads", "owl.new")
+			if err := os.MkdirAll(filepath.Dir(staged), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(exe, []byte("old"), 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(staged, []byte("new"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			shims := t.TempDir()
+			shim := `#!/bin/sh
+if [ "$1" = -p ] && [ "$2" = "$OWL_TEST_EXE" ]; then
+  n=$(cat "$OWL_TEST_COUNT" 2>/dev/null || echo 0)
+  echo $((n+1)) > "$OWL_TEST_COUNT"
+  if [ "$n" -lt "$OWL_TEST_REFUSE" ]; then
+    echo "cp: skipping file '$2', as it was replaced while being copied" >&2
+    exit 1
+  fi
+fi
+exec /bin/cp "$@"
+`
+			if err := os.WriteFile(filepath.Join(shims, "cp"), []byte(shim), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			cmd := exec.Command("/bin/sh", "-c", installBinaryAsAdminScript(staged, exe))
+			cmd.Env = append(os.Environ(), "PATH="+shims+string(os.PathListSeparator)+os.Getenv("PATH"),
+				"OWL_TEST_EXE="+exe, "OWL_TEST_COUNT="+filepath.Join(shims, "count"), "OWL_TEST_REFUSE="+c.refuses)
+			out, err := cmd.CombinedOutput()
+			if (err == nil) != c.ok {
+				t.Fatalf("install: %v, want ok=%v: %s", err, c.ok, out)
+			}
+			want := "old"
+			if c.ok {
+				want = "new"
+			}
+			if b, _ := os.ReadFile(exe); string(b) != want {
+				t.Fatalf("exe = %q, want %q", b, want)
+			}
+			if fi, err := os.Stat(exe); err != nil || fi.Mode().Perm() != 0o750 {
+				t.Fatalf("exe's mode: %v %v, want 0750", fi.Mode().Perm(), err)
+			}
+			if left, _ := filepath.Glob(filepath.Join(dir, "owl.owl-new.*")); len(left) > 0 {
+				t.Fatalf("temporary files are left: %v", left)
+			}
+		})
+	}
+}
+
 // The certificate a signed app carries is read: a system binary on a Mac
 // is signed with one, and its SHA-256 is what a release with no team
 // identifier (owl's own self-signed build) is matched by.

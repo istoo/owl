@@ -1242,12 +1242,20 @@ func InstallBinaryAsAdmin(staged, exe string) error {
 // run as root keeps), not the downloader's; the download's bytes are then
 // copied into that file, whose metadata is left as it is. An exe that isn't
 // there has no metadata to keep, so the download's own is used.
+//
+// GNU cp refuses a source that was replaced between its stat and its open
+// ("skipping file …, as it was replaced while being copied"), which another
+// install's rename over exe does (#58); macOS's cp doesn't check. That copy
+// is only for exe's metadata, which every install keeps the same, so it is
+// tried again on whatever exe is now. Each refusal means another install's
+// rename landed, so a few tries cover installs that start together.
 func installBinaryAsAdminScript(staged, exe string) string {
 	tmpl := filepath.Join(filepath.Dir(exe), filepath.Base(exe)+".owl-new.XXXXXX")
 	s, t, e := shellQuote(staged), shellQuote(tmpl), shellQuote(exe)
 	fail := "{ rm -f \"$tmp\"; exit 1; }"
 	return "tmp=$(mktemp " + t + ") || exit 1; " +
-		"if [ -f " + e + " ]; then cp -p " + e + " \"$tmp\" || " + fail + "; cp " + s + " \"$tmp\" || " + fail + "; " +
+		"if [ -f " + e + " ]; then n=0; until cp -p " + e + " \"$tmp\"; do n=$((n+1)); [ $n -lt 8 ] && [ -f " + e + " ] || " + fail + "; done; " +
+		"cp " + s + " \"$tmp\" || " + fail + "; " +
 		"else cp -p " + s + " \"$tmp\" || " + fail + "; fi; " +
 		"mv -f \"$tmp\" " + e + " || " + fail
 }
