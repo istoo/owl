@@ -21,7 +21,6 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -29,6 +28,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/steady"
 )
 
 // codexGoneMu guards the record's file, across this owl and the others on
@@ -50,7 +50,7 @@ func codexGoneHash(refresh string) string {
 // read or doesn't parse is an error: what it says is unknown.
 func readCodexGone() (map[string]string, error) {
 	m := map[string]string{}
-	b, err := os.ReadFile(codexGonePath())
+	b, err := steady.ReadFile(codexGonePath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return m, nil
 	}
