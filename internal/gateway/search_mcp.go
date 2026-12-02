@@ -116,10 +116,6 @@ func (s *Server) searchMCP(w http.ResponseWriter, r *http.Request) {
 // web page turned away. Each tools/call is a row of the request log
 // (callMCPTool).
 func serveMCP(w http.ResponseWriter, r *http.Request, what, server string, limit int64, call func(*http.Request, mcpMessage) (any, map[string]any)) {
-	if reachRefusesSharing(r) {
-		http.Error(w, what+" is served to another machine only when owl is shared on the local network and the request carries a gateway key (Authorization: Bearer <key>)", http.StatusForbidden)
-		return
-	}
 	// a page on this computer (localhost) gets past corsGuard; only one the
 	// user listed in Settings, which corsGuard held to a gateway key, may
 	// call this

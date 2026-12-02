@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
-	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -220,10 +219,6 @@ func (t *trace) going() int {
 // routeEventsAllowed: r may read the feed. It is answered as the usage
 // log's routes are (usageSummary), and refused otherwise.
 func routeEventsAllowed(w http.ResponseWriter, r *http.Request) bool {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, routeEventsRefused)
-		return false
-	}
 	return !refuseHeld(w, r, "this gateway key is held to a budget, models or accounts, so it is told no one else's routing: GET /v1/owl/usage/requests tells it its own calls")
 }
 

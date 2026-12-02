@@ -103,10 +103,6 @@ func sessionRouteOf(r Route) SessionRoute {
 // only the routes of its own requests (#1981): a session id is not a
 // secret the key can be trusted to lack.
 func (s *Server) sessionRoute(w http.ResponseWriter, r *http.Request) {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, "owl's routes are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
-		return
-	}
 	q := r.URL.Query()
 	session := strings.TrimSpace(q.Get("session"))
 	if len(session) > 128 {

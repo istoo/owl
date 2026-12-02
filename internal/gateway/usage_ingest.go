@@ -92,10 +92,6 @@ func (f *ingestFault) Error() string {
 }
 
 func (s *Server) usageIngest(w http.ResponseWriter, r *http.Request) {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
-		return
-	}
 	who := access.Caller(r.Context())
 	if fromBrowser(r) && who.KeyID == "" {
 		// lanGuard identified only a remote or managed key; a page on this

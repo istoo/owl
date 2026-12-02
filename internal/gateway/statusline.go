@@ -46,10 +46,6 @@ import (
 const StatuslinePath = "/v1/owl/statusline"
 
 func (s *Server) statusline(w http.ResponseWriter, r *http.Request) {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, "owl's status line is told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
-		return
-	}
 	scope, ok := scopeQuotas(w, r)
 	if !ok {
 		return

@@ -584,9 +584,10 @@ func (s *Server) browserStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) browserMCP(w http.ResponseWriter, r *http.Request) {
-	// no web page's, whatever Settings lists; another computer's only with
-	// a gateway key, and then only that key's browsers (browserSession)
-	if fromBrowser(r) || reachRefusesSharing(r) {
+	// no web page's, whatever Settings lists; another computer's reach is
+	// the route's (reachSharing, so lanGuard asked it for a gateway key),
+	// and then only that key's browsers (browserSession)
+	if fromBrowser(r) {
 		http.Error(w, "owl's browser MCP server answers agents on this computer, or with a gateway key", http.StatusForbidden)
 		return
 	}

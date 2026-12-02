@@ -140,21 +140,14 @@ func reachOf(r *http.Request) reachKind {
 // reachRefusesLocal: the route admits this computer alone and r isn't it.
 // A handler served without the router keeps its own check (reachUnset
 // falls back to !local), so the declaration and the second line agree.
+// The reachSharing counterpart is gone: lanGuard already asks a remote
+// caller for the shared gateway's key and records it (sharedWith), so a
+// handler's own !local && !sharedWith was dead once the route declared
+// reachSharing.
 func reachRefusesLocal(r *http.Request) bool {
 	switch reachOf(r) {
 	case reachLocal, reachUnset:
 		return !local(r)
-	}
-	return false
-}
-
-// reachRefusesSharing: the route admits this computer or a caller it is
-// shared with, and r is neither. As reachRefusesLocal, reachUnset keeps
-// the handler's own check.
-func reachRefusesSharing(r *http.Request) bool {
-	switch reachOf(r) {
-	case reachSharing, reachUnset:
-		return !local(r) && !sharedWith(r)
 	}
 	return false
 }

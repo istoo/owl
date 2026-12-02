@@ -57,10 +57,6 @@ func refuseHeld(w http.ResponseWriter, r *http.Request, msg string) bool {
 }
 
 func (s *Server) usageSummary(w http.ResponseWriter, r *http.Request) {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
-		return
-	}
 	if refuseHeld(w, r, "this gateway key is held to a budget, models or accounts, so it is told its own calls alone: GET /v1/owl/usage/requests") {
 		return
 	}
@@ -72,10 +68,6 @@ func (s *Server) usageSummary(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) usageRequests(w http.ResponseWriter, r *http.Request) {
-	if reachRefusesSharing(r) {
-		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
-		return
-	}
 	q := r.URL.Query()
 	offset, _ := strconv.Atoi(q.Get("offset"))
 	limit, _ := strconv.Atoi(q.Get("limit"))

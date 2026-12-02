@@ -71,10 +71,6 @@ func runMCP(w http.ResponseWriter, r *http.Request) {
 // when it runs out or the server says it has.
 func (s *Server) mcpProxy(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if reachRefusesSharing(r) {
-		http.Error(w, "owl lends its MCP sign-ins to another machine only when owl is shared on the local network and the request carries its API key", http.StatusForbidden)
-		return
-	}
 	// a web page can make the browser send a request here too (a form, or
 	// a hostname of its own pointed at 127.0.0.1), and owl would carry
 	// it to the server with the user's sign-in; agents send no Origin and
