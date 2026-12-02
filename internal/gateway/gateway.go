@@ -7303,7 +7303,7 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 	// thinking level, never a budget (gemini_level_body.go)
 	body = geminiLevelBody(p, proto, model, body)
 	// a Grok subscription is given Codex's namespaced functions flat
-	// (grokBody), and Zed's plugin likewise (ZedBody); a call to one goes
+	// (grokPluginBody), and Zed's plugin likewise (ZedBody); a call to one goes
 	// back under its namespace (#404). Any vendor asked as Codex sends it
 	// has its namespaced calls read by Codex: one without the empty
 	// encrypted_function_args list reads as sealed (#3183). OpenAI's own

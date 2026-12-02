@@ -58,6 +58,23 @@ func TestLineChoosesTheForm(t *testing.T) {
 	}
 }
 
+func TestQuote(t *testing.T) {
+	for in, want := range map[string]string{
+		"Claude Code-credentials": `"Claude Code-credentials"`,
+		`a"b`:                     `"a\"b"`,
+		`a\b`:                     `"a\\b"`,
+		`a'b`:                     `"a'b"`,
+		"":                        `""`,
+	} {
+		if got, err := Quote(in); err != nil || got != want {
+			t.Errorf("quote %q: %q %v, want %q", in, got, err, want)
+		}
+	}
+	if _, err := Quote("a\nb"); !errors.Is(err, ErrName) {
+		t.Errorf("a line break: %v, want %v", err, ErrName)
+	}
+}
+
 func TestInternetLinePrefersQuotedSecret(t *testing.T) {
 	line, err := InternetLine("http://127.0.0.1:7654/v1", "Bearer", []byte("owl-zed"), []string{"/Applications/Zed.app", "/usr/bin/security"})
 	if err != nil {

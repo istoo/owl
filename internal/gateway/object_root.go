@@ -12,7 +12,7 @@ import (
 // Codex desktop's codex_app automation_update is, is turned away by xAI's
 // models wherever they are served ("tool parameter root must be an object
 // type", #1271: Grok on a relay's key or xAI's own API, not only the Grok
-// subscription, whose requests grokBody folds) and by Anthropic's
+// subscription, whose requests grokPluginBody folds) and by Anthropic's
 // ("input_schema does not support oneOf, allOf, or anyOf at the top
 // level", #646) behind a relay's Chat API, and by OpenAI's API and any
 // upstream that validates tools as it does ("schema must have type

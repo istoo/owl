@@ -76,17 +76,6 @@ func keychainDelete(ctx context.Context, service, account string) error {
 	return kc.Delete(ctx, service, account)
 }
 
-// keychainQuote puts a service or account on `security -i`'s line.
-func keychainQuote(s string) (string, error) {
-	return kc.Quote(s)
-}
-
-// keychainAddLine is the one command `security -i` is given for a
-// generic password.
-func keychainAddLine(service, account string, secret []byte) (string, error) {
-	return kc.AddLine(service, account, secret)
-}
-
 // keychainDenied says whether a failed `security find-generic-password`
 // could have been a dialog the user answered no to: 44 is the item not
 // being there, which asks nobody.

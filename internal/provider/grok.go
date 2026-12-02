@@ -6,7 +6,7 @@ package provider
 // sign-in, models, requests and usage are the plugin's; what is left here
 // reads the accounts signed in to the built-in for the move onto the plugin
 // (migrate_side.go), installs and finds the Grok CLI the plugin signs in
-// with, and shapes the plugin's request bodies (grokBody). A fix belongs in
+// with, and shapes the plugin's request bodies (grokPluginBody). A fix belongs in
 // the plugin (github.com/magpie-community/plugins, packages/grok), with the
 // mover's min raised in internal/provider/migrate_side.go.
 
@@ -17,13 +17,11 @@ package provider
 // `login`, and the requests' signing.
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"maps"
 	"os"
 	"os/exec"
@@ -32,11 +30,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 )
@@ -164,8 +160,8 @@ var grokTools = map[string]bool{"function": true, "web_search": true, "x_search"
 	"collections_search": true, "file_search": true, "code_execution": true, "code_interpreter": true,
 	"mcp": true, "shell": true, "tool_search": true}
 
-// grokBody leaves out the tools Grok's backend doesn't take, as a backend
-// owl translates for goes without them: Codex, without apply_patch,
+// grokPluginBody leaves out the tools Grok's backend doesn't take, as a
+// backend owl translates for goes without them: Codex, without apply_patch,
 // edits files through its shell. Codex's web_search says whether it may
 // reach the live web, which Grok's doesn't take either; it searches live.
 // And Codex hands reasoning back with "content": null, which the backend
@@ -180,16 +176,14 @@ var grokTools = map[string]bool{"function": true, "web_search": true, "x_search"
 // agent_message (a subagent's task, or its reply in the lead's history),
 // which the backend turns away with 422 "unknown item type", goes as the
 // user's message, its sender and recipient said first (grokAgentMessage).
-func grokBody(body []byte) []byte { return grokShaped(body, false) }
-
-// grokPluginBody is grokBody for the Grok plugin, but the tool_choice the
-// plugin reads stays: a lone "none" (a request that turned tools off says
-// so to the plugin, which reads it before adding a tool of its own
-// (x_search) and leaves a lone tool_choice out before the request goes to
-// Grok; @magpie-community/opencode-grok-auth 0.1.18, #3110), and an object
-// of a type Grok's backend doesn't take, an allowed_tools naming the
-// client's own tools among them, which the plugin reads the same way and
-// leaves out before Grok (#3153).
+//
+// The tool_choice the plugin reads stays: a lone "none" (a request that
+// turned tools off says so to the plugin, which reads it before adding a
+// tool of its own (x_search) and leaves a lone tool_choice out before the
+// request goes to Grok; @magpie-community/opencode-grok-auth 0.1.18,
+// #3110), and an object of a type Grok's backend doesn't take, an
+// allowed_tools naming the client's own tools among them, which the plugin
+// reads the same way and leaves out before Grok (#3153).
 func grokPluginBody(body []byte) []byte { return grokShaped(body, true) }
 
 func grokShaped(body []byte, forPlugin bool) []byte {
@@ -237,7 +231,7 @@ func grokShaped(body []byte, forPlugin bool) []byte {
 			// a type the backend turns the request away over goes for the
 			// plugin to read, as the lone "none" does: it leaves an
 			// unsupported one out before Grok instead of adding x_search
-			// over it (#3153). The built-in is Grok's last stop.
+			// over it (#3153). Without forPlugin, Grok's last stop, it drops.
 			if ty, _ := tc["type"].(string); !grokTools[ty] && !forPlugin {
 				delete(m, "tool_choice")
 				dirty = true
@@ -566,161 +560,8 @@ func withProxy(cmd *exec.Cmd) *exec.Cmd {
 	return cmd
 }
 
-// runCLISignIn runs an agent's own login command, hands the first link it
-// prints to the window, and finishes when the command does and identity
-// says who is signed in. using says whether the agent now uses that
-// account; failed, when there is one, undoes what a sign-in that did not
-// finish left behind. whole, when there is one, says a link has all it
-// needs: one that hasn't is the start of a link the CLI wrapped, and the
-// lines after it that are nothing but more of it are joined on.
-func runCLISignIn(s *signInFlow, what string, env []string, using bool, failed func(), identity func() (user, plan string, ok bool), whole func(link string) bool, path string, args ...string) error {
-	ctx, cancel := context.WithCancel(context.Background())
-	cmd := proc.CommandContext(ctx, path, args...)
-	cmd.Dir, _ = os.UserHomeDir()
-	cmd.Env = netproxy.EnvWith(s.proxy, env)
-	out, err := cmd.StdoutPipe()
-	if err != nil {
-		cancel()
-		return err
-	}
-	cmd.Stderr = cmd.Stdout
-	if err := cmd.Start(); err != nil {
-		cancel()
-		return err
-	}
-	s.mu.Lock()
-	s.stop = cancel
-	s.mu.Unlock()
-	got := make(chan string, 1)
-	var partial struct {
-		sync.Mutex
-		link string
-		last string // the last line it printed, which says why there's no link
-	}
-	noLink := func() error {
-		partial.Lock()
-		defer partial.Unlock()
-		if partial.last != "" {
-			return fmt.Errorf("%s gave no link to open: %s", what, partial.last)
-		}
-		return fmt.Errorf("%s gave no link to open", what)
-	}
-	go func() {
-		rd := bufio.NewReader(out)
-		sent := false
-		link := ""
-		send := func() {
-			if !sent && link != "" {
-				sent = true
-				got <- link
-			}
-		}
-		var tail []string
-		for {
-			raw, rerr := rd.ReadString('\n')
-			line := ansi.ReplaceAllString(strings.TrimRight(raw, "\r\n"), "")
-			switch {
-			case sent:
-			case link == "":
-				if !failedLine.MatchString(line) {
-					link = cursorLoginURL.FindString(line)
-				}
-			case linkRest.MatchString(strings.TrimSpace(line)) && (!whole(link) || queryRest.MatchString(strings.TrimSpace(line))):
-				// a whole link takes only more of its query, not "Waiting..." printed after it
-				link += strings.TrimSpace(line)
-			default:
-				send() // what came after it isn't more of it
-			}
-			// a whole link is handed on once what came with it is read,
-			// so the rest of one wrapped after its last param joins too
-			if whole == nil || whole(link) && rd.Buffered() == 0 {
-				send()
-			}
-			if !sent {
-				partial.Lock()
-				partial.link = link
-				partial.Unlock()
-			}
-			if strings.TrimSpace(line) != "" {
-				tail = append(tail, strings.TrimSpace(line))
-				partial.Lock()
-				partial.last = strings.TrimSpace(line)
-				partial.Unlock()
-			}
-			if rerr != nil {
-				break
-			}
-		}
-		send()
-		if !sent {
-			close(got)
-		}
-		err := cmd.Wait()
-		cancel()
-		forgetAccountCaches()
-		if err == nil {
-			// a second account's identity is its keeping (addGrokLogin):
-			// not once the sign-in is canceled
-			var user, plan string
-			if s.keep(func() error {
-				var ok bool
-				if user, plan, ok = identity(); !ok {
-					return fmt.Errorf("%s finished without an account", what)
-				}
-				return nil
-			}) == nil {
-				s.finish(SignInState{State: "done", User: user, Plan: plan, Using: using})
-				return
-			}
-		}
-		if failed != nil {
-			failed()
-		}
-		msg := what + " didn't finish"
-		if n := len(tail); n > 0 {
-			msg = tail[n-1]
-		}
-		s.finish(SignInState{State: "failed", Error: msg})
-	}()
-	var u string
-	select {
-	case l, ok := <-got:
-		if !ok {
-			return noLink()
-		}
-		u = l
-	case <-time.After(linkWait):
-		// a link that never came whole is still the one there is
-		partial.Lock()
-		u = partial.link
-		partial.Unlock()
-		if u == "" {
-			cancel()
-			return noLink()
-		}
-	}
-	s.mu.Lock()
-	s.st.URL = u
-	s.mu.Unlock()
-	return nil
-}
-
-// failedLine is a line saying the login failed, whose URL is the endpoint
-// it couldn't reach, not a page to open: grok 1.0.46 behind a proxy it
-// can't get through prints "Error: error sending request for url
-// (https://auth.x.ai/oauth2/device/code): …" (𝕏 on Discord).
-var failedLine = lazyre.New(`(?i)\berror\b`)
-
 // linkWait is how long a login command has to print its link.
 var linkWait = 30 * time.Second
-
-// linkRest is a line that is nothing but more of a link: no spaces, only
-// what a URL holds.
-var linkRest = lazyre.New(`^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$`)
-
-// queryRest is what may still follow a link that already has its challenge
-// and uuid: the rest of a value, or more params.
-var queryRest = lazyre.New(`^[A-Za-z0-9\-_%&=]+$`)
 
 // AgentUser is who an agent is signed in to itself, as its own files say,
 // for an agent whose vendor a plugin serves too; "" when not known.

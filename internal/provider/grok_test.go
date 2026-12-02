@@ -18,23 +18,23 @@ import (
 // request with a tool type it doesn't know, a namespace among them. A
 // namespace's functions go as functions of their own, under their flat
 // names (#404); one with none to give goes whole.
-func TestGrokBodyLeavesOutCustomTools(t *testing.T) {
+func TestGrokPluginBodyLeavesOutCustomTools(t *testing.T) {
 	in := []byte(`{"model":"grok-4.7","tools":[{"type":"function","name":"shell"},{"type":"custom","name":"apply_patch","format":{"type":"grammar"}},{"type":"namespace","name":"multi_agent_v1","tools":[]},{"type":"namespace","name":"collaboration","description":"agents","tools":[{"type":"function","name":"spawn_agent","parameters":{"type":"object"}},{"type":"custom","name":"freeform"}]},{"type":"namespace","name":"odd","tools":[{"type":"custom","name":"x"}]},{"type":"web_search","external_web_access":false}],"tool_choice":{"type":"custom","name":"apply_patch"},"max_output_tokens":100}`)
 	var got struct {
 		Tools  []map[string]any `json:"tools"`
 		Choice any              `json:"tool_choice"`
 		Max    int              `json:"max_output_tokens"`
 	}
-	if err := json.Unmarshal(grokBody(in), &got); err != nil {
+	if err := json.Unmarshal(grokPluginBody(in), &got); err != nil {
 		t.Fatal(err)
 	}
 	if len(got.Tools) != 3 || got.Tools[0]["type"] != "function" || got.Tools[0]["name"] != "shell" ||
 		got.Tools[1]["type"] != "function" || got.Tools[1]["name"] != "collaboration__spawn_agent" || got.Tools[1]["parameters"] == nil ||
-		len(got.Tools[2]) != 1 || got.Tools[2]["type"] != "web_search" || got.Choice != nil || got.Max != 100 {
+		len(got.Tools[2]) != 1 || got.Tools[2]["type"] != "web_search" || got.Max != 100 {
 		t.Fatalf("%+v", got)
 	}
 	same := []byte(`{"tools":[{"type":"function","name":"x"}],"tool_choice":"auto"}`)
-	if string(grokBody(same)) != string(same) {
+	if string(grokPluginBody(same)) != string(same) {
 		t.Fatal("a body Grok takes was changed")
 	}
 }
@@ -42,7 +42,7 @@ func TestGrokBodyLeavesOutCustomTools(t *testing.T) {
 // A call to a namespaced function handed back, and a tool_choice naming
 // one, go under the flat name Grok was offered it by; its output keeps its
 // call_id. Responses Lite's "functions" namespace is no namespace at all.
-func TestGrokBodyFlattensNamespacedCalls(t *testing.T) {
+func TestGrokPluginBodyFlattensNamespacedCalls(t *testing.T) {
 	in := []byte(`{"tools":[{"type":"function","name":"exec_command"},{"type":"namespace","name":"codex_app","tools":[{"type":"function","name":"set_thread_title"}]},{"type":"namespace","name":"functions","tools":[{"type":"function","name":"view_image"}]}],"tool_choice":{"type":"function","name":"set_thread_title","namespace":"codex_app"},"input":[
 		{"type":"function_call","call_id":"c1","name":"spawn_agent","namespace":"collaboration","arguments":"{}"},
 		{"type":"function_call_output","call_id":"c1","output":"ok"},
@@ -53,7 +53,7 @@ func TestGrokBodyFlattensNamespacedCalls(t *testing.T) {
 		Choice map[string]any   `json:"tool_choice"`
 		Input  []map[string]any `json:"input"`
 	}
-	if err := json.Unmarshal(grokBody(in), &got); err != nil {
+	if err := json.Unmarshal(grokPluginBody(in), &got); err != nil {
 		t.Fatal(err)
 	}
 	var names []string
@@ -76,26 +76,25 @@ func TestGrokBodyFlattensNamespacedCalls(t *testing.T) {
 
 // A tool_choice with no tools beside it goes: the backend turns the
 // request away over it, as it did Codex's compaction summary (#378).
-func TestGrokBodyDropsLoneToolChoice(t *testing.T) {
+func TestGrokPluginBodyDropsLoneToolChoice(t *testing.T) {
 	for _, in := range []string{
 		`{"model":"grok-4.7","reasoning":{"effort":"low"},"tool_choice":"auto","parallel_tool_calls":false,"input":[]}`,
 		`{"model":"grok-4.7","tool_choice":"auto"}`,
 		`{"model":"grok-4.7","tools":[{"type":"custom","name":"apply_patch"}],"tool_choice":"auto"}`,
 	} {
-		if got := string(grokBody([]byte(in))); strings.Contains(got, "tool_choice") {
+		if got := string(grokPluginBody([]byte(in))); strings.Contains(got, "tool_choice") {
 			t.Errorf("%s\n-> %s", in, got)
 		}
 	}
 	same := []byte(`{"tools":[{"type":"function","name":"x"}],"tool_choice":"required","reasoning":{"effort":"low"}}`)
-	if string(grokBody(same)) != string(same) {
+	if string(grokPluginBody(same)) != string(same) {
 		t.Fatal("a tool_choice with tools was changed")
 	}
 }
 
 // The Grok plugin is handed a lone tool_choice "none" (#3110): it reads it
 // before adding x_search, and leaves it out before Grok. Any other lone
-// tool_choice still goes, and the built-in, which is Grok's last stop,
-// sends no lone "none" either.
+// tool_choice still goes.
 func TestGrokPluginBodyKeepsLoneNone(t *testing.T) {
 	for _, in := range []string{
 		`{"model":"grok-4.7","tool_choice":"none","input":[]}`,
@@ -104,9 +103,6 @@ func TestGrokPluginBodyKeepsLoneNone(t *testing.T) {
 	} {
 		if got := string(grokPluginBody([]byte(in))); !strings.Contains(got, `"tool_choice":"none"`) {
 			t.Errorf("plugin: %s\n-> %s", in, got)
-		}
-		if got := string(grokBody([]byte(in))); strings.Contains(got, "tool_choice") {
-			t.Errorf("built-in: %s\n-> %s", in, got)
 		}
 	}
 	for _, in := range []string{
@@ -122,8 +118,7 @@ func TestGrokPluginBodyKeepsLoneNone(t *testing.T) {
 // The Grok plugin is handed a tool_choice object of a type Grok's backend
 // doesn't take (#3153), as an allowed_tools naming the client's own tools:
 // it reads it instead of adding x_search over it, and leaves it out before
-// Grok. The built-in, which is Grok's last stop, still drops it: the
-// backend turns the request away over one.
+// Grok.
 func TestGrokPluginBodyKeepsUnsupportedToolChoice(t *testing.T) {
 	in := []byte(`{"model":"grok-4.7","tool_choice":{"type":"allowed_tools","mode":"auto","tools":[{"type":"function","name":"read_file"}]},"tools":[{"type":"function","name":"read_file"}]}`)
 	var got struct {
@@ -143,32 +138,17 @@ func TestGrokPluginBodyKeepsUnsupportedToolChoice(t *testing.T) {
 	if len(got.Tools) != 1 || got.Tools[0]["name"] != "read_file" {
 		t.Fatalf("plugin: tools %+v", got.Tools)
 	}
-	var builtin struct {
-		Choice struct {
-			Type string `json:"type"`
-		} `json:"tool_choice"`
-		Tools []map[string]any `json:"tools"`
-	}
-	if err := json.Unmarshal(grokBody(in), &builtin); err != nil {
-		t.Fatal(err)
-	}
-	if builtin.Choice.Type != "" {
-		t.Fatalf("built-in: tool_choice %+v", builtin.Choice)
-	}
-	if len(builtin.Tools) != 1 || builtin.Tools[0]["name"] != "read_file" {
-		t.Fatalf("built-in: tools %+v", builtin.Tools)
-	}
 }
 
 // Codex's reasoning, handed back with a null content, is sent without it.
-func TestGrokBodyDropsNullReasoningContent(t *testing.T) {
+func TestGrokPluginBodyDropsNullReasoningContent(t *testing.T) {
 	in := []byte(`{"input":[{"type":"reasoning","id":"rs_1","summary":[],"content":null,"encrypted_content":"a+b/c="},{"type":"message","role":"user","content":"hi"}]}`)
 	want := `{"input":[{"encrypted_content":"a+b/c=","id":"rs_1","summary":[],"type":"reasoning"},{"content":"hi","role":"user","type":"message"}]}`
-	if got := string(grokBody(in)); got != want {
+	if got := string(grokPluginBody(in)); got != want {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 	same := []byte(`{"input":[{"type":"reasoning","content":[],"encrypted_content":"x"}]}`)
-	if string(grokBody(same)) != string(same) {
+	if string(grokPluginBody(same)) != string(same) {
 		t.Fatal("reasoning with content was changed")
 	}
 }
@@ -293,7 +273,7 @@ func TestObjectRootKeepsOwnRequired(t *testing.T) {
 	}
 }
 
-func TestGrokBodyObjectRoot(t *testing.T) {
+func TestGrokPluginBodyObjectRoot(t *testing.T) {
 	in := []byte(`{"tools":[
 		{"type":"function","name":"mcp__codex_app__automation_update","parameters":{"anyOf":[
 			{"type":"object","properties":{"id":{"type":"string"},"prompt":{"type":"string"}},"required":["id","prompt"]},
@@ -307,7 +287,7 @@ func TestGrokBodyObjectRoot(t *testing.T) {
 			Parameters map[string]any `json:"parameters"`
 		} `json:"tools"`
 	}
-	if err := json.Unmarshal(grokBody(in), &got); err != nil {
+	if err := json.Unmarshal(grokPluginBody(in), &got); err != nil {
 		t.Fatal(err)
 	}
 	if len(got.Tools) != 3 {
@@ -328,7 +308,7 @@ func TestGrokBodyObjectRoot(t *testing.T) {
 		t.Fatalf("namespaced %+v", got.Tools[1])
 	}
 	same := []byte(`{"tools":[{"type":"function","name":"x","parameters":{"type":"object","properties":{}}}]}`)
-	if string(grokBody(same)) != string(same) {
+	if string(grokPluginBody(same)) != string(same) {
 		t.Fatal("an object root was changed")
 	}
 }
@@ -383,10 +363,10 @@ func TestObjectRootNestedUnion(t *testing.T) {
 // recipient said first, its text and images as they came, in its place
 // among the calls beside it; a request without tools too. The plugin
 // does the same (opencode-grok-auth 0.1.11, plugins#61).
-func TestGrokBodyAgentMessageGoesAsUser(t *testing.T) {
+func TestGrokPluginBodyAgentMessageGoesAsUser(t *testing.T) {
 	task := `{"type":"agent_message","author":"/root","recipient":"/root/research","content":[{"type":"input_text","text":"Message Type: NEW_TASK\nPayload:\nresearch the failure"}]}`
 	want := `{"input":[{"content":[{"text":"From /root to /root/research\n\n","type":"input_text"},{"text":"Message Type: NEW_TASK\nPayload:\nresearch the failure","type":"input_text"}],"role":"user","type":"message"}]}`
-	if got := string(grokBody([]byte(`{"input":[` + task + `]}`))); got != want {
+	if got := string(grokPluginBody([]byte(`{"input":[` + task + `]}`))); got != want {
 		t.Fatalf("task:\ngot  %s\nwant %s", got, want)
 	}
 
@@ -396,7 +376,7 @@ func TestGrokBodyAgentMessageGoesAsUser(t *testing.T) {
 	var got struct {
 		Input []map[string]any `json:"input"`
 	}
-	if err := json.Unmarshal(grokBody([]byte(`{"tools":[],"input":[`+before+`,`+reply+`,`+after+`]}`)), &got); err != nil {
+	if err := json.Unmarshal(grokPluginBody([]byte(`{"tools":[],"input":[`+before+`,`+reply+`,`+after+`]}`)), &got); err != nil {
 		t.Fatal(err)
 	}
 	if len(got.Input) != 3 || got.Input[0]["type"] != "function_call" || got.Input[2]["type"] != "function_call_output" || got.Input[2]["call_id"] != "call_1" {
@@ -419,7 +399,7 @@ func TestGrokBodyAgentMessageGoesAsUser(t *testing.T) {
 				Content json.RawMessage `json:"content"`
 			} `json:"input"`
 		}
-		json.Unmarshal(grokBody([]byte(`{"input":[`+in+`]}`)), &g)
+		json.Unmarshal(grokPluginBody([]byte(`{"input":[`+in+`]}`)), &g)
 		if len(g.Input) != 1 || g.Input[0].Type != "message" || string(g.Input[0].Content) != w {
 			t.Errorf("%s\n-> %+v", in, g.Input)
 		}
@@ -429,7 +409,7 @@ func TestGrokBodyAgentMessageGoesAsUser(t *testing.T) {
 // A sealed, empty or unknown agent_message is never converted or dropped:
 // the gateway's guard for a sealed task still sees it. A history with
 // none goes byte for byte.
-func TestGrokBodyLeavesSealedAgentMessage(t *testing.T) {
+func TestGrokPluginBodyLeavesSealedAgentMessage(t *testing.T) {
 	for _, item := range []string{
 		`{"type":"agent_message","content":[{"type":"encrypted_content","encrypted_content":"sealed fixture"}]}`,
 		`{"type":"agent_message","content":[{"type":"input_text","text":"header"},{"type":"encrypted_content","encrypted_content":"sealed fixture"}]}`,
@@ -440,12 +420,12 @@ func TestGrokBodyLeavesSealedAgentMessage(t *testing.T) {
 		`{"type":"agent_message","content":null}`,
 	} {
 		body := `{"input":[` + item + `]}`
-		if got := string(grokBody([]byte(body))); got != body {
+		if got := string(grokPluginBody([]byte(body))); got != body {
 			t.Errorf("%s\n-> %s", body, got)
 		}
 	}
 	same := `{ "input": [{"type":"message","role":"user","content":"hello"}] }`
-	if got := string(grokBody([]byte(same))); got != same {
+	if got := string(grokPluginBody([]byte(same))); got != same {
 		t.Fatalf("an ordinary history was changed: %s", got)
 	}
 }

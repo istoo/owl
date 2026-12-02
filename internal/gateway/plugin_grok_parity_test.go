@@ -95,7 +95,7 @@ func TestGrokPluginDraws(t *testing.T) {
 // back under the namespace, as with the built-in (TestGrokGetsNamespacedTools).
 // The request asks for one body, which is relayed streamed (plugins#112), so
 // the namespace's freeform tool is left out as the built-in leaves it
-// (grokBody): no longer offered as the function a translation made of it.
+// (grokPluginBody): no longer offered as the function a translation made of it.
 func TestGrokPluginGetsNamespacedTools(t *testing.T) {
 	var mu sync.Mutex
 	var sent []map[string]any

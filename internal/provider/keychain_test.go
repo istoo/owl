@@ -122,27 +122,6 @@ exit 51
 	}
 }
 
-func TestKeychainQuote(t *testing.T) {
-	for in, want := range map[string]string{
-		"Claude Code-credentials": `"Claude Code-credentials"`,
-		`a"b`:                     `"a\"b"`,
-		`a\b`:                     `"a\\b"`,
-		`a'b`:                     `"a'b"`,
-		"":                        `""`,
-	} {
-		if got, err := keychainQuote(in); err != nil || got != want {
-			t.Errorf("quote %q: %q %v, want %q", in, got, err, want)
-		}
-	}
-	if _, err := keychainQuote("a\nb"); !errors.Is(err, errKeychainName) {
-		t.Errorf("a line break: %v, want %v", err, errKeychainName)
-	}
-	line, err := keychainAddLine("S", "a", nil)
-	if err != nil || !strings.HasSuffix(line, " -X ''") {
-		t.Errorf("an empty secret: %q %v, want an empty -X argument", line, err)
-	}
-}
-
 func TestKeychainFindClassifiesFailures(t *testing.T) {
 	argv, _ := fakeKeychainRuns(t, `case "$FAKE_SECURITY" in
 missing) exit 44 ;;

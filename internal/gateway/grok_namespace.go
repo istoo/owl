@@ -6,7 +6,7 @@ package gateway
 // sign-in, models, requests and usage are the plugin's; what is left here
 // reads the accounts signed in to the built-in for the move onto the plugin
 // (migrate_side.go), installs and finds the Grok CLI the plugin signs in
-// with, and shapes the plugin's request bodies (grokBody). A fix belongs in
+// with, and shapes the plugin's request bodies (grokPluginBody). A fix belongs in
 // the plugin (github.com/magpie-community/plugins, packages/grok), with the
 // mover's min raised in internal/provider/migrate_side.go.
 
@@ -21,7 +21,7 @@ import (
 
 // Codex groups some tools in a namespace (collaboration's spawn_agent,
 // codex_app's set_thread_title), which a Grok subscription's backend turns
-// a request away over. Its functions go to Grok flat (provider's grokBody,
+// a request away over. Its functions go to Grok flat (provider's grokPluginBody,
 // collaboration__spawn_agent) as they go to a backend owl translates
 // for, and a call the model makes to one comes back to Codex under its own
 // name and namespace (#404).
