@@ -1,13 +1,13 @@
 package sessions
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // sessions-wsl.json is the listing of session files in WSL distros, kept
@@ -81,10 +81,7 @@ func TestWSLListLogsAFailureOnce(t *testing.T) {
 	wslSess.kept = nil
 	wslSess.Unlock()
 
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	defer log.SetOutput(old)
+	logs := testenv.CaptureLog(t)
 	wslList(0, make(chan struct{}))
 
 	var lines []string

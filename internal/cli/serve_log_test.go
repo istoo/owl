@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/applog"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // TestServeLogMasksItsSecrets: `owl serve` sends what the gateway logs to
@@ -16,9 +17,8 @@ import (
 // vendor's error carries must not read there.
 func TestServeLogMasksItsSecrets(t *testing.T) {
 	var out bytes.Buffer
-	was := log.Writer()
+	testenv.CaptureLog(t)
 	t.Cleanup(func() { _ = os.RemoveAll(applog.ServeCrashPath()) })
-	t.Cleanup(func() { log.SetOutput(was) })
 	t.Cleanup(applog.Stop)
 	serveLog(&out)
 	const key = "sk-ant-api03-abcdefghijklmnopqrstuv"
@@ -37,9 +37,8 @@ func TestServeLogMasksItsSecrets(t *testing.T) {
 // launchd-managed serve writes stderr to serve.log, so that is the log
 // the trace reaches.
 func TestServeLogReplaysTheCrash(t *testing.T) {
-	was := log.Writer()
+	testenv.CaptureLog(t)
 	t.Cleanup(func() { _ = os.RemoveAll(applog.ServeCrashPath()) })
-	t.Cleanup(func() { log.SetOutput(was) })
 	t.Cleanup(applog.Stop)
 	_ = os.Remove(applog.ServeCrashPath())
 	if err := os.MkdirAll(filepath.Dir(applog.ServeCrashPath()), 0o700); err != nil {

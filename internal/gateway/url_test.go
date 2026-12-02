@@ -1,8 +1,6 @@
 package gateway
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -91,10 +89,7 @@ func TestPublicURLWarningOnce(t *testing.T) {
 	warn := warnInvalidPublicURL
 	warnInvalidPublicURL = sync.OnceFunc(logInvalidPublicURL)
 	t.Cleanup(func() { warnInvalidPublicURL = warn })
-	var logs bytes.Buffer
-	writer := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(writer) })
+	logs := testenv.CaptureLog(t)
 	t.Setenv("OWL_ADDR", "127.0.0.1:3499")
 	t.Setenv("OWL_PUBLIC_URL", "")
 	PublicURL()

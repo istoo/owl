@@ -1,9 +1,7 @@
 package provider
 
 import (
-	"bytes"
 	"encoding/json"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // foobra12 on Discord: "owl会自动使用codex重置卡吗 我发现刚才好像不小心
@@ -133,10 +132,7 @@ func TestResetUseWriteFailureSeen(t *testing.T) {
 	if err := os.Mkdir(p, 0o755); err != nil { // the record's path, a directory
 		t.Fatal(err)
 	}
-	oldLog := log.Writer()
-	var logged bytes.Buffer
-	log.SetOutput(&logged)
-	t.Cleanup(func() { log.SetOutput(oldLog) })
+	logged := testenv.CaptureLog(t)
 
 	out, err := UseCodexResetCard(t.Context(), "me@example.com", "")
 	if err != nil || out.Code != "reset" {

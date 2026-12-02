@@ -1,26 +1,18 @@
 package gateway
 
 import (
-	"bytes"
-	"log"
 	"strings"
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // TestDebugLineNamesTheCallOnceAndClipsError: OWL_DEBUG's line used to say
 // the provider twice and write the whole error, which can be a vendor's
 // page. It names the model and its provider once, and cuts the error.
 func TestDebugLineNamesTheCallOnceAndClipsError(t *testing.T) {
-	var buf bytes.Buffer
-	was, flags := log.Writer(), log.Flags()
-	log.SetOutput(&buf)
-	log.SetFlags(0)
-	t.Cleanup(func() {
-		log.SetOutput(was)
-		log.SetFlags(flags)
-	})
+	buf := testenv.CaptureLog(t)
 
 	s := New()
 	s.debug = true

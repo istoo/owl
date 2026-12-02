@@ -1,8 +1,6 @@
 package agent
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -10,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // unkeptFile leaves a file that doesn't parse in a folder that refuses new
@@ -44,10 +43,7 @@ func unkeptFile(t *testing.T, path string) {
 // again.
 func failedKeepLines(t *testing.T, name string, f func()) []string {
 	t.Helper()
-	var buf bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&buf)
-	defer log.SetOutput(old)
+	buf := testenv.CaptureLog(t)
 	f()
 	var got []string
 	for _, line := range strings.Split(buf.String(), "\n") {

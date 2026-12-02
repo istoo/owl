@@ -1,14 +1,13 @@
 package middleware
 
 import (
-	"bytes"
-	"log"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"github.com/istoo/owl/internal/lograte"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A middleware that logs on every event writes lograte.LinesAMinute lines a
@@ -16,10 +15,7 @@ import (
 // lines again, and no count of the held-back ones is added to them.
 func TestSayHoldsItsMinute(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		var logs bytes.Buffer
-		old := log.Writer()
-		log.SetOutput(&logs)
-		t.Cleanup(func() { log.SetOutput(old) })
+		logs := testenv.CaptureLog(t)
 
 		m := &mw{name: "loud", log: &lograte.Limiter{PerMinute: lograte.LinesAMinute, MaxBytes: lograte.LineBytes}}
 		for range 1000 {
@@ -51,10 +47,7 @@ func TestSayHoldsItsMinute(t *testing.T) {
 // A long line is kept to lograte.LineBytes, as it was when the middleware
 // cut it itself.
 func TestSayClipsItsLine(t *testing.T) {
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(old) })
+	logs := testenv.CaptureLog(t)
 
 	m := &mw{name: "long", log: &lograte.Limiter{PerMinute: lograte.LinesAMinute, MaxBytes: lograte.LineBytes}}
 	m.say("info", strings.Repeat("x", lograte.LineBytes+100))

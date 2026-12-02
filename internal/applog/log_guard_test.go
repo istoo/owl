@@ -19,9 +19,119 @@ import (
 // line first. An entry that no longer sets it fails too, so the list
 // cannot rot.
 var logOwners = map[string]string{
-	"internal/applog/applog.go:Start":  "applog opens app.log and sends the logger to it and to a masked stderr",
-	"internal/applog/applog.go:Stop":   "applog puts the logger back to stderr for a test's teardown",
-	"internal/applog/writer.go:UseLog": "applog sends the logger to a writer that masks each line",
+	"internal/applog/applog.go:Start":    "applog opens app.log and sends the logger to it and to a masked stderr",
+	"internal/applog/applog.go:Stop":     "applog puts the logger back to stderr for a test's teardown",
+	"internal/applog/writer.go:UseLog":   "applog sends the logger to a writer that masks each line",
+	"internal/testenv/log.go:CaptureLog": "tests capture the logger in a buffer and put it back when the test ends; it is not a surface a user reads",
+}
+
+// testLogOutputAllowed names a _test.go file that may set the standard
+// logger's output itself, with why, keyed from the repository root. Every
+// other test captures it with testenv.CaptureLog, which puts the output
+// and its flags back when the test ends. An entry with no live call fails
+// too, so the list cannot rot.
+var testLogOutputAllowed = map[string]string{
+	"internal/gui/quiet_restart_windows_test.go": "restartDrawNew runs as the restarted app in the test binary's child, where there is no *testing.T to clean up; it keeps the log for its own checks and the child exits with it",
+}
+
+// TestTestsCaptureLogThroughTestenv fails on a _test.go file that calls
+// log.SetOutput: the package's log output is one process-wide value, and a
+// test that sets it without testenv.CaptureLog leaves it for the next test
+// (or the next goroutine) to write into.
+func TestTestsCaptureLogThroughTestenv(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	dirs := []string{root, filepath.Join(root, "internal"), filepath.Join(root, "build"), filepath.Join(root, "plugins")}
+	for _, dir := range dirs {
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				if dir == root && path != root {
+					return filepath.SkipDir
+				}
+				switch d.Name() {
+				case "node_modules", "testdata", "third_party":
+					return filepath.SkipDir
+				}
+				if strings.HasPrefix(d.Name(), ".") {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !strings.HasSuffix(d.Name(), "_test.go") {
+				return nil
+			}
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			rel, err := filepath.Rel(root, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rel = filepath.ToSlash(rel)
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, path, b, 0)
+			if err != nil {
+				t.Errorf("%s: %v", rel, err)
+				return nil
+			}
+			logs := map[string]bool{}
+			for _, im := range f.Imports {
+				p, err := strconv.Unquote(im.Path.Value)
+				if err != nil {
+					continue
+				}
+				name := filepath.Base(p)
+				if im.Name != nil {
+					name = im.Name.Name
+				}
+				if p == "log" {
+					logs[name] = true
+				}
+			}
+			ast.Inspect(f, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || sel.Sel.Name != "SetOutput" {
+					return true
+				}
+				id, ok := sel.X.(*ast.Ident)
+				if !ok || !logs[id.Name] {
+					return true
+				}
+				if _, ok := testLogOutputAllowed[rel]; ok {
+					seen[rel] = true
+					return true
+				}
+				pos := fset.Position(call.Pos())
+				t.Errorf("%s:%d:%d sets the standard logger's output; use testenv.CaptureLog, which puts it back when the test ends", rel, pos.Line, pos.Column)
+				return true
+			})
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	var stale []string
+	for file := range testLogOutputAllowed {
+		if !seen[file] {
+			stale = append(stale, file)
+		}
+	}
+	sort.Strings(stale)
+	for _, file := range stale {
+		t.Errorf("testLogOutputAllowed lists %s, which no longer sets the logger's output: remove it (%s)", file, testLogOutputAllowed[file])
+	}
 }
 
 // TestLogOutputHasOneWriter fails on non-test code outside applog that

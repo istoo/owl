@@ -1,11 +1,9 @@
 package gateway
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -15,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // tavilyUsageDoc is GET /usage's 200 reply as Tavily's API reference
@@ -373,10 +372,7 @@ func TestSearchKeyNeverInFull(t *testing.T) {
 	forgetSearchKeys()
 	searchQuotas.Clear()
 	t.Cleanup(func() { forgetSearchKeys(); searchQuotas.Clear() })
-	var logged bytes.Buffer
-	was := log.Writer()
-	log.SetOutput(&logged)
-	t.Cleanup(func() { log.SetOutput(was) })
+	logged := testenv.CaptureLog(t)
 	k1, k2 := "tvly-dev-SECRETone00000000aaaa", "tvly-dev-SECRETtwo00000000bbbb"
 	f := newKeyedTavily(t, map[string]int{k1: 401, k2: 401})
 	a := setTavily(t, f.URL, k1+","+k2, "")

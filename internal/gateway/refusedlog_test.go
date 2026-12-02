@@ -1,13 +1,13 @@
 package gateway
 
 import (
-	"bytes"
-	"log"
 	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A client that keeps asking the same path for the same reason fills one
@@ -18,10 +18,7 @@ func TestRefusedLoggedOncePerMinute(t *testing.T) {
 	refusedLog.last = nil
 	refusedLog.Unlock()
 
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(old) })
+	logs := testenv.CaptureLog(t)
 
 	now := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	first := httptest.NewRequest("GET", "/v1/messages", nil)

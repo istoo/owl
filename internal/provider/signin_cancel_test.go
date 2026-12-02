@@ -3,7 +3,6 @@ package provider
 import (
 	"bytes"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A sign-in canceled while its token is being fetched adds no account
@@ -105,24 +106,6 @@ func (h *heldReply) RoundTrip(r *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
-// syncBuffer is a log written from the sign-in's goroutine.
-type syncBuffer struct {
-	mu sync.Mutex
-	b  bytes.Buffer
-}
-
-func (s *syncBuffer) Write(p []byte) (int, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.b.Write(p)
-}
-
-func (s *syncBuffer) String() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.b.String()
-}
-
 // A device-code sign-in (Copilot's) canceled once GitHub has given the
 // token and said whose account it is, before owl keeps it, adds no
 // account (#2054).
@@ -138,9 +121,7 @@ func TestCanceledDeviceSignInAddsNoAccount(t *testing.T) {
 	let := sync.OnceFunc(func() { close(h.release) })
 	t.Cleanup(let)
 	routeTo(t, h)
-	var logged syncBuffer
-	log.SetOutput(&logged)
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	logged := testenv.CaptureLog(t)
 
 	st, err := StartSignInAt("copilot", "")
 	if err != nil {

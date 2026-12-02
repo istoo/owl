@@ -3,13 +3,14 @@ package usage
 import (
 	"bytes"
 	"encoding/json"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // auditObserver records the ledger rows Append hands to the observers.
@@ -51,10 +52,7 @@ func TestAppendFailedWriteChangesNothing(t *testing.T) {
 	codexUsedMemo.all = nil
 	gen := codexUsedMemo.gen
 	codexUsedMemo.Unlock()
-	var logs bytes.Buffer
-	oldLog := log.Writer()
-	log.SetOutput(&logs)
-	defer log.SetOutput(oldLog)
+	logs := testenv.CaptureLog(t)
 	rec := Record{Agent: "codex", Provider: "openai", Model: "m", Requested: "fresh", Status: 200, Input: 10,
 		BodyIn: "the prompt", Error: "a credential sk-secret"}
 	if err := Append(rec); err == nil {

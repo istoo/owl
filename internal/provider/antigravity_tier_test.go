@@ -1,16 +1,15 @@
 package provider
 
 import (
-	"bytes"
 	"context"
 	"fmt"
-	"log"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // A Google AI Pro account as loadCodeAssist answers it (CLIProxyAPI
@@ -52,13 +51,9 @@ func tierModels(has string) func(map[string]any) (int, string) {
 	}
 }
 
-func captureLog(t *testing.T) *bytes.Buffer {
+func captureLog(t *testing.T) *testenv.LogBuffer {
 	t.Helper()
-	var buf bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&buf)
-	t.Cleanup(func() { log.SetOutput(old) })
-	return &buf
+	return testenv.CaptureLog(t)
 }
 
 func antigravityModelIDs(t *testing.T, agent string) []string {

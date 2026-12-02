@@ -1,9 +1,7 @@
 package gateway
 
 import (
-	"bytes"
 	"encoding/json"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/claudetui"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/wslrun"
 )
 
@@ -67,10 +66,7 @@ func TestClaudeTUIChosen(t *testing.T) {
 // The helper's line saying why it became -p is logged; the rest of Claude
 // Code's stderr isn't.
 func TestClaudeTUIFallbackLogged(t *testing.T) {
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	defer log.SetOutput(old)
+	logs := testenv.CaptureLog(t)
 	w := &lockedWriter{run: &subscriptionRun{}}
 	_, _ = w.Write([]byte("warming up\nclaude-tui: Claude Code ended before it showed its prompt (exit status 1): B; this run is -p\n"))
 	_, _ = w.Write([]byte("Error: something else\n"))

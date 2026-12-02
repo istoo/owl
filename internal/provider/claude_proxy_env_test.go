@@ -1,8 +1,6 @@
 package provider
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +10,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // claudeTwoAccounts signs Claude Code in to a@example.com, then to
@@ -203,10 +202,7 @@ func TestClaudeAccountProxyLeavesABrokenSettings(t *testing.T) {
 // claudeLog is what owl logs while f runs.
 func claudeLog(t *testing.T, f func()) string {
 	t.Helper()
-	var buf bytes.Buffer
-	old, flags := log.Writer(), log.Flags()
-	log.SetOutput(&buf)
-	defer func() { log.SetOutput(old); log.SetFlags(flags) }()
+	buf := testenv.CaptureLog(t)
 	f()
 	return buf.String()
 }

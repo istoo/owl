@@ -4,13 +4,14 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // zeros is what #1505's Windows crash left: logins.json at its full
@@ -230,10 +231,7 @@ func TestKeepUnparsedLogsAReadFailureOnce(t *testing.T) {
 	if err := os.Mkdir(p, 0o700); err != nil { // the record's path, a directory
 		t.Fatal(err)
 	}
-	var buf bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&buf)
-	defer log.SetOutput(old)
+	buf := testenv.CaptureLog(t)
 	if err := KeepUnparsed(p, Into[map[string]string]); err == nil {
 		t.Fatal("a directory read as a file, and the write let go on")
 	}

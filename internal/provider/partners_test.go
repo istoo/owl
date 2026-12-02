@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,6 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // fetchPartnersNow fetches the list as the background refresh does, and
@@ -510,10 +511,7 @@ func TestPartnersKeepTheirLastTry(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	resetPartners()
 	t.Cleanup(resetPartners)
-	var logged bytes.Buffer
-	was := log.Writer()
-	log.SetOutput(&logged)
-	t.Cleanup(func() { log.SetOutput(was) })
+	logged := testenv.CaptureLog(t)
 	var fail, hold atomic.Bool
 	fail.Store(true)
 	var asked atomic.Int32

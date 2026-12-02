@@ -2,50 +2,25 @@ package gateway
 
 import (
 	"bufio"
-	"bytes"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
-// lockedLog is the standard logger's output for a test, safe to read
-// while the gateway's goroutines write it.
-type lockedLog struct {
-	mu  sync.Mutex
-	buf bytes.Buffer
-}
-
-func (l *lockedLog) Write(p []byte) (int, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.buf.Write(p)
-}
-
-func (l *lockedLog) String() string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.buf.String()
-}
-
-func catchLog(t *testing.T) *lockedLog {
+func catchLog(t *testing.T) *testenv.LogBuffer {
 	t.Helper()
-	l := &lockedLog{}
-	old := log.Writer()
-	log.SetOutput(l)
-	t.Cleanup(func() { log.SetOutput(old) })
-	return l
+	return testenv.CaptureLog(t)
 }
 
 // waitLogged waits for the log to have a line holding every one of want.
-func waitLogged(t *testing.T, l *lockedLog, want ...string) string {
+func waitLogged(t *testing.T, l *testenv.LogBuffer, want ...string) string {
 	t.Helper()
 	deadline := time.Now().Add(20 * time.Second)
 	for {

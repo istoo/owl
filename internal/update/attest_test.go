@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // The fixture is the answer api.github.com gave on 2026-11-12 for the
@@ -64,11 +64,9 @@ func attestServer(t *testing.T, code int, body []byte) *int32 {
 	return &asks
 }
 
-func logged(t *testing.T) *bytes.Buffer {
-	var buf bytes.Buffer
-	log.SetOutput(&buf)
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
-	return &buf
+func logged(t *testing.T) *testenv.LogBuffer {
+	t.Helper()
+	return testenv.CaptureLog(t)
 }
 
 func TestAttestationOfARealBundleHolds(t *testing.T) {

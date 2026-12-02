@@ -3,11 +3,12 @@ package library
 import (
 	"bytes"
 	"encoding/json"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // applyWiped is what an apply must never do to an agent's instructions
@@ -130,11 +131,7 @@ func TestApplySaysWhyItLeftAPartAlone(t *testing.T) {
 		"codex": {Instructions: true, InstrHash: hash("")},
 		"dsh":   {Instructions: true, InstrHash: hash("")},
 	})
-	out := &bytes.Buffer{}
-	flags, w := log.Flags(), log.Writer()
-	log.SetFlags(0)
-	log.SetOutput(out)
-	t.Cleanup(func() { log.SetFlags(flags); log.SetOutput(w) })
+	out := testenv.CaptureLog(t)
 	ok(t)(Sync())
 	applyWiped(t, cxBefore, cx)
 	applyWiped(t, dxBefore, dx)

@@ -1,12 +1,12 @@
 package agent
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // #5222: DeepSeek Harness Desktop with four profiles (desktop, web,
@@ -75,16 +75,13 @@ func TestDshShowsTheStartOfTheProfileInUse(t *testing.T) {
 
 	// the rounds leave dsh's pick where dsh saved it and copy it nowhere:
 	// each profile's start is the user's own
-	var buf bytes.Buffer
-	log.SetOutput(&buf)
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	buf := testenv.CaptureLog(t)
 	for range 3 {
 		var r dshRounds
 		if trouble := r.once(); trouble != "" {
 			t.Fatalf("round: %s", trouble)
 		}
 	}
-	log.SetOutput(os.Stderr)
 	if desk := read("desktop"); !strings.Contains(desk, saved) {
 		t.Fatalf("the rounds wrote over dsh's own pick:\n%s", desk)
 	}

@@ -1,9 +1,7 @@
 package plugin
 
 import (
-	"bytes"
 	"fmt"
-	"log"
 	"os"
 	"os/exec"
 	"strings"
@@ -11,6 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lograte"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // The test binary stands in for a plugin's child when OWL_STDERR_CHILD is
@@ -41,10 +40,7 @@ func init() {
 // A plugin's console.log of one line over 4 MiB stopped the drain, and nothing
 // read the child's stderr after that, so the child blocked on its next write.
 func TestDrainStderrKeepsTheChildGoing(t *testing.T) {
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(old) })
+	logs := testenv.CaptureLog(t)
 
 	cmd := exec.Command(os.Args[0], "-test.run=^TestDrainStderrKeepsTheChildGoing$")
 	cmd.Env = append(os.Environ(), "OWL_STDERR_CHILD=1")
@@ -81,10 +77,7 @@ func TestDrainStderrKeepsTheChildGoing(t *testing.T) {
 // lines split over a minute boundary log the first minute's 60 and the
 // next minute's first, which says how many were held back.
 func TestDrainStderrHoldsALineAMinute(t *testing.T) {
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(old) })
+	logs := testenv.CaptureLog(t)
 
 	var in strings.Builder
 	for i := range 10000 {
@@ -116,10 +109,7 @@ func TestDrainStderrHoldsALineAMinute(t *testing.T) {
 // A child that writes 10,000 lines still exits: the lines held back are not
 // logged, and everything is read from the pipe.
 func TestDrainStderrReadsAFloodsLines(t *testing.T) {
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(old) })
+	logs := testenv.CaptureLog(t)
 
 	cmd := exec.Command(os.Args[0], "-test.run=^TestDrainStderrReadsAFloodsLines$")
 	cmd.Env = append(os.Environ(), "OWL_STDERR_FLOOD=1")

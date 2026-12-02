@@ -2,10 +2,8 @@ package provider
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"errors"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,6 +14,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/proc"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // codexAppStub stands in for Codex's provider, the running app-servers
@@ -200,9 +199,7 @@ func TestCodexAppServerRestartedOnDisconnect(t *testing.T) {
 // apart in a user's report.
 func TestCodexAppEndSaysWhy(t *testing.T) {
 	signIn(t)
-	var buf bytes.Buffer
-	log.SetOutput(&buf)
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	buf := testenv.CaptureLog(t)
 	now := time.Now()
 	idle := func() (int, time.Time) { return 0, now.Add(-time.Minute) }
 	step := func() []int { return codexAppStep(context.Background(), now, idle) }

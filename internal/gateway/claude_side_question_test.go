@@ -1,17 +1,15 @@
 package gateway
 
 import (
-	"bytes"
 	"encoding/json"
-	"log"
 	"net/http/httptest"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // cc290 is a request as Claude Code 2.1.290 sends one, from its requests
@@ -149,30 +147,9 @@ func TestClaudeSideQuestionNotRewound(t *testing.T) {
 	}
 }
 
-// syncLog is the gateway's log, kept for a test to read.
-type syncLog struct {
-	mu sync.Mutex
-	b  bytes.Buffer
-}
-
-func (l *syncLog) Write(p []byte) (int, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.b.Write(p)
-}
-
-func (l *syncLog) String() string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.b.String()
-}
-
-func keepLog(t *testing.T) *syncLog {
-	l := &syncLog{}
-	old := log.Writer()
-	log.SetOutput(l)
-	t.Cleanup(func() { log.SetOutput(old) })
-	return l
+func keepLog(t *testing.T) *testenv.LogBuffer {
+	t.Helper()
+	return testenv.CaptureLog(t)
 }
 
 // A turn after a reply that finds no run says why in the log, before a

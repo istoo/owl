@@ -1,11 +1,9 @@
 package gateway
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -17,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -87,10 +86,7 @@ func TestMigrationFailureDoesNotStopGateway(t *testing.T) {
 	if err := settings.Save(settings.Load()); err == nil {
 		t.Skip("settings.json remains writable on this platform")
 	}
-	var logs bytes.Buffer
-	old := log.Writer()
-	log.SetOutput(&logs)
-	defer log.SetOutput(old)
+	logs := testenv.CaptureLog(t)
 	s := New()
 	if err := s.Relisten(); err != nil {
 		t.Fatal("migration stopped Relisten", err)

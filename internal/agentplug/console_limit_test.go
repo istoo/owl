@@ -1,8 +1,6 @@
 package agentplug
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/lograte"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // An agent plugin that calls console.log on every event writes
@@ -33,10 +32,7 @@ export function connect() {
 			t.Fatal(err)
 		}
 
-		var logs bytes.Buffer
-		old := log.Writer()
-		log.SetOutput(&logs)
-		t.Cleanup(func() { log.SetOutput(old) })
+		logs := testenv.CaptureLog(t)
 
 		if _, err := a.Connect(map[string]any{}); err != nil {
 			t.Fatalf("connect: %v", err)

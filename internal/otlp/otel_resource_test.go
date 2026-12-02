@@ -1,10 +1,8 @@
 package otlp
 
 import (
-	"bytes"
 	"encoding/json"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -13,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // exportResources flushes one record and returns the resource attributes
@@ -127,11 +126,7 @@ func TestOTelResourceAttributes(t *testing.T) {
 // A discarded variable is reported once, by position, never by its
 // contents, however many exports read it.
 func TestOTelResourceAttributesLoggedOnceWithoutContents(t *testing.T) {
-	var buf bytes.Buffer
-	prev, flags := log.Writer(), log.Flags()
-	log.SetOutput(&buf)
-	log.SetFlags(0)
-	defer func() { log.SetOutput(prev); log.SetFlags(flags) }()
+	buf := testenv.CaptureLog(t)
 	attrs := "host.name=secret-host-7731,label=bad%ZZ"
 	exportResources(t, attrs, "")
 	exportResources(t, attrs, "")
