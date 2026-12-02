@@ -1051,6 +1051,11 @@ func claimString(m map[string]any, keys ...string) string {
 
 const codexClientID = "app_EMoamEEZ73f0CkXaXp7hrann" // Codex CLI's own OAuth client
 
+// codexTokenLead is how long before its exp a ChatGPT access token counts
+// as due for renewal: codexToken, codexTokenRenewing and the saved
+// accounts' paths all read the same one.
+const codexTokenLead = 5 * time.Minute
+
 // codexTokenURL is where ChatGPT's tokens are issued and refreshed; a var
 // so tests can point it elsewhere.
 var codexTokenURL = "https://auth.openai.com/oauth/token"
@@ -1180,7 +1185,7 @@ func codexTokenKept(dir, stale string) (tok, accountID string, ok bool) {
 		}
 		return a.Tokens.AccessToken, codexAccountID(a), true
 	}
-	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= 5*time.Minute {
+	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= codexTokenLead {
 		return "", "", false
 	}
 	return a.Tokens.AccessToken, codexAccountID(a), true
@@ -1212,7 +1217,7 @@ func codexTokenRenewing(ctx context.Context, dir, stale string) (tok, accountID 
 			if a.Tokens.AccessToken != stale {
 				return a.Tokens.AccessToken, codexAccountID(a), nil
 			}
-		} else if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp == 0 || time.Until(time.Unix(int64(exp), 0)) > 5*time.Minute {
+		} else if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp == 0 || time.Until(time.Unix(int64(exp), 0)) > codexTokenLead {
 			return a.Tokens.AccessToken, codexAccountID(a), nil
 		} else if st.keychain {
 			// about to be refreshed: the store's own, not a kept read,
@@ -1220,7 +1225,7 @@ func codexTokenRenewing(ctx context.Context, dir, stale string) (tok, accountID 
 			b, st, err = readCodexLogin(dir, true)
 			a = codexAuth{}
 			if err == nil && json.Unmarshal(b, &a) == nil && a.Tokens.AccessToken != "" {
-				if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp == 0 || time.Until(time.Unix(int64(exp), 0)) > 5*time.Minute {
+				if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp == 0 || time.Until(time.Unix(int64(exp), 0)) > codexTokenLead {
 					return a.Tokens.AccessToken, codexAccountID(a), nil
 				}
 			}

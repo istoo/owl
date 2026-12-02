@@ -325,7 +325,7 @@ func renewSaved(ctx context.Context, agent, user string, force bool, stale strin
 			if a.Tokens.AccessToken != stale {
 				return a.Tokens.AccessToken, accountID, nil
 			}
-		} else if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); !force && (exp == 0 || time.Until(time.Unix(int64(exp), 0)) > 5*time.Minute) {
+		} else if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); !force && (exp == 0 || time.Until(time.Unix(int64(exp), 0)) > codexTokenLead) {
 			return a.Tokens.AccessToken, accountID, nil
 		}
 		reason := codexRefreshExpiry
@@ -405,7 +405,7 @@ func savedLoginKept(agent, user string, force bool, stale string) (tok, accountI
 		}
 		return a.Tokens.AccessToken, accountID, true
 	}
-	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= 5*time.Minute {
+	if exp, _ := jwtClaims(a.Tokens.AccessToken)["exp"].(float64); exp != 0 && time.Until(time.Unix(int64(exp), 0)) <= codexTokenLead {
 		return "", "", false
 	}
 	return a.Tokens.AccessToken, accountID, true
