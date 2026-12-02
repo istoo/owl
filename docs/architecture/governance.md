@@ -132,7 +132,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P3~~ | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
 | ~~P4~~ | （批次 15 完成，遗留见下）改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | ~~P5~~ | `detach`、`contains` 于批次 6 完成；`alive(pid)` 于批次 41 收成 `pidexists.Exists`（4 份：codexrelay、handoff、dirent、gui；`update` 的 unix 版是另一种语义，保留）。只剩逐字相同的 `oneLine` ×5，收益小、未做 | 低-中 | 低 | 批次 6、批次 41 |
-| P6 | 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
+| ~~P6~~ | （批次 3 已完成，12-02 复核：四种写法只剩 `statusErr` 128 处、`statusTErr` 46 处，两处内联 `status(...,"err")` 就是这两个函数的定义；两者一个翻译、一个不翻译，语义不同，保留） 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
 | ~~P8~~ | 前端短数字格式化 7 个实现（`fmtN` `fmtK` `tokens`×2 `compact` `count` `ctxShort`），K/k、小数位、万/亿各不相同 | 中 | 中 | 显示会变，需逐处截图对比；先定标准格式（产品层面：是否全部支持万/亿） |
 | ~~P9~~ | 前端菜单两套状态机：`protoMenu`（`holdMenu`）与 `agentMenu`（`openRowMenu`，plugins 10 处调用），调用方常要两个都关 | 中 | 中 | app.js:4011–4096、14284 |
 | P10 | （评估后不做）routing 插件 6 处直接 fetch：都是有意的——404 表示"已过期"、长轮询 `wait=1`、批量标题请求失败即放弃、历史加载整体包在 try 里静默；改走 `api()` 会带上状态栏报错，改变行为 | — | — | plugins/routing/client.js:2885 3279 3559 3622 3649 5099 |
@@ -150,21 +150,21 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P22~~ | （批次 9 完成）网关路由的属性（只读 key 可否访问 `readOnlyRoutes`、key 并发槽 `keySlotRoutes`）与注册 `routes()` 分处两表；可在 `routeMux.HandleFunc` 注册时声明并要求每条路由表态 | 中 | 低-中 | 运行时本就按 pattern 查表；`clientPrefixes` 按前缀、LazyCat manifest 是文档，语义上不并入 |
 | ~~P23~~ | （批次 11 完成）新增 agent 要改 3–7 处（`onMachineAll`、`library.targetOf`/`noLibrary`、`agentenv.Vars`、图标、`skillsCounted`、TUI 中文）；可把 NoLibrary/EnvVars/GenericIcon 等声明到 `Agent` 结构体上 | 中 | 低-中 | 均已有守卫兜底，收益是局部性 |
 | ~~P24~~ | ~~前后端默认值~~ → 不做，见下 | | | |
-| P25 | 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、（`steady.Rename` 一项已改）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现 |
+| ~~P25~~ | （12-02 决定不做：两个写者的差异只在崩溃留下的临时文件和属组上，影响限于本机缓存目录，合并要动两个已稳定的流式写入路径，收益低于风险） 两个流式 rollout 写者的剩余差异：rename 拆硬链接、不保留属组、（`steady.Rename` 一项已改）、不回收崩溃留下的 `.owl-*` 临时文件 | 低-中 | 低 | 批次 15 发现 |
 | ~~P26~~ | （批次 45 完成，access/mtls 自批次 21 起已用 `filememo.ReadNow`）手写的 mtime/size 解析缓存：agent `bundleInfo`、sessions `ombCached`、backup `autoSeen` 已迁移；catalog `fileKey`（流式哈希，避免启动峰值）与 proc wrapper（子进程结果，失败 1 分钟后重试）按设计保留 | 中-高 | 低-中 | 批次 17、批次 45 |
-| P27 | 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
+| ~~P27~~ | （12-02 决定不做：两套缓存的失效条件不同，gateway 的按 stamp、agent 的按列表来源，合成一个泛型类型只会多一层间接，删掉这层复杂度也不会消失） 两套 stamp+TTL 泛型缓存（gateway/stamped.go、agent/route.go `stampedLists`）语义几乎相同 | 中 | 低 | → 批次 17 |
 | ~~P28~~ | ~~安全状态文件读写~~ → 批次 19（lastgood 明确不引入，理由见进度表） | | | |
 | ~~P29~~ | ~~镜像文件~~ → 批次 25（"失败记成已读"缺陷类已修；三处合并规则各异，不合并实现） | | | |
 | ~~P30~~ | ~~文件状态戳 helper 6 份~~ → 不做，见下 | | | |
 | ~~P31~~ | ~~`os.WriteFile` 原地覆盖守卫盲区~~ → 批次 20 | | | |
-| P32 | 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
+| ~~P32~~ | （12-02 决定不做：同 P27；`stampedRefs` 的 4096 上限与其余两处语义不同） 同模式未合并的 stamp 缓存：`agent.stampedRefs`（另有 4096 上限）、`gui.modelCounts`；`agent/applied.go`、`dsh.go` 形状不同 | 低-中 | 低 | 批次 17 发现 |
 | ~~P33~~ | ~~鉴权路径剩余读写与缓存~~ → 批次 21 | | | |
 | ~~P34~~ | ~~Retry-After 解析~~ → 批次 22 | | | |
-| P35 | "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 低 | 中 | 批次 20 发现；中间态是合法的最小模板文档而非空文件，风险低于初判 |
+| ~~P35~~ | （12-02 决定不做：中间态是合法的最小模板文档，不是空文件，批次 20 已复核风险低于初判） "不存在时先 `os.WriteFile` 建空文件、再 `edit.SetJSON/WriteAtomic`"两步写（Crush、Cline、Copilot、dsh、OpenClaw、Penguin、ZCode、Aside、daemon、lastproviders），两步之间退出留下空配置；`grok_install.go` 用 `O_APPEND` 原地追加；`update/launcher.go` 固定临时名 `.owl-new` | 低 | 中 | 批次 20 发现；中间态是合法的最小模板文档而非空文件，风险低于初判 |
 | ~~P36~~ | （批次 43 完成）路径包含判断 lexical 版 8 份（library、uninstall、plugin、jsmod、appdir×2、testenv、dirent、backup），在"含自身""大小写折叠"上各异；realpath 版（plugin/page、library/plugin）另一语义。归一为第 0 层 `internal/pathwithin.Within`（realpath 调用方先解析再传），修掉 4 类缺陷（见批次 43），守卫 `TestPathWithinHasOneCheck` | 低-中 | 中 | 语义表与缺陷证据见批次 43 |
 | ~~P37~~ | ~~SSE 事件切分~~ → 批次 24 | | | |
-| P38 | 其余跨包相同小函数：cli/tui `fmtTokens`、`pad`；`codexrelay.alive`/`update.alive`；`library`/`update` `settingChanged`；`agent`/`library` `dshDocStart`；`daemon.sameFile`/`sessions.sameFolder`；`library.isDigits`/`provider.allDigits`；`cli`/`gateway` `fileURI`；`agentplug`/`middleware` `errText` | 低 | 低 | 多为 3–10 行，合并多半引入跨层导出，收益小 |
-| P39 | SSE 的 Reader 系解析器在截断流上的结果各异（`library.sseEvents` 丢弃无空行收尾的末事件，`readSSE`、search_glm 在 EOF 送出）；CR-only 行结束、流首 BOM 均未实现 | 低 | 中 | 批次 24 发现；无已知厂商触发 |
+| ~~P38~~ | （12-02 决定不做：都是 3 到 10 行的小函数，合并需要新的跨层导出，违背依赖方向，删除测试表明复杂度会扩散到调用方） 其余跨包相同小函数：cli/tui `fmtTokens`、`pad`；`codexrelay.alive`/`update.alive`；`library`/`update` `settingChanged`；`agent`/`library` `dshDocStart`；`daemon.sameFile`/`sessions.sameFolder`；`library.isDigits`/`provider.allDigits`；`cli`/`gateway` `fileURI`；`agentplug`/`middleware` `errText` | 低 | 低 | 多为 3–10 行，合并多半引入跨层导出，收益小 |
+| ~~P39~~ | （12-02 决定不做：没有已知厂商会发出截断流、CR 行尾或 BOM，三处解析器的差异在真实输入上不出现；出现真实样本时再按样本修） SSE 的 Reader 系解析器在截断流上的结果各异（`library.sseEvents` 丢弃无空行收尾的末事件，`readSSE`、search_glm 在 EOF 送出）；CR-only 行结束、流首 BOM 均未实现 | 低 | 中 | 批次 24 发现；无已知厂商触发 |
 | ~~P40~~ | ~~读失败缓存到路径变更~~ → 批次 26 | | | |
 | ~~P41~~ | 读失败后紧接写入会以空内存映射整体覆盖文件（`keepPlugIcon`、`quotas.json`、`about.json`、pii `saveCache`）：既有，批次 26 未加重；彻底防丢需"未成功读出前不覆盖"或先留存坏文件（`lastgood.KeepUnparsed`） | 中 | 中 | 批次 26 发现 |
 | ~~P42~~ | ~~安全路径读失败未拒绝~~ → 批次 28 | | | |
@@ -190,7 +190,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | ~~P58~~ | （批次 62 完成）凭证失效标记：Claude、Copilot、revoked 共用的 `savedLogin.Refused` 收成唯一入口（`refused.go` 按 agent 解码，逐字节编码不变，守卫按接收者类型）；5 个凭证摘要函数保留不合并（输入、盐、截断长度不同，语义不同） | 中 | 中 | 批次 62；`TestRefusedMarksReadAsTheirOwnKind`、`TestRefusedEncodingIsUnchanged`、`TestRefusedKindsDoNotCrossRead`、`TestSavedLoginRefusedHasOneEntry` |
 | ~~P59~~ | （批次 53 完成）刷新加锁不一致：Codex 的 `savedTokenMu`/`codexMu` 拿不到锁 10 秒后就无锁继续，可能并发轮换 refresh token；`siwcMu` 用 LockStrict，mcpauth 拿不到锁先复查再报错（C3） | 中 | 小 | 批次 53；两个会轮换 token 的锁改为 LockStrictTimeout：拿不到锁先重读凭证，另一个 owl 已写入可用 token 就直接用，否则返回暂时性错误（net.Error，transientTokenError 认得），不再在锁外刷新；只做本地切换/读写的 5 处保持宽松 Lock。守卫 `TestRotatingLocksAreTakenStrictly`。Kiro 是否轮换 refresh token 仍待核实 |
 | ~~P60~~ | （批次 56 完成）keychain 读取有 5 处、错误语义 4 种；Codex 的 keyring 模式被 `CodexSignedInAccount` 等 3 处绕过，直接读 auth.json；`keychainPut` 在三种情况下把密钥放进 `-w` 参数（D1/D2 及审计第六节） | 中 | 中 | 批次 56；macOS 27.2 实测其他用户能读进程参数，所以写密钥改为 `security -i` + `-X` 十六进制（stdin，argv 只有 `-i`），不再有 argv 回退；provider 内只留 `keychain.go` 读/写/删，错误分类 `errKeychainMissing`/`errKeychainDenied`/`errKeychainNoAnswer`/`errKeychainUnread`；3 处 auth.json 直读改走 `readCodexLogin`；守卫 `TestKeychainRunsOnlyInItsFile`。`security -i` 单行上限 4094 字节（实测），约 2 KB 以上的 sign-in 会报 `errKeychainTooBig` 而不会走 argv |
-| ~~P61~~ | （批次 55 完成，E1 仍待做）认证小项：两份令牌桶（auththrottle/join）；StepFun 手写 JWT 解码；Codex 的 5 分钟过期提前量写死了 3 次；codex-signin-gone.json 不经 steady 读取；logins.json 有两套降级语义；只读拒绝文案手列 6 条路径；`takeAgentPath` 连续调用两次；没有 gateway-access 设计文档（B4/B5/C4/D3/D4/E1/E2） | 低 | 小 | 合成一批 |
+| ~~P61~~ | （批次 55 完成；E1 的访问控制说明由批次 57、60 写进 docs/subsystems/gateway-routing.md 的可达性一节）认证小项：两份令牌桶（auththrottle/join）；StepFun 手写 JWT 解码；Codex 的 5 分钟过期提前量写死了 3 次；codex-signin-gone.json 不经 steady 读取；logins.json 有两套降级语义；只读拒绝文案手列 6 条路径；`takeAgentPath` 连续调用两次；没有 gateway-access 设计文档（B4/B5/C4/D3/D4/E1/E2） | 低 | 小 | 合成一批 |
 | ~~P62~~ | （批次 54 完成）`Identity` 的能力字段如何从发行者继承，有两种表示，而且没有字段覆盖守卫：新增能力字段时可能漏掉继承规则（B3） | 中 | 小 | 加反射守卫，每个字段都要登记为"折叠 / 指针 / 不继承 / 禁止"之一 |
 
 已评估、不合并（语义不同）：`samePath` 8 份（大小写/符号链接/空串语义各异；其中 update/cli_path.go:247、daemon/daemon.go:420、sessions/workbuddy.go:83 三份逐字相同可合并）、`hostOf` 6 份（含 SSRF 防护版）、gateway 里 9 组限流/额度正则（分级设计，#1944 有回归在先）、SSE 逐行改写器（要保留原字节）、确认框两套（ask sheet 承载富内容）、`settingSwitch` 与 `ui.toggle`（等服务端确认 vs 本地先翻转）。
