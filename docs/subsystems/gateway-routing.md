@@ -783,12 +783,24 @@ the browser's state, an MCP server that runs commands here) and
 `reachSharing` (this computer, or a shared caller with a key: the quotas and
 usage, the routes, the Library, the MCP servers owl lends). A pattern whose
 reach isn't declared doesn't register: registration panics, so a route added
-later can't be reached from nowhere by saying nothing. `lanGuard` reads the
-declaration for the eight path predicates that let another machine in without
-a key (`lanGuardWith`); a handler keeps its own check as a second line and
-reads the declaration through `reachRefusesLocal` / `reachRefusesSharing`.
-Who is calling is decided in one place, `reach.go`, which also carries the
-table: loopback, this OS user and no proxy header is local; a forwarding
+later can't be reached from nowhere by saying nothing. The declaration owns
+the path and method of a route that lets another machine in without a key;
+`remoteNoKeyJudge` in [`reach.go`](../../internal/gateway/reach.go), keyed by
+the pattern at registration, holds only what the pattern can't carry: the
+token or password the handler judges, or that a key came instead. The key,
+CA and join pages need nothing more; a chat page's file must be one the
+release has; an image's link must carry its token and no key; an OIDC token
+and a proof must not arrive as a managed key; the callback's own entry is
+`ownCallback`. A declared route with no entry fails `TestRemoteNoKeyJudges`.
+A path spelled with escapes, or with a `//` or `.` ServeMux would clean, is
+refused as a request without a key for every such route. `lanGuard` reads
+the same declarations when a test serves a handler alone (`reachRegistry`,
+one matcher built once from `routeReach`); `Front` serves through it too.
+`reachRefusesLocal` is the second line a `reachLocal` handler keeps (a remote
+keyed caller gets past `lanGuard` and is still refused); a `reachSharing`
+handler keeps none, since after `lanGuard` a remote caller already carries
+the shared gateway's key. Who is calling is decided in one place, `reach.go`,
+which also carries the table: loopback, this OS user and no proxy header is local; a forwarding
 header, `owl web`'s page port, another OS user, a LAN address or a WSL
 network without the WSL key is another machine; this computer's own
 non-loopback address is "own" for mTLS and profiles but not local, and
