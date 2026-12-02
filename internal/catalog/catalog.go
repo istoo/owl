@@ -2650,11 +2650,8 @@ func Providers() []string {
 	return ids
 }
 
-// CodexHome is where Codex CLI keeps its state: $CODEX_HOME, else ~/.codex.
-func CodexHome() string { return appdir.CodexHome() }
-
-// CodexModelsCache is the model list Codex CLI keeps, under CodexHome.
-func CodexModelsCache() string { return filepath.Join(CodexHome(), "models_cache.json") }
+// CodexModelsCache is the model list Codex CLI keeps, under appdir.CodexHome.
+func CodexModelsCache() string { return filepath.Join(appdir.CodexHome(), "models_cache.json") }
 
 // Codex returns the models Codex itself lists, straight from the cache the
 // Codex CLI writes; there is no compiled-in list to fall back to.

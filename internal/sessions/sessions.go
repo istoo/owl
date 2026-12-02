@@ -638,10 +638,12 @@ func byKey(files []file, keep func(*file) bool) map[string][]file {
 }
 
 // ClaudeDir is Claude Code's folder: $CLAUDE_CONFIG_DIR, else ~/.claude.
+// It is appdir.ClaudeDir's, kept as this package's name for it.
 func ClaudeDir() string { return appdir.ClaudeDir() }
 
 // ClaudeDirs are every Claude Code folder of the user's, ClaudeDir first:
-// one Claude account is one CLAUDE_CONFIG_DIR (appdir.ClaudeHomes).
+// one Claude account is one CLAUDE_CONFIG_DIR (appdir.ClaudeHomes). Kept
+// as this package's name for appdir's, which tests use too.
 func ClaudeDirs() []string { return appdir.ClaudeHomes() }
 
 // claudeFiles are the Claude Code session files of every folder
@@ -696,7 +698,8 @@ func putClaudeOwners(m map[string]string) {
 	claudeOwners.give(m, nil)
 }
 
-// CodexDir is Codex's folder: $CODEX_HOME, else ~/.codex.
+// CodexDir is Codex's folder: $CODEX_HOME, else ~/.codex. It is
+// appdir.CodexHome's, kept as this package's name for it.
 func CodexDir() string { return appdir.CodexHome() }
 
 func stat(f *file) bool {
@@ -1213,7 +1216,8 @@ func listCodexFiles() []file {
 	return distinctPaths(concatKept("codex", lists...))
 }
 
-// CodexDirs are every Codex folder of the user's, CodexDir first.
+// CodexDirs are every Codex folder of the user's, CodexDir first. Kept as
+// this package's name for appdir.CodexHomes, which tests use too.
 func CodexDirs() []string { return appdir.CodexHomes() }
 
 // walkLinked is filepath.WalkDir over root, which can be a link to the

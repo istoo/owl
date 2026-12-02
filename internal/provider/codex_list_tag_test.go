@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/settings"
@@ -41,7 +42,7 @@ func listTagHome(t *testing.T) {
 
 func writeCodexConfig(t *testing.T, body string) {
 	t.Helper()
-	path := filepath.Join(catalog.CodexHome(), "config.toml")
+	path := filepath.Join(appdir.CodexHome(), "config.toml")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +57,7 @@ func writeCodexConfig(t *testing.T, body string) {
 func ageListFiles(t *testing.T) {
 	t.Helper()
 	old := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	home := catalog.CodexHome()
+	home := appdir.CodexHome()
 	for _, p := range []string{Path(), settings.Path(), catalog.CachePath(),
 		filepath.Join(home, "config.toml"), filepath.Join(home, "auth.json"), catalog.CodexModelsCache()} {
 		if err := os.Chtimes(p, old, old); err != nil && !os.IsNotExist(err) {

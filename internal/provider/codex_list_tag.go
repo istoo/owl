@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/settings"
@@ -43,7 +44,7 @@ func codexListStampNow() codexListStamp {
 	held.Lock()
 	gen := held.gen
 	held.Unlock()
-	home := catalog.CodexHome()
+	home := appdir.CodexHome()
 	return codexListStamp{gen: gen, fgen: filememo.Gen(), env: environSum(), files: [6]rootStamp{
 		stampOf(Path()), stampOf(settings.Path()), stampOf(catalog.CachePath()),
 		stampOf(filepath.Join(home, "config.toml")), stampOf(filepath.Join(home, "auth.json")),

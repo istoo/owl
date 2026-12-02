@@ -21,12 +21,12 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/agentplug"
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
-	"github.com/istoo/owl/internal/update"
 	"github.com/istoo/owl/internal/usage"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/jsonc"
@@ -624,7 +624,7 @@ func plugged(at place, p *agentplug.Agent) *Agent {
 					if distro {
 						in[i] = at.native(in[i])
 					} else {
-						in[i] = update.TildeHome(in[i])
+						in[i] = appdir.Tilde(in[i])
 					}
 				}
 				return noticeLaunchTyped.say("bin", l.bin, "profiles", strings.Join(in, ", "), "agent", d.Name, "command", cmd)

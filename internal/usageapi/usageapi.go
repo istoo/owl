@@ -38,9 +38,6 @@ func clients() map[string]*Named {
 	return out
 }
 
-// Tilde is p with the home folder written ~.
-func Tilde(p string) string { return appdir.Tilde(p) }
-
 // Group is a usage.Group with what the UI needs to draw it.
 type Group struct {
 	usage.Group
@@ -91,7 +88,7 @@ func FilterIn(r *http.Request) usage.Filter {
 }
 
 func stateOf(s usage.Summary) Usage {
-	out := Usage{Summary: s, Agents: []Group{}, Models: []Group{}, Accounts: []Group{}, Path: Tilde(usage.Path())}
+	out := Usage{Summary: s, Agents: []Group{}, Models: []Group{}, Accounts: []Group{}, Path: appdir.Tilde(usage.Path())}
 	agents := clients()
 	for _, g := range s.Agents {
 		ug := Group{Group: g, Name: g.ID, Icon: "generic"}

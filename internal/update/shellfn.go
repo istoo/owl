@@ -251,6 +251,3 @@ func withFnBlock(text, name, body string, crlf bool) string {
 }
 
 func clone(s []string) []string { return append([]string(nil), s...) }
-
-// TildeHome is p with the home as ~, for a message.
-func TildeHome(p string) string { return appdir.Tilde(p) }

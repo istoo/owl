@@ -162,7 +162,7 @@ func dimIn(at place) *Agent {
 			}
 			if in := shellIn(); len(in) > 0 {
 				for i := range in {
-					in[i] = update.TildeHome(in[i])
+					in[i] = appdir.Tilde(in[i])
 				}
 				return noticeLaunchTyped.say("agent", "Dim", "bin", "dima", "profiles", strings.Join(in, ", "), "command", launch())
 			}

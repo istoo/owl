@@ -25,7 +25,7 @@ func TestCodexHomeEnvSignIn(t *testing.T) {
 	if got := codexConfigPath(); got != filepath.Join(ch, "config.toml") {
 		t.Fatalf("config.toml imported from %s", got)
 	}
-	if got := CodexHome(); got != ch {
+	if got := codexHome(); got != ch {
 		t.Fatalf("the app-server restarted is %s's", got)
 	}
 	if p, ok := codexAccount(home); !ok || p.Account.User != "me@example.com" {

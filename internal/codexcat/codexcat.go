@@ -134,7 +134,7 @@ func DefaultEffort(e []string) string {
 // owl's "New sessions" effort, or the one Codex's own picker last
 // saved); "" when it is unset or the config can't be read.
 func NewSessionEffort() string {
-	v, _ := edit.GetTOMLTop(filepath.Join(catalog.CodexHome(), "config.toml"), "model_reasoning_effort")
+	v, _ := edit.GetTOMLTop(filepath.Join(appdir.CodexHome(), "config.toml"), "model_reasoning_effort")
 	return v
 }
 

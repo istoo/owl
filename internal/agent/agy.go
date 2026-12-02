@@ -53,6 +53,7 @@ import (
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/jsonc"
 
+	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
@@ -403,7 +404,7 @@ func agyIn(at place) *Agent {
 					if distro {
 						in[i] = at.native(in[i])
 					} else {
-						in[i] = update.TildeHome(in[i])
+						in[i] = appdir.Tilde(in[i])
 					}
 				}
 				return noticeAgyTyped.say("profiles", strings.Join(in, ", "), "command", launch(v))

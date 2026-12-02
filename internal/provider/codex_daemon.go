@@ -599,9 +599,6 @@ func splitExe(args string) (exe, rest string) {
 	return exe, rest
 }
 
-// CodexHome is the Codex home owl wires and signs Codex in through.
-func CodexHome() string { return codexHome() }
-
 // CodexPIDs lists the Codex processes running now that may hold a thread
 // sending to owl's gateway: the Codex app's app-server, the managed
 // daemon, the CLI's sessions, an editor's codex. A relay owl leaves at
