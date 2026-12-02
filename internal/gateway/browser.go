@@ -577,7 +577,7 @@ func (s *Server) browserExtension(w http.ResponseWriter, r *http.Request) {
 
 // browserStatus says whether the extension is connected, for the GUI.
 func (s *Server) browserStatus(w http.ResponseWriter, r *http.Request) {
-	if !local(r) || fromBrowser(r) {
+	if reachRefusesLocal(r) || fromBrowser(r) {
 		http.Error(w, "Owl Browser's state is told to this computer's owl only", http.StatusForbidden)
 		return
 	}
@@ -594,7 +594,7 @@ func (s *Server) browserStatus(w http.ResponseWriter, r *http.Request) {
 func (s *Server) browserMCP(w http.ResponseWriter, r *http.Request) {
 	// no web page's, whatever Settings lists; another computer's only with
 	// a gateway key, and then only that key's browsers (browserSession)
-	if fromBrowser(r) || (!local(r) && access.Caller(r.Context()).KeyID == "") {
+	if fromBrowser(r) || reachRefusesSharing(r) {
 		http.Error(w, "owl's browser MCP server answers agents on this computer, or with a gateway key", http.StatusForbidden)
 		return
 	}

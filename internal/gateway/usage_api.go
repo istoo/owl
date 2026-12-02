@@ -57,7 +57,7 @@ func refuseHeld(w http.ResponseWriter, r *http.Request, msg string) bool {
 }
 
 func (s *Server) usageSummary(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
 		return
 	}
@@ -72,7 +72,7 @@ func (s *Server) usageSummary(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) usageRequests(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
 		return
 	}

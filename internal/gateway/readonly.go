@@ -208,7 +208,11 @@ func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.
 	}
 	m.patterns = append(m.patterns, pattern)
 	m.access[pattern] = ra
-	m.ServeMux.HandleFunc(pattern, h)
+	// the handler reads the reach where it is called, so a check kept as a
+	// second line agrees with the declaration instead of repeating it
+	m.ServeMux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+		h(w, withRouteReach(r, ra.reach))
+	})
 }
 
 // accessOf is how the route a request is for says it is reached; the zero

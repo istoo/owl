@@ -220,7 +220,7 @@ func (t *trace) going() int {
 // routeEventsAllowed: r may read the feed. It is answered as the usage
 // log's routes are (usageSummary), and refused otherwise.
 func routeEventsAllowed(w http.ResponseWriter, r *http.Request) bool {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, routeEventsRefused)
 		return false
 	}

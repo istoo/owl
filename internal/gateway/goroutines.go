@@ -46,7 +46,7 @@ type GoroutineStats struct {
 // goroutinesRefused says why r may not have the goroutine dump, "" when it
 // may: the same callers as the heap profile (heapRefused).
 func goroutinesRefused(r *http.Request) string {
-	return profileRefused(r, "goroutine dump", "owl goroutines")
+	return profileRefusedByReach(r, "goroutine dump", "owl goroutines")
 }
 
 // dumpFirst answers the goroutine dump ahead of next, for every caller

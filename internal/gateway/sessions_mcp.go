@@ -31,7 +31,7 @@ func (s *Server) sessionsMCP(w http.ResponseWriter, r *http.Request) {
 	// what was said in this computer's agents' sessions: only an agent on
 	// this computer reads it. Another computer's gateway key and a web
 	// page, even one Settings lists, are turned away.
-	if !local(r) || fromBrowser(r) {
+	if reachRefusesLocal(r) || fromBrowser(r) {
 		http.Error(w, "owl's sessions MCP server answers the agents on this computer alone", http.StatusForbidden)
 		return
 	}

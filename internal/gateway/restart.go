@@ -73,7 +73,7 @@ func SetForceRestarter(f func(version string) RestartReply) {
 // loopback address, never another machine, a page, or another Host.
 func restartRefused(r *http.Request) string {
 	switch {
-	case !local(r):
+	case reachRefusesLocal(r):
 		return "owl restarts to update only when a program on this computer asks, over loopback: run owl update there"
 	case fromBrowser(r):
 		return "owl doesn't restart when a web page asks: run owl update in a terminal"

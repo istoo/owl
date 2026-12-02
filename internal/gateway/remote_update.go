@@ -30,7 +30,7 @@ func SetUpdater(f func(want string) provider.RemoteUpdate) {
 // read-only, none held to a budget, models or accounts), and never from
 // a web page, which a key put in a page could otherwise do.
 func (s *Server) remoteUpdate(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl is updated from another machine only when it is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key")
 		return
 	}

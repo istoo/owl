@@ -60,7 +60,7 @@ func (s *Server) memoryMCP(w http.ResponseWriter, r *http.Request) {
 	// computer reads or writes it, as the hub gives it (HereOnly). Another
 	// computer's gateway key, which may be a friend's, and a web page,
 	// even one Settings lists, are turned away.
-	if !local(r) || fromBrowser(r) {
+	if reachRefusesLocal(r) || fromBrowser(r) {
 		http.Error(w, "owl's memory MCP server answers the agents on this computer alone", http.StatusForbidden)
 		return
 	}

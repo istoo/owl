@@ -166,14 +166,27 @@ func (s *Server) heapProfile(w http.ResponseWriter, r *http.Request) {
 // and corsGuard turn most of these away first; this holds where Handler
 // is served without them too.
 func heapRefused(r *http.Request) string {
-	return profileRefused(r, "heap profile", "owl heap")
+	return profileRefusedByReach(r, "heap profile", "owl heap")
 }
 
 // profileRefused is heapRefused for any profile of this process (cpuRefused
 // too): what names the profile, cmd the command that asks for it.
 func profileRefused(r *http.Request, what, cmd string) string {
+	return profileRefusalFor(r, what, cmd, !local(r))
+}
+
+// profileRefusedByReach is profileRefused for a route whose registration
+// declares reachLocal: whether another machine is refused is the
+// declaration's answer, so it is read in one place (reachRefusesLocal).
+// keyIssuer keeps profileRefused: it shares this wording, but its route is
+// reachAny and its own rule is "no key, this computer alone".
+func profileRefusedByReach(r *http.Request, what, cmd string) string {
+	return profileRefusalFor(r, what, cmd, reachRefusesLocal(r))
+}
+
+func profileRefusalFor(r *http.Request, what, cmd string, notLocal bool) string {
 	switch {
-	case !local(r):
+	case notLocal:
 		return "owl hands its " + what + " only to a program on this computer, over loopback: run " + cmd + " there"
 	case fromBrowser(r):
 		return "owl doesn't hand its " + what + " to a web page: run " + cmd + " in a terminal"

@@ -66,7 +66,7 @@ var cpuSecond = time.Second
 // cpuRefused says why r may not have the CPU profile, "" when it may: the
 // same callers as the heap profile (heapRefused).
 func cpuRefused(r *http.Request) string {
-	return profileRefused(r, "CPU profile", "owl cpu")
+	return profileRefusedByReach(r, "CPU profile", "owl cpu")
 }
 
 // cpuProfile answers CPUPath: the "cpu" profile (gzipped protobuf, as go

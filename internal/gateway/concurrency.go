@@ -598,7 +598,7 @@ type Lane struct {
 // idle, never left out.
 // active lists those requests one by one (Active), [] when idle.
 func (s *Server) concurrency(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's concurrency is told to another machine only when owl is shared on the local network and the request carries its API key")
 		return
 	}

@@ -1355,7 +1355,7 @@ func (s *Server) info(w http.ResponseWriter, r *http.Request) {
 // quotaCards, quotaCardsRefresh and concurrency; one its owner lets be
 // told its quotas is told those of what it may use (scopeQuotas, #2216).
 func (s *Server) quotas(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's quotas are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1379,7 +1379,7 @@ func (s *Server) quotas(w http.ResponseWriter, r *http.Request) {
 // ?days= back (45 at most), ?provider= and ?user= to pick an account.
 // /v1/owl/quotas stays the snapshot.
 func (s *Server) quotasHistory(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's quotas are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1395,7 +1395,7 @@ func (s *Server) quotasHistory(w http.ResponseWriter, r *http.Request) {
 // another owl that has this one as its provider (remote-owl) to
 // show: its own cache, however old, and no vendor asked for it.
 func (s *Server) quotaCards(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's quotas are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1416,7 +1416,7 @@ var SharedLibrary func() ([]byte, error)
 // shared on the local network: a key held to models, a budget or
 // accounts is the user's limit on what that caller may use.
 func (s *Server) sharedLibrary(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's Library is told to another machine only when owl is shared on the local network (Settings → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1449,7 +1449,7 @@ var SharedAgentModels func() ([]byte, error)
 // Library is: this computer, or a full-access key of a owl shared on
 // the local network.
 func (s *Server) sharedAgentModels(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's agent models are told to another machine only when owl is shared on the local network (Settings → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1486,7 +1486,7 @@ const remoteRefreshGap = 30 * time.Second
 // card (?provider=, &user=) is read again here, or every card when none
 // is named, then the cards are answered as quotaCards answers them.
 func (s *Server) quotaCardsRefresh(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's quotas are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}
@@ -1552,7 +1552,7 @@ var codexResetsAsked = struct {
 // (?user=), never "whichever is signed in", which a caller elsewhere
 // can't see; ?credit= picks one of its resets.each.
 func (s *Server) codexReset(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's quotas are told to another machine only when owl is shared on the local network (Settings → Network and sharing → Share on local network) and the request carries its API key (Authorization: Bearer <key> or x-api-key: <key>)")
 		return
 	}

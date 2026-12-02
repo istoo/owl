@@ -46,7 +46,7 @@ var RunMCP func(w http.ResponseWriter, r *http.Request, name string)
 // the user gave their agents, and no other machine, and no web page (one
 // posting a form, or of a name pointed at 127.0.0.1), may have it started.
 func runMCP(w http.ResponseWriter, r *http.Request) {
-	if !local(r) || pageOrigin(r) || !loopbackHost(r.Host) {
+	if reachRefusesLocal(r) || pageOrigin(r) || !loopbackHost(r.Host) {
 		http.Error(w, "owl runs the Library's MCP servers for the agents on this computer alone", http.StatusForbidden)
 		return
 	}
@@ -71,7 +71,7 @@ func runMCP(w http.ResponseWriter, r *http.Request) {
 // when it runs out or the server says it has.
 func (s *Server) mcpProxy(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		http.Error(w, "owl lends its MCP sign-ins to another machine only when owl is shared on the local network and the request carries its API key", http.StatusForbidden)
 		return
 	}

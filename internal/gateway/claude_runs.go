@@ -114,7 +114,7 @@ func (b *subscriptionBridge) claudeRunList() ClaudeRuns {
 // claudeRuns answers ClaudeRunsPath, to a program on this computer only:
 // it names the accounts and models in use.
 func (s *Server) claudeRuns(w http.ResponseWriter, r *http.Request) {
-	if why := profileRefused(r, "list of Claude Code processes", "owl claude-code runs"); why != "" {
+	if why := profileRefusedByReach(r, "list of Claude Code processes", "owl claude-code runs"); why != "" {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{"message": why}})
 		return
 	}

@@ -39,7 +39,7 @@ func (s *Server) omarchyTheme(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	if !local(r) {
+	if reachRefusesLocal(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl tells its Omarchy theme to this machine only")
 		return
 	}

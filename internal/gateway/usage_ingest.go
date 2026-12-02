@@ -92,7 +92,7 @@ func (f *ingestFault) Error() string {
 }
 
 func (s *Server) usageIngest(w http.ResponseWriter, r *http.Request) {
-	if !local(r) && !sharedWith(r) {
+	if reachRefusesSharing(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, usageRefused)
 		return
 	}

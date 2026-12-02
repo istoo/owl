@@ -987,7 +987,7 @@ func (t *trace) liveBytes(rt *Route, bytes, contentAt int64, est int) {
 // what they served, folders and why accounts rest. A request through a proxy
 // or tunnel on this computer isn't local, nor is a LAN one while shared.
 func (s *Server) gatewayTrace(w http.ResponseWriter, r *http.Request) {
-	if !local(r) {
+	if reachRefusesLocal(r) {
 		writeError(w, provider.Chat, http.StatusForbidden, "owl's routing is told to this computer alone")
 		return
 	}
