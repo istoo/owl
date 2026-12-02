@@ -727,10 +727,11 @@ sees nor uses). Before it, a key could be held to some groups (a key's
 owl on the same computer that does not serve it, whose console plays it as
 its own Routing page (#2606). A trace names accounts and their emails, what
 they served, session ids, a folder's last two parts and why accounts rest; it
-holds no prompt text and no key. So it answers `local(r)` alone: a request
-from another address is refused 403, and so is one from loopback that carries
-a proxy's forwarding header (a tunnel or Tailscale Serve here), or a LAN
-request while the gateway is shared, whatever key it holds. Rebinding,
+holds no prompt text and no key. So its route declares `reachLocal`, which
+`reachRefusesLocal` reads (`reach.go`): a request from another address is
+refused 403, and so is one from loopback that carries a proxy's forwarding
+header (a tunnel or Tailscale Serve here), or a LAN request while the gateway
+is shared, whatever key it holds. Rebinding,
 `Origin: null` and `*.localhost` pages are stopped before it by `lanGuard` and
 `corsGuard`, as on every route. A gateway key held to a budget, models or
 accounts is refused with `KeyHeldCode`, as `/v1/owl/concurrency` and
@@ -769,6 +770,37 @@ schedule rather than asking it each second. `modelsOnceChanged` and
 [`models_wait.go`](../../internal/gateway/models_wait.go), and
 `TestModelsWaitGuardedAsTheList` and `TestModelsListConditional` in
 [`models_wait_test.go`](../../internal/gateway/models_wait_test.go).
+
+Every route says where it may be reached from where it is registered
+(`routeReach` in [`readonly.go`](../../internal/gateway/readonly.go),
+`reachKind` in [`reach.go`](../../internal/gateway/reach.go)):
+`reachAny` (this computer, or another machine with an enabled gateway key),
+`reachRemoteNoKey` (another machine without a key, when the handler judges its
+own password or token: the key, CA, chat and join pages, the join route, an
+image's token, an OIDC token, a proof), `reachLocal` (this computer alone: the
+heap, CPU and goroutine profiles, a restart, Claude runs, the routing trace,
+the browser's state, an MCP server that runs commands here) and
+`reachSharing` (this computer, or a shared caller with a key: the quotas and
+usage, the routes, the Library, the MCP servers owl lends). A pattern whose
+reach isn't declared doesn't register: registration panics, so a route added
+later can't be reached from nowhere by saying nothing. `lanGuard` reads the
+declaration for the eight path predicates that let another machine in without
+a key (`lanGuardWith`); a handler keeps its own check as a second line and
+reads the declaration through `reachRefusesLocal` / `reachRefusesSharing`.
+Who is calling is decided in one place, `reach.go`, which also carries the
+table: loopback, this OS user and no proxy header is local; a forwarding
+header, `owl web`'s page port, another OS user, a LAN address or a WSL
+network without the WSL key is another machine; this computer's own
+non-loopback address is "own" for mTLS and profiles but not local; a Host of
+localhost, a loopback address, an IP, a container's host name, OWL_PUBLIC_URL,
+OWL_ADDR or the system's name names this computer, while a `*.localhost`
+subdomain does not. `TestRouteReachMatrix` in
+[`route_reach_matrix_test.go`](../../internal/gateway/route_reach_matrix_test.go)
+records every registered route against every caller kind (loopback with and
+without a key, another machine with a full, read-only or wrong key, a WSL
+distro, the browser origins and a rebound Host) and compares the status and
+whether the handler was reached with `testdata/route_reach_matrix.golden`, so
+a move of any access check that changes an answer fails by line.
 
 A read-only gateway key (`access.Key.ReadOnly`, set by `add-key` or
 `access-key`; `owl gateway-key add <name> --read-only`, `gateway-key
