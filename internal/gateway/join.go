@@ -8,7 +8,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -53,38 +52,13 @@ const (
 	joinRefill = 10 * time.Second
 )
 
-var joinThrottle = struct {
-	sync.Mutex
-	tokens float64
-	last   time.Time
-	now    func() time.Time
-}{tokens: joinBurst, now: time.Now}
+var joinThrottle = newTokenBucket(joinBurst, joinRefill)
 
 // tooManyJoins takes one try's token; over when there is none, with the
 // wait until one refills.
-func tooManyJoins() (over bool, retry time.Duration) {
-	t := &joinThrottle
-	t.Lock()
-	defer t.Unlock()
-	now := t.now()
-	if t.last.IsZero() {
-		t.last = now
-	}
-	t.tokens = min(joinBurst, t.tokens+now.Sub(t.last).Seconds()/joinRefill.Seconds())
-	t.last = now
-	if t.tokens >= 1 {
-		t.tokens--
-		return false, 0
-	}
-	return true, time.Duration((1 - t.tokens) * float64(joinRefill))
-}
+func tooManyJoins() (over bool, retry time.Duration) { return joinThrottle.take() }
 
-func resetJoinThrottle() {
-	t := &joinThrottle
-	t.Lock()
-	t.tokens, t.last, t.now = joinBurst, time.Time{}, time.Now
-	t.Unlock()
-}
+func resetJoinThrottle() { joinThrottle.reset() }
 
 // joinPage serves the key page, which reads from its address that it is
 // the join page.
