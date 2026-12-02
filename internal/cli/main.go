@@ -158,7 +158,7 @@ const usage = `owl — one place to pick every agent's model
   owl gateway-key quotas <id> [on|off]   whether a key held to a budget, models or accounts is told the quotas of what it may use
   owl gateway-key concurrency <id> [<n>|off]   at most n of a key's requests at once; the rest wait their turn
   owl gateway-key mcp <id> [all|none|<server>|<server>/<tool> ...]   the MCP servers and tools a key may use
-  owl gateway-key access <id> [read-only|full]   read-only: the key reads quotas and usage (GET /, /v1/owl/quotas, /v1/owl/usage) and uses no model, MCP server or write
+  owl gateway-key access <id> [read-only|full]   read-only: the key reads quotas, usage and this owl's pages and uses no model, MCP server or write
   owl gateway-key admin <id> [off|local|any]   let the key manage providers, accounts and gateway keys through /v1/owl/admin/ (local: from this computer only)
   owl gateway-key move <id> <place>   put a key at a place in the list (from 1), the order list and the app show them in
   owl gateway-key issue --ttl 1h [--name n] [--models a,b] [--accounts a,b] [--tokens N] [--cost USD] [--read-only] [--from <id>] [--json]
