@@ -22,8 +22,13 @@ package gateway
 //	LAN IP                                    another machine
 //	WSL network with the WSL key              local (lanGuard makes it loopback)
 //	WSL network without the WSL key           another machine
-//	this computer's own non-loopback address  own: local or "this computer" for
-//	                                          mTLS and profiles, but not local
+//	this computer's own non-loopback address  own: "this computer" for mTLS and
+//	                                          profiles, but not local. ownAddress
+//	                                          reads the addresses only, not the
+//	                                          OS user, so another OS user on
+//	                                          this machine that reaches its LAN
+//	                                          address is exempt from mTLS too
+//	                                          (A5, kept as it is)
 //	a proxy or tunnel on loopback             another machine (proxied)
 //
 //	Host header                               names this computer when

@@ -791,7 +791,10 @@ Who is calling is decided in one place, `reach.go`, which also carries the
 table: loopback, this OS user and no proxy header is local; a forwarding
 header, `owl web`'s page port, another OS user, a LAN address or a WSL
 network without the WSL key is another machine; this computer's own
-non-loopback address is "own" for mTLS and profiles but not local; a Host of
+non-loopback address is "own" for mTLS and profiles but not local, and
+`ownAddress` reads the addresses only, not the OS user, so another OS user on
+this machine that reaches its LAN address is exempt from mTLS too (A5, kept
+as it is); a Host of
 localhost, a loopback address, an IP, a container's host name, OWL_PUBLIC_URL,
 OWL_ADDR or the system's name names this computer, while a `*.localhost`
 subdomain does not. `TestRouteReachMatrix` in

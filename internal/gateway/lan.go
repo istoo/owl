@@ -597,7 +597,8 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 		if refuseNotAllowed(w, r) {
 			return
 		}
-		// whose route declares reachRemoteNoKey is the one place a page's
+		// a route whose registration declares reachRemoteNoKey is the one
+		// place a page's
 		// token or a join password may stand in for a key from another
 		// machine; a mux nil (tests serving a handler alone) keeps them
 		// as the path predicates read
