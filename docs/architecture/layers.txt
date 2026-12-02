@@ -73,6 +73,7 @@ internal/codexsummary
 internal/claudeseal
 internal/claudelock
 internal/claudebridge
+internal/keychain
 
 # Settings, the model catalog, and platform services a package
 # configures rather than owns.

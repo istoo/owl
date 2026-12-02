@@ -1,16 +1,14 @@
 package provider
 
-// macOS' keychain, as provider reads, writes and removes an item in it.
-// One place runs `security`: another local user's `ps` shows every
-// process's arguments (measured on macOS 27.2), so a secret never goes on
-// a command line. A write runs `security -i`, whose command comes on
-// stdin, with the password as -X hex: a quote or a line break in it needs
-// no spelling out, and argv holds only "-i".
+// macOS' keychain as provider reads, writes and removes an item in it.
+// internal/keychain runs `security`; another local user's `ps` shows
+// every process's arguments (measured on macOS 27.2), so a secret never
+// goes on a command line, and a write gives `security -i` its command on
+// stdin.
 //
-// `security -i` reads a line of at most 4094 bytes (measured on macOS
-// 27.2: 4096 was split, and its tail parsed as another command), so it
-// carries a sign-in of about 2 KB. A longer one is refused rather than
-// put in argv.
+// What is provider's own stays here: a read's hex-decoded output, the
+// denial test its backoffs go by, and each call site's handling. Tests
+// drive the package through a fake `security` on PATH.
 
 import (
 	"bytes"
@@ -20,33 +18,27 @@ import (
 	"errors"
 	"io/fs"
 	"os/exec"
-	"strings"
 	"time"
 
-	"github.com/istoo/owl/internal/proc"
+	kc "github.com/istoo/owl/internal/keychain"
 )
 
 var (
-	// errKeychainMissing: the item isn't there. `security` exits 44 for
-	// errSecItemNotFound (-25300). It is fs.ErrNotExist, which the Codex
-	// store and its callers already read as "no item".
-	errKeychainMissing = fs.ErrNotExist
-	// errKeychainDenied: the prompt was answered no or cancelled
-	// (errSecAuthFailed -25293, exit 51; errSecUserCanceled -128, exit
-	// 128).
-	errKeychainDenied = errors.New("macOS's keychain prompt was denied or cancelled")
-	// errKeychainNoAnswer: the read got no answer in the time it was
-	// given.
-	errKeychainNoAnswer = errors.New("macOS's keychain prompt got no answer in time")
-	// errKeychainUnread: any other failure: the keychain locked, `security`
-	// not there, a command it didn't know.
-	errKeychainUnread = errors.New("the keychain didn't give it to owl")
-	// errKeychainTooBig: the sign-in doesn't fit the one line `security -i`
-	// reads, and owl doesn't put it in the process arguments.
-	errKeychainTooBig = errors.New("the sign-in is longer than one security -i line, and owl doesn't put it in the process arguments")
-	// errKeychainName: a service or account to write has a line break,
-	// which a one-line command can't carry.
-	errKeychainName = errors.New("a keychain service or account has a line break")
+	// errKeychainMissing: the item isn't there (exit 44). It is
+	// fs.ErrNotExist, which the Codex store and its callers already read
+	// as "no item".
+	errKeychainMissing = kc.ErrMissing
+	// errKeychainDenied: the prompt was answered no or cancelled.
+	errKeychainDenied = kc.ErrDenied
+	// errKeychainNoAnswer: the read got no answer in its time.
+	errKeychainNoAnswer = kc.ErrNoAnswer
+	// errKeychainUnread: any other failure.
+	errKeychainUnread = kc.ErrUnread
+	// errKeychainTooBig: the sign-in doesn't fit the one line `security
+	// -i` reads, and owl doesn't put it in the process arguments.
+	errKeychainTooBig = kc.ErrTooBig
+	// errKeychainName: a service or account to write has a line break.
+	errKeychainName = kc.ErrName
 )
 
 // errKeychainRefused is the name the Codex reader knows a denial by
@@ -64,134 +56,35 @@ var keychainWait = 10 * time.Second
 // Dony2050). Nobody waits on it all that time (findCodexKeychain).
 var keychainAsk = 2 * time.Minute
 
-// keychainLineMax is the longest line `security -i` read: 4094, with a
-// 4096-byte buffer leaving room for the newline. Measured on macOS 27.2;
-// a 4096-byte line was split and its tail parsed as another command.
-const keychainLineMax = 4094
+// keychainLineMax is the longest line `security -i` reads.
+const keychainLineMax = kc.LineMax
 
-// keychainExit carries what a failed `security` was (the class callers
-// test with errors.Is) and the raw failure, so keychainDenied can still
-// read the exit status.
-type keychainExit struct {
-	class error
-	raw   error
-}
-
-func (e *keychainExit) Error() string   { return e.class.Error() }
-func (e *keychainExit) Unwrap() []error { return []error{e.class, e.raw} }
-
-// keychainFind runs `security find-generic-password` for an item and
-// returns its output as written. secret asks for the password (-w); a
-// read of attributes leaves it off, which macOS answers without asking
-// the user. ctx bounds the run; nil means no deadline, as a read the user
-// may be answering has. account "" reads by service alone.
+// keychainFind runs `security find-generic-password` for an item.
 func keychainFind(ctx context.Context, service, account string, secret bool) ([]byte, error) {
-	args := []string{"find-generic-password", "-s", service}
-	if account != "" {
-		args = append(args, "-a", account)
-	}
-	if secret {
-		args = append(args, "-w")
-	}
-	cmd := proc.Command("security", args...)
-	if ctx != nil {
-		cmd = proc.CommandContext(ctx, "security", args...)
-	}
-	out, err := cmd.Output()
-	if err != nil {
-		// out goes back too: copilotCLISecret reads what a failed run
-		// printed, as it did before there was one keychain reader
-		return out, keychainError(ctx, err)
-	}
-	return out, nil
+	return kc.Find(ctx, service, account, secret)
 }
 
 // keychainPut adds or replaces a generic password without putting the
-// secret in the process arguments. `security -i` reads the command from
-// stdin, and -X takes the password as hex, so neither a quote nor a line
-// break in it needs spelling out. A failure is an error: the argv form
-// (another local user's `ps` could read it) is never tried.
+// secret in the process arguments.
 func keychainPut(ctx context.Context, service, account string, secret []byte) error {
-	line, err := keychainAddLine(service, account, secret)
-	if err != nil {
-		return err
-	}
-	cmd := proc.Command("security", "-i")
-	if ctx != nil {
-		cmd = proc.CommandContext(ctx, "security", "-i")
-	}
-	cmd.Stdin = strings.NewReader(line + "\n")
-	if err := cmd.Run(); err != nil {
-		return keychainError(ctx, err)
-	}
-	return nil
-}
-
-// keychainAddLine is the one command `security -i` is given: the item's
-// service and account quoted for its line parser, and the password as
-// hex.
-func keychainAddLine(service, account string, secret []byte) (string, error) {
-	var b strings.Builder
-	b.WriteString("add-generic-password -U -s ")
-	s, err := keychainQuote(service)
-	if err != nil {
-		return "", err
-	}
-	b.WriteString(s)
-	if account != "" {
-		a, err := keychainQuote(account)
-		if err != nil {
-			return "", err
-		}
-		b.WriteString(" -a ")
-		b.WriteString(a)
-	}
-	b.WriteString(" -X ")
-	if len(secret) == 0 {
-		// an empty hex argument, which -X otherwise reads as missing
-		b.WriteString("''")
-	} else {
-		b.WriteString(hex.EncodeToString(secret))
-	}
-	line := b.String()
-	if len(line) > keychainLineMax {
-		return "", errKeychainTooBig
-	}
-	return line, nil
-}
-
-// keychainQuote puts a service or account on `security -i`'s line:
-// double-quoted, with a backslash before a quote or backslash, which its
-// parser reads as the character itself (measured on macOS 27.2: \" is a
-// quote, \\ a backslash, and a newline can't be spelled on one line).
-func keychainQuote(s string) (string, error) {
-	if strings.ContainsAny(s, "\n\r") {
-		return "", errKeychainName
-	}
-	var b strings.Builder
-	b.WriteByte('"')
-	for i := 0; i < len(s); i++ {
-		if s[i] == '\\' || s[i] == '"' {
-			b.WriteByte('\\')
-		}
-		b.WriteByte(s[i])
-	}
-	b.WriteByte('"')
-	return b.String(), nil
+	return kc.Put(ctx, service, account, secret)
 }
 
 // keychainDelete removes an item; errKeychainMissing for one that isn't
 // there.
 func keychainDelete(ctx context.Context, service, account string) error {
-	args := []string{"delete-generic-password", "-s", service, "-a", account}
-	cmd := proc.Command("security", args...)
-	if ctx != nil {
-		cmd = proc.CommandContext(ctx, "security", args...)
-	}
-	if err := cmd.Run(); err != nil {
-		return keychainError(ctx, err)
-	}
-	return nil
+	return kc.Delete(ctx, service, account)
+}
+
+// keychainQuote puts a service or account on `security -i`'s line.
+func keychainQuote(s string) (string, error) {
+	return kc.Quote(s)
+}
+
+// keychainAddLine is the one command `security -i` is given for a
+// generic password.
+func keychainAddLine(service, account string, secret []byte) (string, error) {
+	return kc.AddLine(service, account, secret)
 }
 
 // keychainDenied says whether a failed `security find-generic-password`
@@ -200,29 +93,6 @@ func keychainDelete(ctx context.Context, service, account string) error {
 func keychainDenied(err error) bool {
 	var xe *exec.ExitError
 	return errors.As(err, &xe) && xe.ExitCode() != 44
-}
-
-// keychainError says what a failed `security` run was: no item, the
-// prompt refused, no answer in time, or something else. The raw failure
-// stays underneath (keychainExit), so keychainDenied reads its status.
-func keychainError(ctx context.Context, err error) error {
-	var exit *exec.ExitError
-	switch {
-	case keychainItemMissing(err):
-		return errKeychainMissing
-	case ctx != nil && ctx.Err() != nil:
-		return &keychainExit{class: errKeychainNoAnswer, raw: err}
-	case errors.As(err, &exit) && (exit.ExitCode() == 51 || exit.ExitCode() == 128):
-		return &keychainExit{class: errKeychainDenied, raw: err}
-	}
-	return &keychainExit{class: errKeychainUnread, raw: err}
-}
-
-// keychainItemMissing: `security` exits 44 for errSecItemNotFound
-// (-25300; it exits with the status' low byte).
-func keychainItemMissing(err error) bool {
-	var exit *exec.ExitError
-	return errors.As(err, &exit) && exit.ExitCode() == 44
 }
 
 // keychainText undoes `security find-generic-password -w` printing a
@@ -236,18 +106,6 @@ func keychainText(out []byte) ([]byte, bool) {
 		return out, false
 	}
 	return b, true
-}
-
-// keychainMdat is the "mdat" attribute of `security`'s listing of an item.
-func keychainMdat(out []byte) (string, error) {
-	for line := range bytes.Lines(out) {
-		if _, v, ok := bytes.Cut(line, []byte(`"mdat"<timedate>=`)); ok {
-			if v = bytes.TrimSpace(v); len(v) > 0 {
-				return string(v), nil
-			}
-		}
-	}
-	return "", errors.New("the keychain item has no modification date")
 }
 
 // keychain is the system keychain as owl reaches an item in it. Find
@@ -290,7 +148,7 @@ func (securityKeychain) Stat(service, account string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return keychainMdat(out)
+	return kc.Mdat(out)
 }
 
 func (securityKeychain) Put(service, account string, secret []byte) error {

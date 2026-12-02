@@ -15,13 +15,16 @@ import (
 // import it.
 func TestNoCommandBypassesProc(t *testing.T) {
 	root, _ := filepath.Abs(filepath.Join("..", ".."))
+	// internal/keychain is tier 0, so it can't import proc; the one
+	// program it runs is macOS' security, which opens no window and never
+	// runs on Windows.
 	bare := regexp.MustCompile(`\bexec\.Command(Context)?\(`)
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() {
-			if path != root && (strings.HasPrefix(d.Name(), ".") || d.Name() == "node_modules" || path == filepath.Join(root, "internal", "proc") || path == filepath.Join(root, "internal", "testenv")) {
+			if path != root && (strings.HasPrefix(d.Name(), ".") || d.Name() == "node_modules" || path == filepath.Join(root, "internal", "proc") || path == filepath.Join(root, "internal", "testenv") || path == filepath.Join(root, "internal", "keychain")) {
 				return filepath.SkipDir
 			}
 			return nil
