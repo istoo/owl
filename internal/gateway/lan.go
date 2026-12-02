@@ -555,16 +555,20 @@ func (s *Server) Relisten() error {
 // key, and is answered at all only while the gateway is shared or listens on
 // the network (OnNetwork). Loopback clients may still use any token,
 // including a stale named key.
-func lanGuard(next http.Handler) http.Handler { return lanGuardWith(nil, next) }
+//
+// It reads a route's reach from reachRegistry, the same declarations Front
+// serves through, so a handler served alone by a test is judged by what its
+// route says and not by its path alone.
+func lanGuard(next http.Handler) http.Handler { return lanGuardWith(reachRegistry(), next) }
 
-// lanGuardWith is lanGuard for a server's router: the routes that let
-// another machine in without a gateway key (a join password, an image's
-// token, an OIDC token, a proof, the key, CA, chat and join pages) are
-// those whose registration declares reachRemoteNoKey (routeReach). A
-// route that declares any other reach is asked for a key however its
-// path reads, so the declaration is the one place that access level is
-// kept. mux nil (a handler served alone, as some tests do) keeps the path
-// predicates as they were: they alone judge.
+// lanGuardWith is lanGuard with the route declarations handed in: the
+// routes that let another machine in without a gateway key (a join
+// password, an image's token, an OIDC token, a proof, the key, CA, chat and
+// join pages) are those whose registration declares reachRemoteNoKey
+// (routeReach). A route that declares any other reach is asked for a key
+// however its path reads, so the declaration is the one place that access
+// level is kept. mux is never nil: lanGuard passes reachRegistry, and
+// Front's own routes are the same declarations.
 func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// with mTLS on, another machine's request needs owl's client
@@ -598,14 +602,10 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 			return
 		}
 		// a route whose registration declares reachRemoteNoKey is the one
-		// place a page's
-		// token or a join password may stand in for a key from another
-		// machine; a mux nil (tests serving a handler alone) keeps them
-		// as the path predicates read
-		remoteNoKey := true
-		if mux != nil {
-			remoteNoKey = mux.reachOf(r) == reachRemoteNoKey
-		}
+		// place a page's token or a join password may stand in for a key
+		// from another machine; the declaration is read from the router,
+		// never from the path alone
+		remoteNoKey := mux.reachOf(r) == reachRemoteNoKey
 		remote := !local(r)
 		if !remote && rebound(r) {
 			logRefused(r, refusalSource(r), fmt.Sprintf("a web page reached loopback under the name %q", r.Host))

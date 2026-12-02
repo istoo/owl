@@ -3,6 +3,7 @@ package gateway
 import (
 	"fmt"
 	"net/http"
+	"sync"
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
@@ -228,6 +229,22 @@ func (m *routeMux) accessOf(r *http.Request) routeAccess {
 func (m *routeMux) reachOf(r *http.Request) reachKind {
 	return m.accessOf(r).reach
 }
+
+// reachRegistry is routeReach as a matcher alone: one entry per declared
+// pattern, kept by sync.Once so there is one, not one per call. lanGuard
+// reads a request's declaration here, and Front serves through lanGuard,
+// so the gateway and a test serving a handler alone read the same table and
+// match a path the same way. The patterns and reaches are routeReach's;
+// TestReachRegistryIsTheDeclarations holds it to routes().
+var reachRegistry = sync.OnceValue(func() *routeMux {
+	m := &routeMux{ServeMux: http.NewServeMux(), access: make(map[string]routeAccess, len(routeReach))}
+	for pattern, reach := range routeReach {
+		m.patterns = append(m.patterns, pattern)
+		m.access[pattern] = routeAccess{reach: reach}
+		m.ServeMux.HandleFunc(pattern, func(http.ResponseWriter, *http.Request) {})
+	}
+	return m
+})
 
 // BrowserKeyCode is the error code the Owl Browser extension's key
 // (access.Key.Browser) is refused a route with.

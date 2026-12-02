@@ -17,10 +17,11 @@ func (s *Server) Front() http.Handler {
 	// settings.json under its lock (dumpFirst)
 	// (socketEntry: a socket's turns go through all of it again)
 	s.frontOnce.Do(func() {
-		// the router's declarations are what lanGuardWith reads for the
-		// routes another machine may reach without a key (routeReach)
-		mux := s.routes()
-		s.front = socketEntry(s.dumpFirst(lanGuardWith(mux, s.Handler())))
+		// lanGuard reads the routes' reach from reachRegistry, the same
+		// declarations this Handler's routes are registered with
+		// (routeReach), so the gateway and a test serving a handler alone
+		// read one table
+		s.front = socketEntry(s.dumpFirst(lanGuard(s.Handler())))
 	})
 	return s.front
 }
