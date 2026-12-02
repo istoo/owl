@@ -89,8 +89,9 @@ func reachChain(s *Server, mux *routeMux, reached *bool) http.Handler {
 	})
 	handler := socketEntry(s.dumpFirst(retryCapped(s.counted(headerLogged(holdCatalog(corsGuard(callerGuard(readOnlyGuard(mux,
 		withCaller(keptBodyRequests(keyLimited(s.keySlots(mux, probe)))))))))))))
-	// Front: the goroutine dump and a socket's turns ahead of lanGuard too
-	return socketEntry(s.dumpFirst(lanGuard(handler)))
+	// Front: the goroutine dump and a socket's turns ahead of the route
+	// guard too, which reads mux's declarations
+	return socketEntry(s.dumpFirst(lanGuardWith(mux, handler)))
 }
 
 // routeReachMatrix runs every registered route as every caller kind and
@@ -171,6 +172,39 @@ func routeReachMatrix(t *testing.T) []string {
 		}
 	}
 	return lines
+}
+
+// Every registered route declares one of the four reaches, and routeReach
+// names no route that routes() doesn't register.
+func TestRouteReachDeclared(t *testing.T) {
+	fresh(t)
+	mux := New().routes()
+	seen := make(map[string]bool, len(mux.patterns))
+	for _, p := range mux.patterns {
+		seen[p] = true
+		switch mux.access[p].reach {
+		case reachAny, reachRemoteNoKey, reachLocal, reachSharing:
+		default:
+			t.Errorf("route %q declares reach %v", p, mux.access[p].reach)
+		}
+	}
+	for p := range routeReach {
+		if !seen[p] {
+			t.Errorf("routeReach names %q, which routes() doesn't register", p)
+		}
+	}
+}
+
+// A route that says nothing about its reach doesn't register, so a new
+// one can't be reached from nowhere by saying nothing.
+func TestRouteRegistrationNeedsAReach(t *testing.T) {
+	mux := &routeMux{ServeMux: http.NewServeMux()}
+	defer func() {
+		if recover() == nil {
+			t.Fatal("a route registered with no reach did not panic")
+		}
+	}()
+	mux.HandleFunc("GET /tmp", func(http.ResponseWriter, *http.Request) {}, noKeySlot)
 }
 
 // TestRouteReachMatrix: every route, every caller kind, the same answer

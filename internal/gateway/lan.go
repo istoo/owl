@@ -555,7 +555,17 @@ func (s *Server) Relisten() error {
 // key, and is answered at all only while the gateway is shared or listens on
 // the network (OnNetwork). Loopback clients may still use any token,
 // including a stale named key.
-func lanGuard(next http.Handler) http.Handler {
+func lanGuard(next http.Handler) http.Handler { return lanGuardWith(nil, next) }
+
+// lanGuardWith is lanGuard for a server's router: the routes that let
+// another machine in without a gateway key (a join password, an image's
+// token, an OIDC token, a proof, the key, CA, chat and join pages) are
+// those whose registration declares reachRemoteNoKey (routeReach). A
+// route that declares any other reach is asked for a key however its
+// path reads, so the declaration is the one place that access level is
+// kept. mux nil (a handler served alone, as some tests do) keeps the path
+// predicates as they were: they alone judge.
+func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// with mTLS on, another machine's request needs owl's client
 		// certificate before anything else is looked at, a callback's
@@ -586,6 +596,14 @@ func lanGuard(next http.Handler) http.Handler {
 		// use from an address left out of it
 		if refuseNotAllowed(w, r) {
 			return
+		}
+		// whose route declares reachRemoteNoKey is the one place a page's
+		// token or a join password may stand in for a key from another
+		// machine; a mux nil (tests serving a handler alone) keeps them
+		// as the path predicates read
+		remoteNoKey := true
+		if mux != nil {
+			remoteNoKey = mux.reachOf(r) == reachRemoteNoKey
 		}
 		remote := !local(r)
 		if !remote && rebound(r) {
@@ -626,35 +644,35 @@ func lanGuard(next http.Handler) http.Handler {
 		// opened before the key it asks for is typed; its data isn't
 		// owl's CA, too: public, and fetched before the computer
 		// asking trusts owl's https:// (https.go)
-		if remote && (keyPageOpen(r) || caFileOpen(r) || chatPageOpen(r)) {
+		if remote && remoteNoKey && (keyPageOpen(r) || caFileOpen(r) || chatPageOpen(r)) {
 			next.ServeHTTP(w, r)
 			return
 		}
 		// so is the join page, and its route carries a password, not a
 		// key: the handler judges the password, the browser that sent it
 		// and how often it is tried (join.go)
-		if remote && (joinPageOpen(r) || joinAsked(r)) {
+		if remote && remoteNoKey && (joinPageOpen(r) || joinAsked(r)) {
 			next.ServeHTTP(w, r)
 			return
 		}
 		// a link the image server handed out opens with its own token
 		// and no key (imageTokenAsked); the handler judges the token, and
 		// refuses one that opens nothing as a request without a key
-		if remote && imageTokenAsked(r) {
+		if remote && remoteNoKey && imageTokenAsked(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
 		// a CI job's OIDC token traded for a key carries the token, not a
 		// key: the handler verifies it, and counts one it refuses against
 		// tooManyAuthFails (oidc_keys.go)
-		if remote && oidcExchange(r) {
+		if remote && remoteNoKey && oidcExchange(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
 		// a owl's proof that it holds a key is asked with none: the
 		// handler answers only a key's holder, refuses a browser, and
 		// counts an unknown key against tooManyAuthFails (remote_prove.go)
-		if remote && proveAsked(r) {
+		if remote && remoteNoKey && proveAsked(r) {
 			next.ServeHTTP(w, r)
 			return
 		}

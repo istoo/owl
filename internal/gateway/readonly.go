@@ -29,16 +29,201 @@ import (
 // ReadOnlyCode is the error code a read-only key is refused a route with.
 const ReadOnlyCode = provider.KeyReadOnlyCode
 
+// reachKind is where a route may be reached from, declared at its
+// registration (routeAccess.reach, in routeReach). It is where the access
+// checks that used to live in lanGuard's path predicates and in handlers
+// read it.
+//
+// The meanings, and what each caller sees:
+//
+//   - reachAny: this computer, and another machine carrying an enabled
+//     gateway key while owl is shared or listens on the network. A route
+//     with no further rule of its own (a model API, a list, a probe that
+//     names its own key).
+//   - reachRemoteNoKey: another machine may reach it without a gateway
+//     key, because the route carries something else the handler judges: a
+//     join password, an image's token, an OIDC token, a proof, a page
+//     whose bytes are everyone's (the key page, owl's CA, the chat page,
+//     the join page). The handler refuses what opens nothing.
+//   - reachLocal: this computer only (loopback, this computer's own
+//     address, or a WSL distro with the WSL key, which lanGuard makes
+//     loopback). Another machine is refused in the handler even with a
+//     gateway key: a profile of this process, the management API's local
+//     actions, an MCP server that runs commands here, the browser's state.
+//   - reachSharing: this computer, and another machine carrying a gateway
+//     key while owl is shared. The handler names what it tells only to a
+//     caller it is shared with (quotas, usage, routes, the Library, the
+//     MCP servers it lends). Another machine without a key never reaches
+//     it, so it is not reachRemoteNoKey.
+//
+// The zero value, reachUnset, is refused at registration: a route added
+// without a word can't be reached by anything, silently.
+type reachKind uint8
+
+const (
+	reachUnset reachKind = iota
+	reachAny
+	reachRemoteNoKey
+	reachLocal
+	reachSharing
+)
+
+func (k reachKind) String() string {
+	switch k {
+	case reachAny:
+		return "any"
+	case reachRemoteNoKey:
+		return "remote-no-key"
+	case reachLocal:
+		return "local"
+	case reachSharing:
+		return "sharing"
+	}
+	return "unset"
+}
+
 // routeAccess is what a route says about itself where it is registered:
-// whether a read-only gateway key may reach it, and how a key's
-// MaxConcurrency holds it. A registration names one of the four below;
-// a slot left unset panics, so a route added without a word can't slip
-// past a key's cap. A read-only route holds no slot, as it spends
+// whether a read-only gateway key may reach it, how a key's
+// MaxConcurrency holds it, and where it may be reached from. A
+// registration names one of the four access values below, and the
+// pattern says its reach in routeReach; a slot or reach left unset
+// panics, so a route added without a word can't slip past a key's cap or
+// be reached from nowhere. A read-only route holds no slot, as it spends
 // nothing, and the zero value refuses a read-only key: forgetting to say
 // so fails closed.
 type routeAccess struct {
 	readOnly bool
 	slot     keySlotKind
+	reach    reachKind
+}
+
+// routeReach is each route's declared reach, by the pattern routes()
+// registers. A pattern here that routes() doesn't register is a stale
+// entry (TestRouteReachDeclared); a pattern routes() registers that isn't
+// here panics at registration.
+var routeReach = map[string]reachKind{
+	"GET /{$}":                                      reachAny,
+	"GET /v1":                                       reachAny,
+	"GET /v1/{$}":                                   reachAny,
+	"GET /v1/models":                                reachAny,
+	"GET /models":                                   reachAny,
+	"GET /v1/models/{id...}":                        reachAny,
+	"GET /muse-code/models":                         reachAny,
+	"GET /api/hello":                                reachAny,
+	"GET /api/version":                              reachAny,
+	"GET /api/tags":                                 reachAny,
+	"POST /api/show":                                reachAny,
+	"POST /api/chat":                                reachAny,
+	"POST /api/generate":                            reachAny,
+	"GET /v1/owl/quotas":                            reachSharing,
+	"GET /v1/owl/usage":                             reachSharing,
+	"GET /v1/owl/usage/requests":                    reachSharing,
+	"POST /v1/owl/usage/requests":                   reachSharing,
+	"GET /v1/owl/quotas/history":                    reachSharing,
+	"GET /v1/owl/quotas/cards":                      reachSharing,
+	"GET /v1/owl/library":                           reachSharing,
+	"GET /v1/owl/agent-models":                      reachSharing,
+	"POST /v1/owl/quotas/refresh":                   reachSharing,
+	"POST /v1/owl/quotas/codex-reset":               reachSharing,
+	"GET /v1/owl/route":                             reachSharing,
+	"GET /v1/owl/statusline":                        reachSharing,
+	"POST /v1/owl/statusline":                       reachSharing,
+	"GET /v1/owl/trace":                             reachLocal,
+	"GET /v1/owl/route-events/snapshot":             reachSharing,
+	"GET /v1/owl/route-events":                      reachSharing,
+	"GET /v1/owl/concurrency":                       reachSharing,
+	"GET /v1/owl/limit":                             reachAny,
+	"/v1/owl/admin/":                                reachAny,
+	"GET /v1/owl/mcp":                               reachAny,
+	"POST /v1/owl/keys":                             reachAny,
+	"GET /v1/owl/keys":                              reachAny,
+	"DELETE /v1/owl/keys/{id}":                      reachAny,
+	"POST /v1/owl/keys/oidc":                        reachRemoteNoKey,
+	"POST /v1/owl/prove":                            reachRemoteNoKey,
+	"GET /me":                                       reachRemoteNoKey,
+	"GET /deepseek-chat":                            reachRemoteNoKey,
+	"GET /deepseek-chat/{path...}":                  reachRemoteNoKey,
+	"GET /deepseek-chat/models":                     reachAny,
+	"POST /deepseek-chat/anthropic/v1/messages":     reachAny,
+	"POST /deepseek-chat/anthropic/v1/files":        reachAny,
+	"DELETE /deepseek-chat/anthropic/v1/files/{id}": reachAny,
+	"POST /deepseek-chat/v1/tools/asr":              reachAny,
+	"POST /deepseek-chat/v1/tools/tts":              reachAny,
+	"GET /owl-ca.crt":                               reachRemoteNoKey,
+	"GET /v1/owl/me":                                reachAny,
+	"GET /join":                                     reachRemoteNoKey,
+	"GET /v1/owl/join":                              reachRemoteNoKey,
+	"POST /v1/owl/join":                             reachRemoteNoKey,
+	"GET /v1/owl/claude-runs":                       reachLocal,
+	"GET /v1/owl/heap":                              reachLocal,
+	"GET /v1/owl/cpu":                               reachLocal,
+	"GET /v1/owl/goroutines":                        reachLocal,
+	"POST /v1/owl/restart":                          reachLocal,
+	"POST /v1/owl/update":                           reachSharing,
+	"GET /v1/owl/omarchy":                           reachLocal,
+	"OPTIONS /v1/owl/omarchy":                       reachLocal,
+	"POST /v1/chat/completions":                     reachAny,
+	"POST /chat/completions":                        reachAny,
+	"POST /v1/responses":                            reachAny,
+	"POST /responses":                               reachAny,
+	"GET /v1/responses":                             reachAny,
+	"GET /responses":                                reachAny,
+	"POST /v1/messages":                             reachAny,
+	"POST /messages":                                reachAny,
+	"POST /v1/systemone":                            reachAny,
+	"POST /v1/alpha/search":                         reachAny,
+	"POST /alpha/search":                            reachAny,
+	"POST /v1/messages/count_tokens":                reachAny,
+	"POST /v1/images/generations":                   reachAny,
+	"POST /images/generations":                      reachAny,
+	"POST /v1/images/edits":                         reachAny,
+	"POST /images/edits":                            reachAny,
+	"POST /v1/embeddings":                           reachAny,
+	"POST /embeddings":                              reachAny,
+	"POST /v1/rerank":                               reachAny,
+	"POST /rerank":                                  reachAny,
+	"POST /v1/decisions":                            reachAny,
+	"POST /decisions":                               reachAny,
+	"POST /v1/audio/transcriptions":                 reachAny,
+	"POST /audio/transcriptions":                    reachAny,
+	"GET /v1/realtime":                              reachAny,
+	"GET /realtime":                                 reachAny,
+	"POST /v1/audio/translations":                   reachAny,
+	"POST /audio/translations":                      reachAny,
+	"POST /v1/audio/speech":                         reachAny,
+	"POST /audio/speech":                            reachAny,
+	"POST /v1/videos":                               reachAny,
+	"POST /videos":                                  reachAny,
+	"GET /v1/videos/{id}":                           reachAny,
+	"GET /videos/{id}":                              reachAny,
+	"GET /v1/videos/{id}/content":                   reachAny,
+	"GET /videos/{id}/content":                      reachAny,
+	"GET /v1/owl/native/{provider}/{path...}":       reachAny,
+	"POST /v1/owl/native/{provider}/{path...}":      reachAny,
+	"PUT /v1/owl/native/{provider}/{path...}":       reachAny,
+	"PATCH /v1/owl/native/{provider}/{path...}":     reachAny,
+	"DELETE /v1/owl/native/{provider}/{path...}":    reachAny,
+	"POST /_owl/claude-mcp/{token}":                 reachRemoteNoKey,
+	"/mcp/{name}":                                   reachSharing,
+	"/mcp/run/{name}":                               reachLocal,
+	"/mcp/owl/web-search":                           reachSharing,
+	"/mcp/owl/vision":                               reachSharing,
+	"/mcp/owl/memory":                               reachLocal,
+	"/mcp/owl/sessions":                             reachLocal,
+	"/mcp/owl/image":                                reachSharing,
+	"/mcp/owl/browser":                              reachSharing,
+	"GET /v1/owl/browser/extension":                 reachAny,
+	"GET /v1/owl/browser":                           reachLocal,
+	"/mcp/owl/image/files/{name}":                   reachRemoteNoKey,
+	"/mcp/owl/tools":                                reachSharing,
+	"/mcp/owl/tools/{plugin}":                       reachSharing,
+	"/mcp/owl/hub/{agent}":                          reachSharing,
+	"/mcp/owl/hub":                                  reachSharing,
+	"/backend-api/codex/":                           reachAny,
+	"GET /v1/codex/models":                          reachAny,
+	"GET /v1beta/models":                            reachAny,
+	"POST /v1beta/models/{call...}":                 reachAny,
+	"/":                                             reachAny,
 }
 
 var (
@@ -62,15 +247,20 @@ type routeMux struct {
 	access   map[string]routeAccess
 }
 
-func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.Request), access routeAccess) {
-	if access.slot == keySlotUnset {
+func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.Request), ra routeAccess) {
+	if ra.slot == keySlotUnset {
 		panic("gateway: route " + pattern + " says nothing about a key's MaxConcurrency; register it noKeySlot, eagerKeySlot or lazyKeySlot")
 	}
+	reach, ok := routeReach[pattern]
+	if !ok || reach == reachUnset {
+		panic("gateway: route " + pattern + " doesn't say its reach; add it to routeReach as reachAny, reachRemoteNoKey, reachLocal or reachSharing")
+	}
+	ra.reach = reach
 	if m.access == nil {
 		m.access = map[string]routeAccess{}
 	}
 	m.patterns = append(m.patterns, pattern)
-	m.access[pattern] = access
+	m.access[pattern] = ra
 	m.ServeMux.HandleFunc(pattern, h)
 }
 
@@ -80,6 +270,12 @@ func (m *routeMux) HandleFunc(pattern string, h func(http.ResponseWriter, *http.
 func (m *routeMux) accessOf(r *http.Request) routeAccess {
 	_, pattern := m.Handler(r)
 	return m.access[pattern]
+}
+
+// reachOf is where the route r is for may be reached from, the zero
+// value when the mux has no pattern for it.
+func (m *routeMux) reachOf(r *http.Request) reachKind {
+	return m.accessOf(r).reach
 }
 
 // BrowserKeyCode is the error code the Owl Browser extension's key

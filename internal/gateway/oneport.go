@@ -16,7 +16,12 @@ func (s *Server) Front() http.Handler {
 	// the goroutine dump ahead of lanGuard too, whose allow list reads
 	// settings.json under its lock (dumpFirst)
 	// (socketEntry: a socket's turns go through all of it again)
-	s.frontOnce.Do(func() { s.front = socketEntry(s.dumpFirst(lanGuard(s.Handler()))) })
+	s.frontOnce.Do(func() {
+		// the router's declarations are what lanGuardWith reads for the
+		// routes another machine may reach without a key (routeReach)
+		mux := s.routes()
+		s.front = socketEntry(s.dumpFirst(lanGuardWith(mux, s.Handler())))
+	})
 	return s.front
 }
 
