@@ -80,7 +80,7 @@ func TestClaudeLegacyLapseIsNotRunOrBlamedOnLogout(t *testing.T) {
 // the refused credential reporting late, leaves the account usable.
 func TestClaudeRefusalHoldsForItsCredentialOnly(t *testing.T) {
 	p, side := claudeAuthFixture(t, "")
-	refused := ClaudeLoginVersion(side.User)
+	refused, _ := ClaudeLoginVersion(side.User)
 	NoteClaudeSignInFailure(side.User, refused, "Failed to authenticate: OAuth session expired and could not be refreshed")
 	if _, err := sideToken(t, p, side.User); err == nil || !strings.Contains(err.Error(), "sign in again") {
 		t.Fatalf("refused login run: %v", err)
@@ -178,7 +178,8 @@ func TestClaudeOwnLoginLapsesOnlyForWhatHappened(t *testing.T) {
 		t.Fatalf("read again unchanged, still lapsed: %q", got)
 	}
 
-	NoteClaudeSignInFailure("own@example.com", ClaudeLoginVersion("own@example.com"),
+	ownVersion, _ := ClaudeLoginVersion("own@example.com")
+	NoteClaudeSignInFailure("own@example.com", ownVersion,
 		"Failed to authenticate: OAuth session expired and could not be refreshed")
 	look()
 	if _, _, err := p.Account.Token(context.Background()); err == nil || claudeLapseOf("own@example.com") == "" {

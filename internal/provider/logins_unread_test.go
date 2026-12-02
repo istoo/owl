@@ -414,3 +414,72 @@ func TestBlankLoginsWriteAllowed(t *testing.T) {
 		})
 	}
 }
+
+// P64: ClaudeLoginVersion read through readLogins, so a file that neither
+// it nor its .bak read came back as "": a run's refusal (a Claude Code
+// failure or a gateway turn) was let go as though the account had no
+// credential, and the account was run again to learn the same refusal. An
+// unknown read is told apart from "no saved login" now, and the refusal is
+// kept until logins.json reads, then written on the credential it has.
+func TestClaudeLoginVersionUnknownKeepsTheRefusal(t *testing.T) {
+	azureHome(t)
+	claudeRefusals.Lock()
+	claudeRefusals.byUser = nil
+	claudeRefusals.Unlock()
+	t.Cleanup(func() {
+		claudeRefusals.Lock()
+		claudeRefusals.byUser = nil
+		claudeRefusals.Unlock()
+	})
+	restore := fileLookRetry.Load()
+	fileLookRetry.Store(0)
+	t.Cleanup(func() { fileLookRetry.Store(restore) })
+	p := loginsPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(loginsCutShort), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Remove(p + ".bak")
+	lastLoginsMu.Lock()
+	lastLogins, loginsKnown = nil, false // owl just started: nothing read before
+	lastLoginsMu.Unlock()
+	filememo.Forget()
+
+	// a file cut short reads as unknown, never as an account without a
+	// version
+	if v, known := ClaudeLoginVersion("ops@example.com"); known || v != "" {
+		t.Fatalf("a read that failed was taken as a version: %q, known %v", v, known)
+	}
+	// the refusal is kept, and nothing is written over the file
+	NoteClaudeSignInFailureUnknown("ops@example.com",
+		"Failed to authenticate: OAuth session expired and could not be refreshed")
+	if b, err := os.ReadFile(p); err != nil || string(b) != loginsCutShort {
+		t.Fatalf("logins.json became %q (%v), want it left as %q", b, err, loginsCutShort)
+	}
+
+	// fixed on disk: the account it held, whole. A normal read (the next
+	// listing) writes the refusal kept, on the credential the account has
+	if err := os.WriteFile(p, []byte(loginsFixed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	filememo.Forget()
+	rememberLogins(true)
+	var got *savedLogin
+	ls := readLogins()
+	for i := range ls {
+		if ls[i].Agent == "claude" && ls[i].User == "ops@example.com" {
+			got = &ls[i]
+		}
+	}
+	if got == nil {
+		t.Fatal("the account read again isn't there")
+	}
+	if got.Lapsed != claudeAuthLapse || got.Refused == "" || got.Refused != claudeLoginVersion(*got) {
+		t.Fatalf("the refusal kept while the file was unreadable was let go: %+v", *got)
+	}
+	if v, known := ClaudeLoginVersion("ops@example.com"); !known || v != got.Refused {
+		t.Fatalf("the version read again: %q, known %v, want %q", v, known, got.Refused)
+	}
+}

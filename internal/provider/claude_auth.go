@@ -106,16 +106,21 @@ func claudeAuthOf(auth []byte) claudeAuthFacts {
 }
 
 // ClaudeLoginVersion is the credential the saved Claude account user has
-// now, which a run started on it goes by (NoteClaudeSignInFailure).
-func ClaudeLoginVersion(user string) string {
+// now, which a run started on it goes by (NoteClaudeSignInFailure), and
+// whether logins.json was read: false is unknown, never "no saved login",
+// so a refusal a run reports isn't let go as though the account had no
+// credential. A readable file with no account of that name is known, with
+// "" as before.
+func ClaudeLoginVersion(user string) (version string, known bool) {
 	loginsMu.Lock()
 	defer loginsMu.Unlock()
-	for _, l := range readLogins() {
+	ls, known := sharedLoginsKnown()
+	for _, l := range ls {
 		if l.Agent == "claude" && strings.EqualFold(l.User, user) {
-			return claudeLoginVersion(l)
+			return claudeLoginVersion(l), true
 		}
 	}
-	return ""
+	return "", known
 }
 
 // refuseClaudeLogin keeps on l that Anthropic refused its credential
@@ -128,24 +133,107 @@ func refuseClaudeLogin(l *savedLogin, version string) bool {
 	return true
 }
 
+// claudeRefusals keeps refusals a run reported while logins.json couldn't
+// be read: there was no saved account to keep them on. Each is kept by
+// user and written on the account once the file reads, on the credential
+// it has then — which one the run used can't be told. A file that reads
+// again would otherwise take the account for taken and run it a second
+// time to learn the same refusal.
+type claudeRefusalSet struct {
+	sync.Mutex
+	byUser map[string]bool
+}
+
+var claudeRefusals claudeRefusalSet
+
+// remember keeps user's refusal for the file's next read.
+func (c *claudeRefusalSet) remember(user string) {
+	c.Lock()
+	defer c.Unlock()
+	if c.byUser == nil {
+		c.byUser = map[string]bool{}
+	}
+	c.byUser[user] = true
+}
+
+// apply writes the refusals kept onto the accounts ls holds, now that
+// logins.json reads, and says whether ls changed. loginsMu is held. A
+// refusal whose account has no credential yet is kept for a later read:
+// a mark with no version would hold for every sign-in, not one.
+func (c *claudeRefusalSet) apply(ls []savedLogin) bool {
+	c.Lock()
+	defer c.Unlock()
+	changed := false
+	for user := range c.byUser {
+		applied := false
+		for i := range ls {
+			if ls[i].Agent != "claude" || !strings.EqualFold(ls[i].User, user) {
+				continue
+			}
+			v := claudeLoginVersion(ls[i])
+			if v == "" {
+				continue
+			}
+			ls[i].Lapsed, ls[i].Refused = claudeAuthLapse, v
+			applied, changed = true, true
+		}
+		if applied {
+			delete(c.byUser, user)
+		}
+	}
+	return changed
+}
+
 // NoteClaudeSignInFailure keeps a run's refusal on the saved Claude account
 // user, when the run started on the credential the account still has
 // (version): one started on an older credential says nothing of this one.
-// The run's own error stays in the request's trace.
+// The run's own error stays in the request's trace. A logins.json that
+// can't be read keeps the refusal until it does (NoteClaudeSignInFailureUnknown).
 func NoteClaudeSignInFailure(user, version, message string) {
 	if !ClaudeSignInRequired(message) {
 		return
 	}
 	loginsMu.Lock()
 	defer loginsMu.Unlock()
-	ls := readLogins()
+	ls, known := readLoginsKnown()
+	if !known {
+		// no account to keep it on now: kept for the next read that works
+		claudeRefusals.remember(user)
+		return
+	}
+	changed := claudeRefusals.apply(ls)
 	for i := range ls {
 		if ls[i].Agent == "claude" && strings.EqualFold(ls[i].User, user) && claudeLoginVersion(ls[i]) == version {
 			if refuseClaudeLogin(&ls[i], version) {
-				_ = writeLogins(ls)
+				changed = true
 			}
-			return
+			break
 		}
+	}
+	if changed {
+		_ = writeLogins(ls)
+	}
+}
+
+// NoteClaudeSignInFailureUnknown keeps a run's refusal whose credential
+// couldn't be read when the run started: the run goes by
+// ClaudeLoginVersion's known false. The refusal is remembered and written
+// once logins.json reads, on the credential the account has then (which
+// one the run used can't be told); unknown is never let go as "not
+// refused".
+func NoteClaudeSignInFailureUnknown(user, message string) {
+	if !ClaudeSignInRequired(message) {
+		return
+	}
+	claudeRefusals.remember(user)
+	loginsMu.Lock()
+	defer loginsMu.Unlock()
+	ls, known := readLoginsKnown()
+	if !known {
+		return
+	}
+	if claudeRefusals.apply(ls) {
+		_ = writeLogins(ls)
 	}
 }
 

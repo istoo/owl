@@ -130,3 +130,34 @@ func TestSignInWordsFromAnotherVendorRest(t *testing.T) {
 		t.Fatalf("not rested as before: %+v", r.Tries)
 	}
 }
+
+// P64: a run started while logins.json reads keeps the credential its
+// account has, as it did before the version came with "known": the
+// refusal a run reports is kept on that credential. Only an unreadable
+// file takes the unknown path (provider.NoteClaudeSignInFailureUnknown).
+func TestClaudeRunKeepsTheReadLoginVersion(t *testing.T) {
+	claudeMadeFirst(t, false)
+	const user = "b@example.com"
+	want, known := provider.ClaudeLoginVersion(user)
+	if !known || want == "" {
+		t.Fatalf("a readable logins.json read as unknown: %q, known %v", want, known)
+	}
+	run := &subscriptionRun{}
+	run.setLoginVersion("claude\x00" + user)
+	if !run.loginVersionKnown || run.loginVersion != want {
+		t.Fatalf("the run keeps %q, known %v; want %q, known true", run.loginVersion, run.loginVersionKnown, want)
+	}
+	run.noteSignInFailure(user, "Failed to authenticate: OAuth session expired and could not be refreshed")
+	found := false
+	for _, l := range provider.Logins("claude") {
+		if strings.EqualFold(l.User, user) {
+			found = true
+			if l.Lapsed == "" {
+				t.Fatalf("the refusal was kept nowhere: %+v", l)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("the run's account isn't listed")
+	}
+}

@@ -236,7 +236,7 @@ var errKeepAliveNotRun = errors.New("Claude Code wasn't run: the account was bei
 // whose sign-in Claude Code was refused is marked as needing a new one, on
 // the account's row, as a request's refusal is (NoteClaudeSignInFailure).
 func renewClaude(ctx context.Context, r Renewal) Renewal {
-	version := ClaudeLoginVersion(r.User)
+	version, versionKnown := ClaudeLoginVersion(r.User)
 	l := Login{Agent: "claude", User: r.User}
 	for _, x := range Logins("claude") {
 		if !x.Active && strings.EqualFold(x.User, r.User) {
@@ -257,7 +257,11 @@ func renewClaude(ctx context.Context, r Renewal) Renewal {
 		err = errKeepAliveNotRun
 	}
 	if err != nil {
-		NoteClaudeSignInFailure(r.User, version, err.Error())
+		if versionKnown {
+			NoteClaudeSignInFailure(r.User, version, err.Error())
+		} else {
+			NoteClaudeSignInFailureUnknown(r.User, err.Error())
+		}
 	}
 	loginsMu.Lock()
 	defer loginsMu.Unlock()

@@ -96,7 +96,7 @@ func TestClaudeSetupTokenAccount(t *testing.T) {
 		t.Fatal("a switch wrote the token into Claude Code's own sign-in")
 	}
 	// its version is the token's hash, never the token
-	if v := ClaudeLoginVersion(user); v == "" || strings.Contains(v, testSetupToken) {
+	if v, known := ClaudeLoginVersion(user); !known || v == "" || strings.Contains(v, testSetupToken) {
 		t.Fatalf("version %q", v)
 	}
 }

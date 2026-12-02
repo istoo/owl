@@ -48,7 +48,7 @@ func (p Provider) testClaude(ctx context.Context, model string) Result {
 		return r
 	}
 	start := time.Now()
-	version := ClaudeLoginVersion(p.Account.User)
+	version, versionKnown := ClaudeLoginVersion(p.Account.User)
 	err = claudeCLIProbe(probelog.Taken(ctx), dir, model)
 	r.Millis = time.Since(start).Milliseconds()
 	// Claude Code sent it, not a client of owl's: written down from
@@ -59,7 +59,11 @@ func (p Provider) testClaude(ctx context.Context, model string) Result {
 	}
 	probelog.NoteResult(probelog.WithModel(ctx, model), "claude -p", start, status, msg)
 	if err != nil {
-		NoteClaudeSignInFailure(p.Account.User, version, err.Error())
+		if versionKnown {
+			NoteClaudeSignInFailure(p.Account.User, version, err.Error())
+		} else {
+			NoteClaudeSignInFailureUnknown(p.Account.User, err.Error())
+		}
 		r.Error = err.Error()
 		return r
 	}

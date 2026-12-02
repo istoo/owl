@@ -327,8 +327,11 @@ type subscriptionRun struct {
 
 	// loginVersion is the credential the run's account had when it
 	// started (provider.ClaudeLoginVersion), which a refusal it reports is
-	// kept for
-	loginVersion string
+	// kept for; loginVersionKnown is false when logins.json couldn't be
+	// read then, so the refusal is kept once it reads, not let go as
+	// though the account had no credential
+	loginVersion      string
+	loginVersionKnown bool
 
 	// told is the conversation as the client had it in its last request
 	// here (historyKey): tool results are the run's while the client's
@@ -1387,9 +1390,7 @@ func (b *subscriptionBridge) startRun(ctx context.Context, req *Request, model, 
 	}
 	run.ownEffort = req.Effort
 	run.allowed = allowedTools(req)
-	if user, _ := ownerAccount(owner); user != "" {
-		run.loginVersion = provider.ClaudeLoginVersion(user)
-	}
+	run.setLoginVersion(owner)
 	// A caller may abandon a turn after receiving tool_use. Do not leave the
 	// parked Claude process and MCP request alive forever.
 	run.timer = time.AfterFunc(runTimeout, func() { run.abortFor("it waited as long as it may") })
@@ -4775,7 +4776,7 @@ func (r *subscriptionRun) readOutput(rd io.Reader) {
 				// which is read only for such an error
 				if user, own := ownerAccount(r.owned()); user != "" && provider.ClaudeSignInRequired(text) &&
 					!(own && provider.ClaudeCodeMovedOff(user)) {
-					provider.NoteClaudeSignInFailure(user, r.loginVersion, text)
+					r.noteSignInFailure(user, text)
 				}
 				r.emit(Event{Kind: KError, Text: text, Status: envelope.APIErrorStatus, Code: errKind, RequestID: reqID})
 				r.endSegment()
@@ -7198,6 +7199,29 @@ func ownerAccount(owner string) (user string, own bool) {
 		return "", false
 	}
 	return f[1], len(f) > 2 && f[2] == ownHome
+}
+
+// setLoginVersion keeps the credential the run's account has as it starts,
+// and whether logins.json could be read then (provider.ClaudeLoginVersion):
+// a refusal it reports is kept on that credential, or, while the file
+// can't be read, kept for it to be read.
+func (r *subscriptionRun) setLoginVersion(owner string) {
+	user, _ := ownerAccount(owner)
+	if user == "" {
+		return
+	}
+	r.loginVersion, r.loginVersionKnown = provider.ClaudeLoginVersion(user)
+}
+
+// noteSignInFailure keeps Anthropic's refusal of the run's sign-in on its
+// saved account: for the credential it started on when that was read, and
+// otherwise once logins.json reads (provider.NoteClaudeSignInFailureUnknown).
+func (r *subscriptionRun) noteSignInFailure(user, text string) {
+	if r.loginVersionKnown {
+		provider.NoteClaudeSignInFailure(user, r.loginVersion, text)
+		return
+	}
+	provider.NoteClaudeSignInFailureUnknown(user, text)
 }
 
 // whyNoRun says why a turn that goes on from a reply found no run waiting

@@ -1110,7 +1110,7 @@ func rememberLogins(force bool) {
 		return
 	}
 	loginsSeenAt.Store(time.Now().UnixNano())
-	was := readLogins()
+	was, loginsRead := readLoginsKnown()
 	ls := slices.Clone(was)
 	now := time.Now().UTC().Truncate(time.Second)
 	changed := false
@@ -1144,6 +1144,11 @@ func rememberLogins(force bool) {
 			l.Held = true
 		}
 		ls = upsertLogin(ls, l)
+		changed = true
+	}
+	// a refusal Claude's sign-in got while logins.json couldn't be read is
+	// written now that it does (claude_auth.go), on the account's credential
+	if loginsRead && claudeRefusals.apply(ls) {
 		changed = true
 	}
 	// every owl run from a terminal is a new process, which the 30

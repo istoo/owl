@@ -194,7 +194,7 @@ func TestAccountDiscoveryOffReadsNoSignIn(t *testing.T) {
 	SessionIdentities(filepath.Dir(codexAuthPath()))
 	CodexAPIKeySignedIn()
 	CodexUsedUp(ctx)
-	ClaudeLoginVersion("someone@example.com")
+	_, _ = ClaudeLoginVersion("someone@example.com")
 	claudeIdentity()
 	cursorIdentity()
 	devinIdentity()
