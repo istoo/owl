@@ -39,6 +39,7 @@ import (
 	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	ssewire "github.com/istoo/owl/internal/sse"
+	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -2210,9 +2211,7 @@ func tooLongUnsaid(p provider.Provider, model string, tokens, held, status int, 
 		msg = fmt.Sprintf("prompt is too long: about %d tokens, more than %s takes here, though its context window is %d", tokens, model, window)
 	}
 	said := strings.TrimSpace(vendorMessage(body))
-	if len(said) > 200 {
-		said = said[:200] + "…"
-	}
+	said = textcut.Clip(said, 200, "…")
 	// the vendor's words, unless they'd read as a limit of another kind
 	if full := fmt.Sprintf("%s (%s answered %d: %s)", msg, p.Name, status, said); said != "" && tooLong(400, full) {
 		return full, true
@@ -4561,9 +4560,7 @@ func policyRefusal(raw []byte) (string, bool) {
 			// long enough for the vendor's own advice after its words:
 			// Factory's "start a new session…" and OpenAI's Daybreak
 			// link were cut off at 300
-			if len(msg) > 1000 {
-				msg = msg[:1000] + "…"
-			}
+			msg = textcut.Clip(msg, 1000, "…")
 			return refusedNote(reason) + " — " + msg, true
 		}
 		return refusedNote(reason), true

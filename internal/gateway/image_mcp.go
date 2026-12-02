@@ -27,6 +27,7 @@ import (
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
+	"github.com/istoo/owl/internal/textcut"
 )
 
 // owl's image generation, the model Settings › Models › Images › Image generation
@@ -906,10 +907,7 @@ func imageMCPSaid(data []byte) string {
 		return e.Error.Message
 	}
 	s := strings.TrimSpace(string(data))
-	if len(s) > 500 {
-		s = s[:500] + "…"
-	}
-	return s
+	return textcut.Clip(s, 500, "…")
 }
 
 func randomHex(n int) string {

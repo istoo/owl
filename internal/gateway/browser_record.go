@@ -17,6 +17,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/h264"
+	"github.com/istoo/owl/internal/textcut"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/basicfont"
@@ -136,7 +137,7 @@ func browserRecSay(n int, action string, args map[string]any) string {
 	for _, k := range []string{"url", "ref", "key", "direction", "from"} {
 		if v, ok := args[k].(string); ok && v != "" {
 			if len(v) > 80 {
-				v = v[:77] + "..."
+				v = textcut.Clip(v, 77, "...")
 			}
 			s += "  " + v
 			if k == "from" {

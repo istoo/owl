@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/textcut"
 )
 
 // A compaction that keeps failing stops being asked for a while (#2274).
@@ -84,9 +86,7 @@ func (f *compactFails) failed(key string, status int, why string) {
 	if key == "" || status == http.StatusUnauthorized || status == http.StatusForbidden {
 		return
 	}
-	if len(why) > 300 {
-		why = why[:300] + "…"
-	}
+	why = textcut.Clip(why, 300, "…")
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.m == nil {

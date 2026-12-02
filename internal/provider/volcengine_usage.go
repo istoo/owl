@@ -30,6 +30,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/textcut"
 )
 
 const (
@@ -184,10 +186,7 @@ func volcPlanQuota(ctx context.Context, p Provider, action, plan, region string)
 // its secrets taken out (QuotedReply).
 func volcHead(raw []byte) string {
 	s := strings.TrimSpace(QuotedReply(raw))
-	if len(s) > 300 {
-		s = s[:300] + "…"
-	}
-	return s
+	return textcut.Clip(s, 300, "…")
 }
 
 // volcSign is the Authorization header of a POST to the control plane's

@@ -7,6 +7,8 @@ package lograte
 import (
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/textcut"
 )
 
 const (
@@ -57,8 +59,8 @@ func (l *Limiter) Allow(now time.Time) (dropped int, ok bool) {
 // ellipsis saying what was cut. A line within the bound comes back as it
 // is, and so does one with MaxBytes unset.
 func (l *Limiter) Clip(s string) string {
-	if l.MaxBytes <= 0 || len(s) <= l.MaxBytes {
+	if l.MaxBytes <= 0 {
 		return s
 	}
-	return s[:l.MaxBytes] + "…"
+	return textcut.Clip(s, l.MaxBytes, "…")
 }

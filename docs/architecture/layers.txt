@@ -57,6 +57,7 @@ internal/lastgood
 internal/redact
 internal/retryafter
 internal/sse
+internal/textcut
 internal/pidexists
 internal/dialguard
 internal/testenv

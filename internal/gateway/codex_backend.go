@@ -30,6 +30,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -4249,7 +4250,7 @@ func itemText(it map[string]any) (role, text string) {
 	case "function_call_output", "custom_tool_call_output":
 		out := parts(it["output"])
 		if len(out) > 4000 {
-			out = out[:2000] + "\n…\n" + out[len(out)-2000:]
+			out = textcut.Clip(out, 2000, "\n") + textcut.ClipTail(out, 2000, "…\n")
 		}
 		return "tool output", out
 	case "reasoning":

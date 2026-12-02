@@ -13,6 +13,7 @@ import (
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/memdistill"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/textcut"
 )
 
 // distillView is the Memory tab's "learn from conversations" row: the
@@ -108,19 +109,7 @@ func distillComplete(ctx context.Context, model, effort, system, user string) (s
 	rec := httptest.NewRecorder()
 	gw.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
-		msg := strings.TrimSpace(rec.Body.String())
-		var e struct {
-			Error struct {
-				Message string `json:"message"`
-			} `json:"error"`
-		}
-		if json.Unmarshal(rec.Body.Bytes(), &e) == nil && e.Error.Message != "" {
-			msg = e.Error.Message
-		}
-		if len(msg) > 300 {
-			msg = msg[:300] + "…"
-		}
-		return "", fmt.Errorf("%d: %s", rec.Code, msg)
+		return "", distillError(rec.Code, rec.Body.Bytes())
 	}
 	var out struct {
 		Content []struct {
@@ -138,6 +127,22 @@ func distillComplete(ctx context.Context, model, effort, system, user string) (s
 		}
 	}
 	return b.String(), nil
+}
+
+// distillError is what a refused distillation is told as: the vendor's own
+// message when the reply says one, kept to a readable length.
+func distillError(code int, body []byte) error {
+	msg := strings.TrimSpace(string(body))
+	var e struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(body, &e) == nil && e.Error.Message != "" {
+		msg = e.Error.Message
+	}
+	msg = textcut.Clip(msg, 300, "…")
+	return fmt.Errorf("%d: %s", code, msg)
 }
 
 // keepDistilling reads conversations into memory while the backend runs:

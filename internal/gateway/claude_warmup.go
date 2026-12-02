@@ -23,6 +23,7 @@ import (
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/redact"
+	"github.com/istoo/owl/internal/textcut"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -442,7 +443,7 @@ func logSafe(s string) string {
 		for i > 0 && !utf8.RuneStart(s[i]) {
 			i--
 		}
-		s = s[:i] + " " + clipTail(s, tail)
+		s = s[:i] + " " + textcut.ClipTail(s, tail, "…")
 	}
 	return s
 }

@@ -25,6 +25,7 @@ import (
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/wslrun"
 )
 
@@ -507,9 +508,7 @@ func (t *tail) last() string {
 	defer t.mu.Unlock()
 	lines := strings.Split(strings.TrimSpace(string(t.buf)), "\n")
 	l := strings.TrimSpace(lines[len(lines)-1])
-	if len(l) > 300 {
-		l = l[:300] + "…"
-	}
+	l = textcut.Clip(l, 300, "…")
 	return l
 }
 
@@ -1151,10 +1150,7 @@ func replyOf(res *http.Response, id int) (*rpcMsg, error) {
 
 func snippet(b []byte) string {
 	s := strings.Join(strings.Fields(string(b)), " ")
-	if len(s) > 120 {
-		s = s[:120] + "…"
-	}
-	return s
+	return textcut.Clip(s, 120, "…")
 }
 
 type sseEvent struct{ name, data string }

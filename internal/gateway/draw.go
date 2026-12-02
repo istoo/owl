@@ -25,6 +25,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -980,9 +981,7 @@ func vendorSaid(text string) string {
 	if text = strings.TrimSpace(text); text == "" {
 		return ""
 	}
-	if len(text) > 300 {
-		text = text[:300] + "…"
-	}
+	text = textcut.Clip(text, 300, "…")
 	return ": " + text
 }
 

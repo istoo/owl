@@ -58,7 +58,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/appdir"
@@ -74,6 +73,7 @@ import (
 	"github.com/istoo/owl/internal/redact"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
+	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/wslrun"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
@@ -6863,7 +6863,7 @@ func (r *subscriptionRun) endedBefore(what string) error {
 		return &cliSchemaRefused{why + ": " + said}
 	}
 	if said != "" {
-		why += ": " + clipTail(said, 300)
+		why += ": " + textcut.ClipTail(said, 300, "…")
 	}
 	return errors.New(why)
 }
@@ -6919,19 +6919,6 @@ var cliSchemaWords = lazyre.New(`--json-schema (is not a valid JSON Schema|is no
 type cliSchemaRefused struct{ msg string }
 
 func (e *cliSchemaRefused) Error() string { return e.msg }
-
-// clipTail is s's last n bytes at most, cut at a rune, "…" before them
-// where some went.
-func clipTail(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	i := len(s) - n
-	for i < len(s) && !utf8.RuneStart(s[i]) {
-		i++
-	}
-	return "…" + s[i:]
-}
 
 // outputDrain is how long the run's output is read once Claude Code has
 // exited and its group been ended: a process that left the group may

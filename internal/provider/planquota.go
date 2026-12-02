@@ -23,6 +23,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/istoo/owl/internal/textcut"
 )
 
 // planQuotaSource is where a provider's key tells its plan's windows.
@@ -739,9 +741,7 @@ func vendorSaid(b []byte, status string) string {
 	if msg = strings.TrimSpace(msg); msg == "" {
 		return status
 	}
-	if len(msg) > 200 {
-		msg = msg[:200] + "…"
-	}
+	msg = textcut.Clip(msg, 200, "…")
 	return status + ": " + msg
 }
 

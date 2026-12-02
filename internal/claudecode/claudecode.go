@@ -35,6 +35,7 @@ import (
 	"github.com/istoo/owl/internal/libc"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/stall"
+	"github.com/istoo/owl/internal/textcut"
 )
 
 // Base is where Anthropic publishes Claude Code's builds, as its installer
@@ -270,10 +271,7 @@ func latest(ctx context.Context, goos, goarch string, musl bool) (Release, error
 }
 
 func short(s string) string {
-	if len(s) > 60 {
-		return s[:60] + "…"
-	}
-	return s
+	return textcut.Clip(s, 60, "…")
 }
 
 func get(ctx context.Context, url string, limit int64) ([]byte, error) {
