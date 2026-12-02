@@ -253,6 +253,12 @@ func TestCopilotLapsedNotSentAfterRestart(t *testing.T) {
 	if n := hits.Load(); n != 0 {
 		t.Fatalf("the first request after a restart was sent with a sign-in GitHub refused (%d asks)", n)
 	}
+	if q := loginQuota(context.Background(), Login{Agent: "copilot", User: "hubot"}); q.Error != copilotLapsedText {
+		t.Fatalf("the allowance of a refused sign-in was read: %q", q.Error)
+	}
+	if n := hits.Load(); n != 0 {
+		t.Fatalf("GitHub was asked for the allowance with a refused sign-in (%d asks)", n)
+	}
 
 	// after the quiet window the first probe goes, and an answer clears
 	// the mark

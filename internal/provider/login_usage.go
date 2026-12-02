@@ -437,6 +437,17 @@ func loginQuota(ctx context.Context, l Login) SubscriptionQuota {
 	if l.Agent == "copilot" {
 		for _, c := range copilotLogins(copilotConfigDir()) {
 			if strings.EqualFold(c.User, l.User) {
+				// a sign-in that may have been refused (logins.json can't be
+				// read) or is known refused: not asked, as requests aren't
+				if why := c.app.unknown; why != "" {
+					return SubscriptionQuota{Provider: l.Agent, Plan: l.Plan, Windows: []QuotaWindow{}, Error: why}
+				}
+				// a refusal read from logins.json at a restart, not made by
+				// a trade here: not asked either (P64)
+				var marked copilotMarked
+				if err := copilotRefusedLately(c.app.Token); errors.As(err, &marked) {
+					return SubscriptionQuota{Provider: l.Agent, Plan: l.Plan, Windows: []QuotaWindow{}, Error: marked.Error()}
+				}
 				orig := c.app
 				q := copilotSubscriptionUsage(ctx, c.app.Token, c.app.Host)
 				// an editor's stale token, the CLI signed in to the same
