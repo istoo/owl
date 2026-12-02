@@ -20,11 +20,7 @@ var GitHubTokenEnv = ghtoken.Env
 // came from: "settings", the environment variable's name, or "" for none.
 func GitHubToken() (token, from string) { return ghtoken.Token() }
 
-// withGitHubToken has req carry the token, if there is one and req goes to
-// GitHub's API (githubAPI's host); it says whether it did.
-func withGitHubToken(req *http.Request) bool { return ghtoken.Authorize(req, githubAPI) }
-
-// doGitHub sends req with send, carrying the token as withGitHubToken
+// doGitHub sends req with send, carrying the token as ghtoken.Authorize
 // does, and says whether the answer is to a request that carried it: an
 // environment token GitHub refuses is dropped and req sent again without
 // it (ghtoken.Do).

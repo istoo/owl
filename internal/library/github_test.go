@@ -128,7 +128,7 @@ func TestGitHubTokenOnlyToTheAPI(t *testing.T) {
 		"http://127.0.0.1:3425/v1/models":                         false,
 	} {
 		req, _ := http.NewRequest("GET", u, nil)
-		if got := withGitHubToken(req); got != want || (req.Header.Get("Authorization") != "") != want {
+		if got := ghtoken.Authorize(req, githubAPI); got != want || (req.Header.Get("Authorization") != "") != want {
 			t.Errorf("%s: sent %v (%q), want %v", u, got, req.Header.Get("Authorization"), want)
 		}
 	}
