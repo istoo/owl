@@ -478,7 +478,8 @@ func takeClaudeDir(l *savedLogin, c claudeCredentials) (bool, error) {
 		l.Plan = c.OAuth.plan()
 	}
 	l.Renewed = time.Now().UTC().Truncate(time.Second)
-	l.Lapsed, l.Refused = "", ""
+	l.Lapsed = ""
+	clearRefused(l)
 	return true, nil
 }
 
@@ -497,7 +498,7 @@ func claudeStandIn(ls []savedLogin) string {
 	user, best := "", -1
 	var seen time.Time
 	for _, l := range ls {
-		if l.Agent != "claude" || l.Held || l.Lapsed != "" && l.Refused == "" {
+		if l.Agent != "claude" || l.Held || l.Lapsed != "" && !refusedAny(l) {
 			continue
 		}
 		rank := 0
@@ -655,7 +656,8 @@ func claudeLoggedOut(ls []savedLogin) bool {
 		}
 		ls[i].Held, changed = false, true
 		if claudeSignedOut(ls[i]) == "" {
-			ls[i].Lapsed, ls[i].Refused = claudeLogoutLapse, ""
+			ls[i].Lapsed = claudeLogoutLapse
+			clearRefused(&ls[i])
 		}
 	}
 	return changed
@@ -666,7 +668,8 @@ func claudeLoggedOut(ls []savedLogin) bool {
 // (claudeLoggedOut), or Anthropic refused the credential it has now
 // (claude_auth.go) — a refusal of an earlier one says nothing of it.
 func claudeSignedOut(l savedLogin) string {
-	if l.Lapsed != "" && (l.Refused == "" || l.Refused == claudeLoginVersion(l)) {
+	version, refused := claudeRefusedOf(l)
+	if l.Lapsed != "" && (!refused || version == claudeLoginVersion(l)) {
 		if l.Lapsed == legacyClaudeLogoutLapse {
 			return claudeLogoutLapse
 		}

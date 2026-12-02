@@ -22,7 +22,6 @@ import (
 	"errors"
 	"net/http"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 )
@@ -43,7 +42,7 @@ var copilotMarks loginsMarks
 // copilotLapsedOn says a saved Copilot account is signed out with token:
 // it was marked so while it had this very token.
 func copilotLapsedOn(l savedLogin, token string) bool {
-	return l.Lapsed != "" && token != "" && slices.Contains(strings.Split(l.Refused, ","), copilotTokenMark(token))
+	return l.Lapsed != "" && token != "" && slices.Contains(copilotRefusedOf(l), copilotTokenMark(token))
 }
 
 // copilotMarked is the refusal a sign-in read from logins.json gets: the
@@ -125,7 +124,7 @@ func copilotLapse(app copilotApp) {
 		}
 	}
 	err := editSideLogin("copilot", app.User, func(ls []savedLogin, i int) ([]savedLogin, error) {
-		was := strings.Split(ls[i].Refused, ",")
+		was := copilotRefusedOf(ls[i])
 		if ls[i].Lapsed == copilotLapsedText && !slices.ContainsFunc(marks, func(m string) bool { return !slices.Contains(was, m) }) {
 			return nil, errUnchanged
 		}
@@ -137,7 +136,8 @@ func copilotLapse(app copilotApp) {
 				was = append(was, m)
 			}
 		}
-		ls[i].Lapsed, ls[i].Refused = copilotLapsedText, strings.Join(slices.DeleteFunc(was, func(m string) bool { return m == "" }), ",")
+		ls[i].Lapsed = copilotLapsedText
+		setCopilotRefused(&ls[i], was)
 		return ls, nil
 	})
 	if err == nil || errors.Is(err, errUnchanged) {
@@ -154,10 +154,11 @@ func copilotUnlapse(app copilotApp) {
 		return
 	}
 	err := editSideLogin("copilot", app.User, func(ls []savedLogin, i int) ([]savedLogin, error) {
-		if ls[i].Lapsed == "" && ls[i].Refused == "" {
+		if ls[i].Lapsed == "" && !refusedAny(ls[i]) {
 			return nil, errUnchanged
 		}
-		ls[i].Lapsed, ls[i].Refused = "", ""
+		ls[i].Lapsed = ""
+		clearRefused(&ls[i])
 		return ls, nil
 	})
 	if err == nil || errors.Is(err, errUnchanged) {

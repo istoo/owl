@@ -60,7 +60,8 @@ func init() {
 			if err != nil {
 				return ls, "", err
 			}
-			ls[i].Auth, ls[i].Lapsed, ls[i].Refused, ls[i].Seen = b, "", "", time.Now().UTC().Truncate(time.Second)
+			ls[i].Auth, ls[i].Lapsed, ls[i].Seen = b, "", time.Now().UTC().Truncate(time.Second)
+			clearRefused(&ls[i])
 			if project != "" {
 				ls[i].Project = project
 			}

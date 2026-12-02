@@ -106,7 +106,7 @@ func revokedLoad() bool {
 	revoked.failedAt = time.Time{}
 	revoked.loaded = true
 	for _, l := range ls {
-		if m, ok := strings.CutPrefix(l.Refused, revokedPrefix); ok && l.Lapsed != "" && m != "" {
+		if m, ok := revokedRefusedOf(l); ok && l.Lapsed != "" && m != "" {
 			revoked.marks[m] = l.Lapsed
 			revoked.accounts[revokedKey(l.Agent, l.User)] = m
 		}
@@ -249,7 +249,8 @@ func markRevoked(agent, user, m string) {
 	revoked.accounts[k] = m
 	revoked.Unlock()
 	_ = editSideLogin(agent, user, func(ls []savedLogin, i int) ([]savedLogin, error) {
-		ls[i].Lapsed, ls[i].Refused = why, revokedPrefix+m
+		ls[i].Lapsed = why
+		setRevokedRefused(&ls[i], m)
 		return ls, nil
 	})
 }
@@ -294,10 +295,11 @@ func ServedSignIn(a *Account) {
 		return
 	}
 	_ = editSideLogin(a.Agent, a.User, func(ls []savedLogin, i int) ([]savedLogin, error) {
-		if !strings.HasPrefix(ls[i].Refused, revokedPrefix) {
+		if _, ok := revokedRefusedOf(ls[i]); !ok {
 			return nil, errUnchanged
 		}
-		ls[i].Lapsed, ls[i].Refused = "", ""
+		ls[i].Lapsed = ""
+		clearRefused(&ls[i])
 		return ls, nil
 	})
 }
@@ -314,7 +316,7 @@ func sameAuth(a, b json.RawMessage) bool {
 
 // revokedLapse is a saved account's lapse when it is a revoked sign-in's.
 func revokedLapse(l savedLogin) string {
-	if strings.HasPrefix(l.Refused, revokedPrefix) {
+	if _, ok := revokedRefusedOf(l); ok {
 		return l.Lapsed
 	}
 	return ""

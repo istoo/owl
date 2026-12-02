@@ -410,8 +410,9 @@ func addSideLogin(l savedLogin, ownUser string, dup func(savedLogin)) (err error
 			}
 			// a new sign-in: the token its vendor refused is gone
 			// (copilot_lapsed.go, signin_revoked.go)
-			if l.Agent == "copilot" || strings.HasPrefix(ls[i].Refused, revokedPrefix) {
-				ls[i].Lapsed, ls[i].Refused = "", ""
+			if _, revoked := revokedRefusedOf(ls[i]); l.Agent == "copilot" || revoked {
+				ls[i].Lapsed = ""
+				clearRefused(&ls[i])
 			}
 			if old.own() {
 				ls[i].On = true

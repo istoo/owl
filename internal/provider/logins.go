@@ -127,9 +127,10 @@ type savedLogin struct {
 	// is never refreshed, which would sign out the place it came from
 	// (codex_access_only.go).
 	AccessOnly bool `json:"accessOnly,omitempty"`
-	// Refused is the Claude credential Anthropic refused (its version, in
-	// claude_auth.go): Lapsed holds while the account has that one, and
-	// says nothing of the one it is refreshed or signed in to next.
+	// Refused is the mark of a sign-in its vendor refused, one of three
+	// kinds (refused.go): Claude's credential version, Copilot's token
+	// marks, or revokedPrefix and the revoked credential's mark. Lapsed
+	// says why while the account still has the credential refused.
 	Refused string `json:"refused,omitempty"`
 	// Hidden is the agent's own sign-in removed in owl, with the mark
 	// of the sign-in it was (side_logins.go): it is listed and tried no
@@ -511,14 +512,16 @@ func upsertLogin(ls []savedLogin, l savedLogin) []savedLogin {
 		if sameLogin(ls[i], l) {
 			// a refused Claude credential stays refused while it is the
 			// one the account has
-			if l.Agent == "claude" && l.Lapsed == "" && ls[i].Refused != "" && ls[i].Refused == claudeLoginVersion(l) {
-				l.Lapsed, l.Refused = ls[i].Lapsed, ls[i].Refused
+			if version, ok := claudeRefusedOf(ls[i]); l.Agent == "claude" && l.Lapsed == "" && ok && version == claudeLoginVersion(l) {
+				l.Lapsed = ls[i].Lapsed
+				setClaudeRefused(&l, version)
 			}
 			// so does a revoked sign-in's mark (signin_revoked.go), while
 			// the credential is the same: a sign-in anew or a refresh
 			// clears it, as does a request it serves
-			if l.Lapsed == "" && strings.HasPrefix(ls[i].Refused, revokedPrefix) && sameAuth(l.Auth, ls[i].Auth) && l.Home == ls[i].Home {
-				l.Lapsed, l.Refused = ls[i].Lapsed, ls[i].Refused
+			if mark, ok := revokedRefusedOf(ls[i]); l.Lapsed == "" && ok && sameAuth(l.Auth, ls[i].Auth) && l.Home == ls[i].Home {
+				l.Lapsed = ls[i].Lapsed
+				setRevokedRefused(&l, mark)
 			}
 			l.On = l.On || ls[i].On
 			l.Paused = l.Paused || ls[i].Paused

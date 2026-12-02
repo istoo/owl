@@ -126,10 +126,12 @@ func ClaudeLoginVersion(user string) (version string, known bool) {
 // refuseClaudeLogin keeps on l that Anthropic refused its credential
 // version, and says whether that changed l.
 func refuseClaudeLogin(l *savedLogin, version string) bool {
-	if version == "" || l.Refused == version && l.Lapsed == claudeAuthLapse {
+	was, has := claudeRefusedOf(*l)
+	if version == "" || (has && was == version && l.Lapsed == claudeAuthLapse) {
 		return false
 	}
-	l.Lapsed, l.Refused = claudeAuthLapse, version
+	l.Lapsed = claudeAuthLapse
+	setClaudeRefused(l, version)
 	return true
 }
 
@@ -174,7 +176,8 @@ func (c *claudeRefusalSet) apply(ls []savedLogin) bool {
 			if v == "" {
 				continue
 			}
-			ls[i].Lapsed, ls[i].Refused = claudeAuthLapse, v
+			ls[i].Lapsed = claudeAuthLapse
+			setClaudeRefused(&ls[i], v)
 			applied, changed = true, true
 		}
 		if applied {
@@ -257,8 +260,10 @@ func claudeOwnRefused(user string) string {
 		return loginsUnknownText(user)
 	}
 	for _, l := range ls {
-		if l.Agent == "claude" && strings.EqualFold(l.User, user) && l.Refused == v && l.Lapsed != "" {
-			return l.Lapsed
+		if l.Agent == "claude" && strings.EqualFold(l.User, user) && l.Lapsed != "" {
+			if rv, ok := claudeRefusedOf(l); ok && rv == v {
+				return l.Lapsed
+			}
 		}
 	}
 	return ""
