@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -391,6 +392,76 @@ func TestCodexRendererOwner(t *testing.T) {
 	}
 	if codexRendererOwner([]byte(`{"auth_mode":"apikey"}`)) != "" {
 		t.Fatal("an API key has an identity")
+	}
+}
+
+// Codex's keychain item is its sign-in in keyring mode: the item changing
+// moves the mark, so project sharing looks again without auth.json.
+func TestCodexProjectsMarkSeesTheKeychainItem(t *testing.T) {
+	home := signIn(t)
+	k, account := codexInKeychain(t, home, "keyring")
+	oldEvery := codexProjectsKeychainEvery
+	t.Cleanup(func() {
+		codexProjectsKeychainEvery = oldEvery
+		resetCodexKeychain()
+	})
+	codexProjectsKeychainEvery = 0
+	first := codexProjectsMark()
+	if !strings.Contains(first, "k:") {
+		t.Fatalf("the keychain item isn't in the mark: %q", first)
+	}
+	k.mu.Lock()
+	k.items[account] = []byte(`{"tokens":{"access_token":"another"}}`)
+	k.mu.Unlock()
+	if second := codexProjectsMark(); second == first {
+		t.Fatalf("a changed keychain item left the mark as %q", first)
+	}
+}
+
+// A file-mode store reads no keychain, and its mark is what it was.
+func TestCodexProjectsMarkKeepsFileModeAlone(t *testing.T) {
+	signIn(t)
+	oldEvery := codexProjectsKeychainEvery
+	t.Cleanup(func() {
+		codexProjectsKeychainEvery = oldEvery
+		resetCodexKeychain()
+	})
+	codexProjectsKeychainEvery = 0
+	mark := codexProjectsMark()
+	if strings.Contains(mark, "k:") {
+		t.Fatalf("a file store's mark names a keychain item: %q", mark)
+	}
+}
+
+// codexProjectsStep runs every 3s; the item's date is looked at at most
+// every codexProjectsKeychainEvery, one security process at each look.
+func TestCodexProjectsMarkLooksAtTheKeychainAtMostEvery30s(t *testing.T) {
+	home := signIn(t)
+	k, account := codexInKeychain(t, home, "keyring")
+	oldEvery := codexProjectsKeychainEvery
+	t.Cleanup(func() {
+		codexProjectsKeychainEvery = oldEvery
+		resetCodexKeychain()
+	})
+	resetCodexKeychain()
+	codexProjectsKeychainEvery = 30 * time.Second
+	first := codexProjectsMark()
+	k.mu.Lock()
+	k.items[account] = []byte(`{"tokens":{"access_token":"another"}}`)
+	k.stats = 0
+	k.mu.Unlock()
+	if second := codexProjectsMark(); second != first {
+		t.Fatalf("the item was looked at inside the interval: %q then %q", first, second)
+	}
+	k.mu.Lock()
+	stats := k.stats
+	k.mu.Unlock()
+	if stats != 0 {
+		t.Fatalf("the keychain was read %d times inside the interval", stats)
+	}
+	codexProjectsKeychainEvery = 0
+	if third := codexProjectsMark(); third == first {
+		t.Fatalf("the changed item wasn't seen once the interval passed: %q", third)
 	}
 }
 

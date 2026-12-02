@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"maps"
 	"os"
@@ -797,7 +798,57 @@ var codexProjects struct {
 // be open: whether it is lists processes.
 var codexProjectsEvery = 30 * time.Second
 
-// codexProjectsMark names the state file and the logins as they are now.
+// codexProjectsKeychainEvery bounds how often the keychain item's date is
+// read: codexProjectsStep runs every codexAppEvery (3s), and each read is
+// one `security` process.
+var codexProjectsKeychainEvery = 30 * time.Second
+
+// codexProjectsKeychain is the keychain item's date as last seen, for the
+// home it belongs to.
+var codexProjectsKeychain struct {
+	sync.Mutex
+	account string
+	at      time.Time
+	mark    string
+}
+
+// codexProjectsKeychainMark names the modification date of Codex's
+// keychain item when Codex keeps its sign-in there (keyring, or auto with
+// the keychain here): auth.json can be absent then, and the item changing
+// is the sign-in changing. An item that isn't there says "no-item", so
+// one appearing moves the mark too; a read that failed for another reason
+// is unknown and leaves it out. Stat reads only attributes, so macOS asks
+// nobody.
+func codexProjectsKeychainMark(now time.Time) string {
+	home := codexHome()
+	s, err := readCodexStoreSetting(home)
+	if err != nil || !s.keychainItem() {
+		return ""
+	}
+	account := codexKeychainAccount(home)
+	codexProjectsKeychain.Lock()
+	if codexProjectsKeychain.account == account && now.Sub(codexProjectsKeychain.at) < codexProjectsKeychainEvery {
+		mark := codexProjectsKeychain.mark
+		codexProjectsKeychain.Unlock()
+		return mark
+	}
+	codexProjectsKeychain.Unlock()
+	mdat, err := codexKeychain.Stat(codexKeychainService, account)
+	switch {
+	case err == nil:
+	case errors.Is(err, fs.ErrNotExist):
+		mdat = "no-item"
+	default:
+		mdat = "" // unknown: the files' marks still decide
+	}
+	codexProjectsKeychain.Lock()
+	codexProjectsKeychain.account, codexProjectsKeychain.at, codexProjectsKeychain.mark = account, now, mdat
+	codexProjectsKeychain.Unlock()
+	return mdat
+}
+
+// codexProjectsMark names the state file and the logins as they are now,
+// and Codex's keychain item when that holds its sign-in.
 func codexProjectsMark() string {
 	var b strings.Builder
 	for _, p := range []string{codexGlobalStatePath(codexHome()), codexAuthPath(), loginsPath()} {
@@ -807,6 +858,11 @@ func codexProjectsMark() string {
 			b.WriteString(fi.Name())
 			b.WriteByte(' ')
 		}
+		b.WriteByte(';')
+	}
+	if k := codexProjectsKeychainMark(time.Now()); k != "" {
+		b.WriteString("k:")
+		b.WriteString(k)
 		b.WriteByte(';')
 	}
 	return b.String()

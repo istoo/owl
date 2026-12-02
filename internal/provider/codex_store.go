@@ -363,6 +363,9 @@ func resetCodexKeychain() {
 	clear(codexKeychainAsks)
 	codexKeychainGen++
 	codexKeychainMu.Unlock()
+	codexProjectsKeychain.Lock()
+	codexProjectsKeychain.account, codexProjectsKeychain.at, codexProjectsKeychain.mark = "", time.Time{}, ""
+	codexProjectsKeychain.Unlock()
 }
 
 // RetryCodexKeychain is Try again beside a sign-in the keychain didn't
