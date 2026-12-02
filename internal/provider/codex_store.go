@@ -20,7 +20,6 @@ package provider
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -28,7 +27,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -38,24 +36,9 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
-	"github.com/istoo/owl/internal/proc"
 )
 
 const codexKeychainService = "Codex Auth"
-
-// keychain is the system keychain as owl reaches an item in it. Find
-// gives fs.ErrNotExist for no item; Remove, nil. Stat gives the item's
-// modification date, or fs.ErrNotExist: it reads only attributes, which
-// macOS gives without asking the user (only the secret is behind the
-// item's access list), so a kept read is checked with it instead of read
-// again. Tests put a fake in codexKeychain: no test reaches the user's own
-// keychain.
-type keychain interface {
-	Find(service, account string) ([]byte, error)
-	Stat(service, account string) (string, error)
-	Put(service, account string, secret []byte) error
-	Remove(service, account string) error
-}
 
 var (
 	codexKeychain keychain = securityKeychain{}
@@ -67,107 +50,9 @@ var (
 	secretAuthStorageDefault = runtime.GOOS == "windows"
 )
 
-// keychainWait bounds a `security` run that puts up no prompt: a Stat, a
-// write, a removal.
-var keychainWait = 10 * time.Second
-
-// keychainAsk bounds reading the secret, which may put macOS' prompts in
-// front of the user, one after the other: the login keychain's password,
-// then whether `security` may have the item. The user reads and types in
-// that time; under 10s an Allow that took 11–16s failed (#2367,
-// Dony2050). Nobody waits on it all that time (findCodexKeychain).
-var keychainAsk = 2 * time.Minute
-
-var (
-	// errKeychainRefused: `security` exits with errSecAuthFailed (-25293,
-	// exit 51) for Deny or a wrong password, errSecUserCanceled (-128,
-	// exit 128) for Cancel (Security.framework's SecBase.h)
-	errKeychainRefused  = errors.New("macOS's keychain prompt was denied or cancelled")
-	errKeychainNoAnswer = errors.New("macOS's keychain prompt got no answer in time")
-	errKeychainWaiting  = errors.New("owl is waiting for an answer to macOS's keychain prompt")
-	errKeychainUnread   = errors.New("the keychain didn't give it to owl")
-)
-
-// securityKeychain is macOS' `security`, as readClaudeKeychainItem and
-// writeClaudeCredential run it. Neither its output nor its arguments go
-// into an error: both can hold the credential.
-type securityKeychain struct{}
-
-func (securityKeychain) Find(service, account string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), keychainAsk)
-	defer cancel()
-	out, err := proc.CommandContext(ctx, "security", "find-generic-password", "-s", service, "-a", account, "-w").Output()
-	if err != nil {
-		return nil, keychainError(ctx, err)
-	}
-	b, _ := keychainText(bytes.TrimSpace(out))
-	return b, nil
-}
-
-// Stat reads the item without -w: its attributes, never its secret, so
-// macOS doesn't ask. Its "mdat" line is the modification date, to the
-// second.
-func (securityKeychain) Stat(service, account string) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), keychainWait)
-	defer cancel()
-	out, err := proc.CommandContext(ctx, "security", "find-generic-password", "-s", service, "-a", account).Output()
-	if err != nil {
-		return "", keychainError(ctx, err)
-	}
-	return keychainMdat(out)
-}
-
-// keychainMdat is the "mdat" attribute of `security`'s listing of an item.
-func keychainMdat(out []byte) (string, error) {
-	for line := range bytes.Lines(out) {
-		if _, v, ok := bytes.Cut(line, []byte(`"mdat"<timedate>=`)); ok {
-			if v = bytes.TrimSpace(v); len(v) > 0 {
-				return string(v), nil
-			}
-		}
-	}
-	return "", errors.New("the keychain item has no modification date")
-}
-
-func (securityKeychain) Put(service, account string, secret []byte) error {
-	ctx, cancel := context.WithTimeout(context.Background(), keychainWait)
-	defer cancel()
-	if err := keychainPut(ctx, service, account, secret); err != nil {
-		return errors.New("the keychain didn't take the sign-in")
-	}
-	return nil
-}
-
-func (securityKeychain) Remove(service, account string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), keychainWait)
-	defer cancel()
-	if err := proc.CommandContext(ctx, "security", "delete-generic-password", "-s", service, "-a", account).Run(); err != nil && !keychainItemMissing(err) {
-		return errors.New("the keychain didn't remove the sign-in")
-	}
-	return nil
-}
-
-// keychainError says what a failed `security` read was: no item, the
-// prompt refused, no answer in time, or something else.
-func keychainError(ctx context.Context, err error) error {
-	var exit *exec.ExitError
-	switch {
-	case keychainItemMissing(err):
-		return fs.ErrNotExist
-	case ctx.Err() != nil:
-		return errKeychainNoAnswer
-	case errors.As(err, &exit) && (exit.ExitCode() == 51 || exit.ExitCode() == 128):
-		return errKeychainRefused
-	}
-	return errKeychainUnread
-}
-
-// keychainItemMissing: `security` exits 44 for errSecItemNotFound
-// (-25300; it exits with the status' low byte).
-func keychainItemMissing(err error) bool {
-	var exit *exec.ExitError
-	return errors.As(err, &exit) && exit.ExitCode() == 44
-}
+// errKeychainWaiting: a reader came while a prompt was up (see
+// askCodexKeychain).
+var errKeychainWaiting = errors.New("owl is waiting for an answer to macOS's keychain prompt")
 
 // codexKeychainAccount is Codex's compute_store_key: the home made
 // canonical where it can be (else as given), SHA-256, its first 16 hex

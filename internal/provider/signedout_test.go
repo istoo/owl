@@ -199,6 +199,9 @@ add-generic-password)
 	line="$*"
 	case "$*" in *" -w "*) ;; *) read pw; read pw2; line="$line -w $pw" ;; esac
 	echo "$line" >> '`+added+`' ;;
+-i)
+	read line
+	echo "$line" >> '`+added+`' ;;
 *) exit 1 ;;
 esac
 `)
@@ -220,7 +223,7 @@ esac
 	if b, _ := os.ReadFile(creds); strings.Contains(string(b), "fresh-access") {
 		t.Fatal("the fresh sign-in went into the file beside the item Claude Code reads")
 	}
-	if b, _ := os.ReadFile(added); !strings.Contains(string(b), "fresh-access") {
+	if b, _ := os.ReadFile(added); !strings.Contains(string(b), `-s "Claude Code-credentials"`) || !strings.Contains(string(b), "-X ") {
 		t.Fatalf("the fresh sign-in was not put in the keychain item: %s", b)
 	}
 }
@@ -269,6 +272,9 @@ add-generic-password)
 	line="$*"
 	case "$*" in *" -w "*) ;; *) read pw; read pw2; line="$line -w $pw" ;; esac
 	echo "$line" >> '`+added+`' ;;
+-i)
+	read line
+	echo "$line" >> '`+added+`' ;;
 *) exit 1 ;;
 esac
 `)
@@ -284,7 +290,7 @@ esac
 	})}); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(added); !strings.Contains(string(b), "-s "+claudeDirService(dir)+" -a tester") || !strings.Contains(string(b), "fresh-access") {
+	if b, _ := os.ReadFile(added); !strings.Contains(string(b), `-s "`+claudeDirService(dir)+`" -a "tester"`) || !strings.Contains(string(b), "-X ") {
 		t.Fatalf("the sign-in was not put in the config directory's item: %s", b)
 	}
 }
@@ -302,17 +308,22 @@ func TestClaudeHexKeychainItemIsNoneBesideAFile(t *testing.T) {
 	bin := filepath.Join(home, "bin")
 	os.MkdirAll(bin, 0o755)
 	added := filepath.Join(home, "added.log")
-	item := hex.EncodeToString([]byte("{\n  \"claudeAiOauth\": {\"accessToken\": \"hexed\", \"refreshToken\": \"r\"}\n}"))
+	item := filepath.Join(home, "item")
+	if err := os.WriteFile(item, []byte(hex.EncodeToString([]byte("{\n  \"claudeAiOauth\": {\"accessToken\": \"hexed\", \"refreshToken\": \"r\"}\n}"))), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	one := `{"claudeAiOauth":{"accessToken":"hexed","refreshToken":"r"}}`
 	testenv.Program(t, filepath.Join(bin, "security"), `#!/bin/sh
 case "$1" in
 find-generic-password)
 	case "$*" in
-	*"-a tester"*) echo '`+item+`' ;;
+	*"-a tester"*) cat '`+item+`' ;;
 	*) exit 1 ;;
 	esac ;;
-add-generic-password)
-	line="$*"
-	case "$*" in *" -w "*) ;; *) read pw; read pw2; line="$line -w $pw" ;; esac
+-i)
+	read line
+	printf '%s\n' '`+one+`' > '`+item+`'
+	printf '%s\n' '`+one+`' >> '`+added+`'
 	echo "$line" >> '`+added+`' ;;
 *) exit 1 ;;
 esac

@@ -5,11 +5,9 @@ package provider
 import (
 	"cmp"
 	"encoding/json"
-	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -95,11 +93,12 @@ func codexSessionIdentity(b []byte) (SessionIdentity, bool) {
 }
 
 // CodexSignedInAccount is the ChatGPT account id (chatgpt-account-id)
-// Codex's auth.json is signed in to now; "" when it is signed in to none,
-// on an API key, or can't be read.
+// Codex's sign-in is for now — auth.json or its keychain item, as its
+// config.toml names it; "" when it is signed in to none, on an API key,
+// or can't be read.
 func CodexSignedInAccount() string {
-	b, err := readAccountFile(codexAuthPath())
-	if err != nil {
+	b, _, err := readCodexLogin(codexHome(), false)
+	if err != nil && len(b) == 0 {
 		return ""
 	}
 	id, _ := codexSessionIdentity(b)
@@ -124,21 +123,15 @@ func currentSessionIdentities(codexDir string) []SessionIdentity {
 		return nil
 	}
 	var out []SessionIdentity
-	// Cache only the identity parse, not another copy of the credential blob.
-	if b, st, err := readCodexLogin(codexDir, false); err == nil && st.keychain {
-		// Codex keeps its sign-in in the keychain item (#2367); one
-		// auth.json left beside it isn't the one Codex goes by
+	// The sign-in as Codex's config.toml keeps it: auth.json, its keychain
+	// item, or the file auto falls back to. auth.json beside a keyring
+	// item isn't the one Codex goes by, and isn't read when that item
+	// can't be (#2367). b can come with an error: a config.toml that
+	// doesn't parse leaves auth.json read as before there was a setting.
+	if b, _, err := readCodexLogin(codexDir, false); err == nil || len(b) > 0 {
 		if id, ok := codexSessionIdentity(b); ok {
 			out = append(out, id)
 		}
-	} else {
-		current, _ := filememo.Read("session codex identity", filepath.Join(codexDir, "auth.json"), func(b []byte) ([]SessionIdentity, error) {
-			if id, ok := codexSessionIdentity(b); ok {
-				return []SessionIdentity{id}, nil
-			}
-			return nil, nil
-		})
-		out = append(out, current...)
 	}
 	if acct, ok := claudeProfileAccount(); ok {
 		b, _ := json.Marshal(acct)

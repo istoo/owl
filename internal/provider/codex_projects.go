@@ -752,11 +752,12 @@ func withoutChatGPTProjects(v json.RawMessage) json.RawMessage {
 	return v
 }
 
-// codexProjectAuths is the auth.json of every Codex identity owl knows
-// on this computer: the one signed in now and each saved login's.
+// codexProjectAuths is the sign-in of every Codex identity owl knows on
+// this computer: the one signed in now (auth.json, or the keychain item
+// its config.toml names) and each saved login's.
 func codexProjectAuths() [][]byte {
 	var out [][]byte
-	if b, err := readAccountFile(codexAuthPath()); err == nil {
+	if b, _, err := readCodexLogin(codexHome(), false); err == nil || len(b) > 0 {
 		out = append(out, b)
 	}
 	for _, l := range sharedLogins() {

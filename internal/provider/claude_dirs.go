@@ -24,7 +24,6 @@ import (
 
 	"github.com/istoo/owl/internal/filelock"
 	"github.com/istoo/owl/internal/pathwithin"
-	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 	"golang.org/x/text/unicode/norm"
 )
@@ -54,7 +53,7 @@ func readClaudeDir(dir string) (claudeCredentials, bool) {
 		return claudeCredentials{}, false
 	}
 	if claudeKeychain {
-		out, err := proc.Command("security", "find-generic-password", "-s", claudeDirService(dir), "-a", claudeKeychainAccount(), "-w").Output()
+		out, err := keychainFind(nil, claudeDirService(dir), claudeKeychainAccount(), true)
 		if err == nil {
 			b, _ := keychainText(bytes.TrimSpace(out))
 			if c, ok := parseClaudeCredentials(b); c.raw != nil {
@@ -78,7 +77,7 @@ func clearClaudeDir(dir string) {
 		return
 	}
 	if claudeKeychain {
-		_ = proc.Command("security", "delete-generic-password", "-s", claudeDirService(dir), "-a", claudeKeychainAccount()).Run()
+		_ = keychainDelete(nil, claudeDirService(dir), claudeKeychainAccount())
 	}
 	_ = os.Remove(filepath.Join(dir, ".credentials.json"))
 }

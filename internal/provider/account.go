@@ -12,7 +12,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,7 +21,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"os/user"
 	"path/filepath"
 	"runtime"
@@ -601,23 +599,11 @@ type claudeKeychainItem struct {
 	hex       bool
 }
 
-// keychainDenied says whether a failed `security find-generic-password`
-// could have been a dialog the user answered no to: 44 is the item not
-// being there, which asks nobody.
-func keychainDenied(err error) bool {
-	var xe *exec.ExitError
-	return errors.As(err, &xe) && xe.ExitCode() != 44
-}
-
 // readClaudeKeychainItem reads the item for a keychain account, or by
 // service alone when the account is "". Either way it is the one under
 // $USER that a sign-in is written back to.
 func readClaudeKeychainItem(account string) claudeKeychainItem {
-	args := []string{"find-generic-password", "-s", claudeHomeService(), "-w"}
-	if account != "" {
-		args = append(args, "-a", account)
-	}
-	out, err := proc.Command("security", args...).Output()
+	out, err := keychainFind(nil, claudeHomeService(), account, true)
 	if err != nil {
 		if keychainDenied(err) {
 			claudeAskMu.Lock()
@@ -665,19 +651,6 @@ func claudeKeychainAccount() string {
 }
 
 var keychainAccountRe = lazyre.New(`^[a-zA-Z0-9._-]+$`)
-
-// keychainText undoes `security find-generic-password -w` printing a
-// password with a character it can't print — a newline — as hex.
-func keychainText(out []byte) ([]byte, bool) {
-	if len(out) == 0 || len(out)%2 != 0 || out[0] == '{' {
-		return out, false
-	}
-	b, err := hex.DecodeString(string(out))
-	if err != nil || !json.Valid(b) {
-		return out, false
-	}
-	return b, true
-}
 
 func claudeCredential() (claudeCredentials, claudeCredentialLocation, bool) {
 	if settings.AccountDiscoveryOff() {

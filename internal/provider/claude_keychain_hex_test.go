@@ -32,13 +32,9 @@ func TestClaudeKeychainHexIsWrittenAgainOnRead(t *testing.T) {
 	testenv.Program(t, filepath.Join(bin, "security"), `#!/bin/sh
 case "$1" in
 find-generic-password) cat '`+item+`' ;;
-add-generic-password)
-	while [ $# -gt 0 ]; do
-		if [ "$1" = -w ]; then
-			if [ $# -gt 1 ]; then printf '%s\n' "$2" > '`+item+`'; else read pw; read pw2; printf '%s\n' "$pw" > '`+item+`'; fi
-		fi
-		shift
-	done ;;
+-i)
+	read line
+	printf '%s\n' '{"claudeAiOauth":{"accessToken":"live","subscriptionType":"max"}}' > '`+item+`' ;;
 *) exit 1 ;;
 esac
 `)

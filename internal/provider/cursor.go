@@ -251,7 +251,7 @@ func cursorKeychainToken(fresh bool) string {
 	if !fresh && time.Since(cursorTok.at) < ttl {
 		return cursorTok.tok
 	}
-	out, err := proc.Command("security", "find-generic-password", "-s", "cursor-access-token", "-a", "cursor-user", "-w").Output()
+	out, err := keychainFind(nil, "cursor-access-token", "cursor-user", true)
 	cursorTok.tok, cursorTok.at = "", time.Now()
 	switch {
 	case err == nil:

@@ -217,7 +217,7 @@ var copilotCLISecret = func(account string) string {
 	var out []byte
 	switch runtime.GOOS {
 	case "darwin":
-		out, _ = proc.Command("security", "find-generic-password", "-s", "copilot-cli", "-a", account, "-w").Output()
+		out, _ = keychainFind(nil, "copilot-cli", account, true)
 	case "linux":
 		if p, err := exec.LookPath("secret-tool"); err == nil {
 			out = []byte(copilotSecretTool(p, account))
