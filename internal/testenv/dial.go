@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/istoo/owl/internal/pathwithin"
 )
 
 // A dialer or transport built by hand outside netproxy must be wired to
@@ -191,8 +193,11 @@ func dialHere() error {
 	if err != nil {
 		return nil
 	}
+	if !pathwithin.Within(dir, root) {
+		return nil
+	}
 	relDir, err := filepath.Rel(root, dir)
-	if err != nil || strings.HasPrefix(relDir, "..") {
+	if err != nil {
 		return nil
 	}
 	relDir = filepath.ToSlash(relDir)

@@ -167,11 +167,6 @@ func DialSOCKS(ctx context.Context, socks *url.URL, addr string) (net.Conn, erro
 		proxy = net.JoinHostPort(socks.Hostname(), "1080")
 	}
 	fail := func(err error) error { return fmt.Errorf("socks connect tcp %s->%s: %w", proxy, addr, err) }
-	// a test's guard refuses the target and the proxy before either
-	// connection is made (#57)
-	if err := dialguard.Check(addr); err != nil {
-		return nil, fail(err)
-	}
 	host, portS, err := net.SplitHostPort(addr)
 	if err != nil {
 		return nil, fail(err)
@@ -180,6 +175,9 @@ func DialSOCKS(ctx context.Context, socks *url.URL, addr string) (net.Conn, erro
 	if err != nil || port < 1 || port > 65535 {
 		return nil, fail(fmt.Errorf("bad port %q", portS))
 	}
+	// a test's guard is asked about the dial owl makes, the one to the
+	// proxy, as every other owl-built dial is (#57); what the proxy
+	// connects to is the proxy's, like a test's own local fake one
 	if err := dialguard.Check(proxy); err != nil {
 		return nil, fail(err)
 	}
