@@ -32,10 +32,10 @@ import (
 // for a nonce and an address of the asker's choosing, under a key it
 // doesn't have.
 
-// proveAsked: r is a owl's ask for a proof, which carries no key.
-func proveAsked(r *http.Request) bool {
-	return r.Method == http.MethodPost && r.URL.Path == provider.RemoteProvePath && r.URL.RawPath == "" && !managedKey(r)
-}
+// proveAsked: r is a owl's ask for a proof, which carries no key. The
+// route (POST /v1/owl/prove) owns the path and method; a managed key sent
+// to it is read as a key.
+func proveAsked(r *http.Request) bool { return !managedKey(r) }
 
 // isHex: s is hex of between least and most characters.
 func isHex(s string, least, most int) bool {

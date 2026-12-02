@@ -601,11 +601,6 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 		if refuseNotAllowed(w, r) {
 			return
 		}
-		// a route whose registration declares reachRemoteNoKey is the one
-		// place a page's token or a join password may stand in for a key
-		// from another machine; the declaration is read from the router,
-		// never from the path alone
-		remoteNoKey := mux.reachOf(r) == reachRemoteNoKey
 		remote := !local(r)
 		if !remote && rebound(r) {
 			logRefused(r, refusalSource(r), fmt.Sprintf("a web page reached loopback under the name %q", r.Host))
@@ -641,39 +636,15 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		// the key page itself is the same bytes for everyone, so it is
-		// opened before the key it asks for is typed; its data isn't
-		// owl's CA, too: public, and fetched before the computer
-		// asking trusts owl's https:// (https.go)
-		if remote && remoteNoKey && (keyPageOpen(r) || caFileOpen(r) || chatPageOpen(r)) {
-			next.ServeHTTP(w, r)
-			return
-		}
-		// so is the join page, and its route carries a password, not a
-		// key: the handler judges the password, the browser that sent it
-		// and how often it is tried (join.go)
-		if remote && remoteNoKey && (joinPageOpen(r) || joinAsked(r)) {
-			next.ServeHTTP(w, r)
-			return
-		}
-		// a link the image server handed out opens with its own token
-		// and no key (imageTokenAsked); the handler judges the token, and
-		// refuses one that opens nothing as a request without a key
-		if remote && remoteNoKey && imageTokenAsked(r) {
-			next.ServeHTTP(w, r)
-			return
-		}
-		// a CI job's OIDC token traded for a key carries the token, not a
-		// key: the handler verifies it, and counts one it refuses against
-		// tooManyAuthFails (oidc_keys.go)
-		if remote && remoteNoKey && oidcExchange(r) {
-			next.ServeHTTP(w, r)
-			return
-		}
-		// a owl's proof that it holds a key is asked with none: the
-		// handler answers only a key's holder, refuses a browser, and
-		// counts an unknown key against tooManyAuthFails (remote_prove.go)
-		if remote && remoteNoKey && proveAsked(r) {
+		// a route whose registration declares reachRemoteNoKey lets another
+		// machine in without a gateway key: the key page, owl's CA, the join
+		// page and its route, the chat page's root and files, an image's
+		// token, a CI job's OIDC token and a owl's proof. The declaration is
+		// the path and method; the route's own judge, where it has one, is
+		// what its handler still asks (remoteNoKeyJudge): the token or
+		// password it carries, or whether a key came instead. No path is
+		// judged here.
+		if remote && mux.remoteNoKeyOK(r) {
 			next.ServeHTTP(w, r)
 			return
 		}

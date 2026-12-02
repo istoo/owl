@@ -25,14 +25,6 @@ const keyPageData = "/v1/owl/me"
 //go:embed keypage.html
 var keyPageHTML []byte
 
-// keyPageOpen: r asks for the key page itself, which lanGuard serves to
-// another machine without a key while owl is shared: it is the same
-// bytes for everyone and has no data in it. Its data (keyInfo) needs the
-// key as every other route does.
-func keyPageOpen(r *http.Request) bool {
-	return r.URL.Path == KeyPagePath && r.URL.RawPath == "" && (r.Method == http.MethodGet || r.Method == http.MethodHead)
-}
-
 // keyPage serves the key page. It loads nothing from anywhere else, posts
 // nothing and can't be framed, so a page that tricks a holder into
 // opening it can't read or steer what they type into it.

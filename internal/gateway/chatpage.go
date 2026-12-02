@@ -125,13 +125,14 @@ func chatPageFile(r *http.Request) string {
 	return rest
 }
 
-// chatPageOpen: r asks for one of the page's files, which lanGuard serves
-// to another machine without a key while owl is shared, as it does the
-// key page: the same bytes for everyone, with nothing of the user's in
-// them. Every call the page makes needs the key, which its holder types
-// into the page.
+// chatPageOpen: r names a file the release has, so lanGuard serves it to
+// another machine without a key while owl is shared, as it does the key
+// page: the same bytes for everyone, with nothing of the user's in them.
+// The route (GET /deepseek-chat/{path...}) owns the path and method; this
+// is only whether the release has that file. Every call the page makes
+// needs the key, which its holder types into the page.
 func chatPageOpen(r *http.Request) bool {
-	return r.URL.Path == ChatPagePath && r.URL.RawPath == "" && (r.Method == http.MethodGet || r.Method == http.MethodHead) || chatPageFile(r) != ""
+	return chatPageFile(r) != ""
 }
 
 // chatPageCSP keeps the page to its own files and its own origin: no

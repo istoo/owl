@@ -67,14 +67,17 @@ package gateway
 //	                                          it is read and checked again
 //	none, from loopback                        this computer; no key needed
 //	none, from another machine                401, unless the route declares
-//	                                          reachRemoteNoKey and the handler
-//	                                          judges its own token/password
+//	                                          reachRemoteNoKey and its judge
+//	                                          (remoteNoKeyJudge) holds: the
+//	                                          token or password it carries,
+//	                                          with the path spelled as routed
 
 import (
 	"context"
 	"net"
 	"net/http"
 	"os"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -154,6 +157,65 @@ func reachRefusesSharing(r *http.Request) bool {
 		return !local(r) && !sharedWith(r)
 	}
 	return false
+}
+
+// remoteNoKeyJudge is, for every route that declares reachRemoteNoKey,
+// what its entry asks besides the declaration: nil where the pattern is
+// the whole condition (the key page, owl's CA, the join page and its
+// route, and the chat page's own root). The rest are what the declaration
+// can't carry: a link's token (and whether a key came instead), an OIDC
+// token, a owl's proof, the release file a chat-page path names, and the
+// callback route, whose remote entry is ownCallback and is already
+// answered before this is read. No entry names a path.
+//
+// A declared remote-no-key route with no entry here is a declaration
+// nobody reads; TestRemoteNoKeyJudges fails on one.
+var remoteNoKeyJudge = map[string]func(*http.Request) bool{
+	"POST /v1/owl/keys/oidc":        oidcExchange,
+	"POST /v1/owl/prove":            proveAsked,
+	"GET /me":                       nil,
+	"GET /deepseek-chat":            nil,
+	"GET /deepseek-chat/{path...}":  chatPageOpen,
+	"GET /owl-ca.crt":               nil,
+	"GET /join":                     nil,
+	"GET /v1/owl/join":              nil,
+	"POST /v1/owl/join":             nil,
+	"POST /_owl/claude-mcp/{token}": callbackAnswered,
+	"/mcp/owl/image/files/{name}":   imageTokenAsked,
+}
+
+// callbackAnswered is the callback route's judge here: ownCallback has
+// already let in the helper that carries a live run's token, and every
+// other request is judged as one without a key. The declaration alone
+// doesn't open it.
+func callbackAnswered(*http.Request) bool { return false }
+
+// routeOf is the pattern r is routed to and what that route declares; the
+// zero access when the mux has no pattern for it.
+func (m *routeMux) routeOf(r *http.Request) (string, routeAccess) {
+	_, pattern := m.Handler(r)
+	return pattern, m.access[pattern]
+}
+
+// remoteNoKeyOK: r may enter as another machine's without a gateway key,
+// because the route it is routed to declares reachRemoteNoKey and, where
+// its handler asks more, that condition holds. The declaration is the
+// path and method; this adds only what it can't: the path must be spelled
+// the way ServeMux routed it (not escaped, no "//" or "." to clean away,
+// as ServeMux redirects those), and the route's own judge must hold.
+func (m *routeMux) remoteNoKeyOK(r *http.Request) bool {
+	pattern, a := m.routeOf(r)
+	if a.reach != reachRemoteNoKey {
+		return false
+	}
+	if r.URL.RawPath != "" || path.Clean(r.URL.Path) != strings.TrimSuffix(r.URL.Path, "/") {
+		return false
+	}
+	judge, ok := remoteNoKeyJudge[pattern]
+	if !ok {
+		return false
+	}
+	return judge == nil || judge(r)
 }
 
 // pageOrigin: a browser sent an Origin, which a page's script can't take

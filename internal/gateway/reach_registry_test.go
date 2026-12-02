@@ -46,3 +46,25 @@ func TestReachRegistryIsTheDeclarations(t *testing.T) {
 		}
 	}
 }
+
+// Every route that declares reachRemoteNoKey has exactly one entry in
+// remoteNoKeyJudge, and only such routes have one: the declaration alone
+// opens a route only where the table says it needs nothing more.
+func TestRemoteNoKeyJudges(t *testing.T) {
+	declared := map[string]bool{}
+	for p, reach := range routeReach {
+		if reach == reachRemoteNoKey {
+			declared[p] = true
+		}
+	}
+	for p := range declared {
+		if _, ok := remoteNoKeyJudge[p]; !ok {
+			t.Errorf("%s declares reachRemoteNoKey but has no judge", p)
+		}
+	}
+	for p := range remoteNoKeyJudge {
+		if !declared[p] {
+			t.Errorf("%s has a judge but doesn't declare reachRemoteNoKey", p)
+		}
+	}
+}

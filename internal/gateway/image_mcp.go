@@ -733,15 +733,15 @@ func imageFileToken(secret []byte, name, key string, exp int64) string {
 	return strconv.FormatInt(exp, 10) + "." + base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }
 
-// imageTokenAsked: r is a GET or HEAD of one of the image server's files
-// with a token and no key, which lanGuard lets through to imageMCPFile
-// for it to judge the token; anything else is judged as every request is.
+// imageTokenAsked: r is a GET or HEAD carrying a file's token and no key,
+// which lanGuard lets through to imageMCPFile for it to judge the token;
+// anything else is judged as every request is, and a key sent instead is
+// read as a key. The route (/mcp/owl/image/files/{name}) owns the path.
 func imageTokenAsked(r *http.Request) bool {
-	if r.Method != http.MethodGet && r.Method != http.MethodHead || r.URL.RawPath != "" {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
 	}
-	name, ok := strings.CutPrefix(r.URL.Path, ImageMCPFiles)
-	return ok && name != "" && !strings.Contains(name, "/") && r.URL.Query().Get(imageTokenParam) != "" && len(callerKeys(r)) == 0
+	return r.URL.Query().Get(imageTokenParam) != "" && len(callerKeys(r)) == 0
 }
 
 // tokenOpens: r's token is the one the gateway made for f, named name,

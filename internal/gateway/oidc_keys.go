@@ -28,9 +28,9 @@ import (
 const OIDCKeysPath = KeysPath + "/oidc"
 
 // oidcExchange: r is a token's trade, which carries a token, not a key.
-func oidcExchange(r *http.Request) bool {
-	return r.Method == http.MethodPost && r.URL.Path == OIDCKeysPath && r.URL.RawPath == "" && !managedKey(r)
-}
+// The route (POST /v1/owl/keys/oidc) owns the path and method; a managed
+// key sent to it is read as a key, not as a token.
+func oidcExchange(r *http.Request) bool { return !managedKey(r) }
 
 func (s *Server) oidcIssueKey(w http.ResponseWriter, r *http.Request) {
 	token := ""

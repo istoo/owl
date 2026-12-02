@@ -249,11 +249,6 @@ func Fingerprint(der []byte) string {
 	return strings.Join(parts, ":")
 }
 
-// caFileOpen: r asks for owl's CA, which is answered without a key.
-func caFileOpen(r *http.Request) bool {
-	return r.URL.Path == CAPath && r.URL.RawPath == "" && (r.Method == http.MethodGet || r.Method == http.MethodHead)
-}
-
 // caFile serves owl's CA. One isn't made for a request: until HTTPS or
 // mTLS made it, there is none to trust.
 func (s *Server) caFile(w http.ResponseWriter, r *http.Request) {

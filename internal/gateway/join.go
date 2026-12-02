@@ -29,19 +29,6 @@ const JoinPagePath = "/join"
 // POST {password, name} makes the key.
 const joinData = "/v1/owl/join"
 
-// joinPageOpen: r asks for the join page itself, the key page's bytes,
-// which lanGuard serves to another machine without a key while owl is
-// shared.
-func joinPageOpen(r *http.Request) bool {
-	return r.URL.Path == JoinPagePath && r.URL.RawPath == "" && (r.Method == http.MethodGet || r.Method == http.MethodHead)
-}
-
-// joinAsked: r is the join's route, which carries a password, not a key:
-// the handler judges it (joinKey).
-func joinAsked(r *http.Request) bool {
-	return r.URL.Path == joinData && r.URL.RawPath == "" && (r.Method == http.MethodGet || r.Method == http.MethodPost)
-}
-
 // The join's own bucket, apart from tooManyAuthFails': each try from
 // another machine takes a token, a right password too (each makes a key),
 // so a guesser gets joinBurst tries and then one each joinRefill — 360 an
