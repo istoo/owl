@@ -574,7 +574,10 @@ func lanGuard(next http.Handler) http.Handler {
 		// (wsl.go), is one of this computer's; one given the key in its
 		// path (Claude Science's) has it taken off first
 		r = takeWSLPathKey(r)
-		// an agent named in the path (AgentPath) is told by it
+		// an agent named in the path (AgentPath) is told by it, again: a
+		// WSL key's path comes before the agent's, so
+		// /wsl-…/agent/openbot/v1/… only starts with AgentPath after
+		// takeWSLPathKey has taken the key off
 		r = takeAgentPath(r)
 		if fromWSL(r) {
 			r = asFromLoopback(r)

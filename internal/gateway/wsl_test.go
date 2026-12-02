@@ -11,6 +11,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/usage"
 )
 
 // fakeWSLNet makes nets the WSL networks Windows has an address on.
@@ -368,4 +370,35 @@ func TestServeWSLListensAtVia(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(false, "via unset")
+}
+
+// lanGuard takes the agent off a WSL client's path too when the WSL key
+// comes first: /wsl-…/agent/openbot/v1/… is /v1/… from OpenBot. The
+// second takeAgentPath in lanGuard is what does it, after
+// takeWSLPathKey; removing it leaves the handler /agent/openbot/v1/… and
+// no agent.
+func TestAgentPathAfterWSLPathKey(t *testing.T) {
+	fresh(t)
+	t.Setenv("OWL_ADDR", "")
+	fakeWSLNet(t, "172.17.32.1/20")
+	was := usage.PluginAgents
+	usage.PluginAgents = func() []usage.Known {
+		return []usage.Known{{ID: "openbot", Names: []string{"openbot"}}}
+	}
+	t.Cleanup(func() { usage.PluginAgents = was })
+	key := WSLKey()
+	var gotPath, gotAgent string
+	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotAgent = r.URL.Path, pathAgent(r)
+	}))
+	r := httptest.NewRequest("POST", "http://172.17.32.1:3425/"+key+"/agent/openbot/v1/chat/completions", nil)
+	r.RemoteAddr = "172.17.38.240:51000"
+	r = r.WithContext(context.WithValue(r.Context(), http.LocalAddrContextKey,
+		&net.TCPAddr{IP: net.ParseIP("172.17.32.1"), Port: 3425}))
+	r.Header.Set("Authorization", "Bearer "+key)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if gotPath != "/v1/chat/completions" || gotAgent != "openbot" {
+		t.Fatalf("served %q as agent %q, want /v1/chat/completions from openbot", gotPath, gotAgent)
+	}
 }
