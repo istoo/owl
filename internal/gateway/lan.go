@@ -642,8 +642,9 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 		// token, a CI job's OIDC token and a owl's proof. The declaration is
 		// the path and method; the route's own judge, where it has one, is
 		// what its handler still asks (remoteNoKeyJudge): the token or
-		// password it carries, or whether a key came instead. No path is
-		// judged here.
+		// password it carries, or whether a key came instead. No route's
+		// path is judged here; remoteNoKeyOK only refuses a spelling
+		// ServeMux would redirect.
 		if remote && mux.remoteNoKeyOK(r) {
 			next.ServeHTTP(w, r)
 			return
