@@ -97,3 +97,36 @@ func TestScrubMasksEveryLogShape(t *testing.T) {
 		}
 	}
 }
+
+// TestKeyQueryRuleMasksWhatFollowsIt reproduces P53's third point: the
+// bare key= rule (a field called key, redact.go's "key" rule, whose value
+// is secretCh{16,}) takes & as part of the value, so a longer value masks
+// the query parameters after it too. That over-masks and never leaks.
+//
+// It is the same rule Mask and MaskJSON send by, and Scrub and ScrubJSON
+// keep a user's own text by; the looser query rule beside it is ScrubLog's
+// alone. Narrowing this one would change what a vendor receives and what a
+// user is shown of their own session, so it is left as it is (the shape is
+// recorded here, not fixed). The scrub-only query rule in scrubRules stops
+// at & on its own; this test's long value is what reaches past it.
+func TestKeyQueryRuleMasksWhatFollowsIt(t *testing.T) {
+	const key = "abcdefghijklmnopqrstuv"
+	in := "GET https://x.example/v1/models?key=" + key + "&alt=sse&page=2"
+	masked, _ := Mask(in, Options{Secrets: true})
+	maskedJSON, _ := MaskJSON([]byte(in), Options{Secrets: true})
+	outs := map[string]string{
+		"ScrubLog":  ScrubLog(in),
+		"Scrub":     Scrub(in),
+		"ScrubJSON": string(ScrubJSON([]byte(in))),
+		"Mask":      masked,
+		"MaskJSON":  string(maskedJSON),
+	}
+	for name, got := range outs {
+		if strings.Contains(got, key) {
+			t.Errorf("%s left the key: %q", name, got)
+		}
+		if strings.Contains(got, "alt=sse") || strings.Contains(got, "page=2") {
+			t.Errorf("%s keeps the parameters after a long key= value: %q. The rule is shared with Mask and Scrub; a narrowing is a change to what a vendor receives and what a user is shown, not a log-only fix (P53)", name, got)
+		}
+	}
+}

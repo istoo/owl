@@ -2,9 +2,12 @@ package applog
 
 import (
 	"bytes"
+	"errors"
 	"io"
+	"io/fs"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime/debug"
 	"strings"
@@ -14,7 +17,44 @@ import (
 	"github.com/istoo/owl/internal/testenv"
 )
 
-func TestMain(m *testing.M) { os.Exit(testenv.RunIn(m, nil)) }
+const (
+	// crashChild starts this test binary as the app whose crash is replayed.
+	crashChild = "OWL_APPLOG_CRASH_CHILD"
+	// crashKey is a key redact's API_KEY rule masks: what a panic's value
+	// may carry and the crash file holds as written.
+	crashKey = "sk-ant-api03-abcdefghijklmnopqrstuv"
+)
+
+func TestMain(m *testing.M) {
+	switch os.Getenv(crashChild) {
+	case "":
+		os.Exit(testenv.RunIn(m, nil))
+	case "app":
+		// The test binary started again by TestCrashFileIsReplayedMasked,
+		// in its sandbox: the app that crashes before the next start.
+		if os.Getenv(testenv.Marker) == "" {
+			os.Exit(2)
+		}
+		if _, err := Start("0.1.test", "crash child"); err != nil {
+			os.Exit(3)
+		}
+	case "serve":
+		// `owl serve` crash child: stderr is the pipe this test's parent
+		// reads, as serve.log is launchd's file, and QuietStderr keeps the
+		// runtime's copy out of it.
+		if os.Getenv(testenv.Marker) == "" {
+			os.Exit(2)
+		}
+		stderr, _ := QuietStderr()
+		UseLog(stderr)
+		if _, err := StartCrash(ServeCrashName, Scrubbed(stderr)); err != nil {
+			os.Exit(3)
+		}
+	default:
+		os.Exit(2)
+	}
+	panic("token " + crashKey)
+}
 
 // opened is open for a test, closed with the runtime's copy of it let go
 // after the test: Windows removes no folder with a file open in it.
@@ -206,5 +246,180 @@ func TestScrub(t *testing.T) {
 		if got := string(scrub([]byte(in))); got != want {
 			t.Errorf("scrub(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+// TestCrashFileIsReplayedMasked: the runtime writes a panic's trace to
+// crash.log with the app's code no longer running, so the key in its value
+// is there as written; the next start adds it to app.log with each line
+// masked and removes it. The app's own log never holds the raw trace, and
+// neither does stderr, which launchd made serve.log.
+func TestCrashFileIsReplayedMasked(t *testing.T) {
+	t.Cleanup(func() { _ = os.RemoveAll(CrashPath()) })
+	t.Cleanup(Stop)
+	_ = os.Remove(CrashPath())
+	_ = os.Remove(Path())
+
+	cmd := exec.Command(os.Args[0])
+	cmd.Env = append(os.Environ(), crashChild+"=app")
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) {
+		t.Fatalf("the crashing child ended with %v, want a panic's exit 2", err)
+	}
+	if exit.ExitCode() != 2 {
+		t.Fatalf("the crashing child exited %d, want 2 (its output: %s)", exit.ExitCode(), out)
+	}
+
+	raw := read(t, CrashPath())
+	if !strings.Contains(raw, crashKey) {
+		t.Fatalf("crash.log doesn't hold the panic's value as written:\n%s", raw)
+	}
+	if !strings.Contains(raw, "panic: token "+crashKey) {
+		t.Errorf("crash.log isn't the panic's trace:\n%s", raw)
+	}
+	if fi, err := os.Stat(CrashPath()); err != nil {
+		t.Fatal(err)
+	} else if os.PathSeparator == '/' && fi.Mode().Perm() != 0o600 {
+		t.Errorf("crash.log is %v, want 0600: it is the user's alone", fi.Mode().Perm())
+	}
+	if got := read(t, Path()); strings.Contains(got, crashKey) || strings.Contains(got, "panic:") {
+		t.Errorf("app.log holds the crash before it was replayed: %q", got)
+	}
+
+	// the next start
+	if _, err := Start("0.1.test", "next"); err != nil {
+		t.Fatal(err)
+	}
+	log.Println("after the replay")
+	got := read(t, Path())
+	if strings.Contains(got, crashKey) {
+		t.Errorf("app.log holds the key after the replay:\n%s", got)
+	}
+	for _, want := range []string{"the previous run crashed; its trace, masked:", "[REDACTED:API_KEY]", "after the replay"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("app.log has no %q:\n%s", want, got)
+		}
+	}
+	// the old trace is gone; the file that is here is the empty one this
+	// run's own crash would go in
+	if fi, err := os.Stat(CrashPath()); err != nil {
+		t.Errorf("the crash file: %v", err)
+	} else if fi.Size() != 0 {
+		t.Errorf("crash.log still holds %d bytes, so the trace was added again", fi.Size())
+	}
+}
+
+// TestServeCrashStaysOutOfStderr: `owl serve` keeps its panic's trace from
+// the fd launchd points at serve.log. The runtime writes the trace to
+// stderr as well as the crash file, so serve sends stderr to the null
+// device where no person reads it; the gateway's own lines go to the
+// stderr that was there, which the test's pipe stands in for. The next
+// start replays the crash file, masked, into that log.
+func TestServeCrashStaysOutOfStderr(t *testing.T) {
+	t.Cleanup(func() { _ = os.RemoveAll(ServeCrashPath()) })
+	t.Cleanup(Stop)
+	_ = os.Remove(ServeCrashPath())
+	cmd := exec.Command(os.Args[0])
+	cmd.Env = append(os.Environ(), crashChild+"=serve")
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 2 {
+		t.Fatalf("the crashing serve ended with %v, want a panic's exit 2 (its output: %s)", err, out)
+	}
+	if strings.Contains(string(out), crashKey) {
+		t.Errorf("the crash went to the pipe launchd makes serve.log from: %s", out)
+	}
+	raw := read(t, ServeCrashPath())
+	if !strings.Contains(raw, crashKey) {
+		t.Fatalf("the serve crash file doesn't hold the panic:\n%s", raw)
+	}
+	var replay bytes.Buffer
+	if _, err := StartCrash(ServeCrashName, &replay); err != nil {
+		t.Fatal(err)
+	}
+	got := replay.String()
+	if strings.Contains(got, crashKey) {
+		t.Errorf("serve's log got the key: %q", got)
+	}
+	for _, want := range []string{"the previous run crashed; its trace, masked:", "[REDACTED:API_KEY]"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("serve's log has no %q: %q", want, got)
+		}
+	}
+}
+
+// TestUnreadableCrashFileIsKept: a crash file that can't be read is never
+// removed, and the reason is in the log. A directory is a file no read
+// can give bytes from, on every OS.
+func TestUnreadableCrashFileIsKept(t *testing.T) {
+	t.Cleanup(func() { _ = os.RemoveAll(CrashPath()) })
+	t.Cleanup(Stop)
+	_ = os.RemoveAll(CrashPath())
+	_ = os.Remove(Path())
+	if err := os.Mkdir(CrashPath(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(CrashPath(), "keep"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Start("0.1.test", "unreadable"); err != nil {
+		t.Fatal(err)
+	}
+	got := read(t, Path())
+	for _, want := range []string{"the crash file", "isn't readable, so it is kept"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("app.log has no %q:\n%s", want, got)
+		}
+	}
+	if fi, err := os.Stat(CrashPath()); err != nil || !fi.IsDir() {
+		t.Errorf("the crash file was taken away: %v (%v)", fi, err)
+	}
+	if _, err := os.Stat(filepath.Join(CrashPath(), "keep")); err != nil {
+		t.Errorf("what the crash file held was taken away: %v", err)
+	}
+}
+
+// TestReplayBigCrashReadsBothEnds: a goroutine dump of many MB is read at
+// its beginning and end alone, each line masked, and the middle is said to
+// be left out. The file is removed once the trace is in the log.
+func TestReplayBigCrashReadsBothEnds(t *testing.T) {
+	const tailKey = "sk-ant-api03-tttttttttttttttttttttttt"
+	path := filepath.Join(t.TempDir(), "crash.log")
+	var b strings.Builder
+	b.WriteString("panic: token " + crashKey + "\n")
+	for b.Len() < crashKept+100 {
+		b.WriteString(strings.Repeat("m", 99) + "\n")
+	}
+	for b.Len() < 3*crashKept {
+		b.WriteString(strings.Repeat("q", 99) + "\n")
+	}
+	b.WriteString("tail: " + tailKey + "\n")
+	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	replayCrash(path, &out)
+	got := out.String()
+	for _, want := range []string{
+		"the previous run crashed; its trace, masked:",
+		"[REDACTED:API_KEY]",
+		"bytes left out of the middle of the crash file",
+		"tail: [REDACTED:API_KEY]",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the replay has no %q: %d bytes", want, len(got))
+		}
+	}
+	for _, raw := range []string{crashKey, tailKey} {
+		if strings.Contains(got, raw) {
+			t.Errorf("the replay left %q", raw)
+		}
+	}
+	if len(got) > 2*crashKept+1000 {
+		t.Errorf("the replay is %d bytes, more than the two parts read", len(got))
+	}
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("the crash file is still there: %v", err)
 	}
 }

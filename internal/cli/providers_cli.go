@@ -1736,11 +1736,30 @@ func advertisedURL() string {
 // serve: `owl serve` — the gateway alone, in the foreground.
 // serveLog sends what a gateway logs to w with its secrets masked. The
 // gateway writes that to stderr: a terminal, serve.log under launchd,
-// journald under systemd, or the file a `owl tui` left it in.
-func serveLog(w io.Writer) { applog.UseLog(w) }
+// journald under systemd, or the file a `owl tui` left it in. A crash's
+// trace, which the runtime writes with no code running and so can't be
+// masked as it is written, goes to serve's own crash file; one left by an
+// earlier run is replayed into w here, masked.
+func serveLog(w io.Writer) {
+	applog.UseLog(w)
+	if _, err := applog.StartCrash(applog.ServeCrashName, applog.Scrubbed(w)); err != nil {
+		log.Printf("serve: the crash file: %v", err)
+	}
+}
 
 func serve() error {
-	serveLog(os.Stderr)
+	// A panic's trace goes to stderr as well as the crash file
+	// (debug.SetCrashOutput); where no person reads stderr, that copy
+	// would land raw in serve.log. The gateway's own lines go to the
+	// stderr that was there, already scrubbed.
+	stderr, restore := applog.QuietStderr()
+	defer func() {
+		// the log's writer is the stderr that was there; point it back at
+		// the restored one before QuietStderr closes its copy
+		restore()
+		applog.UseLog(os.Stderr)
+	}()
+	serveLog(stderr)
 	s := gateway.New()
 	go stats.Run(version, "serve")
 	catalog.Seed()         // the shipped copy, when models.dev can't be reached
