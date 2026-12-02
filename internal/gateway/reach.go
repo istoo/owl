@@ -286,10 +286,25 @@ func trustProxy() bool {
 	return v
 }
 
-// keyedCaller: the request carries an enabled gateway key — the caller
-// lanGuard recorded, or one in its own headers, which is where a handler
-// called without lanGuard finds it (the web app's embedded calls, tests).
+// enabledCaller is the enabled gateway key the request carries, and
+// whether there is one: the caller lanGuard recorded, or one in the
+// request's own headers, which is where a handler called without lanGuard
+// finds it (the web app's embedded calls, tests). One function answers
+// both "is a valid key here" and "which", so the two can't disagree.
+func enabledCaller(r *http.Request) (access.Identity, bool) {
+	if who := access.Caller(r.Context()); who.KeyID != "" {
+		return who, true
+	}
+	for _, k := range callerKeys(r) {
+		if who, err := access.Check(k); err == nil && who.KeyID != "" {
+			return who, true
+		}
+	}
+	return access.Identity{}, false
+}
+
+// keyedCaller: the request carries an enabled gateway key.
 func keyedCaller(r *http.Request) bool {
-	return access.Caller(r.Context()).KeyID != "" ||
-		slices.ContainsFunc(callerKeys(r), func(k string) bool { _, ok := access.Authenticate(k); return ok })
+	_, ok := enabledCaller(r)
+	return ok
 }

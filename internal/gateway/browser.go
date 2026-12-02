@@ -451,19 +451,11 @@ func browserExtensionKey(r *http.Request) (access.Identity, bool) {
 	if local(r) && loopbackHost(r.Host) {
 		return access.Identity{}, true
 	}
-	who := access.Caller(r.Context())
-	if who.KeyID == "" {
-		// a key lanGuard didn't read: the gateway isn't on the network,
-		// so this is a container's published port or a proxy on this
-		// computer
-		for _, k := range callerKeys(r) {
-			if c, err := access.Check(k); err == nil && c.KeyID != "" {
-				who = c
-				break
-			}
-		}
-	}
-	if who.KeyID == "" || (who.ReadOnly && !who.Browser) {
+	// a key lanGuard didn't read (the gateway isn't on the network, so
+	// this is a container's published port or a proxy on this computer)
+	// is found in the request's own headers too
+	who, ok := enabledCaller(r)
+	if !ok || who.ReadOnly && !who.Browser {
 		return access.Identity{}, false
 	}
 	return who, true
