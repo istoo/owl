@@ -440,7 +440,7 @@ func aliReadWindows(raw []byte) []QuotaWindow {
 		}
 		if g[3] == "ResetTime" {
 			w.at = v
-		} else if f, ok := volcNum(v); ok {
+		} else if f, ok := number(v); ok {
 			w.used = &f
 		}
 	}

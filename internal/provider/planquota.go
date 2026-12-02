@@ -19,7 +19,6 @@ import (
 	"math"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -452,16 +451,6 @@ func readKimiCode(b []byte) (string, []QuotaWindow, error) {
 	if err := json.Unmarshal(b, &r); err != nil {
 		return "", nil, err
 	}
-	num := func(v any) (float64, bool) {
-		switch x := v.(type) {
-		case float64:
-			return x, true
-		case string:
-			f, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
-			return f, err == nil
-		}
-		return 0, false
-	}
 	// a reset as RFC 3339 text or as epoch seconds or milliseconds, under
 	// either spelling of its name
 	resetOf := func(d row) *time.Time {
@@ -471,24 +460,20 @@ func readKimiCode(b []byte) (string, []QuotaWindow, error) {
 					return &t
 				}
 			}
-			if n, ok := num(d[k]); ok && n > 0 {
-				t := time.Unix(int64(n), 0)
-				if n > 1e11 {
-					t = time.UnixMilli(int64(n))
-				}
+			if t, ok := epochWhen(d[k], 1e11); ok {
 				return &t
 			}
 		}
 		return nil
 	}
 	window := func(d row, name string, span time.Duration) (QuotaWindow, bool) {
-		limit, ok := num(d["limit"])
+		limit, ok := number(d["limit"])
 		if !ok || limit <= 0 {
 			return QuotaWindow{}, false
 		}
-		used, ok := num(d["used"])
+		used, ok := number(d["used"])
 		if !ok {
-			left, ok := num(d["remaining"])
+			left, ok := number(d["remaining"])
 			if !ok {
 				return QuotaWindow{}, false
 			}
@@ -504,7 +489,7 @@ func readKimiCode(b []byte) (string, []QuotaWindow, error) {
 		if d == nil {
 			d = l.Window
 		}
-		n, _ := num(l.Window["duration"])
+		n, _ := number(l.Window["duration"])
 		unit, _ := l.Window["timeUnit"].(string)
 		var span time.Duration
 		switch {
@@ -547,9 +532,9 @@ func readKimiCode(b []byte) (string, []QuotaWindow, error) {
 		if d == nil {
 			d = r.Usages[camel(k.key)]
 		}
-		ratio, ok := num(d["used_ratio"])
+		ratio, ok := number(d["used_ratio"])
 		if !ok {
-			ratio, ok = num(d["usedRatio"])
+			ratio, ok = number(d["usedRatio"])
 		}
 		if d == nil || !ok || math.IsNaN(ratio) || math.IsInf(ratio, 0) ||
 			slices.ContainsFunc(shares, func(s QuotaWindow) bool { return s.Span == k.span }) {
@@ -587,7 +572,7 @@ func readKimiCode(b []byte) (string, []QuotaWindow, error) {
 	if len(wallet) == 0 {
 		wallet = r.Camel
 	}
-	if left, unit, ok := kimiBooster(wallet, num); ok {
+	if left, unit, ok := kimiBooster(wallet, number); ok {
 		if left > 0 {
 			// Kimi goes on past the plan's windows on the booster (#5721):
 			// one used up doesn't stop the key while it holds money

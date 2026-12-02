@@ -46,7 +46,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
@@ -84,13 +83,7 @@ func zcodeWhen(v any) *time.Time {
 			return t
 		}
 	}
-	if n, ok := zcodeNum(v); ok && n > 0 {
-		var t time.Time
-		if n > 1e12 {
-			t = time.UnixMilli(int64(n))
-		} else {
-			t = time.Unix(int64(n), 0)
-		}
+	if t, ok := epochWhen(v, 1e12); ok {
 		return &t
 	}
 	return nil
@@ -215,16 +208,4 @@ func zhipuTeamOf(key string) (org, project string) {
 		}
 	}
 	return "", ""
-}
-
-// zcodeNum reads a number the API gives as a number or a string.
-func zcodeNum(v any) (float64, bool) {
-	switch x := v.(type) {
-	case float64:
-		return x, true
-	case string:
-		f, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
-		return f, err == nil
-	}
-	return 0, false
 }

@@ -26,7 +26,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -319,7 +318,7 @@ func volcReadCodingPlan(result json.RawMessage) []QuotaWindow {
 		if !ok {
 			continue
 		}
-		used, ok := volcNum(u.Percent)
+		used, ok := number(u.Percent)
 		if !ok {
 			continue
 		}
@@ -358,12 +357,12 @@ func volcReadAFP(result json.RawMessage) ([]QuotaWindow, string) {
 			continue
 		}
 		w, _ := volcWindow(b.level)
-		used, ok := volcNum(b.b.Percent)
+		used, ok := number(b.b.Percent)
 		if !ok {
-			n, nok := volcNum(b.b.Used)
-			of, ook := volcNum(b.b.Quota)
+			n, nok := number(b.b.Used)
+			of, ook := number(b.b.Quota)
 			if !ook {
-				of, ook = volcNum(b.b.Total)
+				of, ook = number(b.b.Total)
 			}
 			if !nok || !ook || of <= 0 {
 				continue // no quota: not on this plan
@@ -393,18 +392,6 @@ func volcWindow(level string) (QuotaWindow, bool) {
 	return QuotaWindow{}, false
 }
 
-// volcNum is a JSON number, or a string of one.
-func volcNum(v any) (float64, bool) {
-	switch x := v.(type) {
-	case float64:
-		return x, true
-	case string:
-		f, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
-		return f, err == nil
-	}
-	return 0, false
-}
-
 // volcTime is a reset as Ark gives it: epoch seconds (Coding Plan),
 // milliseconds (Agent Plan) or RFC 3339; nil for none.
 func volcTime(v any) *time.Time {
@@ -413,17 +400,8 @@ func volcTime(v any) *time.Time {
 			return &t
 		}
 	}
-	n, ok := volcNum(v)
-	if !ok || n <= 0 {
-		return nil
+	if t, ok := epochWhen(v, 1e11); ok {
+		return &t
 	}
-	// 1e11 seconds is the year 5138, 1e11 ms 1973: no reset is on the
-	// wrong side of it
-	var t time.Time
-	if n > 1e11 {
-		t = time.UnixMilli(int64(n))
-	} else {
-		t = time.Unix(int64(n), 0)
-	}
-	return &t
+	return nil
 }

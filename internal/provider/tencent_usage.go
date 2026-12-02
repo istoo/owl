@@ -318,11 +318,11 @@ func (t tencentPlan) window(now time.Time) (QuotaWindow, bool) {
 	if pk == nil {
 		return QuotaWindow{}, false
 	}
-	limit, ok := volcNum(pk.CycleQuota)
+	limit, ok := number(pk.CycleQuota)
 	if !ok || limit <= 0 {
-		limit, ok = volcNum(pk.TotalQuota)
+		limit, ok = number(pk.TotalQuota)
 	}
-	used, uok := volcNum(pk.TotalUsed)
+	used, uok := number(pk.TotalUsed)
 	if !ok || !uok || limit <= 0 {
 		return QuotaWindow{}, false
 	}
@@ -343,7 +343,7 @@ func (t tencentPlan) window(now time.Time) (QuotaWindow, bool) {
 		// the package's start and the cycle it is in: the cycle ends that
 		// many months on, and never after the package does
 		start, err := time.Parse(time.RFC3339, strings.TrimSpace(pk.StartTime))
-		n, _ := volcNum(pk.CurrentCycle)
+		n, _ := number(pk.CurrentCycle)
 		if n < 1 {
 			// a cycle count of 0 or less is the first: starting the walk
 			// below from a negative n stepped through every month since the

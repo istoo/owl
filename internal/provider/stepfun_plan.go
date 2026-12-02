@@ -483,14 +483,7 @@ func stepfunRate(v any) (float64, bool) {
 // stepfunTime reads a time given in seconds or milliseconds, zero being
 // none.
 func stepfunTime(v any) (time.Time, bool) {
-	f, ok := number(v)
-	if !ok || f <= 0 {
-		return time.Time{}, false
-	}
-	if f > 1e12 {
-		return time.UnixMilli(int64(f)), true
-	}
-	return time.Unix(int64(f), 0), true
+	return epochWhen(v, 1e12)
 }
 
 // readStepPlan reads QueryStepPlanRateLimit:
