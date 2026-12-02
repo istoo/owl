@@ -174,11 +174,7 @@ func TestModelNotAskedAboutDefinitions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var v any
-		if err := json.Unmarshal(raw, &v); err != nil {
-			t.Fatal(err)
-		}
-		defs := definitions(v)
+		defs := definitionsOf(raw)
 		var inDefs, said []string
 		walk(raw, func(path []byte, key, s string) string {
 			if len(s) >= 3 && !kept[key] && !isID(key) {

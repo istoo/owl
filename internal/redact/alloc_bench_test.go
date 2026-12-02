@@ -155,9 +155,6 @@ func BenchmarkMaskJSONStages(b *testing.B) {
 		"walk-noop": func() {
 			walk(body, func(path []byte, key, s string) string { return s })
 		},
-		"walk-roots-none": func() {
-			walkRoots(body, []string{"tools"}, func(path []byte, key, s string) string { return s })
-		},
 		"mask": func() {
 			benchMask(b, body, Options{Secrets: true, Personal: true})
 		},

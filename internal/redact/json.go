@@ -87,7 +87,7 @@ var signatureKeys = []string{"signature", "thoughtSignature", "thought_signature
 // keys are the tool's own, as are those of Gemini's functionResponse
 // response, the structured result the tool gave; nothing in them counts
 // as sealed. defs are what the agent defines for the vendor rather than
-// says to the model (definitions).
+// says to the model (definitionsOf).
 //
 // It reads the request's structure without decoding it, and reads a
 // value only of the keys it cares about: a request's whole body decoded
@@ -265,9 +265,10 @@ func objectMembers(w *walker, i int) (ms []objectMember, end int, ok bool) {
 	}
 }
 
-// definitionsOf is definitions for a request body, read without decoding
-// it: the top level's defKeys (a text one only as an object), and the
-// tools of the input items that carry them (defItems).
+// definitionsOf is the paths in a request body at which the agent defines
+// rather than says, read without decoding it: the top level's defKeys (a
+// text one only as an object), and the tools of the input items that carry
+// them (defItems).
 func definitionsOf(body []byte) []string {
 	w := &walker{in: body}
 	i := w.ws(0)
@@ -349,41 +350,6 @@ var defKeys = []string{
 // request's tools, and a tool search's output, the tools it found.
 var defItems = map[string]bool{"additional_tools": true, "tool_search_output": true}
 
-// definitions are the paths in a request v at which the agent defines
-// rather than says: the request's own defKeys, and the tools of its
-// defItems. Only where they sit in the protocol counts: a "tools" or
-// "text" key deeper in, in a message or a tool call's arguments, is what
-// the agent or the model wrote.
-func definitions(v any) []string {
-	m, _ := v.(map[string]any)
-	if m == nil {
-		return nil
-	}
-	var defs []string
-	for _, k := range defKeys {
-		if _, ok := m[k]; !ok {
-			continue
-		}
-		if k == "text" {
-			// Responses' text is the output's settings; a prompt's text
-			// (a completion's, a Gemini contents part's) is a string
-			if _, ok := m[k].(map[string]any); !ok {
-				continue
-			}
-		}
-		defs = append(defs, k)
-	}
-	items, _ := m["input"].([]any)
-	for i, it := range items {
-		if im, _ := it.(map[string]any); im != nil {
-			if t, _ := im["type"].(string); defItems[t] {
-				defs = append(defs, join(join("input", strconv.Itoa(i)), "tools"))
-			}
-		}
-	}
-	return defs
-}
-
 // under says path is in one of the objects at roots.
 func under(path []byte, roots []string) bool {
 	for _, r := range roots {
@@ -422,15 +388,6 @@ func walk(b []byte, fn func(path []byte, key, s string) string) (out []byte, ok 
 	return walkAll(b, nil, fn, nil, nil)
 }
 
-// walkRoots is walk for a change confined to the values at or in one of
-// roots: a subtree that is neither under a root nor on the way to one is
-// stepped over without reading its strings, so the strings of what isn't
-// masked aren't unescaped either (MaskJSON's second pass over a request's
-// definitions).
-func walkRoots(b []byte, roots []string, fn func(path []byte, key, s string) string) (out []byte, ok bool) {
-	return walkAll(b, roots, fn, nil, nil)
-}
-
 // walkShared is walk for a callback that reads a value only while it runs
 // and keeps none of it: an escaped value is unescaped into one buffer the
 // walk reuses, instead of a buffer of its own for each value. A request's
@@ -442,7 +399,7 @@ func walkShared(b []byte, fn func(path []byte, key, s string) string) (out []byt
 	return walkAllShared(b, nil, fn)
 }
 
-// walkRootsShared is walkRoots with walkShared's buffer.
+// walkRootsShared is walk confined to the values at or in one of roots.
 func walkRootsShared(b []byte, roots []string, fn func(path []byte, key, s string) string) (out []byte, ok bool) {
 	return walkAllShared(b, roots, fn)
 }
@@ -497,7 +454,7 @@ type walker struct {
 	out   bytes.Buffer
 	last  int
 	path  []byte   // the path to the value being visited, built as the walk descends
-	roots []string // walkRoots' roots, nil to visit everything
+	roots []string // walkRootsShared's roots, nil to visit everything
 	fn    func(path []byte, key, s string) string
 	obj   func(path []byte, key string, open bool)
 	// member is told of each key an object has, with that object's path,
@@ -549,7 +506,7 @@ func (w *walker) pushIndex(n int) int {
 
 func (w *walker) pop(n int) { w.path = w.path[:n] }
 
-// walkable says the value at the path may hold what walkRoots wants: it is
+// walkable says the value at the path may hold what walkRootsShared wants: it is
 // under a root, or a root is under it.
 func (w *walker) walkable() bool {
 	for _, r := range w.roots {

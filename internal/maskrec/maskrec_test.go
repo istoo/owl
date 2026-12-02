@@ -50,9 +50,6 @@ func TestNoValueOnDisk(t *testing.T) {
 	if got, ok := Get(r.Key); !ok || got.Snips["{{PERSON_aaaabbbb}}"] != around {
 		t.Fatalf("memory lost the snip: %+v", got)
 	}
-	if got, ok := OfRoute(7); !ok || got.Key != r.Key {
-		t.Fatalf("OfRoute: %+v %v", got, ok)
-	}
 	// after a restart: the record, without its snips
 	store.mu.Lock()
 	store.snips = nil

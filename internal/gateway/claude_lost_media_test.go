@@ -74,8 +74,9 @@ func piMessages(t *testing.T, msgs ...string) []Message {
 }
 
 // The images a client took out of its conversation, and only that, are
-// told from every other change to it (lostMedia).
-func TestLostMediaIsOnlyTheImagesTakenOut(t *testing.T) {
+// told from every other change to it: mediaMoved on a role's run, through
+// lostFromRun, as follows calls it.
+func TestMediaMovedHanaImagesTakenOut(t *testing.T) {
 	read := "Read image file [image/png]"
 	gone := read + "\n" + hanaImageGone
 	ask := piUser("看看这几张截图")
@@ -143,8 +144,8 @@ func TestLostMediaIsOnlyTheImagesTakenOut(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			was, now := heardRuns(piMessages(t, c.was...), true), heardRuns(piMessages(t, c.now...), false)
-			if got := lostMedia(was, now); got != c.want {
-				t.Fatalf("lostMedia: %t, want %t", got, c.want)
+			if got := mediaMoved(was, now); got != c.want {
+				t.Fatalf("mediaMoved: %t, want %t", got, c.want)
 			}
 		})
 	}

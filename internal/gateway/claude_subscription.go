@@ -335,7 +335,7 @@ type subscriptionRun struct {
 
 	// told is the conversation as the client had it in its last request
 	// here (historyKey): tool results are the run's while the client's
-	// conversation goes on from that one. toldRuns is it as lostMedia
+	// conversation goes on from that one. toldRuns is it as mediaMoved
 	// compares it, for a client that took its images out since (#1382).
 	told     string
 	toldRuns []heardRun
@@ -2204,7 +2204,7 @@ type turnWords struct {
 // newLooseTurn is msgs, which end with a reply, as looseTurn keeps them
 // (sealed) or a request has them. The message count isn't in the key:
 // rewrote compares the turn's, which a client that took the images out of
-// it changed (lostMedia), and the earlier turns' are in their hash.
+// it changed (mediaMoved), and the earlier turns' are in their hash.
 func newLooseTurn(owner string, req *Request, msgs []Message, sealed bool) *looseTurn {
 	if len(msgs) == 0 {
 		return nil
@@ -3821,9 +3821,9 @@ func (r *subscriptionRun) opensWith(msgs []Message) bool {
 // one whole, then the reply and what came since. A client that rewrote it
 // meanwhile — Pi compacting between a tool call and its result, a rewind —
 // sends another, while the run's agent still holds the one it was told.
-// One whose client only took the images out of it (lostMedia, #1382), or
-// put back those it took out before (mediaMoved), goes on: the run's
-// agent holds them, and nothing else changed.
+// One whose client only moved its images or files — taken out or put back
+// (mediaMoved, #1382) — goes on: the run's agent holds them, and nothing
+// else changed.
 func (r *subscriptionRun) follows(msgs []Message) bool {
 	r.mu.Lock()
 	told, runs := r.told, r.toldRuns

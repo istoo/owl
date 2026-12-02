@@ -15,7 +15,7 @@ import (
 // added to its end. The run that had the conversation was given the
 // images, and its Claude Code still holds them: told the conversation
 // anew, it would write all of it to the prompt cache again, at each step
-// after one that read an image. lostMedia tells this rewrite from any
+// after one that read an image. mediaMoved tells this rewrite from any
 // other by its shape, not the client's words for it.
 //
 // A client may also send the images back in a later request, and take
@@ -96,7 +96,7 @@ type heardRun struct {
 	parts []heardPart
 }
 
-// heardRuns is msgs as lostMedia compares them; sealed keeps no words.
+// heardRuns is msgs as mediaMoved compares them; sealed keeps no words.
 //
 // A reply's texts in a row are one part, their words with no whitespace,
 // as messageWords reads them: the run keeps its reply as the one text it
@@ -150,36 +150,9 @@ func heardRuns(msgs []Message, sealed bool) []heardRun {
 
 func isMedia(k Kind) bool { return k == Image || k == File }
 
-// lostMedia says now, a request's conversation (heardRuns unsealed), is
-// was, the one a run had (sealed), with images or files taken out, and
-// that alone, as far as was goes: now may go on after it. Each image or
-// file of was is in now, or gone, or text is in its place; a tool result
-// may have text added to its end when it carried images or the user
-// message of images after it went; that message, a text and images right
-// after the results, may go whole when a result before it had text added.
-// Nothing else changed, and something was taken out. A conversation told
-// to another run, compacted or edited, is never this.
-func lostMedia(was, now []heardRun) bool {
-	if len(now) < len(was) {
-		return false
-	}
-	lost := 0
-	for i, w := range was {
-		if now[i].role != w.role {
-			return false
-		}
-		n, ok := lostFromRun(w.parts, now[i].parts)
-		if !ok {
-			return false
-		}
-		lost += n
-	}
-	return lost > 0
-}
-
 // mediaMoved says now, a request's conversation (heardRuns unsealed), is
 // kept, the one a run had (sealed), with images or files taken out of it
-// or put back into it, as lostMedia tells them, a role's run of messages
+// or put back into it, as lostFromRun tells them, a role's run of messages
 // at a time, and nothing else changed: now may go on after it. A client
 // that keeps its history's images and takes them out of some requests
 // (Yqihotaru on X) sends back what the run had been told, then what it
@@ -204,9 +177,9 @@ func mediaMoved(kept, now []heardRun) bool {
 	return moved > 0
 }
 
-// lostFromRun is lostMedia for a role's run of messages: how many images
-// or files were taken out of was to make now, and whether that is all
-// that changed.
+// lostFromRun is mediaMoved's test for a role's run of messages: how many
+// images or files were taken out of was to make now, and whether that is
+// all that changed.
 func lostFromRun(was, now []heardPart) (int, bool) {
 	lost, j := 0, 0
 	grew := false // a result of the results just before had text added

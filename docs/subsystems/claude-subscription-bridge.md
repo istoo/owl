@@ -1561,7 +1561,7 @@ the step after one that read an image missed the run both ways: its tool
 results failed `follows`, and its next turn failed `turnKey` and
 `looseTurn.rewrote` (the message count changed).
 
-`lostMedia` (`claude_lost_media.go`) tells this rewrite by its shape, not
+`mediaMoved` (`claude_lost_media.go`) tells this rewrite by its shape, not
 by Hana's words. It compares the conversation the run had (kept as each
 part's hash, `heardRuns`) with the request's, a role's messages in a row
 at a time, and takes it when images or files were taken out and nothing
@@ -1572,7 +1572,7 @@ else changed:
   the images after the results went;
 - the text before those images goes with them only when a result before
   it had text added;
-- at least one image or file was taken out.
+- at least one image or file was taken out (or put back, below).
 
 `follows` checks it when the hash misses (`toldRuns`, logged "tool results
 go on in their run, the images before them taken out or sent again by the
@@ -1587,7 +1587,7 @@ taken out, in any turn (Yqihotaru on X: the history's image count
 flipped between 2 and 4, and every turn was told to a new Claude Code,
 "no run here has had this conversation"). `mediaMoved` compares the
 conversation a role's run of messages at a time and takes each run as
-`lostMedia` would, either way: images taken out, or put back where
+`lostFromRun` does, either way: images taken out, or put back where
 nothing or a line of text stood. A tool result the run kept keeps the end
 of its words (`heardPart.tail`, 2 KB), so a result sent back without the
 line its client had added is told apart from one changed otherwise.

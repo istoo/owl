@@ -512,15 +512,3 @@ func Get(key int64) (Record, bool) {
 	})
 	return got, ok
 }
-
-// OfRoute is the record of the trace's route id, while memory has it.
-func OfRoute(id int64) (Record, bool) {
-	store.mu.Lock()
-	defer store.mu.Unlock()
-	for j := len(store.snips) - 1; j >= 0; j-- {
-		if store.snips[j].Route == id {
-			return store.snips[j], true
-		}
-	}
-	return Record{}, false
-}
