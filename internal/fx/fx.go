@@ -207,8 +207,12 @@ func Settle() {
 }
 
 // Reset forgets the in-memory rate, so the next Get rereads the cache file
-// or asks rateURL again; tests use it between cases.
+// or asks rateURL again; tests use it between cases. A refresh Known
+// started behind a test is waited for first: let run on, it asked the
+// next test's rateURL (TestCanceledFetchIsNoCooldown read two fetches on
+// ubuntu CI at 5481d61b3).
 func Reset() {
+	Settle()
 	mu.Lock()
 	mem, failed = nil, time.Time{}
 	mu.Unlock()
