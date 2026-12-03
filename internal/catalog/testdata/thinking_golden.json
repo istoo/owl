@@ -1,0 +1,762 @@
+{
+ "byStrength": {
+  "": [],
+  "high,high,low": [
+   "low",
+   "high",
+   "high"
+  ],
+  "low,high,medium": [
+   "low",
+   "medium",
+   "high"
+  ],
+  "max,low,unknown,minimal": [
+   "minimal",
+   "low",
+   "max",
+   "unknown"
+  ],
+  "none": [
+   "none"
+  ],
+  "ultra,xhigh,none": [
+   "none",
+   "xhigh",
+   "ultra"
+  ]
+ },
+ "effortOfBudget": {
+  "0": "",
+  "1": "low",
+  "10000": "medium",
+  "1024": "low",
+  "12000": "medium",
+  "12001": "high",
+  "24000": "high",
+  "24001": "xhigh",
+  "32000": "xhigh",
+  "4096": "low",
+  "4097": "medium"
+ },
+ "efforts": {
+  "": {
+   "budgetOf": 10000,
+   "effortOf": "",
+   "thinkingBudget": 10000
+  },
+  "High": {
+   "budgetOf": 10000,
+   "effortOf": "high",
+   "thinkingBudget": 24000
+  },
+  "LOW": {
+   "budgetOf": 10000,
+   "effortOf": "low",
+   "thinkingBudget": 4096
+  },
+  "extra_high": {
+   "budgetOf": 10000,
+   "effortOf": "xhigh",
+   "thinkingBudget": 32000
+  },
+  "high": {
+   "budgetOf": 24000,
+   "effortOf": "high",
+   "thinkingBudget": 24000
+  },
+  "light": {
+   "budgetOf": 10000,
+   "effortOf": "low",
+   "thinkingBudget": 4096
+  },
+  "low": {
+   "budgetOf": 4096,
+   "effortOf": "low",
+   "thinkingBudget": 4096
+  },
+  "max": {
+   "budgetOf": 32000,
+   "effortOf": "max",
+   "thinkingBudget": 32000
+  },
+  "medium": {
+   "budgetOf": 10000,
+   "effortOf": "medium",
+   "thinkingBudget": 10000
+  },
+  "minimal": {
+   "budgetOf": 10000,
+   "effortOf": "low",
+   "thinkingBudget": 4096
+  },
+  "none": {
+   "budgetOf": 10000,
+   "effortOf": "low",
+   "thinkingBudget": 4096
+  },
+  "ultra": {
+   "budgetOf": 10000,
+   "effortOf": "max",
+   "thinkingBudget": 32000
+  },
+  "unknown": {
+   "budgetOf": 10000,
+   "effortOf": "",
+   "thinkingBudget": 10000
+  },
+  "xhigh": {
+   "budgetOf": 32000,
+   "effortOf": "xhigh",
+   "thinkingBudget": 32000
+  }
+ },
+ "fitEffort": {
+  "High|": "High",
+  "High|low,high,max": "High",
+  "High|low,medium,high,xhigh,max": "High",
+  "High|minimal,low,medium,high,max,ultra": "High",
+  "High|none,low,high": "High",
+  "LOW|": "LOW",
+  "LOW|low,high,max": "LOW",
+  "LOW|low,medium,high,xhigh,max": "LOW",
+  "LOW|minimal,low,medium,high,max,ultra": "LOW",
+  "LOW|none,low,high": "LOW",
+  "extra_high|": "extra_high",
+  "extra_high|low,high,max": "max",
+  "extra_high|low,medium,high,xhigh,max": "xhigh",
+  "extra_high|minimal,low,medium,high,max,ultra": "max",
+  "extra_high|none,low,high": "high",
+  "high|": "high",
+  "high|low,high,max": "high",
+  "high|low,medium,high,xhigh,max": "high",
+  "high|minimal,low,medium,high,max,ultra": "high",
+  "high|none,low,high": "high",
+  "light|": "light",
+  "light|low,high,max": "low",
+  "light|low,medium,high,xhigh,max": "low",
+  "light|minimal,low,medium,high,max,ultra": "low",
+  "light|none,low,high": "low",
+  "low|": "low",
+  "low|low,high,max": "low",
+  "low|low,medium,high,xhigh,max": "low",
+  "low|minimal,low,medium,high,max,ultra": "low",
+  "low|none,low,high": "low",
+  "max|": "max",
+  "max|low,high,max": "max",
+  "max|low,medium,high,xhigh,max": "max",
+  "max|minimal,low,medium,high,max,ultra": "max",
+  "max|none,low,high": "high",
+  "medium|": "medium",
+  "medium|low,high,max": "high",
+  "medium|low,medium,high,xhigh,max": "medium",
+  "medium|minimal,low,medium,high,max,ultra": "medium",
+  "medium|none,low,high": "high",
+  "minimal|": "minimal",
+  "minimal|low,high,max": "low",
+  "minimal|low,medium,high,xhigh,max": "low",
+  "minimal|minimal,low,medium,high,max,ultra": "minimal",
+  "minimal|none,low,high": "low",
+  "none|": "none",
+  "none|low,high,max": "low",
+  "none|low,medium,high,xhigh,max": "low",
+  "none|minimal,low,medium,high,max,ultra": "minimal",
+  "none|none,low,high": "none",
+  "ultra|": "max",
+  "ultra|low,high,max": "max",
+  "ultra|low,medium,high,xhigh,max": "max",
+  "ultra|minimal,low,medium,high,max,ultra": "max",
+  "ultra|none,low,high": "high",
+  "unknown|": "unknown",
+  "unknown|low,high,max": "unknown",
+  "unknown|low,medium,high,xhigh,max": "unknown",
+  "unknown|minimal,low,medium,high,max,ultra": "unknown",
+  "unknown|none,low,high": "unknown",
+  "xhigh|": "xhigh",
+  "xhigh|low,high,max": "max",
+  "xhigh|low,medium,high,xhigh,max": "xhigh",
+  "xhigh|minimal,low,medium,high,max,ultra": "max",
+  "xhigh|none,low,high": "high",
+  "|": "",
+  "|low,high,max": "",
+  "|low,medium,high,xhigh,max": "",
+  "|minimal,low,medium,high,max,ultra": "",
+  "|none,low,high": ""
+ },
+ "models": {
+  "": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "CLAUDE-3-7-SONNET": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 3,
+    "minor": 7,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "CLAUDE-OPUS-5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 0,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "Claude-Opus-4-6": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": true,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 6,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "GLM-5-Turbo": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "GLM-5.3:free": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": true,
+   "anthropicModel": false
+  },
+  "anthropic.claude-sonnet-4.6-v1": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": true,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 6,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "anthropic/claude-opus-5.5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-3-5-sonnet-20241022": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 3,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-3-7-sonnet": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 3,
+    "minor": 7,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-5-5-opus": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-fable-5-1": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 1,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-haiku-4-5": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-mythos-5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 0,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-4-6": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": true,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 6,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 0,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-5-5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-5-5-20260901": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-5-5[1m]": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-opus-5.5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-sonnet-4-5-20250929": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "claude-sonnet-4-6": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": true,
+   "claudeVersion": {
+    "major": 4,
+    "minor": 6,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": true
+  },
+  "deepseek-v4": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gemini-2.5-flash-lite": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 2,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gemini-2.5-pro": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 2,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gemini-3-flash": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 3,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gemini-4": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 4,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gemini-flash-latest": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "glm-5.1": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "glm-5.2": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": true,
+   "anthropicModel": false
+  },
+  "glm-5.3": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": true,
+   "anthropicModel": false
+  },
+  "glm-5.3-air": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": true,
+   "anthropicModel": false
+  },
+  "glm-5.30": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "google/gemini-4-argon": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 4,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "gpt-6.2": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "kimi-k3": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "models/gemini-3.8-flash": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 3,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "mythos": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "opus-5.5": {
+   "asksAdaptively": true,
+   "adaptiveThinking": true,
+   "thinksOnlyWhenAsked": true,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 5,
+    "minor": 5,
+    "ok": true
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "qwen3": {
+   "asksAdaptively": false,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": false,
+   "anthropicModel": false
+  },
+  "zai/glm-5.3": {
+   "asksAdaptively": true,
+   "adaptiveThinking": false,
+   "thinksOnlyWhenAsked": false,
+   "noXhigh": false,
+   "claudeVersion": {
+    "major": 0,
+    "minor": 0,
+    "ok": false
+   },
+   "geminiGeneration": 0,
+   "adaptiveWithEffort": true,
+   "anthropicModel": false
+  }
+ }
+}
