@@ -35,7 +35,7 @@ type WiringSite struct {
 	File string // relative to the module root, slash-separated
 	Line int
 	Col  int
-	Var  string // "gateway.StandIn"
+	Var  string // "provider.StandIn"
 }
 
 func (s WiringSite) String() string { return fmt.Sprintf("%s:%d:%d %s", s.File, s.Line, s.Col, s.Var) }

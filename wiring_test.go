@@ -3,6 +3,7 @@ package main
 import (
 	"io/fs"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -90,6 +91,33 @@ func TestLowerPackageHooksAreWired(t *testing.T) {
 	} {
 		if !c.ok {
 			t.Errorf("%s is not wired by the supplying package's init", c.name)
+		}
+	}
+}
+
+// TestProviderHooksAreTheAgentsFunctions holds each hook the agent
+// supplies to the one implementation: a request reads provider.StandIn,
+// and it is agent.StandIn, not a copy that can drift from it.
+func TestProviderHooksAreTheAgentsFunctions(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		hook any
+		fn   any
+	}{
+		{"provider.StandIn", provider.StandIn, agent.StandIn},
+		{"provider.SetToGroup", provider.SetToGroup, agent.SetToGroup},
+		{"provider.ClassifierStandIn", provider.ClassifierStandIn, agent.ClassifierStandIn},
+		{"provider.CodexOwnOnly", provider.CodexOwnOnly, agent.CodexOwnOnly},
+		{"provider.CodexModelNow", provider.CodexModelNow, agent.CodexModelNow},
+		{"provider.CodexSideModel", provider.CodexSideModel, agent.CodexSideModel},
+		{"provider.CodexSideSet", provider.CodexSideSet, agent.CodexSideSet},
+	} {
+		if c.hook == nil {
+			t.Errorf("%s is not set by the agent's init", c.name)
+			continue
+		}
+		if reflect.ValueOf(c.hook).Pointer() != reflect.ValueOf(c.fn).Pointer() {
+			t.Errorf("%s is not agent's function", c.name)
 		}
 	}
 }

@@ -16,7 +16,9 @@ import (
 // the WSL contract and state in internal/wslrun, the model-thinking knowledge
 // (which model thinks how, and an effort's budget) in internal/catalog, and
 // the auto-mode review knowledge and Antigravity's model-level rules in
-// internal/provider. A name added back here, even as a forwarding alias,
+// internal/provider, and the hooks the gateway and the agent call through in
+// internal/provider, internal/codexcat, internal/claudecode and
+// internal/gwaddr. A name added back here, even as a forwarding alias,
 // would let callers keep importing the whole gateway for it (ADR 0003: no
 // old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
@@ -64,6 +66,12 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"AntigravityFormat": true, "AntigravityModel": true,
 		"antigravityLevels": true, "antigravityLevelNames": true,
 		"ScienceID": true,
+
+		"StandIn": true, "SetToGroup": true, "ClassifierStandIn": true,
+		"CodexOwnOnly": true, "CodexModelNow": true, "CodexSideSet": true,
+		"CodexSideModel": true, "CodexDesktopChanged": true,
+		"CodexDesktopCatalog": true, "SharedAgentModels": true,
+		"LetGoIdleClaudeCode": true, "LANURLs": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -110,6 +118,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog and internal/provider", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog, internal/provider, internal/codexcat and internal/claudecode", strings.Join(found, ", "))
 	}
 }
