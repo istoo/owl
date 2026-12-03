@@ -130,6 +130,10 @@ internal/agentplug
 # and the budget.
 tier 3 domain
 internal/provider
+# What owl knows about Claude Desktop and Claude Science as gateway
+# clients: alias ids, tier picks and the window and name rows are listed
+# by. It reads providers and Settings; the requests stay in the gateway.
+internal/claudedesk
 internal/access
 internal/sessions
 internal/routes

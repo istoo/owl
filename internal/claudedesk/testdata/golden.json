@@ -1,0 +1,1251 @@
+{
+  "longestFalse": {
+    "behavesAs": {
+      "anthropic/owl-8223296110": "claude-sonnet-5-5"
+    },
+    "behavesOK": true,
+    "discovers": true,
+    "discoversOK": true,
+    "entries": [
+      {
+        "ID": "auto/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "auto-claude-opus-5-5",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "mythos-owl-1855947975",
+        "Number": "",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-plain",
+        "Model": "m-plain",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-8223296110",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-200k",
+        "Model": "m-200k",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-2550924617",
+        "Number": "",
+        "Context": 200000,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-300k",
+        "Model": "m-300k",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-2700765976",
+        "Number": "",
+        "Context": 300000,
+        "Efforts": null,
+        "Listed1M": true,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-1m",
+        "Model": "m-1m",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-7934949876",
+        "Number": "",
+        "Context": 1000000,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "owl-6397224802.anthropic.claude-opus-5-5",
+        "Number": "6397224802",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/deepseek-v4",
+        "Model": "deepseek-v4",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "mythos-owl-4624132119",
+        "Number": "",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "beta/twin",
+        "Model": "twin",
+        "Group": "",
+        "Provider": "beta",
+        "Name": "Beta",
+        "DesktopID": "anthropic/owl-1072095082",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "beta/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "",
+        "Provider": "beta",
+        "Name": "Beta",
+        "DesktopID": "beta/claude-opus-5-5",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "gamma/glm-5.3",
+        "Model": "glm-5.3",
+        "Group": "",
+        "Provider": "gamma",
+        "Name": "Gamma",
+        "DesktopID": "anthropic/owl-3623028814",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      }
+    ],
+    "inferenceModels": [
+      {
+        "labelOverride": "claude-opus-5-5 · routing group",
+        "name": "mythos-owl-1855947975"
+      },
+      {
+        "anthropicFamilyTier": "sonnet",
+        "behavesAs": "claude-sonnet-5-5",
+        "isFamilyDefault": true,
+        "labelOverride": "Twin · Alpha",
+        "name": "anthropic/owl-8223296110"
+      },
+      {
+        "labelOverride": "m-200k · Alpha",
+        "name": "anthropic/owl-2550924617"
+      },
+      {
+        "labelOverride": "m-300k · Alpha",
+        "name": "anthropic/owl-2700765976",
+        "prefer1m": true,
+        "supports1m": true
+      },
+      {
+        "labelOverride": "m-1m · Alpha",
+        "name": "anthropic/owl-7934949876",
+        "supports1m": true
+      },
+      {
+        "anthropicFamilyTier": "opus",
+        "isFamilyDefault": true,
+        "labelOverride": "claude-opus-5-5 · Alpha",
+        "name": "owl-6397224802.anthropic.claude-opus-5-5"
+      },
+      {
+        "labelOverride": "deepseek-v4 · Alpha",
+        "name": "mythos-owl-4624132119"
+      },
+      {
+        "labelOverride": "Twin · Beta",
+        "name": "anthropic/owl-1072095082"
+      },
+      {
+        "labelOverride": "claude-opus-5-5 · Beta",
+        "name": "beta/claude-opus-5-5"
+      },
+      {
+        "labelOverride": "GLM · Gamma",
+        "name": "anthropic/owl-3623028814"
+      }
+    ],
+    "inferenceOK": true,
+    "modelsMythos": [
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · routing group",
+        "id": "mythos-owl-1855947975",
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "sonnet",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha",
+        "id": "anthropic/owl-8223296110",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 200000,
+        "context_window": 200000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-200k · Alpha",
+        "id": "anthropic/owl-2550924617",
+        "max_input_tokens": 200000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 300000,
+        "context_window": 300000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "300K context window",
+        "display_name": "m-300k · Alpha",
+        "id": "anthropic/owl-2700765976[1m]",
+        "max_input_tokens": 300000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 1000000,
+        "context_window": 1000000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-1m · Alpha",
+        "id": "anthropic/owl-7934949876",
+        "max_input_tokens": 1000000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "opus",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "Alpha",
+        "display_name": "claude-opus-5-5 · Alpha",
+        "id": "owl-6397224802.anthropic.claude-opus-5-5",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "deepseek-v4 · Alpha",
+        "id": "mythos-owl-4624132119",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Beta",
+        "id": "anthropic/owl-1072095082",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · Beta",
+        "id": "beta/claude-opus-5-5",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "GLM · Gamma",
+        "id": "anthropic/owl-3623028814",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "gamma",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "modelsOldBuild": [
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · routing group",
+        "id": "anthropic/owl-1855947975",
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "sonnet",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha",
+        "id": "anthropic/owl-8223296110",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 200000,
+        "context_window": 200000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-200k · Alpha",
+        "id": "anthropic/owl-2550924617",
+        "max_input_tokens": 200000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 300000,
+        "context_window": 300000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "300K context window",
+        "display_name": "m-300k · Alpha",
+        "id": "anthropic/owl-2700765976[1m]",
+        "max_input_tokens": 300000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 1000000,
+        "context_window": 1000000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-1m · Alpha",
+        "id": "anthropic/owl-7934949876",
+        "max_input_tokens": 1000000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "opus",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "Alpha",
+        "display_name": "claude-opus-5-5 · Alpha",
+        "id": "owl-6397224802.anthropic.claude-opus-5-5",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "deepseek-v4 · Alpha",
+        "id": "anthropic/owl-4624132119",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Beta",
+        "id": "anthropic/owl-1072095082",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · Beta",
+        "id": "beta/claude-opus-5-5",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "GLM · Gamma",
+        "id": "anthropic/owl-3623028814",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "gamma",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "tierAliases": {
+      "alpha/m-plain": [
+        "anthropic/owl-5674706840"
+      ]
+    },
+    "tierNames": [
+      "opus",
+      "sonnet",
+      "haiku",
+      "fable"
+    ],
+    "tierRows": [
+      {
+        "anthropic_family_tier": "haiku",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha · haiku",
+        "id": "anthropic/owl-5674706840",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "tiers": {
+      "haiku": "alpha/m-plain",
+      "opus": "alpha/claude-opus-5-5",
+      "sonnet": "alpha/m-plain"
+    }
+  },
+  "longestTrue": {
+    "behavesAs": {
+      "anthropic/owl-8223296110": "claude-sonnet-5-5"
+    },
+    "behavesOK": true,
+    "discovers": true,
+    "discoversOK": true,
+    "entries": [
+      {
+        "ID": "auto/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "auto-claude-opus-5-5",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "mythos-owl-1855947975",
+        "Number": "",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-plain",
+        "Model": "m-plain",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-8223296110",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-200k",
+        "Model": "m-200k",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-2550924617",
+        "Number": "",
+        "Context": 200000,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-300k",
+        "Model": "m-300k",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-2700765976",
+        "Number": "",
+        "Context": 300000,
+        "Efforts": null,
+        "Listed1M": true,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/m-1m",
+        "Model": "m-1m",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "anthropic/owl-7934949876",
+        "Number": "",
+        "Context": 1000000,
+        "Efforts": null,
+        "Listed1M": true,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "owl-6397224802.anthropic.claude-opus-5-5",
+        "Number": "6397224802",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "alpha/deepseek-v4",
+        "Model": "deepseek-v4",
+        "Group": "",
+        "Provider": "alpha",
+        "Name": "Alpha",
+        "DesktopID": "mythos-owl-4624132119",
+        "Number": "",
+        "Context": 0,
+        "Efforts": [
+          "low",
+          "high"
+        ],
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "beta/twin",
+        "Model": "twin",
+        "Group": "",
+        "Provider": "beta",
+        "Name": "Beta",
+        "DesktopID": "anthropic/owl-1072095082",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "beta/claude-opus-5-5",
+        "Model": "claude-opus-5-5",
+        "Group": "",
+        "Provider": "beta",
+        "Name": "Beta",
+        "DesktopID": "beta/claude-opus-5-5",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      },
+      {
+        "ID": "gamma/glm-5.3",
+        "Model": "glm-5.3",
+        "Group": "",
+        "Provider": "gamma",
+        "Name": "Gamma",
+        "DesktopID": "anthropic/owl-3623028814",
+        "Number": "",
+        "Context": 0,
+        "Efforts": null,
+        "Listed1M": false,
+        "Accepts": true
+      }
+    ],
+    "inferenceModels": [
+      {
+        "labelOverride": "claude-opus-5-5 · routing group",
+        "name": "mythos-owl-1855947975"
+      },
+      {
+        "anthropicFamilyTier": "sonnet",
+        "behavesAs": "claude-sonnet-5-5",
+        "isFamilyDefault": true,
+        "labelOverride": "Twin · Alpha",
+        "name": "anthropic/owl-8223296110"
+      },
+      {
+        "labelOverride": "m-200k · Alpha",
+        "name": "anthropic/owl-2550924617"
+      },
+      {
+        "labelOverride": "m-300k · Alpha",
+        "name": "anthropic/owl-2700765976",
+        "prefer1m": true,
+        "supports1m": true
+      },
+      {
+        "labelOverride": "m-1m · Alpha",
+        "name": "anthropic/owl-7934949876",
+        "prefer1m": true,
+        "supports1m": true
+      },
+      {
+        "anthropicFamilyTier": "opus",
+        "isFamilyDefault": true,
+        "labelOverride": "claude-opus-5-5 · Alpha",
+        "name": "owl-6397224802.anthropic.claude-opus-5-5"
+      },
+      {
+        "labelOverride": "deepseek-v4 · Alpha",
+        "name": "mythos-owl-4624132119"
+      },
+      {
+        "labelOverride": "Twin · Beta",
+        "name": "anthropic/owl-1072095082"
+      },
+      {
+        "labelOverride": "claude-opus-5-5 · Beta",
+        "name": "beta/claude-opus-5-5"
+      },
+      {
+        "labelOverride": "GLM · Gamma",
+        "name": "anthropic/owl-3623028814"
+      }
+    ],
+    "inferenceOK": true,
+    "modelsMythos": [
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · routing group",
+        "id": "mythos-owl-1855947975",
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "sonnet",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha",
+        "id": "anthropic/owl-8223296110",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 200000,
+        "context_window": 200000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-200k · Alpha",
+        "id": "anthropic/owl-2550924617",
+        "max_input_tokens": 200000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 300000,
+        "context_window": 300000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "300K context window",
+        "display_name": "m-300k · Alpha",
+        "id": "anthropic/owl-2700765976[1m]",
+        "max_input_tokens": 300000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 1000000,
+        "context_window": 1000000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "1M context window",
+        "display_name": "m-1m · Alpha",
+        "id": "anthropic/owl-7934949876[1m]",
+        "max_input_tokens": 1000000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "opus",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "Alpha",
+        "display_name": "claude-opus-5-5 · Alpha",
+        "id": "owl-6397224802.anthropic.claude-opus-5-5",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "deepseek-v4 · Alpha",
+        "id": "mythos-owl-4624132119",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Beta",
+        "id": "anthropic/owl-1072095082",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · Beta",
+        "id": "beta/claude-opus-5-5",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "GLM · Gamma",
+        "id": "anthropic/owl-3623028814",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "gamma",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "modelsOldBuild": [
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · routing group",
+        "id": "anthropic/owl-1855947975",
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "sonnet",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha",
+        "id": "anthropic/owl-8223296110",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 200000,
+        "context_window": 200000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "m-200k · Alpha",
+        "id": "anthropic/owl-2550924617",
+        "max_input_tokens": 200000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 300000,
+        "context_window": 300000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "300K context window",
+        "display_name": "m-300k · Alpha",
+        "id": "anthropic/owl-2700765976[1m]",
+        "max_input_tokens": 300000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "context_length": 1000000,
+        "context_window": 1000000,
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "1M context window",
+        "display_name": "m-1m · Alpha",
+        "id": "anthropic/owl-7934949876[1m]",
+        "max_input_tokens": 1000000,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "anthropic_family_tier": "opus",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "description": "Alpha",
+        "display_name": "claude-opus-5-5 · Alpha",
+        "id": "owl-6397224802.anthropic.claude-opus-5-5",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "deepseek-v4 · Alpha",
+        "id": "anthropic/owl-4624132119",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": true,
+        "reasoning_levels": [
+          "low",
+          "high"
+        ],
+        "supported_reasoning_levels": [
+          {
+            "effort": "low"
+          },
+          {
+            "effort": "high"
+          }
+        ],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Beta",
+        "id": "anthropic/owl-1072095082",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "claude-opus-5-5 · Beta",
+        "id": "beta/claude-opus-5-5",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "beta",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      },
+      {
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "GLM · Gamma",
+        "id": "anthropic/owl-3623028814",
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "gamma",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "tierAliases": {
+      "alpha/m-plain": [
+        "anthropic/owl-5674706840"
+      ]
+    },
+    "tierNames": [
+      "opus",
+      "sonnet",
+      "haiku",
+      "fable"
+    ],
+    "tierRows": [
+      {
+        "anthropic_family_tier": "haiku",
+        "created": 0,
+        "created_at": "2025-01-01T00:00:00Z",
+        "display_name": "Twin · Alpha · haiku",
+        "id": "anthropic/owl-5674706840",
+        "is_family_default": true,
+        "native_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "object": "model",
+        "owned_by": "alpha",
+        "reasoning": false,
+        "reasoning_levels": [],
+        "supported_reasoning_levels": [],
+        "type": "model"
+      }
+    ],
+    "tiers": {
+      "haiku": "alpha/m-plain",
+      "opus": "alpha/claude-opus-5-5",
+      "sonnet": "alpha/m-plain"
+    }
+  }
+}
