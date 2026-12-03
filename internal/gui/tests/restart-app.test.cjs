@@ -78,8 +78,26 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         page.on("pageerror", (e) => errors.push(e.message));
         await page.route("**/*", serve(lang, codex(opts), posts));
         await page.goto("http://owl.test/?view=providers");
+        // the accounts draw once, then again once the allowance read comes
+        // back (loginUsageOf's quiet render): a tick held across that second
+        // draw is detached, and Playwright's scroll into view gives up on it
+        // (Chromium, every language at 420px and the longer labels at 1100px).
+        // Wait for the read and for the list to hold still before the tick.
+        const read = page.waitForResponse((r) => new URL(r.url()).pathname.startsWith("/api/login/usage"), { timeout: 10000 }).catch(() => null);
         await page.locator(".row.provider", { hasText: "Codex" }).first().click();
         await page.locator(".editor .acc").first().waitFor();
+        await read;
+        await page.evaluate(() => new Promise((done) => {
+          let last = null, same = 0;
+          const tick = () => {
+            const now = document.querySelector(".editor .accts");
+            same = now && now === last ? same + 1 : 0;
+            last = now;
+            if (same >= 2) done();
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }));
         return { page, errors, posts };
       };
 

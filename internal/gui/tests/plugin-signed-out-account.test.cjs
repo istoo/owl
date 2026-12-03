@@ -82,9 +82,27 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           page.on("pageerror", (e) => errors.push(e.message));
           await page.route("**/*", serve(lang, login, usage, posts));
           await page.goto("http://owl.test/?view=providers");
+          // the accounts draw once, then again once the allowance read comes
+          // back (loginUsageOf's quiet render): a button held across that
+          // second draw is detached, and Playwright's scroll into view gives
+          // up on it (en/zh at 1100px in Chromium). Wait for the read and for
+          // the list to hold still before taking the buttons.
+          const read = page.waitForResponse((r) => new URL(r.url()).pathname.startsWith("/api/login/usage"), { timeout: 10000 }).catch(() => null);
           await page.locator(".row.provider", { hasText: "Grok" }).click();
           const row = page.locator(".accts .acc", { hasText: USER });
           await row.waitFor();
+          await read;
+          await page.evaluate(() => new Promise((done) => {
+            let last = null, same = 0;
+            const tick = () => {
+              const now = document.querySelector(".editor .accts");
+              same = now && now === last ? same + 1 : 0;
+              last = now;
+              if (same >= 2) done();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }));
           return { page, errors, row };
         };
         for (const c of cases) {
