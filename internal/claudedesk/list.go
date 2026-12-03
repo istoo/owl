@@ -17,7 +17,7 @@ import (
 // (Names: the Provider in model names setting, so its menu reads
 // like Codex's, #1746). Desktop shows the name, not the id, and its
 // description after it, so none is given but a 1M entry's (desktop1M) and
-// the provider of a row Desktop names after its catalog (SaidBy); it
+// the provider of a row Desktop names after its catalog (saidBy); it
 // folds rows of one name into one entry, so no two of one name read the
 // same (Names). A model of 1M or more is listed by its "[1m]" id
 // under settings.DesktopLongest, described as Desktop's own 1M entry is
@@ -81,7 +81,7 @@ func models(entries []provider.Entry, knowsMythos bool, base func(provider.Entry
 // app.asar, 2.7032: supports_1m when given, else max_input_tokens >= 1e6;
 // one whose id has "[1m]" gets none). Under settings.DesktopLongest such a
 // model is listed by that 1M id alone (#1272), which owl serves as the
-// plain one (aliased, provider.Resolve take "[1m]" off), so a session
+// plain one (Aliased, provider.Resolve take "[1m]" off), so a session
 // saved on the plain id still runs.
 //
 // Desktop says which entry is the 1M one only on the entry it adds: its

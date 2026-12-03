@@ -40,7 +40,7 @@ var silentStateParses = map[string]string{
 	"internal/cli/quota_refresh_cli.go:readRefreshStamps":   "(a) noteRefreshed calls lastgood.KeepUnparsed on quota-refresh.json before its whole write",
 	"internal/codexcat/codexcat.go:originals":               "(b) codex-agent-versions.json is a cache of the versions /codex/models gave, filled again by Remember on the next answer; no user or account data",
 	"internal/davsync/davsync.go:loadState":                 "(a) saveState calls lastgood.KeepUnparsed on sync-state.json before its whole write",
-	"internal/gateway/desktop.go:DesktopTiers":              "(a) SetDesktopTier calls lastgood.KeepUnparsed on claude-desktop.tiers.json before its whole write",
+	"internal/claudedesk/tiers.go:Tiers":                    "(a) SetTier calls lastgood.KeepUnparsed on claude-desktop.tiers.json before its whole write",
 	"internal/gui/bark_daily.go:lastDay":                    "(b) bark-daily.json only says which day's summary went out; a parse failure costs one push again, and no user or account data is in it",
 	"internal/gui/plugins_counts.go:liked":                  "(a) saveLiked calls lastgood.KeepUnparsed on plugin-likes.json before its whole write",
 	"internal/library/bili.go:readBiliState":                "(a) writeBiliState calls lastgood.KeepUnparsed on bili-plugins.json before its whole write",

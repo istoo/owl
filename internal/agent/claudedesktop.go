@@ -28,7 +28,7 @@ package agent
 // real ones: up to 2.x it reads the package's copy, from 2.31226 the real
 // %LOCALAPPDATA%\Claude-3p (desktopdir.Sets). With no inferenceModels Desktop lists the
 // gateway's /v1/models, which the gateway gives it by ids it keeps (see
-// gateway/desktop.go). Desktop reads all this at start-up only.
+// internal/claudedesk). Desktop reads all this at start-up only.
 
 import (
 	"bytes"

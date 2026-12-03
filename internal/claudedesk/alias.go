@@ -44,7 +44,7 @@ func Accepts(id string) bool {
 	return false
 }
 
-// desktopKnowsMythos says a Claude Desktop build keeps the mythos word its
+// KnowsMythos says a Claude Desktop build keeps the mythos word its
 // 2.7032 filter knows (desktopWords). Older builds have no such word: the
 // Store's 1.6608.2 keeps a gateway model only when its id reads as a
 // sonnet|opus|haiku tier or has claude, sonnet, opus, haiku or anthropic in
@@ -61,7 +61,7 @@ func Accepts(id string) bool {
 var desktopUAVersion = lazyre.New(` Claude/(\d+)`)
 
 // KnowsMythos says a Claude Desktop build named by ua keeps the mythos
-// word (desktopKnowsMythos).
+// word (KnowsMythos).
 func KnowsMythos(ua string) bool {
 	m := desktopUAVersion.FindStringSubmatch(ua)
 	if m == nil {
@@ -193,7 +193,7 @@ func ID(e provider.Entry) string { return claudeLooking(e) }
 // with reasoning levels, listed as owl-<number>.anthropic.<model>
 // (claudeLooking), is named after Desktop's own catalog ("Opus 5.5"), so
 // two providers' rows read alike and the menu tells them apart by that id
-// and by the provider in its description (desktopSaidBy).
+// and by the provider in its description (saidBy).
 // Every other id is the model's own (no number) or an alias Desktop
 // doesn't know (mythos-owl-<n>, anthropic/owl-<n>), named by
 // display_name.

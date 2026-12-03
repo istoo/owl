@@ -10,8 +10,9 @@ import (
 )
 
 // TestGatewayExportsNoContractNames keeps the address, token, version and
-// path contract in internal/gwaddr, and the MCP hub, server paths, headers
-// and _meta keys in internal/mcpwire. A name added back here, even as a
+// path contract in internal/gwaddr, the MCP hub, server paths, headers and
+// _meta keys in internal/mcpwire, and Claude Desktop's alias, tier and list
+// rules in internal/claudedesk. A name added back here, even as a
 // forwarding alias, would let callers keep importing the whole gateway
 // for it (ADR 0003: no old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
@@ -19,6 +20,11 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"DefaultAddr": true, "Token": true, "TokenFor": true, "Version": true,
 		"Addr": true, "SavedURL": true, "URL": true, "Port": true,
 		"CodexPath": true, "AgentPath": true, "AgentURL": true,
+
+		"DesktopID": true, "DesktopNumber": true, "DesktopListed1M": true,
+		"DesktopTierNames": true, "DesktopTiers": true, "SetDesktopTier": true,
+		"DesktopCatalogID": true, "DesktopBehavesAs": true, "DesktopTierAliases": true,
+		"DesktopDiscovers": true, "DesktopInferenceModels": true, "DesktopTierRows": true,
 
 		"HubMCPPath": true, "HubProjectSep": true, "HubAgentOf": true, "HubMCPAll": true,
 		"HubTool": true, "HubCaller": true, "HubRootsMeta": true, "HubClientMeta": true,
@@ -82,6 +88,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr and internal/mcpwire", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire and internal/claudedesk", strings.Join(found, ", "))
 	}
 }
