@@ -16,11 +16,12 @@ import (
 // the WSL contract and state in internal/wslrun, the model-thinking knowledge
 // (which model thinks how, and an effort's budget) in internal/catalog, and
 // the auto-mode review knowledge and Antigravity's model-level rules in
-// internal/provider, and the hooks the gateway and the agent call through in
+// internal/provider, the hooks the gateway and the agent call through in
 // internal/provider, internal/codexcat, internal/claudecode and
-// internal/gwaddr. A name added back here, even as a forwarding alias,
-// would let callers keep importing the whole gateway for it (ADR 0003: no
-// old and new side by side).
+// internal/gwaddr, and the draw and video model selection in internal/media.
+// A name added back here, even as a forwarding alias, would let callers keep
+// importing the whole gateway for it (ADR 0003: no old and new side by
+// side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
 	moved := map[string]bool{
 		"DefaultAddr": true, "Token": true, "TokenFor": true, "Version": true,
@@ -72,6 +73,42 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"CodexSideModel": true, "CodexDesktopChanged": true,
 		"CodexDesktopCatalog": true, "SharedAgentModels": true,
 		"LetGoIdleClaudeCode": true, "LANURLs": true,
+
+		"Drawer": true, "DrawerChoice": true, "DrawerMissing": true,
+		"DrawerMissingOf": true, "DrawerHidden": true, "GroupDraws": true,
+		"DrawingMembers": true, "DrawsModel": true, "ResolveDrawing": true,
+		"DrawnAs": true, "DrawsFamily": true, "ListedDrawer": true,
+		"DrawsGrok": true, "DrawsCopilot": true, "DrawsMuse": true, "DrawsCodex": true,
+		"Drawers": true, "DrawersOf": true, "OfferedDrawers": true,
+		"VendorPicksDrawer": true, "AutoDrawer": true, "ImagesOnly": true,
+		"PluginDrawsGemini": true, "MediaModels": true, "ImageModels": true,
+		"ImageModel": true, "GPTImageGen": true, "GPTImageGenOf": true,
+		"MediaMembers": true, "MediaGroupFirst": true, "ServesKind": true,
+		"CanDecide": true, "ServesDecision": true, "KindDecision": true,
+		"IsWorkBuddy": true, "GoogleAccount": true, "Videomakers": true,
+		"VideomakersOf": true, "OfferedVideomakers": true, "CustomVideomakers": true,
+		"CustomVideomakersOf": true, "VideoBase": true, "Videomaker": true,
+		"VideomakerMissing": true, "VideomakerMissingOf": true, "AutoVideomaker": true,
+		"MinimaxHost": true, "FilmsMiniMax": true, "MinimaxDrawers": true,
+		"MakesMiniMaxVideo": true, "DrawsMiniMax": true, "DrawsWorkBuddy": true,
+		"CodexDrawer": true, "CodexDrawerFamily": true, "IsArk": true, "IsMiniMaxHost": true,
+
+		"drawer": true, "drawerMissing": true, "drawingMembers": true,
+		"drawsModel": true, "resolveDrawing": true, "drawnAs": true,
+		"drawsFamily": true, "drawsGrok": true, "drawsCopilot": true,
+		"drawsMuse": true, "drawsCodex": true, "kindModel": true,
+		"mediaModels": true, "mediaMembers": true, "servesKind": true,
+		"offChatList": true, "mediaGroupFirst": true, "canDecide": true,
+		"servesDecision": true, "isWorkBuddy": true, "googleAccount": true,
+		"customVideomakers": true, "customVideomakersOf": true, "videoBase": true,
+		"arkVideoModel": true, "videomaker": true, "minimaxHost": true,
+		"filmsMiniMax": true, "minimaxVideomakers": true, "makesMiniMaxVideo": true,
+		"drawsMiniMax": true, "minimaxDrawers": true, "wbDrawers": true,
+		"drawsWorkBuddy": true, "gptImageGen": true, "gptImageGenOf": true,
+		"isArk": true, "isMiniMaxHost": true, "decisionModels": true,
+		"codexDrawerFamily": true, "grokDrawerFamily": true, "codexDrawers": true,
+		"grokDrawers": true, "grokVideoModels": true, "minimaxDrawModels": true,
+		"minimaxVideoModels": true, "museDrawer": true, "kindDecision": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -118,6 +155,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog, internal/provider, internal/codexcat and internal/claudecode", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog, internal/provider, internal/codexcat, internal/claudecode and internal/media", strings.Join(found, ", "))
 	}
 }
