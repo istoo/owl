@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -75,21 +76,21 @@ func TestClaudeDesktopEffortIDs(t *testing.T) {
 		{provider.Entry{ID: "zai/glm-4.5-air", Model: "glm-4.5-air"}, `^anthropic/owl-\d{10}$`, false},
 		{provider.Entry{ID: "x/claude-opus-4-8", Model: "claude-opus-4-8"}, `^x/claude-opus-4-8$`, false},
 	} {
-		id := claudeLooking(c.e)
+		id := claudedesk.ID(c.e)
 		if !regexp.MustCompile(c.want).MatchString(id) {
 			t.Errorf("%s listed as %s, want %s", c.e.ID, id, c.want)
 		}
-		if !desktopAccepts(id) {
+		if !claudedesk.Accepts(id) {
 			t.Errorf("%s: Desktop would drop %s", c.e.ID, id)
 		}
 		if desktopPicker(id) != c.picker {
 			t.Errorf("%s as %s: picker %v", c.e.ID, id, !c.picker)
 		}
-		if strings.HasPrefix(id, desktopEffortAlias) && desktopSmallFast(id) {
+		if strings.HasPrefix(id, "mythos-owl-") && desktopSmallFast(id) {
 			t.Errorf("%s: %s would be Desktop's small_fast model", c.e.ID, id)
 		}
 	}
-	if desktopPicker("x/claude-opus-4-8") || desktopPicker(aliasFor("zai/glm-5.3")) {
+	if desktopPicker("x/claude-opus-4-8") || desktopPicker(claudedesk.AliasFor("zai/glm-5.3")) {
 		t.Fatal("the ids listed before had a picker")
 	}
 
@@ -120,26 +121,26 @@ func TestClaudeDesktopEffortIDs(t *testing.T) {
 	}
 	got := map[string]string{}
 	for _, m := range list.Data {
-		got[DesktopCatalogID(m.ID)] = m.ID
+		got[claudedesk.CatalogID(m.ID)] = m.ID
 	}
 	for id, want := range map[string]string{
-		"fake/m1":              desktopEffortAlias + aliasNumber("fake/m1"),
-		"fake/claude-opus-4-8": "owl-" + aliasNumber("fake/claude-opus-4-8") + ".anthropic.claude-opus-4-8",
-		"fake/claude-opus-5.5": "owl-" + aliasNumber("fake/claude-opus-5.5") + ".anthropic.claude-opus-5-5",
-		"fake/m2":              aliasFor("fake/m2"),
+		"fake/m1":              "mythos-owl-" + claudedesk.AliasNumber("fake/m1"),
+		"fake/claude-opus-4-8": "owl-" + claudedesk.AliasNumber("fake/claude-opus-4-8") + ".anthropic.claude-opus-4-8",
+		"fake/claude-opus-5.5": "owl-" + claudedesk.AliasNumber("fake/claude-opus-5.5") + ".anthropic.claude-opus-5-5",
+		"fake/m2":              claudedesk.AliasFor("fake/m2"),
 	} {
 		if got[id] != want {
 			t.Errorf("%s listed as %q, want %q (%s)", id, got[id], want, rec.Body)
 		}
 		for _, asked := range []string{want, want + "[1m]"} {
-			if real, ok := aliased(asked); !ok || real != id {
-				t.Errorf("aliased(%s) = %q %v", asked, real, ok)
+			if real, ok := claudedesk.Aliased(asked); !ok || real != id {
+				t.Errorf("claudedesk.Aliased(%s) = %q %v", asked, real, ok)
 			}
 		}
 	}
 	for _, bad := range []string{"mythos-owl-0000000000", "owl-0000000000.anthropic.claude-opus-4-8", "owl-12.anthropic.claude-opus-4-8", "mythos-5"} {
-		if _, ok := aliased(bad); ok {
-			t.Errorf("aliased(%s) resolved", bad)
+		if _, ok := claudedesk.Aliased(bad); ok {
+			t.Errorf("claudedesk.Aliased(%s) resolved", bad)
 		}
 	}
 }
@@ -154,7 +155,7 @@ func TestClaudeDesktopEffortReachesModel(t *testing.T) {
 	if err := provider.SetModelEfforts("fake/m1", []string{"low", "high"}); err != nil {
 		t.Fatal(err)
 	}
-	alias := desktopEffortAlias + aliasNumber("fake/m1")
+	alias := "mythos-owl-" + claudedesk.AliasNumber("fake/m1")
 	for _, c := range []struct{ asked, sent string }{
 		{"low", "low"}, {"high", "high"}, {"max", "high"}, {"xhigh", "high"},
 	} {
@@ -200,8 +201,8 @@ func TestClaudeDesktopDottedClaudeReachesItsModel(t *testing.T) {
 	if err := provider.SetModelEfforts("fake/claude-opus-5.5", []string{"low", "medium", "high"}); err != nil {
 		t.Fatal(err)
 	}
-	listed := claudeLooking(provider.Entry{ID: "fake/claude-opus-5.5", Model: "claude-opus-5.5", Efforts: []string{"low", "medium", "high"}})
-	if want := "owl-" + aliasNumber("fake/claude-opus-5.5") + ".anthropic.claude-opus-5-5"; listed != want {
+	listed := claudedesk.ID(provider.Entry{ID: "fake/claude-opus-5.5", Model: "claude-opus-5.5", Efforts: []string{"low", "medium", "high"}})
+	if want := "owl-" + claudedesk.AliasNumber("fake/claude-opus-5.5") + ".anthropic.claude-opus-5-5"; listed != want {
 		t.Fatalf("listed as %q, want %q", listed, want)
 	}
 	for _, asked := range []string{listed, listed + "[1m]"} {

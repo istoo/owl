@@ -30,7 +30,7 @@ type claudeBudget struct {
 	// (base), below 0 for none, its whole window
 	compact int
 	// Claude Code runs it as a Claude model it knows (a Desktop tier's
-	// pick, behavesAs: gateway.DesktopBehavesAs), and so at that model's
+	// pick, behavesAs: claudedesk.BehavesAs), and so at that model's
 	// window, not at the one it is told: it always gets its own entry
 	behaves bool
 }
@@ -105,7 +105,7 @@ func claudePlan(models []claudeBudget, base int, theirs map[string]string) (top 
 			want = min(m.window, top)
 		case m.long && m.window > 0 && m.window < claudeLong:
 			// listed by its "[1m]" id though its window is smaller
-			// (gateway.DesktopListed1M: Claude Desktop's 200K would hold
+			// (claudedesk.Listed1M: Claude Desktop's 200K would hold
 			// it otherwise), it compacts within its own window
 			want = m.window
 		}

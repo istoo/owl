@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -141,20 +142,20 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		u := desktopPickSetup(t)
 		sonnet := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/claude-sonnet-5-5" })
 		for _, tier := range []string{"sonnet", "haiku"} {
-			if err := SetDesktopTier(tier, sonnet.ID); err != nil {
+			if err := claudedesk.SetTier(tier, sonnet.ID); err != nil {
 				t.Fatal(err)
 			}
 		}
-		list, ok := DesktopInferenceModels()
+		list, ok := claudedesk.InferenceModels()
 		if !ok {
 			t.Fatal("no list")
 		}
 		noTierEntry(t, list)
-		if on, ok := DesktopDiscovers(); !on || !ok {
+		if on, ok := claudedesk.Discovers(); !on || !ok {
 			t.Fatalf("a shared tier needs Desktop's discovery: %v %v", on, ok)
 		}
 		tiers := tierEntries(t, list)
-		if e := tiers["sonnet"]; e == nil || e["name"] != DesktopID(sonnet) {
+		if e := tiers["sonnet"]; e == nil || e["name"] != claudedesk.ID(sonnet) {
 			t.Fatalf("sonnet: %v", list)
 		}
 		if tiers["haiku"] != nil {
@@ -171,16 +172,16 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		}
 		alias, _ := haiku["id"].(string)
 		alias = strings.TrimSuffix(alias, "[1m]")
-		if !regexp.MustCompile(`^owl-\d{10}\.anthropic\.claude-sonnet-5-5$`).MatchString(alias) || alias == DesktopID(sonnet) ||
+		if !regexp.MustCompile(`^owl-\d{10}\.anthropic\.claude-sonnet-5-5$`).MatchString(alias) || alias == claudedesk.ID(sonnet) ||
 			haiku["is_family_default"] != true {
-			t.Fatalf("haiku's row: %v (sonnet's name %s)", haiku, DesktopID(sonnet))
+			t.Fatalf("haiku's row: %v (sonnet's name %s)", haiku, claudedesk.ID(sonnet))
 		}
 		for _, id := range []string{alias, alias + "[1m]"} {
-			if got := DesktopCatalogID(id); got != sonnet.ID {
+			if got := claudedesk.CatalogID(id); got != sonnet.ID {
 				t.Fatalf("%s read back as %q", id, got)
 			}
 		}
-		if a := DesktopTierAliases(); len(a) != 1 || len(a[sonnet.ID]) != 1 || a[sonnet.ID][0] != alias {
+		if a := claudedesk.TierAliases(); len(a) != 1 || len(a[sonnet.ID]) != 1 || a[sonnet.ID][0] != alias {
 			t.Fatalf("tier aliases: %v", a)
 		}
 
@@ -188,7 +189,7 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		// by that row's id, goes to the pick, not the session's model
 		s := New()
 		m1 := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/m1" })
-		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", DesktopID(m1), "", "/v1/messages", true)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", claudedesk.ID(m1), "", "/v1/messages", true)
 		if m, _ := u.seen(); m != "m1" {
 			t.Fatalf("the session's turn went to %q", m)
 		}
@@ -198,16 +199,16 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		}
 
 		// the picks apart again: no more rows, no discovery
-		if err := SetDesktopTier("haiku", "fake/m1"); err != nil {
+		if err := claudedesk.SetTier("haiku", "fake/m1"); err != nil {
 			t.Fatal(err)
 		}
 		if rows := desktopListed(t); len(rows) != len(shown) {
 			t.Fatalf("picks apart: %v", rows)
 		}
-		if a := DesktopTierAliases(); a != nil {
+		if a := claudedesk.TierAliases(); a != nil {
 			t.Fatalf("picks apart, tier aliases: %v", a)
 		}
-		if on, ok := DesktopDiscovers(); on || !ok {
+		if on, ok := claudedesk.Discovers(); on || !ok {
 			t.Fatalf("picks apart, discovery: %v %v", on, ok)
 		}
 	})
@@ -216,14 +217,14 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		desktopPickSetup(t)
 		m1 := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/m1" })
 		for _, tier := range []string{"opus", "haiku"} {
-			if err := SetDesktopTier(tier, m1.ID); err != nil {
+			if err := claudedesk.SetTier(tier, m1.ID); err != nil {
 				t.Fatal(err)
 			}
 		}
-		list, _ := DesktopInferenceModels()
+		list, _ := claudedesk.InferenceModels()
 		noTierEntry(t, list)
 		opus := tierEntries(t, list)["opus"]
-		if opus == nil || opus["name"] != DesktopID(m1) || opus["behavesAs"] != "claude-opus-5-5" {
+		if opus == nil || opus["name"] != claudedesk.ID(m1) || opus["behavesAs"] != "claude-opus-5-5" {
 			t.Fatalf("opus: %v", list)
 		}
 		haiku := rowTiers(t, desktopListed(t))["haiku"]
@@ -231,14 +232,14 @@ func TestDesktopTierSharedPick(t *testing.T) {
 			t.Fatal("haiku has no row")
 		}
 		alias, _ := haiku["id"].(string)
-		if !regexp.MustCompile(`^mythos-owl-\d{10}$`).MatchString(alias) || alias == DesktopID(m1) {
+		if !regexp.MustCompile(`^mythos-owl-\d{10}$`).MatchString(alias) || alias == claudedesk.ID(m1) {
 			t.Fatalf("haiku's row: %v", haiku)
 		}
-		as, ok := DesktopBehavesAs()
-		if !ok || as[DesktopID(m1)] != "claude-opus-5-5" || len(as) != 1 {
+		as, ok := claudedesk.BehavesAs()
+		if !ok || as[claudedesk.ID(m1)] != "claude-opus-5-5" || len(as) != 1 {
 			t.Fatalf("behaves as: %v %v", as, ok)
 		}
-		if got := DesktopCatalogID(alias); got != m1.ID {
+		if got := claudedesk.CatalogID(alias); got != m1.ID {
 			t.Fatalf("%s read back as %q", alias, got)
 		}
 	})
@@ -249,20 +250,20 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		u := desktopPickSetup(t)
 		m1 := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/m1" })
 		sonnet := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/claude-sonnet-5-5" })
-		for _, tier := range DesktopTierNames {
-			if err := SetDesktopTier(tier, m1.ID); err != nil {
+		for _, tier := range claudedesk.TierNames {
+			if err := claudedesk.SetTier(tier, m1.ID); err != nil {
 				t.Fatal(err)
 			}
 		}
-		list, _ := DesktopInferenceModels()
+		list, _ := claudedesk.InferenceModels()
 		noTierEntry(t, list)
-		if e := tierEntries(t, list)["opus"]; e == nil || e["name"] != DesktopID(m1) {
+		if e := tierEntries(t, list)["opus"]; e == nil || e["name"] != claudedesk.ID(m1) {
 			t.Fatalf("opus, the first tier, on the entry: %v", list)
 		}
 		rows := desktopListed(t)
 		shown, _ := provider.CatalogFor("claude-desktop")
-		if len(rows) != len(shown)+len(DesktopTierNames)-1 {
-			t.Fatalf("%d rows for %d models and %d more tiers: %v", len(rows), len(shown), len(DesktopTierNames)-1, rows)
+		if len(rows) != len(shown)+len(claudedesk.TierNames)-1 {
+			t.Fatalf("%d rows for %d models and %d more tiers: %v", len(rows), len(shown), len(claudedesk.TierNames)-1, rows)
 		}
 		ids := map[string]bool{}
 		for _, r := range rows {
@@ -274,14 +275,14 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		}
 		tiers := rowTiers(t, rows)
 		s := New()
-		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", DesktopID(sonnet), "", "/v1/messages", true)
-		for _, tier := range DesktopTierNames {
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", claudedesk.ID(sonnet), "", "/v1/messages", true)
+		for _, tier := range claudedesk.TierNames {
 			r := tiers[tier]
 			if r == nil || r["is_family_default"] != true {
 				t.Fatalf("%s: %v", tier, rows)
 			}
 			id, _ := r["id"].(string)
-			if got := DesktopCatalogID(id); got != m1.ID {
+			if got := claudedesk.CatalogID(id); got != m1.ID {
 				t.Fatalf("%s's %s read back as %q", tier, id, got)
 			}
 			desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", id, "", "/v1/messages", false)
@@ -289,7 +290,7 @@ func TestDesktopTierSharedPick(t *testing.T) {
 				t.Fatalf("%s's small task went to %q, want the pick m1", tier, m)
 			}
 		}
-		if a := DesktopTierAliases(); len(a[m1.ID]) != len(DesktopTierNames)-1 {
+		if a := claudedesk.TierAliases(); len(a[m1.ID]) != len(claudedesk.TierNames)-1 {
 			t.Fatalf("tier aliases: %v", a)
 		}
 	})
@@ -304,13 +305,13 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		}
 		h := shownEntry(t, func(e provider.Entry) bool { return e.ID == "own/claude-haiku-4-5" })
 		for _, tier := range []string{"sonnet", "haiku"} {
-			if err := SetDesktopTier(tier, h.ID); err != nil {
+			if err := claudedesk.SetTier(tier, h.ID); err != nil {
 				t.Fatal(err)
 			}
 		}
-		list, _ := DesktopInferenceModels()
+		list, _ := claudedesk.InferenceModels()
 		noTierEntry(t, list)
-		if e := tierEntries(t, list)["sonnet"]; e == nil || e["name"] != DesktopID(h) {
+		if e := tierEntries(t, list)["sonnet"]; e == nil || e["name"] != claudedesk.ID(h) {
 			t.Fatalf("sonnet: %v", list)
 		}
 		haiku := rowTiers(t, desktopListed(t))["haiku"]
@@ -318,14 +319,14 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		if !regexp.MustCompile(`^anthropic/owl-\d{10}$`).MatchString(alias) {
 			t.Fatalf("haiku's row: %v", haiku)
 		}
-		if got := DesktopCatalogID(alias); got != h.ID {
+		if got := claudedesk.CatalogID(alias); got != h.ID {
 			t.Fatalf("%s read back as %q", alias, got)
 		}
 	})
 }
 
 // A routing group led by a Claude model, picked for a tier, is shown to
-// Desktop by its mythos-owl-<n> (claudeLooking: never as the model
+// Desktop by its mythos-owl-<n> (claudedesk.ID: never as the model
 // itself), which Claude Code doesn't know; its entry had no behavesAs, as
 // the group's model is a Claude model, so the tier ran on Claude Code's
 // generic prompt and defaults. It runs as the group's model.
@@ -335,18 +336,18 @@ func TestDesktopGroupPickRunsAsItsModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := shownEntry(t, func(e provider.Entry) bool { return e.Group == "duo" })
-	if err := SetDesktopTier("haiku", g.ID); err != nil {
+	if err := claudedesk.SetTier("haiku", g.ID); err != nil {
 		t.Fatal(err)
 	}
-	list, _ := DesktopInferenceModels()
+	list, _ := claudedesk.InferenceModels()
 	haiku := tierEntries(t, list)["haiku"]
-	if haiku == nil || haiku["name"] != DesktopID(g) {
+	if haiku == nil || haiku["name"] != claudedesk.ID(g) {
 		t.Fatalf("the group for haiku: %v", list)
 	}
-	if strings.HasPrefix(DesktopID(g), "owl-") || haiku["behavesAs"] != "claude-sonnet-5-5" {
-		t.Fatalf("the group, shown as %s, runs as %v; want claude-sonnet-5-5: %v", DesktopID(g), haiku["behavesAs"], haiku)
+	if strings.HasPrefix(claudedesk.ID(g), "owl-") || haiku["behavesAs"] != "claude-sonnet-5-5" {
+		t.Fatalf("the group, shown as %s, runs as %v; want claude-sonnet-5-5: %v", claudedesk.ID(g), haiku["behavesAs"], haiku)
 	}
-	if as, _ := DesktopBehavesAs(); as[DesktopID(g)] != "claude-sonnet-5-5" {
+	if as, _ := claudedesk.BehavesAs(); as[claudedesk.ID(g)] != "claude-sonnet-5-5" {
 		t.Fatalf("behaves as: %v", as)
 	}
 }

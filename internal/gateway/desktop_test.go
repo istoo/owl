@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -43,10 +44,10 @@ func TestAnthropicPrefixedModel(t *testing.T) {
 	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	rec = httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)
-	if !strings.Contains(rec.Body.String(), `"id":"`+aliasFor("fake/m1")+`"`) {
+	if !strings.Contains(rec.Body.String(), `"id":"`+claudedesk.AliasFor("fake/m1")+`"`) {
 		t.Fatalf("Claude Desktop's list: %s", rec.Body)
 	}
-	if claudeLooking(provider.Entry{ID: "devin/claude-opus-5-5"}) != "devin/claude-opus-5-5" {
+	if claudedesk.ID(provider.Entry{ID: "devin/claude-opus-5-5"}) != "devin/claude-opus-5-5" {
 		t.Fatal("a Claude id was prefixed")
 	}
 	if got := unprefixed("claude-sonnet-4-5"); got != "claude-sonnet-4-5" {
@@ -63,13 +64,13 @@ func TestClaudeDesktopAliases(t *testing.T) {
 		"anthropic/deepseek/deepseek-flash": false, "anthropic/kimi-k2": false, "anthropic/gpt-5": false,
 		"anthropic/openai/codex-mini": false, "fake/m1": false, "deepseek/claude-distill": false,
 	} {
-		if desktopAccepts(id) != want {
-			t.Errorf("desktopAccepts(%q) = %v", id, !want)
+		if claudedesk.Accepts(id) != want {
+			t.Errorf("claudedesk.Accepts(%q) = %v", id, !want)
 		}
 	}
 	for _, id := range []string{"deepseek/deepseek-flash", "moonshot/kimi-k2.5", "openai/gpt-5.5", "codex/gpt-5-codex", "zai/glm-5"} {
-		a := claudeLooking(provider.Entry{ID: id})
-		if !desktopAccepts(a) || !strings.HasPrefix(a, desktopAlias) || a != claudeLooking(provider.Entry{ID: id}) {
+		a := claudedesk.ID(provider.Entry{ID: id})
+		if !claudedesk.Accepts(a) || !strings.HasPrefix(a, "anthropic/owl-") || a != claudedesk.ID(provider.Entry{ID: id}) {
 			t.Errorf("%s listed as %s", id, a)
 		}
 	}
@@ -89,13 +90,13 @@ func TestClaudeDesktopAliases(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil {
 		t.Fatal(err)
 	}
-	alias := aliasFor("fake/m1")
+	alias := claudedesk.AliasFor("fake/m1")
 	var row *desktopRow
 	for i := range list.Data {
 		if list.Data[i].ID == alias {
 			row = &list.Data[i]
 		}
-		if !desktopAccepts(list.Data[i].ID) {
+		if !claudedesk.Accepts(list.Data[i].ID) {
 			t.Errorf("Desktop would drop %q", list.Data[i].ID)
 		}
 	}
@@ -114,7 +115,7 @@ func TestClaudeDesktopAliases(t *testing.T) {
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"fake/m1"`) {
 		t.Fatalf("GET /v1/models/%s: %d %s", alias, rec.Code, rec.Body)
 	}
-	if _, ok := aliased(desktopAlias + "0000000000"); ok {
+	if _, ok := claudedesk.Aliased("anthropic/owl-" + "0000000000"); ok {
 		t.Fatal("an alias no model has resolved")
 	}
 }
@@ -145,16 +146,16 @@ type desktopRow struct {
 	Description string `json:"description"`
 }
 
-// DesktopNumber is the number Claude Desktop's menu says beside a model:
+// claudedesk.Number is the number Claude Desktop's menu says beside a model:
 // only one it names after its own catalog, a Claude model with reasoning
 // levels (owl-<n>.anthropic.<model>), so the Providers page says it
 // there alone (#2578). A row Desktop names by display_name, which says the
 // provider, or by the model's own id, gets none.
 func TestDesktopNumber(t *testing.T) {
 	opus := provider.Entry{ID: "a/claude-opus-5-5", Model: "claude-opus-5-5", Efforts: []string{"low"}}
-	n := DesktopNumber(opus)
-	if n != aliasNumber(opus.ID) || claudeLooking(opus) != "owl-"+n+".anthropic.claude-opus-5-5" {
-		t.Errorf("an effort Claude model: DesktopNumber = %q, listed as %s", n, claudeLooking(opus))
+	n := claudedesk.Number(opus)
+	if n != claudedesk.AliasNumber(opus.ID) || claudedesk.ID(opus) != "owl-"+n+".anthropic.claude-opus-5-5" {
+		t.Errorf("an effort Claude model: claudedesk.Number = %q, listed as %s", n, claudedesk.ID(opus))
 	}
 	for _, e := range []provider.Entry{
 		// mythos-owl-<n>, named by display_name
@@ -166,8 +167,8 @@ func TestDesktopNumber(t *testing.T) {
 		// a group led by a Claude model keeps its own name (mythos-owl-<n>)
 		{ID: "group/opus", Model: "claude-opus-5-5", Group: "opus", Efforts: []string{"low"}},
 	} {
-		if got := DesktopNumber(e); got != "" {
-			t.Errorf("%s (listed as %s): DesktopNumber = %q, want none", e.ID, claudeLooking(e), got)
+		if got := claudedesk.Number(e); got != "" {
+			t.Errorf("%s (listed as %s): claudedesk.Number = %q, want none", e.ID, claudedesk.ID(e), got)
 		}
 	}
 }

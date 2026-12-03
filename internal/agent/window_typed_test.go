@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -152,7 +152,7 @@ func TestSmallestMemberTypedWindow(t *testing.T) {
 	must(claudeDesktop(home).Field("provider").Set("owl"))
 	ids := map[string]string{}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	for id, want := range map[string]string{"group/pool": "500000", "group/outer": "500000", "group/plain": "272000"} {
 		if v, _ := edit.GetJSON(path, budgetPath(ids[id])); v != want {
@@ -227,7 +227,7 @@ func TestLargestMemberTypedWindow(t *testing.T) {
 	must(claudeDesktop(home).Field("provider").Set("owl"))
 	ids := map[string]string{}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	if v, _ := edit.GetJSON(path, "autoCompactWindow"); v != "272000" {
 		t.Errorf("Claude Desktop: top-level autoCompactWindow %q; want 272000", v)

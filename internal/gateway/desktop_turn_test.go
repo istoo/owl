@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -49,7 +50,7 @@ func TestClaudeDesktopAuxiliaryModel(t *testing.T) {
 		t.Fatal("a title picked a model")
 	}
 	// a turn (tools) on a non-Claude model, listed to Desktop by its alias
-	if got := send(desktop, aliasFor("fake/m1"), true); got != "m1" {
+	if got := send(desktop, claudedesk.AliasFor("fake/m1"), true); got != "m1" {
 		t.Fatalf("turn: sent %q", got)
 	}
 	// the title goes to the session's model
@@ -71,7 +72,7 @@ func TestClaudeDesktopAuxiliaryModel(t *testing.T) {
 		}
 	}
 	// a tool-less request for a model that doesn't read as Claude's is as asked
-	if got := send(desktop, aliasFor("fake/m2"), false); got != "m2" {
+	if got := send(desktop, claudedesk.AliasFor("fake/m2"), false); got != "m2" {
 		t.Fatalf("tool-less m2: sent %q", got)
 	}
 	// another agent's requests are untouched

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -57,7 +58,7 @@ func TestClaudeDesktopLongestOnly(t *testing.T) {
 		}
 		got := map[string]row{}
 		for _, d := range out.Data {
-			got[DesktopCatalogID(strings.TrimSuffix(d.ID, "[1m]"))] = d
+			got[claudedesk.CatalogID(strings.TrimSuffix(d.ID, "[1m]"))] = d
 		}
 		return got
 	}
@@ -104,7 +105,7 @@ func TestClaudeDesktopLongestOnly(t *testing.T) {
 		}
 	}
 	// a row Desktop names after its catalog says its provider as well
-	// (desktopSaidBy)
+	// (saidBy in claudedesk)
 	said := func(r row, long bool) string {
 		var s []string
 		switch {

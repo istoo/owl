@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 )
 
 // While a model is picked for one of Claude Desktop's tiers, owl's
-// profile carries inferenceModels (gateway.DesktopInferenceModels): the
+// profile carries inferenceModels (claudedesk.InferenceModels): the
 // list Desktop's Code tab hands Claude Code each pick's behavesAs from,
 // so a pick runs with the prompt of the Claude model of its tier
 // (moer2831), and while two rows Desktop names after one Claude model of
@@ -26,7 +26,7 @@ import (
 const desktopModelsMark = "claude-desktop.models"
 
 // desktopDiscoveryMark says owl wrote the profile's
-// modelDiscoveryEnabled (gateway.DesktopDiscovers): owl takes it away
+// modelDiscoveryEnabled (claudedesk.Discovers): owl takes it away
 // only then, and only while it is still true. One the user wrote, either
 // way, stays as they wrote it.
 const desktopDiscoveryMark = "claude-desktop.discovery"
@@ -49,7 +49,7 @@ func desktopSyncModels(p desktopPaths) error {
 	if !desktopWired(p) {
 		return nil
 	}
-	want, ok := gateway.DesktopInferenceModels()
+	want, ok := claudedesk.InferenceModels()
 	if !ok {
 		return nil // the picks unknown: what is there stays
 	}
@@ -63,7 +63,7 @@ func desktopSyncModels(p desktopPaths) error {
 	if has && !slices.Contains(marks, desktopModelsHash([]byte(raw))) {
 		return desktopSyncDiscovery(p, false) // the list is the user's
 	}
-	discovers, _ := gateway.DesktopDiscovers()
+	discovers, _ := claudedesk.Discovers()
 	if err := desktopSyncDiscovery(p, want != nil && discovers); err != nil {
 		return err
 	}
@@ -97,7 +97,7 @@ func desktopSyncModels(p desktopPaths) error {
 
 // desktopSyncDiscovery has Desktop read /v1/models beside owl's
 // inferenceModels while on, where Desktop's Code tab finds a later tier of
-// a model picked for two (gateway.DesktopDiscovers), and takes back the
+// a model picked for two (claudedesk.Discovers), and takes back the
 // modelDiscoveryEnabled owl wrote once off. Unset, Desktop skips
 // /v1/models while the list names no bare tier word.
 func desktopSyncDiscovery(p desktopPaths, on bool) error {

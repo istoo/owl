@@ -12,6 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -35,7 +36,7 @@ import (
 // Its model picker (ops.system.models) lists from GET /v1/models only an
 // id that starts with "claude-" whose display_name isn't a lower-case
 // slug (H7 and kor in its bundle), so every model is listed to it by an
-// alias, claude-owl-<number> (aliasNumber, as Claude Desktop's), named
+// alias, claude-owl-<number> (claudedesk.AliasNumber, as Claude Desktop's), named
 // as the agents' lists name it. And it asks for Claude models by their own
 // ids where no pick of the user's is in play — its default model before
 // one is picked (claude-opus-5), claude-haiku-… for its small tasks — so a
@@ -48,10 +49,6 @@ const ScienceID = "claude-science"
 // scienceSurface is the X-Anthropic-Surface Claude Science's client sends
 // on every request (YYe in its bundle).
 const scienceSurface = "operon"
-
-// scienceAlias is the prefix of the id a model is listed to Claude Science
-// by: claude-owl-<number>, the number a hash of owl's id.
-const scienceAlias = "claude-owl-"
 
 // isClaudeScience is a request from Claude Science's own client.
 func isClaudeScience(r *http.Request) bool {
@@ -77,7 +74,7 @@ func scienceName(name string) string {
 // what it reads one by (c5t in its bundle).
 func scienceObject(e provider.Entry, name string) map[string]any {
 	m := modelObject(e)
-	m["id"], m["display_name"] = scienceAlias+aliasNumber(e.ID), scienceName(name)
+	m["id"], m["display_name"] = claudedesk.ScienceAlias+claudedesk.AliasNumber(e.ID), scienceName(name)
 	if out := e.PublishedOutput(); out > 0 {
 		m["max_tokens"] = out
 	}
@@ -86,9 +83,9 @@ func scienceObject(e provider.Entry, name string) map[string]any {
 
 // scienceModels is /v1/models as Claude Science is shown it: every model
 // picked for it (provider.CatalogFor) by its alias, named as Claude
-// Desktop's are (desktopNames), no two alike.
+// Desktop's are (claudedesk.Names), no two alike.
 func scienceModels(entries []provider.Entry) []map[string]any {
-	names := desktopNames(ScienceID, entries)
+	names := claudedesk.Names(ScienceID, entries)
 	data := make([]map[string]any, 0, len(entries))
 	for i, e := range entries {
 		data = append(data, scienceObject(e, names[i]))

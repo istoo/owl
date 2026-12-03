@@ -32,6 +32,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/awake"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/codexrelay"
 	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/filememo"
@@ -229,13 +230,6 @@ func standIn(agent, asked string) string {
 	return m
 }
 
-// claudeFamily is a full id of one of the model families Claude Code has a
-// tier for, as Claude Code or a wrapper of it names one: claude-sonnet-4-6,
-// claude-fable-5-1, claude-haiku-4-5-20251001, claude-3-5-sonnet-20241022,
-// whatever the version, matched by family so a release owl has never
-// heard of is one too. A provider's "a/claude-…" is not one.
-var claudeFamily = lazyre.New(`^claude-(?:[0-9][0-9.-]*-)?(?:opus|sonnet|haiku|fable)(?:[-.@:]|$)`)
-
 // claudeTierStandIn is the model Claude Code is set to use for the tier of
 // a full Claude id it names (StandIn), even one owl serves: Claude Code
 // asks for claude-haiku-… by name for its small tasks, and a wrapper (T3
@@ -256,7 +250,7 @@ var claudeFamily = lazyre.New(`^claude-(?:[0-9][0-9.-]*-)?(?:opus|sonnet|haiku|f
 // An id the user does serve (a Claude account, an Anthropic key) goes
 // where it is served, and an agent owl knows keeps its own models.
 func claudeTierStandIn(r *http.Request, agent, asked string) string {
-	if StandIn == nil || !claudeFamily.MatchString(strings.ToLower(strings.TrimSuffix(asked, "[1m]"))) {
+	if StandIn == nil || !claudedesk.FamilyID(asked) {
 		return ""
 	}
 	if agent != "claude" {
@@ -1854,8 +1848,8 @@ func (s *Server) listModels(w http.ResponseWriter, r *http.Request) {
 	if chat {
 		shown := catalogFor(r)
 		if agent := agentOf(r); agent == "claude-desktop" {
-			data = desktopModels(shown, desktopKnowsMythos(r.Header.Get("User-Agent")))
-			data = append(data, DesktopTierRows(shown, data)...)
+			data = claudedesk.Models(shown, claudedesk.KnowsMythos(r.Header.Get("User-Agent")), modelObject)
+			data = append(data, claudedesk.TierRows(shown, data)...)
 		} else if agent == ScienceID {
 			data = scienceModels(shown)
 		} else {
@@ -2068,14 +2062,14 @@ func (s *Server) model(w http.ResponseWriter, r *http.Request) {
 }
 
 // unprefixed is the model owl serves by an id Claude Desktop was given
-// for it (claudeLooking): anthropic/owl-<number>, mythos-owl-<number>,
+// for it (claudedesk.ID): anthropic/owl-<number>, mythos-owl-<number>,
 // owl-<number>.anthropic.<Claude model>, or, as it listed them
 // before, "anthropic/" put in front of owl's id — or by its flat
 // spelling (unflat) or its Claude version dashed (provider.ClaudeUndashed).
 // An id that is owl's as it stands (a provider named
 // anthropic) is left alone.
 func unprefixed(id string) string {
-	if real, ok := aliased(id); ok {
+	if real, ok := claudedesk.Aliased(id); ok {
 		return real
 	}
 	if real := unflat(id); real != id {

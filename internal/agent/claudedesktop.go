@@ -44,9 +44,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
@@ -443,7 +443,7 @@ func desktopApply(home string, ps []desktopPaths, v string) error {
 
 // desktopTierFields pick the model each of Claude Code's tiers runs on in
 // Desktop's Code tab, its subagents' sonnet, haiku or opus among them
-// (gateway.DesktopTiers). Unset, the chat's model runs it, or, for a chat
+// (claudedesk.Tiers). Unset, the chat's model runs it, or, for a chat
 // on a Claude model, its provider's model of the tier: another provider's
 // Claude model, or a Claude model beside a chat on another vendor's, is
 // never used unpicked. Desktop reads them from the
@@ -451,16 +451,16 @@ func desktopApply(home string, ps []desktopPaths, v string) error {
 // profile's inferenceModels (desktopSyncModels), also at start-up.
 func desktopTierFields(home string, ps []desktopPaths) []Field {
 	var fields []Field
-	for _, tier := range gateway.DesktopTierNames {
+	for _, tier := range claudedesk.TierNames {
 		fields = append(fields, Field{
 			Key: tier, Label: tier, Quiet: true,
-			Get: func() string { return gateway.DesktopTiers()[tier] },
+			Get: func() string { return claudedesk.Tiers()[tier] },
 			Set: func(v string) error {
-				v = gateway.DesktopCatalogID(v)
+				v = claudedesk.CatalogID(v)
 				if v != "" && !isOwl(v) {
 					return fmt.Errorf("%s: %q is not a model owl serves", tier, v)
 				}
-				if err := gateway.SetDesktopTier(tier, v); err != nil {
+				if err := claudedesk.SetTier(tier, v); err != nil {
 					return err
 				}
 				// the profile's list of models, whose behavesAs a pick
@@ -503,7 +503,7 @@ func desktopSubagentField(ps []desktopPaths) Field {
 		Key: "subagent_model", Label: "subagent model", Quiet: true, Live: true,
 		Get: provider.DesktopSubagentModel,
 		Set: func(v string) error {
-			return provider.SetDesktopSubagentModel(gateway.DesktopCatalogID(v))
+			return provider.SetDesktopSubagentModel(claudedesk.CatalogID(v))
 		},
 		Options: func(map[string]string) []Option {
 			if !desktopWiredAny(ps) {

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -51,8 +52,8 @@ func TestClaudeDesktopTiers(t *testing.T) {
 		for _, d := range list.Data {
 			// a model picked for two tiers has a row for the later one
 			// too (TestDesktopTierSharedPick): the model's own row is first
-			if _, seen := out[DesktopCatalogID(d.ID)]; !seen {
-				out[DesktopCatalogID(d.ID)] = d.row
+			if _, seen := out[claudedesk.CatalogID(d.ID)]; !seen {
+				out[claudedesk.CatalogID(d.ID)] = d.row
 			}
 		}
 		return out
@@ -81,7 +82,7 @@ func TestClaudeDesktopTiers(t *testing.T) {
 
 	// m1 picked for opus and sonnet, m2 for haiku
 	for tier, id := range map[string]string{"opus": "fake/m1", "sonnet": "fake/m1", "haiku": "fake/m2"} {
-		if err := SetDesktopTier(tier, id); err != nil {
+		if err := claudedesk.SetTier(tier, id); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -105,17 +106,17 @@ func TestClaudeDesktopTiers(t *testing.T) {
 			t.Errorf("%s: sent %q, want %q", asked, got, want)
 		}
 	}
-	if DesktopCatalogID(aliasFor("fake/m1")) != "fake/m1" || DesktopCatalogID("fake/m2") != "fake/m2" {
-		t.Fatal("DesktopCatalogID")
+	if claudedesk.CatalogID(claudedesk.AliasFor("fake/m1")) != "fake/m1" || claudedesk.CatalogID("fake/m2") != "fake/m2" {
+		t.Fatal("claudedesk.CatalogID")
 	}
 
 	// unpicked again, the file goes
-	for _, tier := range DesktopTierNames {
-		if err := SetDesktopTier(tier, ""); err != nil {
+	for _, tier := range claudedesk.TierNames {
+		if err := claudedesk.SetTier(tier, ""); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := os.Stat(desktopTiersPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(claudedesk.TiersPath()); !os.IsNotExist(err) {
 		t.Fatalf("tiers file left: %v", err)
 	}
 }
@@ -140,7 +141,7 @@ func TestClaudeDesktopTierPickKeepsItsModel(t *testing.T) {
 	desktopPicked.model, desktopPicked.from = "", ""
 	desktopPicked.Unlock()
 	const pick = "fake/anthropic/claude-haiku-5.5"
-	if err := SetDesktopTier("haiku", pick); err != nil {
+	if err := claudedesk.SetTier("haiku", pick); err != nil {
 		t.Fatal(err)
 	}
 	desktop := gwaddr.Token + "-claude-desktop"
@@ -161,7 +162,7 @@ func TestClaudeDesktopTierPickKeepsItsModel(t *testing.T) {
 		return modelOf(f.got)
 	}
 	// a turn on the slow model the session is on
-	if got := send(aliasFor("fake/gemini-4-argon-contributor"), true); got != "gemini-4-argon-contributor" {
+	if got := send(claudedesk.AliasFor("fake/gemini-4-argon-contributor"), true); got != "gemini-4-argon-contributor" {
 		t.Fatalf("turn: sent %q", got)
 	}
 	// a title for a Claude model no tier is picked for follows the session
@@ -174,12 +175,12 @@ func TestClaudeDesktopTierPickKeepsItsModel(t *testing.T) {
 	if !ok {
 		t.Fatalf("%s is not in the catalog", pick)
 	}
-	if got := send(DesktopID(haiku), false); got != "anthropic/claude-haiku-5.5" {
+	if got := send(claudedesk.ID(haiku), false); got != "anthropic/claude-haiku-5.5" {
 		t.Fatalf("title for the pick: sent %q, want anthropic/claude-haiku-5.5", got)
 	}
 	// a turn on the pick keeps it and makes it the session's model, as any
 	// model the user picks for a chat does
-	if got := send(DesktopID(haiku), true); got != "anthropic/claude-haiku-5.5" {
+	if got := send(claudedesk.ID(haiku), true); got != "anthropic/claude-haiku-5.5" {
 		t.Fatalf("turn on the pick: sent %q", got)
 	}
 	if b, _ := os.ReadFile(desktopPickedPath()); strings.TrimSpace(string(b)) != pick {

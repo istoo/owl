@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -42,7 +42,7 @@ func TestClaudeDesktopModelsList(t *testing.T) {
 	id := func(ref string) string {
 		for _, e := range provider.Catalog() {
 			if e.ID == ref {
-				return gateway.DesktopID(e)
+				return claudedesk.ID(e)
 			}
 		}
 		t.Fatalf("%s not in the catalog", ref)
@@ -159,7 +159,7 @@ func TestClaudeDesktopModelsList(t *testing.T) {
 }
 
 // A model picked for two of Desktop's tiers gets an id of its own for the
-// second (gateway.DesktopTierAliases): Desktop keys the list by name and
+// second (claudedesk.TierAliases): Desktop keys the list by name and
 // reads one tier off an entry, so before, the second tier had no model and
 // Claude Code ran it on the session's model. That id was then listed in
 // inferenceModels, which is Desktop's model menu, and showed as a model of
@@ -199,7 +199,7 @@ func TestClaudeDesktopModelsSharedTier(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &list); err != nil {
 		t.Fatalf("%v: %s", err, raw)
 	}
-	again := gateway.DesktopTierAliases()["v/a"]
+	again := claudedesk.TierAliases()["v/a"]
 	if len(list) != 2 || len(again) != 1 {
 		t.Fatalf("a for sonnet and haiku, in Desktop's menu: %v, aliases %v", list, again)
 	}

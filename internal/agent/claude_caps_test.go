@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -106,7 +106,7 @@ func TestClaudeModelCapabilities(t *testing.T) {
 			deep = e
 		}
 	}
-	alias := gateway.DesktopID(deep)
+	alias := claudedesk.ID(deep)
 	if !strings.HasPrefix(alias, "mythos-owl-") || segs()[alias] != "effort,xhigh_effort,max_effort" {
 		t.Errorf("Desktop's %s: %s", alias, caps())
 	}
@@ -188,7 +188,7 @@ func TestClaudeCapabilitiesSync(t *testing.T) {
 }
 
 // A model picked for two of Claude Desktop's tiers is listed for the
-// second by an id of its own (gateway.DesktopTierAliases); Claude Code is
+// second by an id of its own (claudedesk.TierAliases); Claude Code is
 // told that id's reasoning levels too, as it is the first's.
 func TestClaudeCapabilitiesDesktopSharedTier(t *testing.T) {
 	home := t.TempDir()
@@ -225,7 +225,7 @@ func TestClaudeCapabilitiesDesktopSharedTier(t *testing.T) {
 			segs[k] = v
 		}
 	}
-	again := gateway.DesktopTierAliases()["v/Deep"]
+	again := claudedesk.TierAliases()["v/Deep"]
 	if len(again) != 1 || !strings.HasPrefix(again[0], "mythos-owl-") {
 		t.Fatalf("haiku's id for Deep: %v", again)
 	}

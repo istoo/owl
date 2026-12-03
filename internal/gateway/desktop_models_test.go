@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -51,7 +52,7 @@ func TestClaudeDesktopPickedModels(t *testing.T) {
 			if d.Description != "" {
 				t.Errorf("%s has a description: %q", d.DisplayName, d.Description)
 			}
-			got[DesktopCatalogID(d.ID)] = d
+			got[claudedesk.CatalogID(d.ID)] = d
 		}
 		return got
 	}
@@ -146,7 +147,7 @@ func TestClaudeDesktopNamesFollowSuffixMode(t *testing.T) {
 		}
 		got := map[string]string{}
 		for _, d := range out.Data {
-			got[DesktopCatalogID(d.ID)] = d.DisplayName
+			got[claudedesk.CatalogID(d.ID)] = d.DisplayName
 		}
 		return got
 	}
@@ -236,7 +237,7 @@ func TestClaudeDesktopOldBuildModels(t *testing.T) {
 		}
 		got := map[string]string{}
 		for _, d := range out.Data {
-			got[DesktopCatalogID(d.ID)] = d.ID
+			got[claudedesk.CatalogID(d.ID)] = d.ID
 		}
 		return got
 	}
@@ -260,7 +261,7 @@ func TestClaudeDesktopOldBuildModels(t *testing.T) {
 	}
 }
 
-// desktopKnowsMythos, by the version a User-Agent names: 2.x takes the
+// claudedesk.KnowsMythos, by the version a User-Agent names: 2.x takes the
 // mythos effort alias, an older one does not, and a request naming no
 // build is listed as before.
 func TestDesktopKnowsMythos(t *testing.T) {
@@ -278,13 +279,13 @@ func TestDesktopKnowsMythos(t *testing.T) {
 		{"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", true},
 		{"", true},
 	} {
-		if got := desktopKnowsMythos(c.ua); got != c.want {
-			t.Errorf("desktopKnowsMythos(%q) = %v, want %v", c.ua, got, c.want)
+		if got := claudedesk.KnowsMythos(c.ua); got != c.want {
+			t.Errorf("claudedesk.KnowsMythos(%q) = %v, want %v", c.ua, got, c.want)
 		}
 	}
 }
 
-// desktopNames: the agents' list naming (provider.Labels, the Provider in
+// claudedesk.Names: the agents' list naming (provider.Labels, the Provider in
 // model names setting) with the model's own id after two entries that
 // still read the same, the whole catalog id where two providers of one
 // name make that not enough — Desktop's menu shows the name alone, so two
@@ -300,13 +301,13 @@ func TestDesktopNames(t *testing.T) {
 		{ID: "e/w", Name: "W", Provider: &provider.Provider{ID: "e", Name: "E"}},
 		{ID: "e2/w", Name: "W", Provider: &provider.Provider{ID: "e2", Name: "E"}},
 	}
-	if got, want := desktopNames("claude-desktop", es), []string{"X · A", "x · B", "Y · C", "Z · D (z)", "Z · D (z2)", "W · E (e/w)", "W · E (e2/w)"}; !slices.Equal(got, want) {
+	if got, want := claudedesk.Names("claude-desktop", es), []string{"X · A", "x · B", "Y · C", "Z · D (z)", "Z · D (z2)", "W · E (e/w)", "W · E (e2/w)"}; !slices.Equal(got, want) {
 		t.Fatalf("desktopNames = %q, want %q", got, want)
 	}
 	if err := provider.SetSuffixMode(provider.SuffixOff); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := desktopNames("claude-desktop", es), []string{"X · A", "x · B", "Y", "Z · D (z)", "Z · D (z2)", "W · E (e/w)", "W · E (e2/w)"}; !slices.Equal(got, want) {
+	if got, want := claudedesk.Names("claude-desktop", es), []string{"X · A", "x · B", "Y", "Z · D (z)", "Z · D (z2)", "W · E (e/w)", "W · E (e2/w)"}; !slices.Equal(got, want) {
 		t.Fatalf("desktopNames (names plain) = %q, want %q", got, want)
 	}
 }
@@ -352,7 +353,7 @@ func TestClaudeDesktopCatalogNamedSaysProvider(t *testing.T) {
 		}
 		got := map[string]desktopRow{}
 		for _, d := range out.Data {
-			got[DesktopCatalogID(strings.TrimSuffix(d.ID, "[1m]"))] = d
+			got[claudedesk.CatalogID(strings.TrimSuffix(d.ID, "[1m]"))] = d
 		}
 		return got
 	}

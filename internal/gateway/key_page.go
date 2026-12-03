@@ -6,6 +6,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -125,7 +126,7 @@ func keyPageTiers(shown []provider.Entry) map[string]string {
 		if m == "" {
 			m = e.ID
 		}
-		t := claudeTier(m)
+		t := claudedesk.Tier(m)
 		if t == "" || t == "fable" {
 			continue
 		}

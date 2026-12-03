@@ -3,6 +3,7 @@ package gateway
 import (
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -29,7 +30,7 @@ func TestClaudeDesktopBackgroundStaysOnChatProvider(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, m := range desktopModels(provider.Catalog(), true) {
+	for _, m := range claudedesk.Models(provider.Catalog(), true, modelObject) {
 		if tier, _ := m["anthropic_family_tier"].(string); tier != "" {
 			t.Fatalf("%v tagged %q with nothing picked", m["id"], tier)
 		}
@@ -75,12 +76,12 @@ func TestClaudeDesktopBackgroundStaysOnChatProvider(t *testing.T) {
 	}
 
 	// a haiku the user picked for the tier is tagged and kept
-	if err := SetDesktopTier("haiku", "leee/claude-haiku-5-5"); err != nil {
+	if err := claudedesk.SetTier("haiku", "leee/claude-haiku-5-5"); err != nil {
 		t.Fatal(err)
 	}
 	tagged := false
-	for _, m := range desktopModels(provider.Catalog(), true) {
-		if DesktopCatalogID(m["id"].(string)) == "leee/claude-haiku-5-5" {
+	for _, m := range claudedesk.Models(provider.Catalog(), true, modelObject) {
+		if claudedesk.CatalogID(m["id"].(string)) == "leee/claude-haiku-5-5" {
 			tagged = m["anthropic_family_tier"] == "haiku" && m["is_family_default"] == true
 		}
 	}
@@ -151,7 +152,7 @@ func TestClaudeDesktopNonClaudeChatKeepsTierCalls(t *testing.T) {
 	if got := desktopTurn(chat, turn, true, false); got != chat {
 		t.Fatalf("turn sent %q", got)
 	}
-	if err := SetDesktopTier("sonnet", "other/claude-sonnet-5"); err != nil {
+	if err := claudedesk.SetTier("sonnet", "other/claude-sonnet-5"); err != nil {
 		t.Fatal(err)
 	}
 	for _, asked := range []string{"other/claude-sonnet-5", "claude-sonnet-5-5"} {

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -72,7 +72,7 @@ func TestClaudeDesktopContextWindow(t *testing.T) {
 	}
 	ids := map[string]string{}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	// the ids Desktop's Code tab hands Claude Code are ones it doesn't know
 	for _, id := range []string{"v/gpt", "v/grok"} {
@@ -136,7 +136,7 @@ func TestClaudeDesktopContextWindow(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	if err := a.Sync(); err != nil || window() != "1000000" || budget("w/small.v2") != "128000" {
 		t.Fatalf("after w/small.v2 was added: %q %q %v: %s", window(), budget("w/small.v2"), err, readFile(path))
@@ -370,7 +370,7 @@ func TestClaudeDesktopContextWindow1M(t *testing.T) {
 	}
 	ids := map[string]string{}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	gpt, _ := edit.GetJSON(path, budgetPath(ids["v/gpt"]))
 	glm, _ := edit.GetJSON(path, budgetPath(ids["v/glm"]))
@@ -517,7 +517,7 @@ func TestClaudeDesktopLongestRunsTo1M(t *testing.T) {
 	}
 	ids := map[string]string{}
 	for _, e := range provider.Catalog() {
-		ids[e.ID] = gateway.DesktopID(e)
+		ids[e.ID] = claudedesk.ID(e)
 	}
 	budget := func(ref string) string { v, _ := edit.GetJSON(path, budgetPath(ids[ref])); return v }
 	if budget("v/glm") != "1000000" || budget("v/gpt") != "" {
@@ -564,10 +564,10 @@ func TestClaudeDesktopMidWindowRunsPast200K(t *testing.T) {
 			e = x
 		}
 	}
-	if e.Context != 872000 || !gateway.DesktopListed1M(e) {
-		t.Fatalf("w/gpt-6 at %d, listed by its [1m] id: %v", e.Context, gateway.DesktopListed1M(e))
+	if e.Context != 872000 || !claudedesk.Listed1M(e) {
+		t.Fatalf("w/gpt-6 at %d, listed by its [1m] id: %v", e.Context, claudedesk.Listed1M(e))
 	}
-	if v, _ := edit.GetJSON(path, budgetPath(gateway.DesktopID(e))); v != "872000" {
-		t.Fatalf("w/gpt-6 (%s) compacts at %q, want 872000: %s", gateway.DesktopID(e), v, readFile(path))
+	if v, _ := edit.GetJSON(path, budgetPath(claudedesk.ID(e))); v != "872000" {
+		t.Fatalf("w/gpt-6 (%s) compacts at %q, want 872000: %s", claudedesk.ID(e), v, readFile(path))
 	}
 }

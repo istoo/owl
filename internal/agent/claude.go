@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agentenv"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
@@ -504,11 +505,11 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 	}
 	if desktop {
 		shown, _ := provider.CatalogFor("claude-desktop")
-		again := gateway.DesktopTierAliases()
+		again := claudedesk.TierAliases()
 		for _, e := range shown {
 			// one named as a Claude model Claude Code knows on its own;
 			// a model picked for two tiers is listed for the second too
-			for _, id := range append([]string{gateway.DesktopID(e)}, again[e.ID]...) {
+			for _, id := range append([]string{claudedesk.ID(e)}, again[e.ID]...) {
 				if claudeName(id) == "" {
 					add(id, e.Efforts)
 				}
@@ -1389,12 +1390,12 @@ func claudeIn(at place) *Agent {
 		var models []claudeBudget
 		if desktopOn() {
 			shown, _ := provider.CatalogFor("claude-desktop")
-			behaves, _ := gateway.DesktopBehavesAs()
-			again := gateway.DesktopTierAliases()
+			behaves, _ := claudedesk.BehavesAs()
+			again := claudedesk.TierAliases()
 			for _, e := range shown {
-				for _, id := range append([]string{gateway.DesktopID(e)}, again[e.ID]...) {
+				for _, id := range append([]string{claudedesk.ID(e)}, again[e.ID]...) {
 					if claudeName(id) == "" {
-						long := gateway.DesktopListed1M(e)
+						long := claudedesk.Listed1M(e)
 						models = append(models, claudeBudget{id: id, window: e.Context, long: long, compact: work(e.ID, long && e.Context >= claudeLong), behaves: behaves[id] != ""})
 					}
 				}
@@ -3085,7 +3086,7 @@ func claudeWindow(main string, tiers map[string]string) int {
 // claudeDesktopWindow is the least window of the models Claude Desktop's
 // Code tab runs Claude Code on that it takes claudeContextEnv for, 0 when
 // it knows none. Desktop hands Claude Code the id it lists a model by
-// (gateway.DesktopID) and nothing of its window: it reads the gateway's
+// (claudedesk.ID) and nothing of its window: it reads the gateway's
 // max_input_tokens only to offer a 1M entry (2.31226.1), and Claude Code
 // takes no window from a gateway's /v1/models (its model catalog is
 // Anthropic's alone, and even there one past 200K counts as 200K for a
@@ -3099,7 +3100,7 @@ func claudeDesktopWindow() int {
 	shown, _ := provider.CatalogFor("claude-desktop")
 	w := 0
 	for _, e := range shown {
-		if e.Context <= 0 || gateway.DesktopListed1M(e) || claudeName(gateway.DesktopID(e)) != "" {
+		if e.Context <= 0 || claudedesk.Listed1M(e) || claudeName(claudedesk.ID(e)) != "" {
 			continue
 		}
 		if w == 0 || e.Context < w {

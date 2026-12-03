@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -31,7 +31,7 @@ func TestDesktopSubagentModelField(t *testing.T) {
 	if !a.Wired() || len(f.Options(nil)) == 0 {
 		t.Fatal("subagent pick did not wire Desktop or offer its models")
 	}
-	if err := f.Set(gateway.DesktopID(provider.Entry{ID: "fake/m1"})); err != nil {
+	if err := f.Set(claudedesk.ID(provider.Entry{ID: "fake/m1"})); err != nil {
 		t.Fatal(err)
 	}
 	if got := f.Get(); got != "fake/m1" {
@@ -46,7 +46,7 @@ func TestDesktopSubagentModelField(t *testing.T) {
 	if err := f.Set(""); err != nil || f.Get() != "" {
 		t.Fatalf("clear %q: %v", f.Get(), err)
 	}
-	for _, tier := range gateway.DesktopTierNames {
+	for _, tier := range claudedesk.TierNames {
 		if a.Field(tier).Live {
 			t.Fatalf("tier %s is Live", tier)
 		}

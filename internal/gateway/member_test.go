@@ -14,6 +14,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -344,11 +345,11 @@ func TestReplyNamesAskedModel(t *testing.T) {
 func TestReplyToOwlAliasKeepsVendorName(t *testing.T) {
 	const served = "opus-5-5" // what the subscription's reply says
 	aliases := []string{
-		"owl-" + aliasNumber("sub/claude-opus-5-5") + desktopClaudeInfix + "claude-opus-5-5",
-		"owl-" + aliasNumber("sub/claude-opus-5-5") + desktopClaudeInfix + "claude-opus-5-5[1m]",
-		aliasFor("sub/claude-opus-5-5"),
-		desktopEffortAlias + aliasNumber("sub/claude-opus-5-5"),
-		scienceAlias + aliasNumber("sub/claude-opus-5-5"),
+		"owl-" + claudedesk.AliasNumber("sub/claude-opus-5-5") + ".anthropic." + "claude-opus-5-5",
+		"owl-" + claudedesk.AliasNumber("sub/claude-opus-5-5") + ".anthropic." + "claude-opus-5-5[1m]",
+		claudedesk.AliasFor("sub/claude-opus-5-5"),
+		"mythos-owl-" + claudedesk.AliasNumber("sub/claude-opus-5-5"),
+		claudedesk.ScienceAlias + claudedesk.AliasNumber("sub/claude-opus-5-5"),
 	}
 	for _, stream := range []bool{false, true} {
 		for _, asked := range aliases {

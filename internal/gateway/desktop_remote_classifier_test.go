@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -99,7 +100,7 @@ func TestClaudeDesktopClassifierOnRemoteOwl(t *testing.T) {
 	// the session is on the other owl's opus, by the id Desktop was
 	// shown it by
 	opus, _ := entryOf("office/work/claude-opus-5-5")
-	if got := send(cli, `{"model":"`+DesktopID(opus)+`","max_tokens":64000,"stream":true,"tools":[{"name":"Bash","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"hi"}]}`); got != "work/claude-opus-5-5" {
+	if got := send(cli, `{"model":"`+claudedesk.ID(opus)+`","max_tokens":64000,"stream":true,"tools":[{"name":"Bash","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"hi"}]}`); got != "work/claude-opus-5-5" {
 		t.Fatalf("turn: sent %q", got)
 	}
 	// Claude Code's safety and notification classifiers name their sonnet

@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -430,7 +431,7 @@ func TestClaudeDesktopProbeToChosenModel(t *testing.T) {
 		t.Helper()
 		for _, e := range provider.Catalog() {
 			if e.ID == id {
-				return DesktopID(e)
+				return claudedesk.ID(e)
 			}
 		}
 		t.Fatalf("%s not in the catalog", id)

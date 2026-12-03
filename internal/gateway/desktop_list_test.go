@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -63,7 +64,7 @@ func TestDesktopInferenceModels(t *testing.T) {
 	ref := func(id string) string {
 		for _, e := range provider.Catalog() {
 			if e.ID == id {
-				return DesktopID(e)
+				return claudedesk.ID(e)
 			}
 		}
 		t.Fatalf("%s not in the catalog", id)
@@ -71,18 +72,18 @@ func TestDesktopInferenceModels(t *testing.T) {
 	}
 
 	// nothing picked: no list
-	if list, ok := DesktopInferenceModels(); !ok || list != nil {
+	if list, ok := claudedesk.InferenceModels(); !ok || list != nil {
 		t.Fatalf("nothing picked: %v %v", list, ok)
 	}
 
 	// m1 for sonnet, claude-sonnet-5 for haiku
-	if err := SetDesktopTier("sonnet", "fake/m1"); err != nil {
+	if err := claudedesk.SetTier("sonnet", "fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := SetDesktopTier("haiku", "fake/claude-sonnet-5"); err != nil {
+	if err := claudedesk.SetTier("haiku", "fake/claude-sonnet-5"); err != nil {
 		t.Fatal(err)
 	}
-	list, ok := DesktopInferenceModels()
+	list, ok := claudedesk.InferenceModels()
 	if !ok || list == nil {
 		t.Fatalf("picked: %v %v", list, ok)
 	}
@@ -107,7 +108,7 @@ func TestDesktopInferenceModels(t *testing.T) {
 	if _, has := m2["behavesAs"]; has || m2["anthropicFamilyTier"] != nil || m2["supports1m"] != true || m2["prefer1m"] != nil {
 		t.Fatalf("m2, 1M, unpicked: %v", m2)
 	}
-	if as, ok := DesktopBehavesAs(); !ok || len(as) != 1 || as[ref("fake/m1")] != "claude-sonnet-5-5" {
+	if as, ok := claudedesk.BehavesAs(); !ok || len(as) != 1 || as[ref("fake/m1")] != "claude-sonnet-5-5" {
 		t.Fatalf("behaves as: %v %v", as, ok)
 	}
 
@@ -118,7 +119,7 @@ func TestDesktopInferenceModels(t *testing.T) {
 	if err := settings.Save(s); err != nil {
 		t.Fatal(err)
 	}
-	list, _ = DesktopInferenceModels()
+	list, _ = claudedesk.InferenceModels()
 	m2 = byName(list, ref("fake/m2"))
 	var shown string
 	for _, r := range served() {
@@ -131,25 +132,25 @@ func TestDesktopInferenceModels(t *testing.T) {
 	}
 
 	// a pick of a model no longer listed is no pick
-	if err := SetDesktopTier("sonnet", ""); err != nil {
+	if err := claudedesk.SetTier("sonnet", ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := provider.Save(provider.Provider{ID: "fake", Name: "Fake", Key: "k", Anthropic: "https://fake.example",
 		Models: []string{"m1", "m2"}}); err != nil {
 		t.Fatal(err)
 	}
-	if list, ok := DesktopInferenceModels(); !ok || list != nil {
+	if list, ok := claudedesk.InferenceModels(); !ok || list != nil {
 		t.Fatalf("haiku's model gone: %v %v", list, ok)
 	}
 
 	// picks that don't parse are unknown
-	if err := os.WriteFile(desktopTiersPath(), []byte(`{"sonnet":`), 0o600); err != nil {
+	if err := os.WriteFile(claudedesk.TiersPath(), []byte(`{"sonnet":`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if list, ok := DesktopInferenceModels(); ok || list != nil {
+	if list, ok := claudedesk.InferenceModels(); ok || list != nil {
 		t.Fatalf("unreadable picks: %v %v", list, ok)
 	}
-	if _, ok := DesktopBehavesAs(); ok {
+	if _, ok := claudedesk.BehavesAs(); ok {
 		t.Fatal("unreadable picks read as known")
 	}
 }
@@ -190,7 +191,7 @@ func TestDesktopInferenceModelsNamed(t *testing.T) {
 	if err := settings.Save(s); err != nil {
 		t.Fatal(err)
 	}
-	if err := SetDesktopTier("sonnet", "ds/glm-5.3"); err != nil {
+	if err := claudedesk.SetTier("sonnet", "ds/glm-5.3"); err != nil {
 		t.Fatal(err)
 	}
 	req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
@@ -204,14 +205,14 @@ func TestDesktopInferenceModelsNamed(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &served); err != nil {
 		t.Fatal(err)
 	}
-	list, ok := DesktopInferenceModels()
+	list, ok := claudedesk.InferenceModels()
 	if !ok || len(list) != len(served.Data) {
 		t.Fatalf("%d entries (%v) for %d rows", len(list), ok, len(served.Data))
 	}
 	mythos := 0
 	for i, r := range served.Data {
 		name, _ := list[i]["name"].(string)
-		if strings.HasPrefix(name, desktopEffortAlias) {
+		if strings.HasPrefix(name, "mythos-owl-") {
 			mythos++
 		}
 		shown, _ := r["display_name"].(string)
@@ -222,14 +223,14 @@ func TestDesktopInferenceModelsNamed(t *testing.T) {
 	gpt := ""
 	for _, e := range provider.Catalog() {
 		if e.ID == "ds/gpt-6.1-sol" {
-			gpt = DesktopID(e)
+			gpt = claudedesk.ID(e)
 		}
 	}
-	if !strings.HasPrefix(gpt, desktopEffortAlias) {
+	if !strings.HasPrefix(gpt, "mythos-owl-") {
 		t.Fatalf("the 400K GPT model is listed as %q", gpt)
 	}
 	if mythos < 2 {
-		t.Fatalf("the reporter's shape needs models listed as %s<n>: %v", desktopEffortAlias, list)
+		t.Fatalf("the reporter's shape needs models listed as %s<n>: %v", "mythos-owl-", list)
 	}
 }
 
@@ -257,11 +258,11 @@ func TestDesktopInferenceModelsCatalogNamesClash(t *testing.T) {
 		}
 	}
 	save(provider.Provider{ID: "agy-cli", Name: "agy-cli", Key: "k", Anthropic: "http://127.0.0.1:1", Models: []string{"claude-opus-5-5", "gemini-4-pro"}})
-	if list, ok := DesktopInferenceModels(); !ok || list != nil {
+	if list, ok := claudedesk.InferenceModels(); !ok || list != nil {
 		t.Fatalf("one Opus 5.5: %v %v", list, ok)
 	}
 	save(provider.Provider{ID: "relay", Name: "Relay", Key: "k", Anthropic: "http://127.0.0.1:1", Models: []string{"claude-opus-5-5"}})
-	list, ok := DesktopInferenceModels()
+	list, ok := claudedesk.InferenceModels()
 	if !ok || list == nil {
 		t.Fatalf("two Opus 5.5 rows, no list: %v %v", list, ok)
 	}
@@ -272,7 +273,7 @@ func TestDesktopInferenceModelsCatalogNamesClash(t *testing.T) {
 		var id string
 		for _, e := range shown {
 			if e.ID == ref {
-				id = DesktopID(e)
+				id = claudedesk.ID(e)
 			}
 		}
 		if !strings.HasSuffix(id, ".anthropic.claude-opus-5-5") {
@@ -300,17 +301,17 @@ func TestDesktopInferenceModelsCatalogNamesClash(t *testing.T) {
 
 // usage.OwlAlias reads the alias ids this package lists, so the
 // Usage page counts a call under one as the gateway's own: it must agree with
-// owlAliasAsked on every form claudeLooking makes.
+// claudedesk.AliasAsked on every form claudedesk.ID makes.
 func TestUsageKnowsEveryAliasForm(t *testing.T) {
 	for _, id := range []string{
-		"anthropic/owl-" + aliasNumber("sub/m"),
-		"mythos-owl-" + aliasNumber("sub/m"),
-		"claude-owl-" + aliasNumber("sub/m"),
-		"owl-" + aliasNumber("sub/claude-opus-5-5") + desktopClaudeInfix + "claude-opus-5-5",
-		"owl-" + aliasNumber("sub/claude-opus-5-5") + desktopClaudeInfix + "claude-opus-5-5[1m]",
+		"anthropic/owl-" + claudedesk.AliasNumber("sub/m"),
+		"mythos-owl-" + claudedesk.AliasNumber("sub/m"),
+		"claude-owl-" + claudedesk.AliasNumber("sub/m"),
+		"owl-" + claudedesk.AliasNumber("sub/claude-opus-5-5") + ".anthropic." + "claude-opus-5-5",
+		"owl-" + claudedesk.AliasNumber("sub/claude-opus-5-5") + ".anthropic." + "claude-opus-5-5[1m]",
 		"claude-opus-5-5", "gpt-6", "owl",
 	} {
-		if got, want := usage.OwlAlias(id), owlAliasAsked(id); got != want {
+		if got, want := usage.OwlAlias(id), claudedesk.AliasAsked(id); got != want {
 			t.Errorf("usage.OwlAlias(%q) = %v, gateway says %v", id, got, want)
 		}
 	}

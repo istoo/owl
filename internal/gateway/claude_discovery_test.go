@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -64,9 +65,9 @@ func TestClaudeCodeDiscoveryKeepsEveryModel(t *testing.T) {
 	}
 	got := list("claude-code/2.1.316", true)
 	want := map[string]string{
-		aliasFor("ds/deepseek-v4"): "ds/deepseek-v4",
-		aliasFor("km/kimi-k3"):     "km/kimi-k3",
-		aliasFor("auto/kimi-k3"):   "auto/kimi-k3", // the routing group of both kimi-k3s
+		claudedesk.AliasFor("ds/deepseek-v4"): "ds/deepseek-v4",
+		claudedesk.AliasFor("km/kimi-k3"):     "km/kimi-k3",
+		claudedesk.AliasFor("auto/kimi-k3"):   "auto/kimi-k3", // the routing group of both kimi-k3s
 		// kept as they are
 		"km/claude-opus-4-8":   "km/claude-opus-4-8",
 		"anthropic/km/kimi-k3": "anthropic/km/kimi-k3",
@@ -85,7 +86,7 @@ func TestClaudeCodeDiscoveryKeepsEveryModel(t *testing.T) {
 	if len(got) != len(want) {
 		t.Fatalf("Claude Code's discovery was shown %v", got)
 	}
-	if d := got[aliasFor("ds/deepseek-v4")]; d != "DeepSeek V4 · DeepSeek" {
+	if d := got[claudedesk.AliasFor("ds/deepseek-v4")]; d != "DeepSeek V4 · DeepSeek" {
 		t.Fatalf("its /model names the row by display_name, got %q", d)
 	}
 	for _, c := range []struct {
@@ -101,7 +102,7 @@ func TestClaudeCodeDiscoveryKeepsEveryModel(t *testing.T) {
 			t.Fatalf("%s was shown %v", c.ua, other)
 		}
 		for id := range other {
-			if owlAliasAsked(id) {
+			if claudedesk.AliasAsked(id) {
 				t.Fatalf("%s was shown Claude Code's ids: %v", c.ua, other)
 			}
 		}

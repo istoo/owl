@@ -3,428 +3,22 @@ package gateway
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
-	"hash/fnv"
 	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/desktopdir"
-	"github.com/istoo/owl/internal/lastgood"
-	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
-
-// Claude Desktop, pointed at a third-party gateway, keeps a model only when
-// its id reads as Anthropic's: it says claude, sonnet, opus, haiku, fable,
-// mythos or anthropic, and nowhere names another vendor's model. Its check
-// (qo in its app.asar, 2.7032) is
-//
-//	Vxe.test(id) ? false : Ko.test(id) || ["claude",…,"anthropic"].some(w => id.includes(w))
-//
-// on the lowercased id, with Vxe the list below. It runs on /v1/models rows,
-// on Models entries typed in by hand ("model routing must reference an
-// Anthropic model") and on the model a session is started with, so
-// anthropic/deepseek/deepseek-flash is turned away for its "deepseek".
-var (
-	desktopDenied = lazyre.New(`ark-code|astron|command-r|deepseek|doubao|gemini|gemma|glm|gpt|grok|hermes|hy3|kimi|lfm|\bling\b|llama|longcat|mimo|minimax|mistral|mixtral|moonshot|nemotron|openai|phi-|qianfan|qwen|tc-code|\bunic\b|yi-|stepfun|step-3|seed-|bytedance|hunyuan|granite|amazon\.nova|nova-|devstral|ministral|ernie|codex|arcee|trinity|abab|phi\d|\bk2\.|\bm2\.|jamba|arctic|solar|mercury|zamba|kat-coder|\bds-|dpsk`)
-	desktopTier   = lazyre.New(`^(sonnet|opus|haiku|fable|mythos)(-[\d.]+)?$`)
-	desktopWords  = []string{"claude", "sonnet", "opus", "haiku", "fable", "mythos", "anthropic"}
-)
-
-// desktopAccepts is Claude Desktop's check of a gateway model id.
-func desktopAccepts(id string) bool {
-	l := strings.ToLower(id)
-	if desktopTier.MatchString(l) {
-		return true
-	}
-	if desktopDenied.MatchString(l) {
-		return false
-	}
-	for _, w := range desktopWords {
-		if strings.Contains(l, w) {
-			return true
-		}
-	}
-	return false
-}
-
-// desktopKnowsMythos says a Claude Desktop build keeps the mythos word its
-// 2.7032 filter knows (desktopWords). Older builds have no such word: the
-// Store's 1.6608.2 keeps a gateway model only when its id reads as a
-// sonnet|opus|haiku tier or has claude, sonnet, opus, haiku or anthropic in
-// it (its app.asar has neither mythos nor fable), so every reasoning-level
-// model listed by mythos-owl-<n> vanished from its menu
-// (sublatesublate-design). The version a User-Agent names ("Mozilla/5.0 …
-// Claude/2.7032.0 Chrome/…") is the only word owl gets of the build: one
-// that says a version below 2 falls back to the plain alias every build
-// keeps (no effort picker there, and those builds have no mythos effort
-// table either). Anything else keeps the picker alias: 2 and up, and a
-// request that names no build at all, as the Code tab's Claude Code
-// ("claude-cli/… (external, claude-desktop)", known by its key) whose
-// ids are mythos-owl-<n> already.
-var desktopUAVersion = lazyre.New(` Claude/(\d+)`)
-
-func desktopKnowsMythos(ua string) bool {
-	m := desktopUAVersion.FindStringSubmatch(ua)
-	if m == nil {
-		return true
-	}
-	n, err := strconv.Atoi(m[1])
-	return err != nil || n >= 2
-}
-
-// desktopAlias is the prefix of the id a model is listed by to Claude
-// Desktop when its own id names no Claude model: anthropic/owl-<number>,
-// the number a hash of owl's id, so it stays the model's while the
-// catalog changes around it. Desktop's list of other vendors' names grows
-// from release to release, so no part of such a model's id is shown to it;
-// its display_name and description carry the model's name and owl id.
-const desktopAlias = "anthropic/owl-"
-
-// Claude Desktop offers a thinking-effort picker only for a model it knows:
-// in a gateway's mode it reads no effort from /v1/models (IIt keeps id,
-// display_name, description, supports_1m and anthropic_family_tier), and
-// its signed model catalog can't be a gateway's, so its levels come from
-// tIt in its app.asar (index.chunk-D3OyLXgG.js, 2.7032):
-//
-//	let t=IC(e), n=HFt[t] ?? (UFt.test(t) ? VFt : void 0)
-//
-// HFt its table of Claude models (claude-sonnet-4-6, claude-opus-4-8, …),
-// UFt /^(?:claude-)?(?:fable|mythos)(?:-|$)/ with VFt low, medium, high,
-// xhigh and max (high recommended, thinking always on), and IC the id
-// lowercased with a Bedrock-style "<profile>.anthropic." prefix and a date
-// taken off. No provider/model id is either, so no model owl served had
-// the picker (ARNO). A model with reasoning levels is listed by one of
-// these instead:
-//
-//   - a Claude model (claude-opus-4-8 at any provider):
-//     owl-<number>.anthropic.claude-opus-4-8, which IC reads as
-//     claude-opus-4-8 and Claude Code as Claude Opus 4.8, as before;
-//   - any other: mythos-owl-<number>, which UFt matches. Nothing in it
-//     says haiku, sonnet or opus, so Desktop's small_fast pick is as it
-//     was, and Claude Code (which knows claude-mythos-… only) takes it for
-//     a model it doesn't know and sends its effort as output_config.effort.
-//
-// The effort chosen reaches the gateway as thinking plus
-// output_config.effort and is fitted to the model's own levels there.
-const (
-	desktopEffortAlias = "mythos-owl-"
-	desktopClaudeInfix = ".anthropic."
-)
-
-// desktopClaude is a model id that is Anthropic's own Claude model, as tIt
-// knows it: claude-<tier>-<version>, a date taken off.
-var (
-	desktopClaude = lazyre.New(`^claude-(?:opus|sonnet|haiku|fable|mythos)-\d+(?:-\d+)?$`)
-	desktopDated  = lazyre.New(`-\d{8}$`)
-)
-
-func aliasNumber(id string) string {
-	h := fnv.New64a()
-	h.Write([]byte(id))
-	return fmt.Sprintf("%010d", h.Sum64()%1e10)
-}
-
-func aliasFor(id string) string { return desktopAlias + aliasNumber(id) }
-
-// claudeModel is the Claude model an entry is, lowercased and without a
-// date or a vendor's "anthropic/" in front, or "" when it is none. A version
-// a provider writes with a dot (Copilot's claude-opus-5.5) is given with a
-// dash, as Claude Desktop and Claude Code know the model (provider.ClaudeDashed).
-func claudeModel(e provider.Entry) string {
-	m := strings.ToLower(e.Model)
-	if i := strings.LastIndex(m, "/"); i >= 0 {
-		m = m[i+1:]
-	}
-	m = desktopDated.ReplaceAllString(provider.ClaudeDashed(m), "")
-	if desktopClaude.MatchString(m) {
-		return m
-	}
-	return ""
-}
-
-// claudeLooking is a model's id as Claude Desktop is shown it: one that
-// gets its effort picker when the model has reasoning levels, else as it is
-// when it already reads as a Claude model's, else its alias (unprefixed
-// serves each again).
-//
-// A routing group is never listed as the Claude model its first member
-// is: Desktop names an id it finds in its own model catalog by the
-// catalog's name, so two groups led by claude-opus-5-5 read "Opus 5.5"
-// there like the model itself, and the group's id would change each time
-// its members are reordered. Its mythos-owl-<n> keeps the picker and
-// the group's own name.
-func claudeLooking(e provider.Entry) string {
-	if len(e.Efforts) > 0 {
-		if m := claudeModel(e); m != "" && e.Group == "" {
-			return "owl-" + aliasNumber(e.ID) + desktopClaudeInfix + m
-		}
-		return desktopEffortAlias + aliasNumber(e.ID)
-	}
-	if desktopAccepts(e.ID) && !strings.HasPrefix(e.ID, desktopAlias) {
-		// its Code tab hands it to Claude Code, which reads a dotted
-		// Claude version (claude-opus-4.6) as Claude Opus 4
-		return provider.ClaudeSpelled(e.ID)
-	}
-	return aliasFor(e.ID)
-}
-
-// DesktopID is the id Claude Desktop is shown e by, and its Code tab hands
-// Claude Code (claudeLooking).
-func DesktopID(e provider.Entry) string { return claudeLooking(e) }
-
-// DesktopNumber is the number Claude Desktop's menu says beside e, so
-// the Providers page can say it too and a row of that menu be matched to
-// its provider (#2578): "" for every model Desktop names by our
-// display_name, which carries the provider already. Only a Claude model
-// with reasoning levels, listed as owl-<number>.anthropic.<model>
-// (claudeLooking), is named after Desktop's own catalog ("Opus 5.5"), so
-// two providers' rows read alike and the menu tells them apart by that id
-// and by the provider in its description (desktopSaidBy).
-// Every other id is the model's own (no number) or an alias Desktop
-// doesn't know (mythos-owl-<n>, anthropic/owl-<n>), named by
-// display_name.
-func DesktopNumber(e provider.Entry) string {
-	rest, ok := strings.CutPrefix(claudeLooking(e), "owl-")
-	if !ok {
-		return ""
-	}
-	n, _, ok := strings.Cut(rest, desktopClaudeInfix)
-	if !ok {
-		return ""
-	}
-	return n
-}
-
-// desktopModels is /v1/models as Claude Desktop is shown it: every model
-// picked for it (provider.CatalogFor, the Agents page's model list) by an id
-// it keeps (claudeLooking), named as the agents' lists name models
-// (desktopNames: the Provider in model names setting, so its menu reads
-// like Codex's, #1746). Desktop shows the name, not the id, and its
-// description after it, so none is given but a 1M entry's (desktop1M) and
-// the provider of a row Desktop names after its catalog (desktopSaidBy); it
-// folds rows of one name into one entry, so no two of one name read the
-// same (desktopNames). A model of 1M or more is listed by its "[1m]" id
-// under settings.DesktopLongest, described as Desktop's own 1M entry is
-// (desktop1M). A build that has no mythos word (desktopKnowsMythos) is
-// shown a reasoning-level model by its plain alias instead of the picker
-// one, which such a build would drop whole (#2426).
-func desktopModels(entries []provider.Entry, knowsMythos bool) []map[string]any {
-	names := desktopNames("claude-desktop", entries)
-	// the tier each model stands in for: the user's pick only (a model
-	// picked for two is tagged with the first, desktopTierTurn sends the
-	// other). A Claude model is never tagged with its own tier unasked:
-	// Desktop's Claude Code then sent every haiku call (its small, fast
-	// model) to whichever provider served a claude-haiku, Leee's while the
-	// chat was on AgentRouter's gpt-6.1-sol (cybercaius on Discord).
-	// Untagged, Claude Code asks for its own id of the tier, which
-	// desktopTurn keeps on the chat's provider (servedBeside).
-	tierOf := desktopTierOf(DesktopTiers())
-	longest := settings.Shared().DesktopLongest
-	labels := provider.LabelsFor("claude-desktop", entries)
-	data := make([]map[string]any, 0, len(entries))
-	for i, e := range entries {
-		m := modelObject(e)
-		m["display_name"] = names[i]
-		id := claudeLooking(e)
-		if !knowsMythos && strings.HasPrefix(id, desktopEffortAlias) {
-			id = aliasFor(e.ID)
-		}
-		m["id"] = id
-		var said []string
-		if desktopListed1M(e, longest) {
-			m["id"] = m["id"].(string) + "[1m]"
-			said = append(said, desktopWindowSaid(e))
-		}
-		if by := desktopSaidBy(e, labels[i]); by != "" {
-			said = append(said, by)
-		}
-		if len(said) > 0 {
-			m["description"] = strings.Join(said, " · ")
-		}
-		if t := tierOf[e.ID]; t != "" {
-			m["anthropic_family_tier"], m["is_family_default"] = t, true
-		}
-		data = append(data, m)
-	}
-	return data
-}
-
-// desktop1M is the max_input_tokens from which Claude Desktop adds a 1M
-// entry beside a gateway model whose id has no "[1m]" (the discovery in its
-// app.asar, 2.7032: supports_1m when given, else max_input_tokens >= 1e6;
-// one whose id has "[1m]" gets none). Under settings.DesktopLongest such a
-// model is listed by that 1M id alone (#1272), which owl serves as the
-// plain one (aliased, provider.Resolve take "[1m]" off), so a session
-// saved on the plain id still runs.
-//
-// Desktop says which entry is the 1M one only on the entry it adds: its
-// description is "1M context window" (WLt in JLt, 2.7032). A row of
-// owl's whose id has "[1m]" gets nothing of that (PIt gives supports1m
-// to a bare id alone, and OIt folds a "[1m]" row only into a bare one
-// beside it), so it was shown as the plain model, by name alone, and the
-// switch read as doing the reverse of what it says (杰多夫 on Discord).
-// The row is described as Desktop describes its own 1M entry
-// (desktop1MSaid); its id, which Desktop hands Claude Code, has the "[1m]"
-// that gives a session the 1M window.
-const desktop1M = 1_000_000
-
-// desktopListed1M says e is listed to Claude Desktop by its "[1m]" id,
-// longest being settings.DesktopLongest: a model of 1M or more under
-// it, and one past 200K and under 1M that isn't Claude's always
-// (desktopMidWindow).
-func desktopListed1M(e provider.Entry, longest bool) bool {
-	return longest && e.Context >= desktop1M || desktopMidWindow(e)
-}
-
-// desktop200K is the window Claude Desktop 5.11492 starts its Code tab's
-// Claude Code with (CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000 in its
-// --settings file, Fcn in its app.asar), which comes before the one owl
-// writes to ~/.claude/settings.json.
-const desktop200K = 200_000
-
-// desktopMidWindow says e's window is past Desktop's 200K and under 1M,
-// so by its plain id it ran at 200K whatever the user set (872K on a GPT,
-// RQuantum198888 on X), and Desktop offers no 1M entry for it. Claude
-// Code 2.1.326 takes a "[1m]" id for 1M over that 200K (peo in aV), so it
-// is listed by that id and compacts within its own window, the
-// modelSettings.<id>.autoCompactWindow owl writes for it (claudePlan),
-// described by its real size (desktopWindowSaid). A Claude model has its
-// own window in Claude Code and keeps its id.
-func desktopMidWindow(e provider.Entry) bool {
-	return e.Context > desktop200K && e.Context < desktop1M && claudeModel(e) == ""
-}
-
-// desktopWindowSaid is the description of a row listed by its "[1m]" id:
-// Desktop's own for its 1M entry (desktop1MSaid), or the model's real
-// window, "872K context window", for one under 1M.
-func desktopWindowSaid(e provider.Entry) string {
-	if e.Context >= desktop1M {
-		return desktop1MSaid
-	}
-	return strconv.Itoa((e.Context+500)/1000) + "K context window"
-}
-
-// DesktopListed1M says Claude Desktop is shown e by its "[1m]" id, which
-// its Code tab hands Claude Code, so a session on it has the 1M window.
-func DesktopListed1M(e provider.Entry) bool {
-	return desktopListed1M(e, settings.Shared().DesktopLongest)
-}
-
-// desktop1MSaid is the description Claude Desktop gives the 1M entry it
-// adds (WLt in its app.asar, 2.7032).
-const desktop1MSaid = "1M context window"
-
-// desktopSaidBy is the provider Claude Desktop's menu says under e, where
-// the name it shows can't: "" but for a row Desktop names after its own
-// model catalog (DesktopNumber), whose label, by the Provider in model
-// names setting, has its provider after it.
-//
-// Desktop 4.4212 labels a picker row by its catalog's name before the
-// gateway's display_name (ngn in its app.asar: labelOverride, then the
-// catalog's name, then display_name; only an admin's inferenceModels list
-// has labelOverride), so every provider's claude-opus-5-5 read "Opus 5.5"
-// and the menu told them apart only by the tail of the id, "(…7922287072
-// .anthropic.claude-opus-5-5)" (4 v5 on Discord: 老林夕, 新林夕, 百德 and
-// chatflowsai's alike). The row's description is the gateway's before the
-// catalog's, which has none for these models, and Desktop shows it under
-// the name, so the provider goes there. The id stays as it was, for a
-// session or a pick saved on it.
-func desktopSaidBy(e provider.Entry, label string) string {
-	if DesktopNumber(e) == "" || e.Provider.Name == "" || !strings.HasSuffix(label, " · "+e.Provider.Name) {
-		return ""
-	}
-	return e.Provider.Name
-}
-
-// Claude Desktop's Code tab runs Claude Code with ANTHROPIC_DEFAULT_<TIER>_MODEL
-// set to "" for every tier, unless the gateway's /v1/models tags a model
-// with anthropic_family_tier (shortnameIdentityOverrides in its app.asar,
-// 2.7032: the first so tagged, or the one also is_family_default). Untagged,
-// a subagent on "sonnet" or "haiku" asked for Claude Code's own
-// claude-sonnet-… and that, unserved, went to the chat's model: every
-// subagent ran on it, whatever its tier (WilianWeng on Discord). The user
-// picks a model per tier in owl; a tier with none picked runs on the
-// chat's model, or, when the chat is on a Claude model, on its provider's
-// model of that tier (servedBeside).
-var DesktopTierNames = []string{"opus", "sonnet", "haiku", "fable"}
-
-func desktopTiersPath() string { return filepath.Join(settings.Dir(), "claude-desktop.tiers.json") }
-
-// DesktopTiers is the catalog id picked for each of Claude Desktop's tiers.
-func DesktopTiers() map[string]string {
-	out := map[string]string{}
-	b, err := os.ReadFile(desktopTiersPath())
-	if err == nil {
-		json.Unmarshal(b, &out)
-	}
-	return out
-}
-
-// SetDesktopTier picks the model (a catalog id) Claude Desktop runs a tier
-// on; "" takes the pick away.
-func SetDesktopTier(tier, id string) error {
-	// DesktopTiers reads a file that doesn't parse as no pick: what it held,
-	// every other tier's pick, is kept aside before it is written over or
-	// taken away
-	if err := lastgood.KeepUnparsed(desktopTiersPath(), lastgood.Into[map[string]string]); err != nil {
-		return err
-	}
-	tiers := DesktopTiers()
-	if id == "" {
-		delete(tiers, tier)
-	} else {
-		tiers[tier] = id
-	}
-	if len(tiers) == 0 {
-		if err := os.Remove(desktopTiersPath()); err != nil && !os.IsNotExist(err) {
-			return err
-		}
-		return nil
-	}
-	b, _ := json.MarshalIndent(tiers, "", "  ")
-	if err := os.MkdirAll(settings.Dir(), 0o700); err != nil {
-		return err
-	}
-	return steady.WriteFile(desktopTiersPath(), append(b, '\n'), 0o600)
-}
-
-// DesktopCatalogID is the catalog id of a model as Claude Desktop names it:
-// one of its aliases or the catalog id itself.
-func DesktopCatalogID(id string) string {
-	if c, ok := aliased(id); ok {
-		return c
-	}
-	return id
-}
-
-// claudeTier is the tier a model id is a Claude model of (claude-opus-4-8,
-// a provider's anthropic/claude-sonnet-5), "" when it is none.
-func claudeTier(id string) string {
-	m := strings.ToLower(strings.TrimSuffix(id, "[1m]"))
-	if i := strings.LastIndex(m, "/"); i >= 0 {
-		m = m[i+1:]
-	}
-	if !claudeFamily.MatchString(m) {
-		return ""
-	}
-	for _, t := range DesktopTierNames {
-		if strings.Contains(m, t) {
-			return t
-		}
-	}
-	return ""
-}
 
 // desktopTierTurn is the model picked for the tier of a Claude model
 // Desktop's Claude Code asked for by Claude Code's own id, which owl
@@ -434,128 +28,11 @@ func desktopTierTurn(asked string) string {
 	if !unserved(asked) || strings.Contains(asked, "/") {
 		return ""
 	}
-	t := claudeTier(asked)
+	t := claudedesk.Tier(asked)
 	if t == "" {
 		return ""
 	}
-	return DesktopTiers()[t]
-}
-
-// desktopTierAsked says asked is the model the user picked for one of
-// Desktop's tiers. That pick is tagged is_family_default, so it is
-// Desktop's own small_fast and the titles it asks for carry the pick's id;
-// the pick is the user's choice of what small work runs on (#3264,
-// Anarcadia), not the first id with haiku in it Desktop picks when no tier
-// is picked — that one, and every other title, still follows the session's
-// model, whose first token otherwise misses the title's timeout.
-func desktopTierAsked(asked string) bool {
-	id := strings.TrimSuffix(asked, "[1m]")
-	for _, t := range DesktopTiers() {
-		if t != "" && t == id {
-			return true
-		}
-	}
-	return false
-}
-
-// desktopNames are the names Claude Desktop (or Claude Science, agent) is
-// shown entries by, in order:
-// as the agents' lists name them (provider.Labels, the Provider in model
-// names setting: on, every name with its provider's after it; own, a name
-// the user gave just as they wrote it; off, names plain — but two of one
-// name keep their provider's, so they stay apart), and where that still
-// leaves two alike (one provider's models named alike) the model's own id
-// after it, short as the name already says the provider, or the whole
-// catalog id where that is still not enough (two providers of one name),
-// for Desktop's menu shows the name alone.
-func desktopNames(agent string, entries []provider.Entry) []string {
-	out := provider.LabelsFor(agent, entries)
-	count := func(names []string) map[string]int {
-		same := map[string]int{}
-		for _, s := range names {
-			same[strings.ToLower(s)]++
-		}
-		return same
-	}
-	same := count(out)
-	short := slices.Clone(out)
-	for i, e := range entries {
-		if same[strings.ToLower(out[i])] > 1 {
-			model := e.ID
-			if e.Provider != nil {
-				model = strings.TrimPrefix(e.ID, e.Provider.ID+"/")
-			}
-			short[i] = out[i] + " (" + model + ")"
-		}
-	}
-	still := count(short)
-	for i, e := range entries {
-		if short[i] != out[i] && still[strings.ToLower(short[i])] > 1 {
-			short[i] = out[i] + " (" + e.ID + ")"
-		}
-	}
-	return short
-}
-
-// aliased is the catalog id an alias Claude Desktop was given stands for:
-// anthropic/owl-<number> (as it was listed before too),
-// mythos-owl-<number> or owl-<number>.anthropic.<claude model>, with
-// or without Claude Code's "[1m]"; or Claude Science's,
-// claude-owl-<number>.
-func aliased(id string) (string, bool) {
-	number := aliasDigits(id)
-	if len(number) != 10 {
-		return "", false
-	}
-	// the catalog Desktop and Science are listed from
-	for _, e := range provider.CatalogOf("claude-desktop") {
-		if aliasNumber(e.ID) == number {
-			return e.ID, true
-		}
-	}
-	// a model listed once more for a tier after the first it is picked
-	// for (desktopTierAlias), by whichever tier, so a session saved on it
-	// is served after the picks change too
-	for _, e := range provider.CatalogOf("claude-desktop") {
-		for _, t := range DesktopTierNames {
-			if aliasNumber(desktopTierKey(e.ID, t)) == number {
-				return e.ID, true
-			}
-		}
-	}
-	return "", false
-}
-
-// owlAliasAsked says asked is one of owl's own alias ids for Claude
-// Desktop or Claude Science (aliased's forms, with or without Claude
-// Code's "[1m]"): anthropic/owl-<number>, mythos-owl-<number>,
-// owl-<number>.anthropic.<Claude model> or claude-owl-<number>, the
-// number one of owl's own (aliasNumber's ten digits). Whether the
-// catalog still lists a model under it is not asked: a session saved on an
-// old alias is served all the same, and a reply to it must not name the
-// alias either (#4667).
-func owlAliasAsked(id string) bool {
-	n := aliasDigits(id)
-	return len(n) == 10 && strings.IndexFunc(n, func(r rune) bool { return r < '0' || r > '9' }) < 0
-}
-
-// aliasDigits is the number in one of owl's alias ids (aliased's forms,
-// with or without Claude Code's "[1m]"), "" when id has none of the forms.
-func aliasDigits(id string) string {
-	id = strings.TrimSuffix(id, "[1m]")
-	if n, ok := strings.CutPrefix(id, desktopAlias); ok {
-		return n
-	} else if n, ok := strings.CutPrefix(id, desktopEffortAlias); ok {
-		return n
-	} else if n, ok := strings.CutPrefix(id, scienceAlias); ok {
-		// Claude Science's (science.go)
-		return n
-	} else if rest, ok := strings.CutPrefix(id, "owl-"); ok {
-		if i := strings.Index(rest, desktopClaudeInfix); i > 0 {
-			return rest[:i]
-		}
-	}
-	return ""
+	return claudedesk.Tiers()[t]
 }
 
 // isClaudeDesktop is a request from Claude Desktop's own gateway client: its
@@ -581,7 +58,7 @@ func isClaudeDesktop(r *http.Request) bool {
 // a turn's tens of thousands) for a model whose id reads as Claude's, and
 // any request for a model owl doesn't serve, goes to that model instead,
 // so a chat the user started on a Claude model of their own stays on it,
-// unless that model is one the user picked for a tier (desktopTierAsked):
+// unless that model is one the user picked for a tier (claudedesk.TierAsked):
 // then it goes as asked, for the pick is what the tier was picked to run
 // (#3264). It is kept on disk, so a title asked for before the first turn
 // after a restart goes there too; before any turn at all it goes to
@@ -715,7 +192,7 @@ func desktopMoveTo(asked string, body []byte, byClaudeCode, bySubagent bool) (st
 	if byClaudeCode {
 		aside = desktopTitle(body)
 	}
-	title := !tools && aside && desktopAccepts(asked) && !desktopTierAsked(asked)
+	title := !tools && aside && claudedesk.Accepts(asked) && !claudedesk.TierAsked(asked)
 	gone := unserved(asked)
 	// Claude Code's own id of a Claude model (claude-haiku-5-5), asked for
 	// a background call or a subagent, that some provider serves under
@@ -730,7 +207,7 @@ func desktopMoveTo(asked string, body []byte, byClaudeCode, bySubagent bool) (st
 		// a tier the user picked takes Claude Code's own id of it, though
 		// a provider lists a model by that name (desktopTierTurn takes
 		// one no provider serves)
-		if m := DesktopTiers()[claudeTier(asked)]; m != "" {
+		if m := claudedesk.Tiers()[claudedesk.Tier(asked)]; m != "" {
 			return m, movedTier
 		}
 	}
@@ -770,7 +247,7 @@ func desktopMoveTo(asked string, body []byte, byClaudeCode, bySubagent bool) (st
 // catalog id; one may still have it as its model.
 func claudeOwnID(asked string) bool {
 	bare := strings.TrimSuffix(asked, "[1m]")
-	if strings.Contains(bare, "/") || claudeTier(bare) == "" {
+	if strings.Contains(bare, "/") || claudedesk.Tier(bare) == "" {
 		return false
 	}
 	for _, e := range provider.Catalog() {
@@ -809,7 +286,7 @@ func claudeOwnID(asked string) bool {
 // chat turn.
 func servedBeside(asked, picked string, byClaudeCode bool) string {
 	bare := strings.TrimSuffix(asked, "[1m]")
-	tier := claudeTier(bare)
+	tier := claudedesk.Tier(bare)
 	if picked == "" || strings.Contains(bare, "/") || tier == "" {
 		return ""
 	}
@@ -819,7 +296,7 @@ func servedBeside(asked, picked string, byClaudeCode bool) string {
 	picked = strings.TrimSuffix(picked, "[1m]")
 	for _, e := range cat {
 		if e.ID == picked && e.Group == "" {
-			pid, chatClaude = e.Provider.ID, claudeModel(e) != ""
+			pid, chatClaude = e.Provider.ID, claudedesk.ClaudeModel(e) != ""
 			if i := strings.LastIndex(e.Model, "/"); i >= 0 {
 				dir = e.Model[:i+1]
 			}
@@ -833,7 +310,7 @@ func servedBeside(asked, picked string, byClaudeCode bool) string {
 			break
 		}
 		if e.Model == picked && e.Group == "" {
-			pid, chatClaude = e.Provider.ID, claudeModel(e) != ""
+			pid, chatClaude = e.Provider.ID, claudedesk.ClaudeModel(e) != ""
 			if i := strings.LastIndex(e.Model, "/"); i >= 0 {
 				dir = e.Model[:i+1]
 			}
@@ -861,8 +338,8 @@ func servedBeside(asked, picked string, byClaudeCode bool) string {
 		}
 		// the tier's stand-in: beside the picked model first, then the
 		// newest version
-		m := claudeModel(e)
-		if m == "" || claudeTier(m) != tier {
+		m := claudedesk.ClaudeModel(e)
+		if m == "" || claudedesk.Tier(m) != tier {
 			continue
 		}
 		beside := dir != "" && strings.HasPrefix(e.Model, dir)
@@ -976,7 +453,7 @@ func desktopChosen() string {
 	}
 	var chosen []string
 	for _, s := range desktopSurfaces {
-		// Desktop's id for it (claudeLooking), as owl serves it
+		// Desktop's id for it (claudedesk.ID), as owl serves it
 		m := unprefixed(strings.TrimSpace(v.State[s].Model))
 		if m != "" && !unserved(m) && !slices.Contains(chosen, m) {
 			chosen = append(chosen, m)

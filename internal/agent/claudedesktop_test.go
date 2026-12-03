@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -530,11 +530,11 @@ func TestClaudeDesktopTiers(t *testing.T) {
 	if err := f.Set("v/a"); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.Field("haiku").Set(gateway.DesktopID(provider.Entry{ID: "v/b"})); err != nil {
+	if err := a.Field("haiku").Set(claudedesk.ID(provider.Entry{ID: "v/b"})); err != nil {
 		t.Fatal(err)
 	}
 	if f.Get() != "v/a" || a.Field("haiku").Get() != "v/b" || a.Field("opus").Get() != "" {
-		t.Fatalf("tiers: %v", gateway.DesktopTiers())
+		t.Fatalf("tiers: %v", claudedesk.Tiers())
 	}
 	if err := f.Set("nope/x"); err == nil {
 		t.Fatal("a model owl doesn't serve was taken")

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
@@ -117,7 +118,7 @@ func TestDesktopSubagentMoved(t *testing.T) {
 			s := New()
 			model := "fake/m1"
 			if alias {
-				model = aliasFor(model)
+				model = claudedesk.AliasFor(model)
 			}
 			desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", model, "worker", "/v1/messages", true)
 			if got, _ := u.seen(); got != "m2" {
@@ -178,7 +179,7 @@ func TestDesktopSubagentLeavesOtherRequests(t *testing.T) {
 // moved.
 func TestDesktopSubagentResolvedModel(t *testing.T) {
 	u := desktopSubagentSetup(t)
-	if err := SetDesktopTier("haiku", "fake/m2"); err != nil {
+	if err := claudedesk.SetTier("haiku", "fake/m2"); err != nil {
 		t.Fatal(err)
 	}
 	desktopSubagentSet(t, "fake/m2")
@@ -196,7 +197,7 @@ func TestDesktopSubagentResolvedModel(t *testing.T) {
 // in owl serves) goes on the model set all the same.
 func TestDesktopSubagentTierMoved(t *testing.T) {
 	u := desktopSubagentSetup(t)
-	if err := SetDesktopTier("haiku", "fake/m1"); err != nil {
+	if err := claudedesk.SetTier("haiku", "fake/m1"); err != nil {
 		t.Fatal(err)
 	}
 	desktopSubagentSet(t, "fake/m2")
@@ -348,7 +349,7 @@ func TestDesktopSubagentCountTokens(t *testing.T) {
 			t.Fatalf("count sent %q to %q, want %s", got, path, want)
 		}
 	}
-	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", aliasFor("fake/m1"), "worker", "/v1/messages/count_tokens", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", claudedesk.AliasFor("fake/m1"), "worker", "/v1/messages/count_tokens", true)
 	if got, _ := u.seen(); got != "m2" {
 		t.Fatalf("alias count sent %q, want m2", got)
 	}

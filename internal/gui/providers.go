@@ -21,6 +21,7 @@ import (
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/autostart"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/library"
@@ -90,7 +91,7 @@ type modelJSON struct {
 	Vendor string `json:"vendor,omitempty"`
 	IDs    bool   `json:"ids,omitempty"`
 	// Desktop is the number Claude Desktop's menu says beside this model
-	// (gateway.DesktopNumber), so a row of that menu can be matched to its
+	// (claudedesk.Number), so a row of that menu can be matched to its
 	// provider (#2578): only for a model Claude Desktop, installed here,
 	// is shown and names after its own catalog, "" for every other.
 	Desktop string `json:"desktop,omitempty"`
@@ -951,7 +952,7 @@ func presetOwnClient(pr provider.PresetDef) bool {
 }
 
 // desktopNumbers are the numbers Claude Desktop's menu says beside the
-// models it names after its own catalog (gateway.DesktopNumber), by
+// models it names after its own catalog (claudedesk.Number), by
 // "provider/model": none when Claude Desktop isn't installed, and only for
 // the models it is shown (provider.CatalogFor), so no other chip carries
 // a number nothing shows (#2578).
@@ -962,7 +963,7 @@ func desktopNumbers(agents []agentUse) map[string]string {
 	shown, _ := provider.CatalogFor("claude-desktop")
 	out := map[string]string{}
 	for _, e := range shown {
-		if n := gateway.DesktopNumber(e); n != "" {
+		if n := claudedesk.Number(e); n != "" {
 			out[e.ID] = n
 		}
 	}

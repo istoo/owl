@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -64,7 +65,7 @@ func TestClaudeScienceIsServedOwlsModels(t *testing.T) {
 		if !strings.HasPrefix(m.ID, "claude-") || scienceSlug.MatchString(m.DisplayName) {
 			t.Errorf("listed %q named %q, which Claude Science's picker leaves out", m.ID, m.DisplayName)
 		}
-		real, ok := aliased(m.ID)
+		real, ok := claudedesk.Aliased(m.ID)
 		if !ok {
 			t.Errorf("%q is no alias of owl's", m.ID)
 		}
@@ -124,7 +125,7 @@ func TestClaudeScienceIsServedOwlsModels(t *testing.T) {
 	req := httptest.NewRequest("GET", "/v1/models", nil)
 	req.Header.Set("User-Agent", "Anthropic/JS 0.71.0")
 	s.Handler().ServeHTTP(rec, req)
-	if strings.Contains(rec.Body.String(), scienceAlias) {
+	if strings.Contains(rec.Body.String(), claudedesk.ScienceAlias) {
 		t.Errorf("another Anthropic SDK client was listed Claude Science's aliases: %s", rec.Body.String())
 	}
 }

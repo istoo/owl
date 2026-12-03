@@ -6,14 +6,14 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 )
 
 // The number Claude Desktop's menu says beside a Claude model it names
 // after its own catalog (#2578) is said on the Providers page too, on the
 // model's own chip, so a menu row there can be matched to its provider:
-// the number in the id Desktop is shown (gateway.DesktopID). No other
+// the number in the id Desktop is shown (claudedesk.ID). No other
 // model carries one, nor one Desktop isn't shown, nor any model when
 // Claude Desktop isn't installed.
 func TestProviderModelsSayDesktopNumber(t *testing.T) {
@@ -49,7 +49,7 @@ func TestProviderModelsSayDesktopNumber(t *testing.T) {
 	var opus string
 	for _, e := range provider.Catalog() {
 		if e.ID == "relay/claude-opus-5-5" {
-			id := gateway.DesktopID(e)
+			id := claudedesk.ID(e)
 			rest, cut := strings.CutPrefix(id, "owl-")
 			n, _, ok := strings.Cut(rest, ".anthropic.claude-opus-5-5")
 			if !cut || !ok || n == "" {

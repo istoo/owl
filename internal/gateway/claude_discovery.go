@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -22,7 +23,7 @@ import (
 // A remote owl's Kimi, GLM and DeepSeek were left out of /model whole
 // (zent00 on X). Shown to that request, a model whose id says neither is
 // listed by the alias Claude Desktop is shown it by, anthropic/owl-<n>
-// (aliasFor), which no Claude model's id says and which unprefixed
+// (claudedesk.AliasFor), which no Claude model's id says and which unprefixed
 // serves as the model for every client, before any provider's model of
 // that spelling. "anthropic/" put in front of owl's id would read better,
 // but a provider named anthropic (the Anthropic preset's id) serves any
@@ -58,5 +59,5 @@ func claudeCodeListed(who access.Identity, e provider.Entry, id string, bare boo
 	if bare {
 		return ""
 	}
-	return aliasFor(e.ID)
+	return claudedesk.AliasFor(e.ID)
 }

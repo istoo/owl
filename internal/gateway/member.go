@@ -13,7 +13,7 @@ package gateway
 // agents compare it with what they asked and warn when it differs
 // (issennknight on Discord: deepseek-v4.1-flash served as
 // deepseek-v4.1-flash-1017). One of owl's own aliases for Claude
-// Desktop or Science (owlAliasAsked) is not among these: it names the
+// Desktop or Science (claudedesk.AliasAsked) is not among these: it names the
 // model only to Desktop and its Code tab, and a reply that carried it put
 // owl's deployment name in the agent's usage records, where ccusage
 // counted it as a model of its own (#4667), so such a request keeps the
@@ -38,6 +38,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/tidwall/gjson"
@@ -111,7 +112,7 @@ func replyNamingOf(r *http.Request) replyNaming {
 // the handler is done.
 func withMemberNames(w http.ResponseWriter, r *http.Request, from provider.Protocol, asked string) (http.ResponseWriter, *http.Request, func()) {
 	naming := replyNamingOf(r)
-	if naming == nameVendor || naming == nameAsked && (asked == "" || owlAliasAsked(asked)) {
+	if naming == nameVendor || naming == nameAsked && (asked == "" || claudedesk.AliasAsked(asked)) {
 		return w, r, func() {}
 	}
 	mw := &memberWriter{w: w, naming: naming, asked: asked, paths: memberPathsOf(from)}
