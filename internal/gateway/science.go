@@ -43,9 +43,6 @@ import (
 // model owl doesn't serve goes to the one its last turn was on
 // (scienceTurn).
 
-// ScienceID is Claude Science's agent id.
-const ScienceID = "claude-science"
-
 // scienceSurface is the X-Anthropic-Surface Claude Science's client sends
 // on every request (YYe in its bundle).
 const scienceSurface = "operon"
@@ -85,7 +82,7 @@ func scienceObject(e provider.Entry, name string) map[string]any {
 // picked for it (provider.CatalogFor) by its alias, named as Claude
 // Desktop's are (claudedesk.Names), no two alike.
 func scienceModels(entries []provider.Entry) []map[string]any {
-	names := claudedesk.Names(ScienceID, entries)
+	names := claudedesk.Names(claudedesk.ScienceID, entries)
 	data := make([]map[string]any, 0, len(entries))
 	for i, e := range entries {
 		data = append(data, scienceObject(e, names[i]))
@@ -147,7 +144,7 @@ func scienceTurn(asked string, body []byte) string {
 		if picked != "" && !unserved(picked) {
 			return picked
 		}
-		if shown, _ := provider.CatalogFor(ScienceID); len(shown) > 0 {
+		if shown, _ := provider.CatalogFor(claudedesk.ScienceID); len(shown) > 0 {
 			return shown[0].ID
 		}
 		return asked

@@ -21,6 +21,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
@@ -472,7 +473,7 @@ func (k wslKind) served() wslKind {
 var wslKinds = []wslKind{
 	// its daemon, which owl starts there itself (claudescience_wsl.go):
 	// the probe looks in ~/.local/bin, where its installer puts it
-	{id: ScienceID, name: scienceName, dir: ".claude-science", bin: "claude-science", in: scienceIn, ownNotice: true},
+	{id: claudedesk.ScienceID, name: scienceName, dir: ".claude-science", bin: "claude-science", in: scienceIn, ownNotice: true},
 	{id: "codex", name: "Codex", dir: ".codex", bin: "codex", in: codexIn,
 		restart: newNotice("{agent} in WSL {distro} builds its model list at start-up — restart it, the app-server its sessions share ({command} there) and the Codex app's WSL connection to see this."),
 		asleep: func(key string) func(map[string]string) []Option {

@@ -10,7 +10,7 @@ import (
 )
 
 // anthropicAPI is a provider on Anthropic's own API, whose review results
-// come back (gateway.AutoModeAnswered).
+// come back (provider.AutoModeAnswered).
 const anthropicAPI = "https://api.anthropic.com"
 
 // TestClaudeAutoModeReview: Claude Code in auto mode behind owl on a

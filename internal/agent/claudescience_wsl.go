@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -92,7 +93,7 @@ func scienceInWSL(d distro) *scienceHost {
 	home := d.local(d.Home)
 	relay := !d.Mirrored && d.Gateway != ""
 	h := &scienceHost{
-		id: ScienceID + "@wsl:" + d.Name,
+		id: claudedesk.ScienceID + "@wsl:" + d.Name,
 		// found by the probe: the script finds it again where it runs
 		bin: func() string {
 			if d.Has["bin:claude-science"] {
@@ -156,7 +157,7 @@ func scienceRelay(name, port, to string) error {
 // (wslKinds); there is none elsewhere.
 func scienceIn(p place) *Agent {
 	if p.wsl == nil {
-		return &Agent{ID: ScienceID, Name: scienceName, detect: func() bool { return false }}
+		return &Agent{ID: claudedesk.ScienceID, Name: scienceName, detect: func() bool { return false }}
 	}
 	h := scienceInWSL(*p.wsl)
 	a := scienceAgent(h)
@@ -196,7 +197,7 @@ func wslScienceHosts() []*scienceHost {
 		return nil
 	}
 	var out []*scienceHost
-	for _, d := range wslReady(ScienceID) {
+	for _, d := range wslReady(claudedesk.ScienceID) {
 		h := scienceInWSL(d)
 		if h.wired() {
 			out = append(out, h)

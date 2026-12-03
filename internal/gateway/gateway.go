@@ -63,7 +63,7 @@ func agentOf(r *http.Request) string {
 	}
 	if isClaudeScience(r) {
 		// Claude Science's client, an Anthropic SDK's User-Agent
-		return ScienceID
+		return claudedesk.ScienceID
 	}
 	ua := r.Header.Get("User-Agent")
 	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(ua)), "cursor") {
@@ -136,7 +136,7 @@ func startedByAgent(r *http.Request, agent string) bool {
 	if _, ok := strings.CutPrefix(callerKey(r), gwaddr.Token+"-"); ok {
 		return false
 	}
-	return agent != "claude-desktop" && agent != "cursor-local" && agent != ScienceID && !usage.IsAgent(agent)
+	return agent != "claude-desktop" && agent != "cursor-local" && agent != claudedesk.ScienceID && !usage.IsAgent(agent)
 }
 
 // StandIn is the model an agent is set to use in place of one it named that
@@ -1825,7 +1825,7 @@ func cherryStudio(r *http.Request) bool {
 
 func (s *Server) models(w http.ResponseWriter, r *http.Request) {
 	// Antigravity's app's catalog, each model with its window (antigravity_models.go)
-	if r.URL.Query().Get("format") == AntigravityFormat {
+	if r.URL.Query().Get("format") == provider.AntigravityFormat {
 		antigravityModels(w, r)
 		return
 	}
@@ -1850,7 +1850,7 @@ func (s *Server) listModels(w http.ResponseWriter, r *http.Request) {
 		if agent := agentOf(r); agent == "claude-desktop" {
 			data = claudedesk.Models(shown, claudedesk.KnowsMythos(r.Header.Get("User-Agent")), modelObject)
 			data = append(data, claudedesk.TierRows(shown, data)...)
-		} else if agent == ScienceID {
+		} else if agent == claudedesk.ScienceID {
 			data = scienceModels(shown)
 		} else {
 			labels := provider.LabelsFor(agent, shown)
@@ -2037,10 +2037,10 @@ func (s *Server) model(w http.ResponseWriter, r *http.Request) {
 	shown := keyListed(r, provider.CatalogOf(agentOf(r)), nil)
 	for _, e := range shown {
 		if e.ID == id || e.Group != "" && provider.SameRef(e.ID, id) {
-			if agentOf(r) == ScienceID {
+			if agentOf(r) == claudedesk.ScienceID {
 				// by the alias it asked by, which it keeps what it reads
 				// under
-				writeJSON(w, 200, scienceObject(e, provider.LabelsFor(ScienceID, []provider.Entry{e})[0]))
+				writeJSON(w, 200, scienceObject(e, provider.LabelsFor(claudedesk.ScienceID, []provider.Entry{e})[0]))
 				return
 			}
 			o := pricedModelObject(r, e)
@@ -2792,7 +2792,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				plain = b
 			}
 		}
-	} else if agent == ScienceID {
+	} else if agent == claudedesk.ScienceID {
 		asked = scienceTurn(asked, body)
 	}
 	// a stand-in that is a tier at an effort of its own ("<model>:<level>",

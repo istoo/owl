@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/memdistill"
 )
 
@@ -70,7 +70,7 @@ func TestEveryClientHasNameAndIcon(t *testing.T) {
 	}
 	// the ids the gateway gives a request by more than its User-Agent
 	// (gateway.agentOf), and those it names by one: each is a client
-	for _, id := range []string{"claude-desktop", gateway.ScienceID, "cursor-local", "codex", "owl", "kimi", "kimi-code-desktop", memdistill.Agent} {
+	for _, id := range []string{"claude-desktop", claudedesk.ScienceID, "cursor-local", "codex", "owl", "kimi", "kimi-code-desktop", memdistill.Agent} {
 		if !clients[id] {
 			t.Errorf("the gateway records requests as %s, which isn't among the clients", id)
 		}

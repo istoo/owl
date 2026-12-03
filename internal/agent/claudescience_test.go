@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 )
 
@@ -91,7 +92,7 @@ func TestClaudeScienceRestartsItsDaemon(t *testing.T) {
 	scienceRun, scienceBin, scienceWait = f.run, func() string { return "/bin/claude-science" }, time.Second
 	scienceDir = func() string { return f.dir }
 	resetScienceKeep(t)
-	a, err := Find(ScienceID)
+	a, err := Find(claudedesk.ScienceID)
 	if err != nil {
 		t.Fatal(err)
 	}

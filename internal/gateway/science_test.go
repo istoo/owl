@@ -101,8 +101,8 @@ func TestClaudeScienceIsServedOwlsModels(t *testing.T) {
 		if got := f.head.Get("Authorization"); got != "Bearer k" {
 			t.Errorf("%s: the provider was sent %q, want its own key", model, got)
 		}
-		if got := s.Recent()[0].Agent; got != ScienceID {
-			t.Errorf("%s: recorded as %q, want %s", model, got, ScienceID)
+		if got := s.Recent()[0].Agent; got != claudedesk.ScienceID {
+			t.Errorf("%s: recorded as %q, want %s", model, got, claudedesk.ScienceID)
 		}
 		var up map[string]any
 		json.Unmarshal(f.got, &up)

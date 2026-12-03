@@ -18,7 +18,6 @@ import (
 	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
@@ -386,7 +385,7 @@ const claudeExploreEnv = "CLAUDE_CODE_DISABLE_EXPLORE_INHERIT_CAP"
 
 // claudeReviewed reports whether every model Claude Code can reach
 // through owl has its actions reviewed, the results coming back
-// (gateway.AutoModeAnswered: a Claude model on Anthropic's own API or the
+// (provider.AutoModeAnswered: a Claude model on Anthropic's own API or the
 // Claude subscription): each one shown to the agents in catalogs (Claude
 // Code, Claude Desktop whose Code tab is Claude Code, T3 Code's instance of
 // it), each member of a routing group, each provider's fallback, and each
@@ -400,11 +399,11 @@ func claudeReviewed(catalogs []string, models ...string) bool {
 		entries = append(entries, shown...)
 	}
 	answered := func(p provider.Provider, model string) bool {
-		if !gateway.AutoModeAnswered(p, model) {
+		if !provider.AutoModeAnswered(p, model) {
 			return false
 		}
 		return !slices.ContainsFunc(provider.FallbackModels(p), func(m provider.Member) bool {
-			return !gateway.AutoModeAnswered(m.Provider, m.Model)
+			return !provider.AutoModeAnswered(m.Provider, m.Model)
 		})
 	}
 	every := func(ms []provider.Member) bool {
@@ -443,7 +442,7 @@ func claudeReviewed(catalogs []string, models ...string) bool {
 		}
 		// Not one owl knows: judged by its name, as the gateway would
 		// judge a request for it.
-		if !gateway.AutoModeReviewed(provider.Provider{}, id) {
+		if !provider.AutoModeReviewed(provider.Provider{}, id) {
 			return false
 		}
 	}

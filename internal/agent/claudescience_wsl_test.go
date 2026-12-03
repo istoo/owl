@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -79,7 +80,7 @@ func fakeScienceIn(t *testing.T, d distro) *fakeWSLScience {
 // its key. The keeper starts it again there; Disconnect restarts it
 // without the variable and stops the relay.
 func TestClaudeScienceInWSLUnderNAT(t *testing.T) {
-	if d := parseProbe("Ubuntu", "home:/home/me\nbin:claude-science /home/me/.local/bin/claude-science\n"); d == nil || !wslKindOf(ScienceID).found(*d) {
+	if d := parseProbe("Ubuntu", "home:/home/me\nbin:claude-science /home/me/.local/bin/claude-science\n"); d == nil || !wslKindOf(claudedesk.ScienceID).found(*d) {
 		t.Fatal("the probe's claude-science isn't found")
 	}
 	if !strings.Contains(wslProbeScript(), "wslcmd claude-science") {
@@ -87,7 +88,7 @@ func TestClaudeScienceInWSLUnderNAT(t *testing.T) {
 	}
 	d := scienceDistro(t)
 	f := fakeScienceIn(t, d)
-	a := wslAgent(wslKindOf(ScienceID), d)
+	a := wslAgent(wslKindOf(claudedesk.ScienceID), d)
 	if a.ID != "claude-science@wsl:Ubuntu" || !a.Detected() {
 		t.Fatalf("row %q detected %v", a.ID, a.Detected())
 	}
@@ -180,7 +181,7 @@ func TestClaudeScienceInWSLMirrored(t *testing.T) {
 	d := scienceDistro(t)
 	d.Mirrored, d.Net = true, "mirrored"
 	f := fakeScienceIn(t, d)
-	a := wslAgent(wslKindOf(ScienceID), d)
+	a := wslAgent(wslKindOf(claudedesk.ScienceID), d)
 	if err := a.Field("provider").Set(owlID); err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +230,7 @@ func TestClaudeScienceInWSLFirewall(t *testing.T) {
 		}
 		return nil, nil
 	}
-	a := wslAgent(wslKindOf(ScienceID), d)
+	a := wslAgent(wslKindOf(claudedesk.ScienceID), d)
 	if dr := driftSettled(t, a); dr != nil {
 		t.Fatalf("not connected: %+v", dr)
 	}

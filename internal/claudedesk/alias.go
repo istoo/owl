@@ -110,6 +110,9 @@ const (
 	desktopClaudeInfix = ".anthropic."
 )
 
+// ScienceID is Claude Science's agent id.
+const ScienceID = "claude-science"
+
 // ScienceAlias is the prefix of the id a model is listed by to Claude
 // Science, claude-owl-<number>, as Claude Desktop's alias is numbered.
 const ScienceAlias = "claude-owl-"

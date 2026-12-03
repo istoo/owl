@@ -42,14 +42,11 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/steady"
 )
-
-// ScienceID is the agent's id.
-const ScienceID = gateway.ScienceID
 
 const scienceName = "Claude Science"
 
@@ -185,7 +182,7 @@ type scienceHost struct {
 // scienceHere is this machine's Claude Science.
 func scienceHere() *scienceHost {
 	return &scienceHost{
-		id:  ScienceID,
+		id:  claudedesk.ScienceID,
 		bin: func() string { return scienceBin() },
 		run: func(bin, gw string, args ...string) ([]byte, error) {
 			var env []string
@@ -623,7 +620,7 @@ func scienceAgent(h *scienceHost) *Agent {
 		ListsModels: true,
 		detect:      func() bool { return h.bin() != "" },
 		Launch: func() string {
-			if bin := h.bin(); bin != "" && h.wired() && h.id == ScienceID {
+			if bin := h.bin(); bin != "" && h.wired() && h.id == claudedesk.ScienceID {
 				return ScienceLaunch(bin, gwaddr.URL())
 			}
 			return ""

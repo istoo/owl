@@ -49,7 +49,6 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
@@ -64,7 +63,7 @@ const (
 // antigravityCatalog is the catalog Antigravity's app is pointed at: the
 // gateway's models, each with its window (gateway.antigravityModels).
 func antigravityCatalog() string {
-	return gwaddr.URL() + "/v1/models?format=" + gateway.AntigravityFormat
+	return gwaddr.URL() + "/v1/models?format=" + provider.AntigravityFormat
 }
 
 // antigravityAdmin is where an organisation's admin_settings.json is kept
@@ -131,7 +130,7 @@ func antigravityGateway() map[string]any {
 // owl wrote one holds, to come back with their gateway
 func (f agyFile) keepSource() {
 	v, _ := edit.GetJSON(f.path, antigravitySource)
-	if v != "" && !strings.Contains(v, "format="+gateway.AntigravityFormat) && unstashPeek(f.stashSrc) == "" {
+	if v != "" && !strings.Contains(v, "format="+provider.AntigravityFormat) && unstashPeek(f.stashSrc) == "" {
 		raw, _ := edit.GetJSONRaw(f.path, antigravitySource)
 		stash(map[string]string{f.stashSrc: raw})
 	}
@@ -154,7 +153,7 @@ func (f agyFile) startOn(cur, want string) error {
 	if !isOwl(base) {
 		return nil
 	}
-	if to := gateway.AntigravityModel(base, want); to != cur {
+	if to := provider.AntigravityModel(base, want); to != cur {
 		return edit.SetJSON(f.path, edit.KV{Path: antigravityModel, Value: to})
 	}
 	return nil
@@ -194,7 +193,7 @@ func (f agyFile) connect(ref string) error {
 	}
 	kv := []edit.KV{{Path: "gateway", Value: block}, {Path: antigravitySource, Value: antigravityCatalog()}}
 	if ref != "" {
-		kv = append(kv, edit.KV{Path: antigravityModel, Value: gateway.AntigravityModel(ref, provider.AgentEffort("antigravity"))})
+		kv = append(kv, edit.KV{Path: antigravityModel, Value: provider.AntigravityModel(ref, provider.AgentEffort("antigravity"))})
 	} else if !on {
 		// a model of the user's own isn't one of the gateway's
 		if err := edit.DelJSON(f.path, antigravityModel); err != nil {
@@ -452,7 +451,7 @@ func antigravity(home string) *Agent {
 }
 
 // antigravityBase is the model the app starts on without the level its
-// picker starts it at (gateway.AntigravityModel).
+// picker starts it at (provider.AntigravityModel).
 func antigravityBase(id string) string {
 	m, _ := provider.MemberEffort(id)
 	return m
