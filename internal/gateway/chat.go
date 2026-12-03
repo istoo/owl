@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
@@ -86,7 +87,7 @@ type cRequest struct {
 // request it turned into Chat (reasoning.effort, output_config.effort, a
 // thinking budget). reasoning_effort, when there, is the client's word.
 func chatEffort(c *cRequest) string {
-	if e := effortOf(c.ReasoningEffort); e != "" || strings.TrimSpace(c.ReasoningEffort) != "" {
+	if e := catalog.EffortOf(c.ReasoningEffort); e != "" || strings.TrimSpace(c.ReasoningEffort) != "" {
 		return e
 	}
 	var o struct {
@@ -94,7 +95,7 @@ func chatEffort(c *cRequest) string {
 	}
 	for _, raw := range []json.RawMessage{c.Reasoning, c.OutputConfig} {
 		if len(raw) > 0 && decodeJSON(raw, &o) == nil {
-			if e := effortOf(o.Effort); e != "" {
+			if e := catalog.EffortOf(o.Effort); e != "" {
 				return e
 			}
 		}
@@ -104,7 +105,7 @@ func chatEffort(c *cRequest) string {
 		Budget int    `json:"budget_tokens"`
 	}
 	if len(c.Thinking) > 0 && decodeJSON(c.Thinking, &th) == nil && th.Type == "enabled" {
-		return effortOfBudget(th.Budget)
+		return catalog.EffortOfBudget(th.Budget)
 	}
 	return ""
 }

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 )
 
 // The protocol omp asks owl's models on, picked in omp's row as Pi's is
@@ -57,7 +57,7 @@ func ompOn(e ompProviderEntry, on string) ompProviderEntry {
 		if on == "anthropic-messages" {
 			m.API, m.BaseURL = on, gw
 			mode = "budget"
-			if gateway.AdaptiveThinking(m.ID) {
+			if catalog.AdaptiveThinking(m.ID) {
 				mode = "anthropic-adaptive"
 			}
 		}

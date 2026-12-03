@@ -963,14 +963,14 @@ func piModelOn(m catalog.Model, gw string, native bool, on string) map[string]an
 	// told so: Pi would otherwise ask it for a thinking budget,
 	// which it turns away. So are GLM-5.2/5.3 and Gemini 3 and
 	// later, whose xhigh and max pi-ai's budget clamps to high
-	// (gateway.AsksAdaptively, as dsh's; #6778).
+	// (catalog.AsksAdaptively, as dsh's; #6778).
 	switch {
 	case on == "openai-completions":
 	case on == "openai-responses":
 		e["compat"] = map[string]any{"supportsStrictMode": true}
 	case on == "anthropic-messages":
 		e["api"], e["baseUrl"] = on, gw
-		if gateway.AsksAdaptively(m.ID) {
+		if catalog.AsksAdaptively(m.ID) {
 			e["compat"] = map[string]any{"forceAdaptiveThinking": true}
 		}
 	case !native:
@@ -983,7 +983,7 @@ func piModelOn(m catalog.Model, gw string, native bool, on string) map[string]an
 		e["compat"] = map[string]any{"supportsStrictMode": true}
 	case slices.Contains(m.APIs, string(provider.Anthropic)):
 		e["api"], e["baseUrl"] = "anthropic-messages", gw
-		if gateway.AsksAdaptively(m.ID) {
+		if catalog.AsksAdaptively(m.ID) {
 			e["compat"] = map[string]any{"forceAdaptiveThinking": true}
 		}
 	case slices.Contains(m.APIs, string(provider.Gemini)):
@@ -997,7 +997,7 @@ func piModelOn(m catalog.Model, gw string, native bool, on string) map[string]an
 	if api == nil && on != "" {
 		api = on
 	}
-	if levels := piThinkingLevels(m.Efforts, api == "anthropic-messages" && gateway.ThinksOnlyWhenAsked(m.ID)); levels != nil {
+	if levels := piThinkingLevels(m.Efforts, api == "anthropic-messages" && catalog.ThinksOnlyWhenAsked(m.ID)); levels != nil {
 		// on google-generative-ai Pi resolves a level through the map to
 		// one of Gemini's four (pi-ai's resolveGoogleThinkingLevel) and
 		// throws before sending on any other name, so a level the model
@@ -1084,7 +1084,7 @@ func piPromptCache(api any, id string) map[string]any {
 // tier together.
 func openCodeVariants(efforts []string, fast bool) orderedJSON {
 	out := orderedJSON{}
-	for _, e := range gateway.ByStrength(efforts) {
+	for _, e := range catalog.ByStrength(efforts) {
 		if !slices.ContainsFunc(out, func(p jsonPair) bool { return p.k == e }) {
 			out = append(out, jsonPair{e, openCodeVariant(e)})
 		}

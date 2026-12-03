@@ -10,8 +10,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/istoo/owl/internal/catalog"
 )
 
 // The APIs are close cousins; everything below is the shape they have
@@ -1075,104 +1073,4 @@ func toolOutputIn(raw json.RawMessage, decode func([]byte, any) error) (string, 
 		text += attachmentText(a)
 	}
 	return text, images, audio
-}
-
-// effortOf normalises the reasoning effort names the APIs use. Each level
-// is its own constant, never s: s is read from a request's body, which
-// decodeJSON shares, and strings.ToLower hands back a string already in
-// lower case as it is — a route keeps its tries' efforts, so every route
-// kept its request's whole body, 60 of them (7.5 MB each, 450 MB live
-// in a live owl).
-func effortOf(s string) string {
-	switch strings.ToLower(strings.TrimSpace(s)) {
-	case "minimal", "none":
-		return "low"
-	case "low":
-		return "low"
-	case "medium":
-		return "medium"
-	case "high":
-		return "high"
-	case "xhigh":
-		return "xhigh"
-	case "max":
-		return "max"
-	case "ultra": // Codex's max, with its own agents to hand work to
-		return "max"
-	}
-	// a vendor's own word for a level (Trae's light, extra_high), which
-	// an agent sends for a model listing it; fitted back to the model's
-	// own word on the way out (fitEffort)
-	if l, ok := catalog.EffortAliases[strings.ToLower(strings.TrimSpace(s))]; ok {
-		return l
-	}
-	return ""
-}
-
-// effortRank orders the reasoning levels agents and vendors name.
-var effortRank = catalog.EffortRank
-
-// ByStrength is efforts weakest first, in effortRank's order; a level it
-// doesn't know keeps its place among the others of its kind, after them.
-func ByStrength(efforts []string) []string {
-	rank := func(e string) int {
-		if i := slices.Index(effortRank, e); i >= 0 {
-			return i
-		}
-		return len(effortRank)
-	}
-	out := slices.Clone(efforts)
-	slices.SortStableFunc(out, func(a, b string) int { return rank(a) - rank(b) })
-	return out
-}
-
-// fitEffort is the level of the model's own nearest the one asked for — a
-// tie goes up — or the one asked for when the model's aren't known. Codex
-// asks "medium" of a model it was given no levels for, and an agent's
-// setting can outlive the model it was picked for; GLM-5.3 takes low, high
-// and max only.
-//
-// Codex's ultra is no API's level, whatever a list says (ChatGPT's lists
-// it for Codex's picker; owl offers it on Copilot's gpt-6.1-sol, #656):
-// it is sent as max, or the nearest the model has below it.
-func fitEffort(want string, levels []string) string {
-	if want == "ultra" {
-		want = "max"
-		levels = slices.DeleteFunc(slices.Clone(levels), func(l string) bool { return l == "ultra" })
-	}
-	return catalog.NearestEffort(want, levels)
-}
-
-// budgetOf is the Anthropic thinking budget for an effort level.
-func budgetOf(effort string) int {
-	switch effort {
-	case "low":
-		return 4096
-	case "medium":
-		return 10000
-	case "high":
-		return 24000
-	case "xhigh", "max":
-		return 32000
-	}
-	return 10000
-}
-
-// ThinkingBudget is the Anthropic thinking budget the gateway reads an
-// effort level as, for an agent's config that has to name one (ZCode's).
-func ThinkingBudget(effort string) int { return budgetOf(effortOf(effort)) }
-
-// effortOfBudget goes the other way, for Anthropic clients asking others.
-func effortOfBudget(n int) string {
-	switch {
-	case n <= 0:
-		return ""
-	case n <= 4096:
-		return "low"
-	case n <= 12000:
-		return "medium"
-	case n <= 24000:
-		return "high"
-	}
-	return "xhigh"
 }

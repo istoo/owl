@@ -21,7 +21,6 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/lazyre"
 )
 
@@ -79,7 +78,7 @@ func (p place) fxVersion() string {
 // for a model without levels.
 func fxEfforts(efforts []string) orderedJSON {
 	var out orderedJSON
-	for _, e := range gateway.ByStrength(efforts) {
+	for _, e := range catalog.ByStrength(efforts) {
 		switch strings.ToLower(e) {
 		case "auto", "adaptive", "default":
 			continue

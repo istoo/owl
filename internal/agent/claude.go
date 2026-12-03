@@ -488,7 +488,7 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 		}
 		levels = slices.DeleteFunc(slices.Clone(levels), func(l string) bool { return !slices.Contains(claudeEffortsFor(id), l) })
 		// one that reaches max without xhigh runs xhigh at max (the
-		// gateway's fitEffort), and Claude Code's Ultracode needs
+		// catalog's FitEffort), and Claude Code's Ultracode needs
 		// xhigh_effort (2.1.299: "Ultracode isn't available on …")
 		if slices.Contains(levels, "max") && !slices.Contains(levels, "xhigh") && slices.Contains(claudeEffortsFor(id), "xhigh") {
 			levels = append(levels, "xhigh")

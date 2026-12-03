@@ -434,7 +434,7 @@ func readIntent(answer string, intents []string) (string, string, error) {
 // Anthropic's API is sent thinking disabled and Gemini's its off budget,
 // or least level, where the lowest level on the model's list asked them to
 // think before; a Chat or Responses model without none is asked its
-// lowest (fitFor, effortOf), and one that turns off away is asked again at
+// lowest (fitFor, EffortOf), and one that turns off away is asked again at
 // its lowest and remembered (forwardTranslated, passthrough). A model
 // whose levels aren't known is asked for none too, as auto mode's
 // classifier is (fitAutoModeClassifier): left to its vendor, one that

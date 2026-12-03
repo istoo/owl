@@ -15,7 +15,6 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -459,7 +458,7 @@ func zcodeOptionsByLevel(levels []string, own map[string]any) map[string]any {
 		}
 		th := map[string]any{"type": "disabled"}
 		if l != "disabled" {
-			th = map[string]any{"type": "enabled", "budget_tokens": gateway.ThinkingBudget(l)}
+			th = map[string]any{"type": "enabled", "budget_tokens": catalog.ThinkingBudget(l)}
 		}
 		out[l] = map[string]any{"thinking": th}
 	}

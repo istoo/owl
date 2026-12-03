@@ -8,6 +8,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/istoo/owl/internal/catalog"
 )
 
 // ---- Google Gemini API (client side) ----------------------------------------
@@ -107,11 +109,11 @@ type gThinking struct {
 func (tc *gThinking) effort() string {
 	switch {
 	case tc.ThinkingLevel != "":
-		return effortOf(tc.ThinkingLevel)
+		return catalog.EffortOf(tc.ThinkingLevel)
 	case tc.ThinkingBudget != nil && *tc.ThinkingBudget < 0:
 		return "medium" // -1: let the model decide
 	case tc.ThinkingBudget != nil:
-		return effortOfBudget(*tc.ThinkingBudget)
+		return catalog.EffortOfBudget(*tc.ThinkingBudget)
 	}
 	return ""
 }

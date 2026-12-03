@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -503,7 +504,7 @@ func keepsEffort(tr turnRule, pick string, tokens int, now time.Time) bool {
 	if tr.effort == "" || pick == "" || pick == tr.effort {
 		return false
 	}
-	if slices.Index(effortRank, pick) > slices.Index(effortRank, tr.effort) {
+	if slices.Index(catalog.EffortRank, pick) > slices.Index(catalog.EffortRank, tr.effort) {
 		return false // up: the turn wants more than the conversation had
 	}
 	last := tr.at

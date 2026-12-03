@@ -12,6 +12,7 @@ import (
 
 	"github.com/tidwall/gjson"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -53,7 +54,7 @@ func advisedHere(p provider.Provider, from, to provider.Protocol, model string, 
 	if adv == "" {
 		return false
 	}
-	if to == provider.Anthropic && anthropicModel.MatchString(provider.UpstreamNameIn(wires, p.ID, model)) {
+	if to == provider.Anthropic && catalog.AnthropicModel.MatchString(provider.UpstreamNameIn(wires, p.ID, model)) {
 		if _, ok := advisorModel(p, adv, wires); ok {
 			return false // Anthropic's server runs it (advisorTools)
 		}

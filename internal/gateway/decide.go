@@ -712,7 +712,7 @@ func withEffort(proto provider.Protocol, body []byte, effort string) []byte {
 			return withFields(body, map[string]any{"output_config": oc})
 		case "enabled":
 			// the budget must leave room for the answer
-			budget := budgetOf(effort)
+			budget := catalog.BudgetOf(effort)
 			if v.MaxTokens > 0 {
 				budget = min(budget, v.MaxTokens-1)
 			}
@@ -750,13 +750,13 @@ func requestEffort(proto provider.Protocol, body []byte) string {
 	if decodeJSON(body, &v) != nil || v.Thinking == nil || v.Thinking.Type != "enabled" && v.Thinking.Type != "adaptive" {
 		return ""
 	}
-	if e := effortOf(v.OutputConfig.Effort); e != "" {
+	if e := catalog.EffortOf(v.OutputConfig.Effort); e != "" {
 		return e
 	}
 	if e := turnEffort(body); e != "" {
 		return e
 	}
-	return effortOfBudget(v.Thinking.Budget)
+	return catalog.EffortOfBudget(v.Thinking.Budget)
 }
 
 // outputConfigEffort is the effort an Anthropic request's output_config
@@ -779,12 +779,12 @@ func outputConfigEffort(body []byte) string {
 	if decodeJSON(body, &v) != nil {
 		return ""
 	}
-	if e := effortOf(v.OutputConfig.Effort); e != "" {
+	if e := catalog.EffortOf(v.OutputConfig.Effort); e != "" {
 		return e
 	}
 	for i := len(v.Messages) - 1; i >= 0; i-- {
 		if oc := v.Messages[i].OutputConfig; oc != nil {
-			if e := effortOf(oc.Effort); e != "" {
+			if e := catalog.EffortOf(oc.Effort); e != "" {
 				return e
 			}
 		}
@@ -803,24 +803,24 @@ func sentEffort(proto provider.Protocol, body []byte, p provider.Provider, model
 }
 
 // fitFor is the effort a request asking for want goes to model at, at p:
-// the level of its own nearest (fitEffort), and for a model known to have
+// the level of its own nearest (FitEffort), and for a model known to have
 // none to pick from — a thinking switch alone, as Xiaomi's mimo-v2.6-flash
 // has — no more than high, which it takes where it turns max away (#214).
 // A model whose levels just aren't known is asked as the agent asked.
 func fitFor(p provider.Provider, model, want string) string {
 	levels := p.Efforts(model)
-	e := fitEffort(want, levels)
-	if len(levels) == 0 && slices.Index(effortRank, e) > slices.Index(effortRank, "high") && p.Levelless(model) {
+	e := catalog.FitEffort(want, levels)
+	if len(levels) == 0 && slices.Index(catalog.EffortRank, e) > slices.Index(catalog.EffortRank, "high") && p.Levelless(model) {
 		return "high"
 	}
 	return e
 }
 
 // fitLevel is the level of the model's own nearest the one picked for it
-// (fitEffort); one whose levels aren't known isn't asked for more than
+// (FitEffort); one whose levels aren't known isn't asked for more than
 // high, which every vendor with levels takes.
 func fitLevel(want string, levels []string) string {
-	level := fitEffort(want, levels)
+	level := catalog.FitEffort(want, levels)
 	if len(levels) == 0 && level == "xhigh" {
 		level = "high"
 	}
@@ -865,12 +865,12 @@ func withFixedEffort(proto provider.Protocol, body []byte, effort string) []byte
 		if effort == "none" {
 			return withFields(body, map[string]any{"thinking": map[string]any{"type": "disabled"}})
 		}
-		level := effortOf(effort) // in Anthropic's words: minimal is low
+		level := catalog.EffortOf(effort) // in Anthropic's words: minimal is low
 		if v.Thinking != nil && (v.Thinking.Type == "enabled" || v.Thinking.Type == "adaptive") {
 			return withEffort(proto, body, level)
 		}
 		// asked to think, with room left for the answer
-		budget := budgetOf(level)
+		budget := catalog.BudgetOf(level)
 		if v.MaxTokens > 0 {
 			budget = min(budget, v.MaxTokens-1)
 		}
@@ -985,9 +985,9 @@ func withGeminiEffortFor(body []byte, model, effort string, efforts []string) []
 		tc["includeThoughts"] = include
 	}
 	// the level as fitted to the model's own (a Gemini 3 Flash takes
-	// minimal), in effortRank's words
+	// minimal), in EffortRank's words
 	level := strings.ToLower(strings.TrimSpace(effort))
-	if l := effortOf(level); l != "" && level != "none" && level != "minimal" {
+	if l := catalog.EffortOf(level); l != "" && level != "none" && level != "minimal" {
 		level = l
 	}
 	switch off, least, most, ok := vertexBudgets(m); {
@@ -997,14 +997,14 @@ func withGeminiEffortFor(body []byte, model, effort string, efforts []string) []
 		// when thinking is enabled")
 		tc = map[string]any{"thinkingBudget": off}
 	case ok:
-		tc["thinkingBudget"] = min(max(budgetOf(effortOf(level)), least), most)
+		tc["thinkingBudget"] = min(max(catalog.BudgetOf(catalog.EffortOf(level)), least), most)
 	case strings.HasPrefix(m, "gemini-"):
-		switch at := slices.Index(effortRank, level); {
-		case level == "none" || at >= 0 && at < slices.Index(effortRank, "low"):
+		switch at := slices.Index(catalog.EffortRank, level); {
+		case level == "none" || at >= 0 && at < slices.Index(catalog.EffortRank, "low"):
 			if level != "minimal" {
 				level = "low"
 			}
-		case at > slices.Index(effortRank, "high"):
+		case at > slices.Index(catalog.EffortRank, "high"):
 			// above high only where the provider or catalog lists such a
 			// level: Gemini 4 Hydrogen takes xhigh, every Gemini before it
 			// high at most
@@ -1014,7 +1014,7 @@ func withGeminiEffortFor(body []byte, model, effort string, efforts []string) []
 				ls = catalog.EffortsOf(m)
 			}
 			if len(ls) > 0 {
-				if l := catalog.NearestEffort(level, ls); slices.Index(effortRank, l) > slices.Index(effortRank, "high") {
+				if l := catalog.NearestEffort(level, ls); slices.Index(catalog.EffortRank, l) > slices.Index(catalog.EffortRank, "high") {
 					fit = l
 				}
 			}
@@ -1059,13 +1059,13 @@ func groupLevels(g provider.Group, ms []provider.Member, c candidate) []string {
 }
 
 // withinLevels is want, when levels offer it, else the level of levels
-// nearest it (fitEffort). Codex's ultra is max with agents of its own, so
+// nearest it (FitEffort). Codex's ultra is max with agents of its own, so
 // a group that offers max offers it too.
 func withinLevels(want string, levels []string) string {
 	if want == "" || len(levels) == 0 || slices.Contains(levels, want) || want == "ultra" && slices.Contains(levels, "max") {
 		return want
 	}
-	return fitEffort(want, levels)
+	return catalog.FitEffort(want, levels)
 }
 
 // agentEffort is the reasoning level a request asks for in its own API's

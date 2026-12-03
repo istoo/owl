@@ -113,7 +113,7 @@ func routeGrowth(t *testing.T, ask func(huge string)) {
 // The same, for a request as Claude Code sends one: its effort, a service
 // tier, a value masking swaps for a placeholder (so the vendor is told of
 // placeholders, written into a copy of the body) and Chat at the other end
-// (so it is translated). effortOf handed back the level as the body had
+// (so it is translated). EffortOf handed back the level as the body had
 // it, a string over the body's bytes, and every route kept its body whole
 // in its tries' efforts: a live owl held 58 bodies, 224 MB, from the
 // placeholder note's copy alone, and 60 one-megabyte requests here 191 MB.

@@ -3,6 +3,8 @@ package gateway
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/istoo/owl/internal/catalog"
 )
 
 // A Chat client's max tokens is what the model can write — Pi sends the
@@ -57,7 +59,7 @@ func TestAdaptiveThinking(t *testing.T) {
 		"claude-opus-5-5-20260901": true, "claude-5-5-opus": true, "claude-3-5-sonnet-20241022": false,
 		"claude-opus-4-20250514": false, "claude-opus-4-1-20250805": false, "kimi-k3": false, "gpt-5.5": false,
 	} {
-		if got := adaptiveOnly(model); got != want {
+		if got := catalog.AdaptiveOnly(model); got != want {
 			t.Errorf("adaptiveOnly(%q) = %v", model, got)
 		}
 	}

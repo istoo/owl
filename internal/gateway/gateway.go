@@ -7165,7 +7165,7 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 			// turns the whole request away for (#1611)
 			body = withThinkingOnToolTurns(body)
 		}
-		if !anthropicModel.MatchString(model) && !provider.Reasonless(p.ID, model) {
+		if !catalog.AnthropicModel.MatchString(model) && !provider.Reasonless(p.ID, model) {
 			body = thinkingOffUnlessAsked(body)
 			// Claude Code's auto mode classifier, on a vendor's model that
 			// may think whatever it is told (#250); a Claude model's request
@@ -8534,11 +8534,11 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 			// not turned away before
 			levels := s.geminiLevels(p, model, to)
 			if req.ThinkOff {
-				if l := fitEffort("minimal", levels); l != req.OffLevel {
+				if l := catalog.FitEffort("minimal", levels); l != req.OffLevel {
 					r := *req
 					r.OffLevel, req = l, &r
 				}
-			} else if e := fitEffort(req.Effort, levels); slices.Contains(gemini3Levels, req.Effort) && e != req.Effort {
+			} else if e := catalog.FitEffort(req.Effort, levels); slices.Contains(gemini3Levels, req.Effort) && e != req.Effort {
 				r := *req
 				r.Effort, req = e, &r
 			}
@@ -10888,7 +10888,7 @@ func offSpelled(e string) bool { return strings.EqualFold(strings.TrimSpace(e), 
 // offAsNone is a Chat or Responses body asking reasoning "off"
 // (reasoning_effort, or reasoning.effort) asking for owl's own off
 // level, none, instead: what every check and route reads the effort by,
-// and what fitEffort fits to the model's own off level, or its least
+// and what FitEffort fits to the model's own off level, or its least
 // where it has none, as "none" asked is. A body with no such field goes
 // as it came.
 func offAsNone(from provider.Protocol, body []byte) []byte {
@@ -10948,7 +10948,7 @@ func offEffort(e string) bool { return e == "none" || e == "minimal" }
 // refused; the catalog itself stays as it was.
 func onEffort(p provider.Provider, model string) string {
 	levels := slices.DeleteFunc(slices.Clone(p.Efforts(model)), offEffort)
-	return fitEffort("low", levels)
+	return catalog.FitEffort("low", levels)
 }
 
 // geminiLevels are the thinking levels model is asked at on Gemini's

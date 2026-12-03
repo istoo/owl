@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
@@ -28,7 +29,7 @@ var billingLine = lazyre.New(`^x-anthropic-billing-header:(\s*[A-Za-z_]+=[^;\s]*
 // for it) asked on to keeps Claude Code's billing line: a Claude model on
 // Anthropic's Messages API.
 func keepsBillingLine(to provider.Protocol, model, wire string) bool {
-	return to == provider.Anthropic && (anthropicModel.MatchString(model) || anthropicModel.MatchString(wire))
+	return to == provider.Anthropic && (catalog.AnthropicModel.MatchString(model) || catalog.AnthropicModel.MatchString(wire))
 }
 
 // dropsBillingLine says whether p's request for model asked on to goes

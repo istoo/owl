@@ -1238,14 +1238,14 @@ func searchBody(p provider.Provider, model, query, effort string) map[string]any
 	default:
 		budget := 1024 // Anthropic's least
 		if effort != "minimal" {
-			budget = budgetOf(effortOf(effort))
+			budget = catalog.BudgetOf(catalog.EffortOf(effort))
 		}
 		q["thinking"] = map[string]any{"type": "enabled", "budget_tokens": budget}
 		vendor := model
 		if _, m, ok := provider.Resolve(p.ID + "/" + model); ok {
 			vendor = m
 		}
-		if _, _, claude := claudeVersionOf(vendor); !claude || adaptiveOnly(vendor) {
+		if _, _, claude := catalog.ClaudeVersionOf(vendor); !claude || catalog.AdaptiveOnly(vendor) {
 			q["output_config"] = map[string]any{"effort": effort}
 		}
 	}

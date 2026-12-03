@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
@@ -86,7 +87,7 @@ var ephemeral = map[string]string{"type": "ephemeral"}
 // requests in quick succession. Every mark it adds has the same TTL, so
 // none comes after a shorter one, which Anthropic refuses.
 func addedMark(r *Request, model string) map[string]string {
-	if r.hourMarks && anthropicModel.MatchString(model) {
+	if r.hourMarks && catalog.AnthropicModel.MatchString(model) {
 		return cacheMark1h()
 	}
 	return ephemeral
@@ -350,9 +351,9 @@ func readAdvised(body []byte, clientMarks, facts, advised bool) (*Request, error
 		r.ThinkOff = true
 	} else if th != nil && (th.Type == "enabled" || th.Type == "adaptive") {
 		r.Thinking = true
-		r.Effort = effortOfBudget(th.BudgetTokens)
-		if oc := a.OutputConfig; oc != nil && effortOf(oc.Effort) != "" {
-			r.Effort = effortOf(oc.Effort)
+		r.Effort = catalog.EffortOfBudget(th.BudgetTokens)
+		if oc := a.OutputConfig; oc != nil && catalog.EffortOf(oc.Effort) != "" {
+			r.Effort = catalog.EffortOf(oc.Effort)
 		} else if e := turnEffort(body); e != "" {
 			// the level of the turn, kept in a message of its own (Claude
 			// Desktop's and Claude Code's {role: "system"} message with an
@@ -372,7 +373,7 @@ func turnEffort(body []byte) string {
 	}
 	last := ""
 	for _, e := range gjson.GetBytes(body, "messages.#.output_config.effort").Array() {
-		if v := effortOf(e.String()); v != "" {
+		if v := catalog.EffortOf(e.String()); v != "" {
 			last = v
 		}
 	}
@@ -418,7 +419,7 @@ func thinkingOffUnlessAsked(body []byte) []byte {
 // api.deepseek.com/anthropic on 2026-10-11 (#1611). It takes Claude's
 // signed thinking, its own, one with no signature and a space.
 func anthropicReplaysThinking(host, model string) bool {
-	if host == "api.anthropic.com" || anthropicModel.MatchString(model) {
+	if host == "api.anthropic.com" || catalog.AnthropicModel.MatchString(model) {
 		return false
 	}
 	return strings.Contains(host, "deepseek") || strings.Contains(strings.ToLower(model), "deepseek")
@@ -512,10 +513,6 @@ func withThinkingOnToolTurns(body []byte) []byte {
 	return nb
 }
 
-// anthropicModel is one of Anthropic's own models, which think only when asked,
-// so a request for one is left as the agent sent it.
-var anthropicModel = lazyre.New(`(?i)(?:^|[/.:-])claude-`)
-
 // alwaysThinks is a vendor refusing to turn a model's thinking off: Z.ai's
 // GLM-5.3 answers 1210, "…always engages in thinking…", or, in Chinese
 // (ZCode's GLM-5.3-Flash), "该模型始终支持思考，不可关闭" (#699); DashScope's
@@ -541,15 +538,6 @@ func refusesThinkingOff(b []byte) bool {
 		effortLevelsNamed.Match(b) && noneQuoted.Match(b)
 }
 
-// ThinksOnlyWhenAsked is a model that takes thinking turned off on the
-// Messages API whatever its levels: one of Anthropic's own (anthropicModel,
-// or a relay's opus-5.5). Another vendor's model there takes it off only
-// when none is among its levels; without it, it always thinks, and GLM-5.3
-// turns thinking disabled away (#699).
-func ThinksOnlyWhenAsked(model string) bool {
-	return anthropicModel.MatchString(model) || claudeVersion.MatchString(strings.ToLower(model))
-}
-
 // withoutThinkingOff is body with its thinking left to the model, when it
 // says thinking is off; false when it doesn't.
 func withoutThinkingOff(body []byte) ([]byte, bool) {
@@ -563,45 +551,6 @@ func withoutThinkingOff(body []byte) ([]byte, bool) {
 	delete(q, "thinking")
 	out, err := marshalJSON(q)
 	return out, err == nil
-}
-
-// claudeVersion finds the family's version in a Claude model id however a
-// relay spells it: claude-opus-4-6, claude-opus-5, anthropic.claude-sonnet-4.6-v1,
-// a relay's opus-5.5, claude-fable-5-1, or the old order, claude-3-7-sonnet.
-var claudeVersion = lazyre.New(`(?:^|[^a-z0-9])(?:claude-)?(?:opus|sonnet|haiku|fable|mythos)-(\d{1,2})(?:[-.](\d{1,2}))?(?:[^0-9]|$)|claude-(\d+)(?:[-.](\d))?-(?:opus|sonnet|haiku)`)
-
-// adaptiveOnly is a Claude model from 4.6 on, which thinks adaptively:
-// claude-opus-5-5 refuses thinking.type=enabled with a budget ("requires
-// adaptive thinking"), as do Fable and Mythos 5 and 5.1, whose adaptive
-// thinking is always on, so how hard it thinks goes in output_config.effort.
-func adaptiveOnly(model string) bool {
-	major, minor, ok := claudeVersionOf(model)
-	return ok && (major > 4 || major == 4 && minor >= 6)
-}
-
-// noXhigh is a Claude that thinks only adaptively but has no xhigh effort,
-// Opus and Sonnet 4.6, so it is asked max in its place. Every later one
-// takes xhigh (platform.claude.com/docs/en/build-with-claude/effort), and
-// max there spends without limit.
-func noXhigh(model string) bool {
-	major, minor, ok := claudeVersionOf(model)
-	return ok && major == 4 && minor == 6
-}
-
-// claudeVersionOf is a Claude model's version as claudeVersion reads it;
-// ok is false for a model it doesn't read as a Claude.
-func claudeVersionOf(model string) (major, minor int, ok bool) {
-	m := claudeVersion.FindStringSubmatch(strings.ToLower(model))
-	if m == nil {
-		return 0, 0, false
-	}
-	v := m[1:3]
-	if m[3] != "" {
-		v = m[3:5]
-	}
-	major, _ = strconv.Atoi(v[0])
-	minor, _ = strconv.Atoi(v[1])
-	return major, minor, true
 }
 
 // adaptiveThinking is an Anthropic request as a model that thinks only
@@ -619,7 +568,7 @@ func claudeVersionOf(model string) (major, minor int, ok bool) {
 // refuses display has it taken out after (withoutRefusedShapes).
 func adaptiveThinking(body []byte) []byte {
 	th := gjson.GetBytes(body, "thinking")
-	if th.Get("type").String() != "enabled" || !adaptiveOnly(gjson.GetBytes(body, "model").String()) {
+	if th.Get("type").String() != "enabled" || !catalog.AdaptiveOnly(gjson.GetBytes(body, "model").String()) {
 		return body
 	}
 	thinking := map[string]any{"type": "adaptive", "display": "summarized"}
@@ -632,9 +581,9 @@ func adaptiveThinking(body []byte) []byte {
 	// parseAnthropicRequest, over it (a High asked as 31999 went on as max;
 	// DIYgod on X)
 	if gjson.GetBytes(body, "output_config.effort").String() == "" && turnEffort(body) == "" {
-		if e := effortOfBudget(int(th.Get("budget_tokens").Int())); e != "" {
+		if e := catalog.EffortOfBudget(int(th.Get("budget_tokens").Int())); e != "" {
 			if e == "xhigh" {
-				e = "max" // a budget can't tell xhigh from max (budgetOf), and 4.6 has no xhigh
+				e = "max" // a budget can't tell xhigh from max (BudgetOf), and 4.6 has no xhigh
 			}
 			oc, _ := gjson.GetBytes(body, "output_config").Value().(map[string]any)
 			if oc == nil {
@@ -893,10 +842,6 @@ func withoutSampling(body []byte) ([]byte, bool) {
 	return withoutFields(body, "temperature", "top_p", "top_k"), true
 }
 
-// AdaptiveThinking is adaptiveOnly for agents told how to ask a model: a
-// Claude that takes thinking.type=adaptive and an effort, never a budget.
-func AdaptiveThinking(model string) bool { return adaptiveOnly(model) }
-
 // effortInOutputConfig is a model that takes how hard it thinks from
 // output_config.effort, beside thinking turned on, as ZCode asks it: Z.ai's
 // GLM-5.2 and GLM-5.3 on their Anthropic endpoints. A budget alone leaves
@@ -927,7 +872,7 @@ func isDeepSeekAnthropic(p provider.Provider, to provider.Protocol) bool {
 // deepseekEfforts are the levels DeepSeek's models think at: its thinking
 // guide maps minimal to low, medium and xhigh to high, and ultra to max.
 // A budget a client sent is fitted to them when the model's own list is
-// unknown, so 32000 (max, as budgetOf gives it) asks max, not xhigh,
+// unknown, so 32000 (max, as BudgetOf gives it) asks max, not xhigh,
 // which DeepSeek would read as high.
 var deepseekEfforts = []string{"low", "high", "max"}
 
@@ -943,37 +888,6 @@ var deepseekEfforts = []string{"low", "high", "max"}
 func outputEffortAt(host, model string) bool {
 	return host == deepseekHost || effortInOutputConfig.MatchString(model)
 }
-
-// AdaptiveWithEffort is, for agents told how to ask a model, one of
-// effortInOutputConfig's that takes thinking adaptive with its level in
-// output_config.effort: Z.ai's GLM-5.2 and GLM-5.3 (tried live on GLM-5.3,
-// 10-24: max thought about three times high's). An agent whose budget
-// can't say max (pi-ai clamps it to high's) asks them so. MiniMax's
-// M3.1-Flash isn't, until it is tried (#3496).
-func AdaptiveWithEffort(model string) bool { return glmOutputEffort.MatchString(model) }
-
-// AsksAdaptively is a model an agent on pi-ai (dsh's and Pi's) asks on
-// Anthropic's Messages API with compat.forceAdaptiveThinking: thinking
-// adaptive, its level in output_config.effort. Without the switch pi-ai
-// sends a budget, and its budget path clamps xhigh and max to high's 16384
-// (clampReasoning). It is one of:
-//   - a Claude that thinks only adaptively (AdaptiveThinking), which turns
-//     a budget away;
-//   - Z.ai's GLM-5.2 and GLM-5.3 (AdaptiveWithEffort), whose Max reached
-//     them as high (01huadalang on Discord, 10-24);
-//   - a Gemini 3 or later (geminiGeneration), which is asked a level, never
-//     a budget: geminiLevelBody turns a budget sent to a relay into this
-//     same shape, and agy-cli's plugin reads output_config.effort first. Its
-//     xhigh reached agy-cli/gemini-4-hydrogen as high (#6778).
-//
-// pi-ai still sends thinking disabled for reasoning off with the switch on,
-// so a model that can stop thinking still does.
-func AsksAdaptively(model string) bool {
-	return adaptiveOnly(model) || AdaptiveWithEffort(model) || geminiGeneration(strings.ToLower(model)) >= 3
-}
-
-// glmOutputEffort is effortInOutputConfig's Z.ai half.
-var glmOutputEffort = lazyre.New(`(?i)glm-5\.[23](?:$|[-.:/\[])`)
 
 // withOutputEffort is body asking, in output_config.effort, for the level
 // of levels nearest the reasoning it asks for; body when it asks for none.
@@ -991,7 +905,7 @@ func withOutputEffort(body []byte, levels []string) []byte {
 	if oc == nil {
 		oc = map[string]any{}
 	}
-	oc["effort"] = fitEffort(e, levels)
+	oc["effort"] = catalog.FitEffort(e, levels)
 	return withFields(body, map[string]any{"output_config": oc})
 }
 
@@ -1178,19 +1092,19 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 	if r.ThinkOff {
 		out["thinking"] = map[string]any{"type": "disabled"}
 	}
-	if think && adaptiveOnly(model) {
+	if think && catalog.AdaptiveOnly(model) {
 		// Opus 4.7 and later leave the thinking text out unless asked
 		// (display "omitted" by default), and a Chat or Responses client
 		// that asked to reason would see none of it; OpenAI is asked for
 		// its summary and the Claude subscription for summarized alike
 		out["thinking"] = map[string]any{"type": "adaptive", "display": "summarized"}
 		if e := r.Effort; e != "" {
-			if e == "xhigh" && noXhigh(model) {
+			if e == "xhigh" && catalog.NoXhigh(model) {
 				e = "max"
 			}
 			out["output_config"] = map[string]any{"effort": e}
 		}
-	} else if budget := budgetOf(r.Effort); think && (r.MaxTokens <= 0 || r.MaxTokens > 2048) {
+	} else if budget := catalog.BudgetOf(r.Effort); think && (r.MaxTokens <= 0 || r.MaxTokens > 2048) {
 		if r.MaxTokens > 0 {
 			// the client's cap is what the model can write (Pi sends the
 			// model's own output limit): the budget fits under it, leaving
@@ -1224,7 +1138,7 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 	if len(r.Metadata) > 0 {
 		out["metadata"] = r.Metadata
 	}
-	if len(r.Safeguards) > 0 && anthropicModel.MatchString(model) {
+	if len(r.Safeguards) > 0 && catalog.AnthropicModel.MatchString(model) {
 		// auto mode's review, which Claude alone does (automode.go)
 		out["safeguards"] = r.Safeguards
 	}

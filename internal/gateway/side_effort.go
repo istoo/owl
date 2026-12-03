@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -18,7 +19,7 @@ func ModelEfforts(model string) []string {
 	if !ok {
 		return nil
 	}
-	return ByStrength(p.Efforts(m))
+	return catalog.ByStrength(p.Efforts(m))
 }
 
 // sideEffort is want fitted to model's own levels: "" when none is
@@ -29,7 +30,7 @@ func sideEffort(model, want string) string {
 	if want == "" || len(levels) == 0 {
 		return ""
 	}
-	return fitEffort(want, levels)
+	return catalog.FitEffort(want, levels)
 }
 
 // visionEffort is the level the Image recognition model is asked to read
@@ -54,7 +55,7 @@ func leastEffort(model string) string {
 	if len(levels) == 0 {
 		return ""
 	}
-	return fitEffort("none", levels)
+	return catalog.FitEffort("none", levels)
 }
 
 // VisionEffortNow is the level the Image recognition model in use is
@@ -115,7 +116,7 @@ func replyRoom(usual int, effort string) int {
 	case "minimal":
 		return usual + 1024
 	}
-	return usual + budgetOf(effortOf(effort))
+	return usual + catalog.BudgetOf(catalog.EffortOf(effort))
 }
 
 // SideEffort is the level a call owl makes on its own with model is

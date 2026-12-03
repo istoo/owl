@@ -993,7 +993,7 @@ func pairFunctionTurns(contents []map[string]any, ag, agClaude bool) []map[strin
 }
 
 // thinkingConfig says how hard the model should think: a level for
-// Gemini 3 and later (geminiGeneration), a budget for the rest. A model
+// Gemini 3 and later (GeminiGeneration), a budget for the rest. A model
 // that doesn't think gets none, and one whose id already says its level,
 // at (Antigravity's gemini-3.7-flash-low), is told that level and no
 // other — the effort asked for picked that id. Told no level, Antigravity's variants all but
@@ -1022,7 +1022,7 @@ func thinkingConfig(r *Request, model string, claude bool, at string) map[string
 		}
 	}
 	tc := map[string]any{"includeThoughts": true}
-	if gen := geminiGeneration(m); gen >= 3 || strings.HasPrefix(m, "gemini-pro-agent") {
+	if gen := catalog.GeminiGeneration(m); gen >= 3 || strings.HasPrefix(m, "gemini-pro-agent") {
 		effort := r.Effort
 		if at != "" {
 			effort = at
@@ -1056,7 +1056,7 @@ func thinkingConfig(r *Request, model string, claude bool, at string) map[string
 		// faster)
 		return map[string]any{"thinkingBudget": off}
 	}
-	budget := budgetOf(effortOf(r.Effort))
+	budget := catalog.BudgetOf(catalog.EffortOf(r.Effort))
 	if claude && r.MaxTokens > 0 && budget >= r.MaxTokens {
 		budget = r.MaxTokens - 1
 		if budget < 1024 {
@@ -1065,25 +1065,6 @@ func thinkingConfig(r *Request, model string, claude bool, at string) map[string
 	}
 	tc["thinkingBudget"] = budget
 	return tc
-}
-
-// geminiVersion is the major version in a Gemini model's id, as the id
-// names it: gemini-4-argon, models/gemini-3.8-flash, gemini-2.5-pro.
-var geminiVersion = lazyre.New(`(?:^|/)gemini-(\d+)`)
-
-// geminiGeneration is the generation of Gemini model names, 0 for an id
-// that names none (a non-Gemini model, or an alias such as
-// gemini-flash-latest, which may still be a 2.5). From Gemini 3 a model is
-// told a thinking level; Gemini 4 turns a budget away with "Thinking
-// budget is not supported for this model. Use thinking level instead."
-// (#2083), so a new generation isn't sent one either.
-func geminiGeneration(model string) int {
-	m := geminiVersion.FindStringSubmatch(model)
-	if m == nil {
-		return 0
-	}
-	n, _ := strconv.Atoi(m[1])
-	return n
 }
 
 // plainSchema is a JSON schema cut down to what Antigravity's function

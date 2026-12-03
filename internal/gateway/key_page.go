@@ -6,6 +6,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/claudedesk"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
@@ -130,7 +131,7 @@ func keyPageTiers(shown []provider.Entry) map[string]string {
 		if t == "" || t == "fable" {
 			continue
 		}
-		major, minor, ok := claudeVersionOf(m)
+		major, minor, ok := catalog.ClaudeVersionOf(m)
 		if !ok {
 			continue
 		}

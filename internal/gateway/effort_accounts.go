@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 )
 
@@ -135,7 +136,7 @@ func effortRefused(body []byte, sent string) (takes []string, ok bool) {
 	}
 	if sm := supportedAre.FindStringSubmatch(s); sm != nil {
 		for _, q := range quotedLevel.FindAllStringSubmatch(sm[1], -1) {
-			if l := strings.ToLower(q[1]); slices.Contains(effortRank, l) && !slices.Contains(takes, l) {
+			if l := strings.ToLower(q[1]); slices.Contains(catalog.EffortRank, l) && !slices.Contains(takes, l) {
 				takes = append(takes, l)
 			}
 		}

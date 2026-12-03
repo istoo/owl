@@ -50,7 +50,7 @@ func noteWireEffort(ctx context.Context, to provider.Protocol, req *Request) {
 // wireEffort is the reasoning a request built from req asks the model for,
 // in the words the log uses: what the client asked can go as another
 // level once translated — effort none and minimal read as low where the
-// model's levels don't say it can stop (effortOf), thinking turned off
+// model's levels don't say it can stop (EffortOf), thinking turned off
 // goes as off to Anthropic's API — and the log said the one asked while
 // another was sent (#1636). false for an API whose builder says it its own
 // way (Gemini's levels and budgets), which the log leaves as asked.

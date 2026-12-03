@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -61,7 +62,7 @@ var antigravityLevelNames = map[string]string{"low": "Low", "medium": "Medium", 
 // shows a model with one by its name, level and all).
 func antigravityLevels(efforts []string) []string {
 	var out []string
-	for _, l := range ByStrength(efforts) {
+	for _, l := range catalog.ByStrength(efforts) {
 		l = strings.ToLower(l)
 		if antigravityLevelNames[l] != "" && !slices.Contains(out, l) {
 			out = append(out, l)
@@ -90,7 +91,7 @@ func AntigravityModel(ref, want string) string {
 	}
 	l := ""
 	if want != "" {
-		l = fitEffort(strings.ToLower(want), levels)
+		l = catalog.FitEffort(strings.ToLower(want), levels)
 	}
 	if !slices.Contains(levels, l) {
 		l = levels[0]

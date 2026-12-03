@@ -6,6 +6,7 @@ import (
 
 	"github.com/tidwall/gjson"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -41,7 +42,7 @@ func advisorTools(body []byte, p provider.Provider, upstream string, wires map[s
 	if json.Unmarshal(body, &top) != nil || json.Unmarshal([]byte(tools.Raw), &list) != nil {
 		return body
 	}
-	claude := anthropicModel.MatchString(upstream)
+	claude := catalog.AnthropicModel.MatchString(upstream)
 	changed := false
 	gone := map[string]bool{}
 	kept := list[:0]
@@ -113,12 +114,12 @@ func advisorModel(p provider.Provider, model string, wires map[string]string) (s
 			return "", false
 		}
 		name := provider.UpstreamNameIn(wires, p.ID, m)
-		return name, anthropicModel.MatchString(name)
+		return name, catalog.AnthropicModel.MatchString(name)
 	}
 	if strings.Contains(model, "/") {
 		return "", false
 	}
-	return model, anthropicModel.MatchString(model)
+	return model, catalog.AnthropicModel.MatchString(model)
 }
 
 // advisorNote opens the instructions Claude Code puts in the conversation

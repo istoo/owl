@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -308,7 +309,7 @@ func TestUltraIsSentAsMax(t *testing.T) {
 		{[]string{"low", "medium", "high", "ultra"}, "high"},
 		{nil, "max"},
 	} {
-		if got := fitEffort("ultra", c.levels); got != c.want {
+		if got := catalog.FitEffort("ultra", c.levels); got != c.want {
 			t.Errorf("fitEffort(ultra, %v) = %q, want %q", c.levels, got, c.want)
 		}
 	}
