@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -678,6 +679,69 @@ func TestLaunchdOldAgentMended(t *testing.T) {
 		t.Errorf("restart of an old agent ran\n%s\nwant a bootout first", got)
 	}
 
+	// on Linux there is no launch agent to mend
+	goos = "linux"
+	write(t, file, old)
+	Mend()
+	if b, _ := os.ReadFile(file); string(b) != old {
+		t.Errorf("Mend on Linux changed the plist")
+	}
+}
+
+// The launch agent leaves serve's log to serve: launchd sends stdout and
+// stderr to the null device instead of appending serve.log and never
+// rotating it.
+func TestLaunchdPlistWritesNoLogFile(t *testing.T) {
+	p := plist("/opt/owl", []string{"serve"}, nil)
+	if strings.Contains(p, "serve.log") {
+		t.Errorf("the plist still has launchd write serve.log:\n%s", p)
+	}
+	for _, key := range []string{"StandardOutPath", "StandardErrorPath"} {
+		want := "<key>" + key + "</key><string>/dev/null</string>"
+		if !strings.Contains(p, want) {
+			t.Errorf("the plist has no %q:\n%s", want, p)
+		}
+	}
+}
+
+// A launch agent an older owl wrote, which had launchd append serve.log, is
+// mended in place to send stdout and stderr to the null device: those two
+// entries alone change, launchd is left alone, and a second Mend finds
+// nothing to do (#2961's way).
+func TestLaunchdOldAgentLogMended(t *testing.T) {
+	_, dir := fakes(t, "darwin")
+	write(t, filepath.Join(dir, "launchctl.print.fail"), "Could not find service")
+	if err := Install(Options{}); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(os.Getenv("HOME"), "Library", "LaunchAgents", "com.istoo.owl.serve.plist")
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := string(b)
+	old := strings.ReplaceAll(now, "<string>/dev/null</string>", "<string>"+applog.ServePath()+"</string>")
+	if old == now {
+		t.Fatalf("the plist has no /dev/null to undo:\n%s", now)
+	}
+	write(t, file, old)
+	log := filepath.Join(dir, "calls")
+	os.Remove(log)
+	Mend()
+	got, _ := os.ReadFile(file)
+	if string(got) != now {
+		t.Errorf("Mend left\n%s\nwant\n%s", got, now)
+	}
+	if st, _ := os.Stat(file); st.Mode().Perm() != 0o600 {
+		t.Errorf("the plist is %v", st.Mode().Perm())
+	}
+	Mend() // a second time finds nothing to do
+	if b, _ := os.ReadFile(file); string(b) != now {
+		t.Errorf("the second Mend changed the plist:\n%s", b)
+	}
+	if c := calls(t, log); c[0] != "" {
+		t.Errorf("Mend ran %s", c)
+	}
 	// on Linux there is no launch agent to mend
 	goos = "linux"
 	write(t, file, old)

@@ -13,10 +13,12 @@ import (
 // nothing human reads it, and answers the writer that keeps what stderr
 // was, for the process's own (already scrubbed) lines, with a function
 // that puts stderr back. A panic's trace goes to the crash file and, the
-// runtime's own copy, to stderr (debug.SetCrashOutput); under launchd or a
-// shell's redirection stderr is serve.log, so without this the trace would
-// be there raw. A terminal is left alone: a person running `owl serve`
-// sees the crash, and the crash file has it for the next start either way.
+// runtime's own copy, to stderr (debug.SetCrashOutput); under a launch
+// agent an older owl wrote, or a shell's redirection, stderr is serve.log,
+// so without this the trace would be there raw. A terminal is left alone:
+// a person running `owl serve` sees the crash, and the crash file has it
+// for the next start either way. A new launch agent sends stderr to
+// /dev/null, which is left alone as a terminal is.
 func QuietStderr() (io.Writer, func()) {
 	fi, err := os.Stderr.Stat()
 	if err != nil || fi.Mode()&os.ModeCharDevice != 0 {

@@ -1734,24 +1734,33 @@ func advertisedURL() string {
 }
 
 // serve: `owl serve` — the gateway alone, in the foreground.
-// serveLog sends what a gateway logs to w with its secrets masked. The
-// gateway writes that to stderr: a terminal, serve.log under launchd,
-// journald under systemd, or the file a `owl tui` left it in. A crash's
-// trace, which the runtime writes with no code running and so can't be
-// masked as it is written, goes to serve's own crash file; one left by an
-// earlier run is replayed into w here, masked.
+// serveLog sends what a gateway logs to w with its secrets masked, and to
+// serve.log in appdir.Logs, which it rotates (applog.StartServe); under
+// systemd journald keeps that log instead, so w alone is written. w is the
+// stderr the process would have written: a terminal, launchd's null device,
+// or the null device a `owl tui` left it with. A crash's trace, which the
+// runtime writes with no code running and so can't be masked as it is
+// written, goes to serve's own crash file; one left by an earlier run is
+// replayed into the log here, masked.
 func serveLog(w io.Writer) {
-	applog.UseLog(w)
-	if _, err := applog.StartCrash(applog.ServeCrashName, applog.Scrubbed(w)); err != nil {
-		log.Printf("serve: the crash file: %v", err)
+	if _, err := applog.StartServe(w, version, "serve"); err != nil {
+		applog.UseLog(w)
+		log.Printf("serve: the log file: %v", err)
+		if _, err := applog.StartCrash(applog.ServeCrashName, applog.Scrubbed(w)); err != nil {
+			log.Printf("serve: the crash file: %v", err)
+		}
 	}
 }
 
 func serve() error {
+	// A launch agent an older owl wrote points stderr at the very file
+	// serve writes now; writing both would double every line. Read before
+	// QuietStderr, which makes stderr the null device.
+	sameAsLog := applog.StderrIsServe()
 	// A panic's trace goes to stderr as well as the crash file
 	// (debug.SetCrashOutput); where no person reads stderr, that copy
-	// would land raw in serve.log. The gateway's own lines go to the
-	// stderr that was there, already scrubbed.
+	// would land raw where stderr points. The gateway's own lines go to
+	// the stderr that was there, already scrubbed.
 	stderr, restore := applog.QuietStderr()
 	defer func() {
 		// the log's writer is the stderr that was there; point it back at
@@ -1759,6 +1768,9 @@ func serve() error {
 		restore()
 		applog.UseLog(os.Stderr)
 	}()
+	if sameAsLog {
+		stderr = io.Discard
+	}
 	serveLog(stderr)
 	s := gateway.New()
 	go stats.Run(version, "serve")

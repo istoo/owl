@@ -95,38 +95,33 @@ func atLoginNote() string {
 	return gatewayGoneNote() + tr("; owl opens at login and serves it then. Where no desktop logs in here, `owl autostart off` has owl tui hand it on as it quits")
 }
 
-// BackgroundLog is the log of a owl serve that owl tui left
-// running as it quit (serveInBackground).
-func BackgroundLog() string { return filepath.Join(appdir.Cache(), "serve.log") }
+// BackgroundLog is the log of a owl serve that owl tui left running as it
+// quit (serveInBackground): the file every `owl serve` writes and rotates,
+// serve.log in appdir.Logs.
+func BackgroundLog() string { return applog.ServePath() }
 
-// serveInBackground starts `owl serve` on its own, outliving this
-// process and its terminal, its output in a log in owl's cache.
+// LegacyBackgroundLog is where a owl tui before this one kept the log of a
+// serve it left running, owl's cache folder. `owl log` still names it while
+// it is there.
+func LegacyBackgroundLog() string { return filepath.Join(appdir.Cache(), "serve.log") }
+
+// serveInBackground starts `owl serve` on its own, outliving this process
+// and its terminal. The child writes its own log (applog.StartServe,
+// serve.log in appdir.Logs); its stdout and stderr are the null device, so
+// nothing is written twice.
 func serveInBackground() (int, string, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return 0, "", err
 	}
-	log := BackgroundLog()
-	if err := os.MkdirAll(filepath.Dir(log), 0o700); err != nil {
-		return 0, "", err
-	}
-	f, err := os.OpenFile(log, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
-		return 0, "", err
-	}
-	defer f.Close()
 	cmd := proc.Command(exe, "serve")
-	// the gateway's log, and a panic's trace, land in serve.log: mask a
-	// secret before it does, as `owl serve` itself does for its log
-	out := applog.Scrubbed(f)
-	cmd.Stdout, cmd.Stderr = out, out
 	proc.Detach(cmd)
 	// reaped if it ends while this process runs: a released one stayed
 	// <defunct> until it quit
 	if err := proc.StartReaped(cmd); err != nil {
 		return 0, "", err
 	}
-	return cmd.Process.Pid, log, nil
+	return cmd.Process.Pid, BackgroundLog(), nil
 }
 
 // wslHere: this Linux is a WSL distro.

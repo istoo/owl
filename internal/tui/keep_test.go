@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/daemon"
 )
 
@@ -69,5 +70,17 @@ func TestKeepGatewayAsTheTerminalQuits(t *testing.T) {
 	d = setup("linux", true, false, false, nil)
 	if msg := keepGateway(true); d.installed || d.bg || d.started || !strings.HasPrefix(msg, gone) || !strings.Contains(msg, "owl autostart off") {
 		t.Errorf("app at login: %+v %q", *d, msg)
+	}
+}
+
+// A serve owl tui leaves running writes the one file every owl serve writes
+// (applog.ServePath), not a copy in owl's cache; the cache's old path is
+// named only as the legacy one.
+func TestBackgroundLogIsServesOwn(t *testing.T) {
+	if got := BackgroundLog(); got != applog.ServePath() {
+		t.Errorf("BackgroundLog = %q, want serve's own %q", got, applog.ServePath())
+	}
+	if got := LegacyBackgroundLog(); got == applog.ServePath() {
+		t.Errorf("LegacyBackgroundLog = the new path %q", got)
 	}
 }

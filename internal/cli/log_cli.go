@@ -4,7 +4,7 @@ package cli
 // opened from the Finder, the Dock or the Start menu writes its log to a
 // file (applog), which a user asked for it finds here or in Settings ›
 // About › Log (rayem1w on X had been told of serve.log, which only the
-// service writes).
+// service wrote; the list names serve's own log too now).
 
 import (
 	"bufio"
@@ -90,11 +90,17 @@ func logsHere(path string) string {
 	if relaunch := update.RelaunchLogPath(); relaunch != "" && exists(relaunch) {
 		fmt.Fprintf(&b, "%s\n  the last restart's tries, written when owl opened itself again\n", relaunch)
 	}
+	if serve := applog.ServePath(); exists(serve) {
+		fmt.Fprintf(&b, "%s\n  owl serve's log (the service, or one owl tui left running)\n", serve)
+		if old := applog.ServeOldPath(); exists(old) {
+			fmt.Fprintf(&b, "%s\n  owl serve's log before it, kept once it reached %d MiB\n", old, applog.Limit>>20)
+		}
+	}
 	if st, err := daemon.Get(); err == nil && st.Installed && st.Logs != "" {
 		fmt.Fprintf(&b, "%s\n  owl serve as a service (owl daemon)\n", st.Logs)
 	}
-	if bg := tui.BackgroundLog(); exists(bg) {
-		fmt.Fprintf(&b, "%s\n  owl serve left running by owl tui as it quit\n", bg)
+	if old := tui.LegacyBackgroundLog(); exists(old) {
+		fmt.Fprintf(&b, "%s\n  the old place a owl tui kept owl serve's log; owl serve now writes %s\n", old, applog.ServePath())
 	}
 	return b.String()
 }

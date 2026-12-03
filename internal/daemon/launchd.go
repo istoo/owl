@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/istoo/owl/internal/applog"
 )
 
 // launchd runs the service as a launch agent of the user's: started at
@@ -26,9 +28,15 @@ func (launchd) file() string {
 	return filepath.Join(home(), "Library", "LaunchAgents", Label+".plist")
 }
 
-func logFile() string { return filepath.Join(home(), "Library", "Logs", "owl", "serve.log") }
+// nullPath is where the launch agent sends serve's stdout and stderr. An
+// older owl had launchd append both to serve.log; serve writes that file
+// itself now (applog.StartServe), so launchd writing it too would duplicate
+// every line.
+const nullPath = "/dev/null"
 
-func (launchd) logs() string { return "tail -f " + strconv.Quote(logFile()) }
+// logs is how to read what the service logged: the file serve writes, and
+// rotates.
+func (launchd) logs() string { return "tail -f " + strconv.Quote(applog.ServePath()) }
 
 func domain() string  { return "gui/" + strconv.Itoa(os.Getuid()) }
 func service() string { return domain() + "/" + Label }
@@ -52,8 +60,8 @@ func plist(exe string, args, env []string) string {
 	<dict><key>SuccessfulExit</key><false/></dict>
 	<key>ThrottleInterval</key><integer>5</integer>
 	` + processType + `
-	<key>StandardOutPath</key>` + s(logFile()) + `
-	<key>StandardErrorPath</key>` + s(logFile()) + `
+	<key>StandardOutPath</key>` + s(nullPath) + `
+	<key>StandardErrorPath</key>` + s(nullPath) + `
 `)
 	if len(env) > 0 {
 		b.WriteString("\t<key>EnvironmentVariables</key>\n\t<dict>\n")
@@ -70,15 +78,6 @@ func plist(exe string, args, env []string) string {
 func (l launchd) install(exe string, args, env []string) error {
 	if err := os.MkdirAll(filepath.Dir(l.file()), 0o755); err != nil {
 		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(logFile()), 0o700); err != nil {
-		return err
-	}
-	// launchd opens StandardOutPath itself, with the user's umask (0644);
-	// made here first, it writes into owl's own 0600 file, whose lines
-	// applog scrubbed nothing of (#4133)
-	if f, err := os.OpenFile(logFile(), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
-		f.Close()
 	}
 	if err := private(l.file(), []byte(plist(exe, args, env))); err != nil {
 		return err
@@ -183,6 +182,38 @@ func (l launchd) mended() bool {
 	}
 	if err := private(l.file(), []byte(strings.Replace(string(b), oldProcessType, processType, 1))); err != nil {
 		log.Printf("daemon: can't rewrite %s to run the gateway as Standard: %v", l.file(), err)
+		return false
+	}
+	return true
+}
+
+// logMended rewrites a launch agent an older owl wrote, which had launchd
+// append serve's stdout and stderr to serve.log, to send them to /dev/null
+// and says whether it did: `owl serve` writes and rotates serve.log itself
+// now, and launchd writing the same file would duplicate every line. It
+// changes those two entries alone, the rest is the user's install. launchd
+// takes it up when it next loads the agent: the next login, or `owl daemon
+// restart`.
+func (l launchd) logMended() bool {
+	b, err := os.ReadFile(l.file())
+	if err != nil {
+		return false
+	}
+	text := string(b)
+	quoted := html.EscapeString(applog.ServePath())
+	if !strings.Contains(text, quoted) {
+		return false
+	}
+	for _, key := range []string{"StandardOutPath", "StandardErrorPath"} {
+		text = strings.ReplaceAll(text,
+			"<key>"+key+"</key><string>"+quoted+"</string>",
+			"<key>"+key+"</key><string>"+nullPath+"</string>")
+	}
+	if text == string(b) {
+		return false
+	}
+	if err := private(l.file(), []byte(text)); err != nil {
+		log.Printf("daemon: can't rewrite %s to stop launchd writing serve's log: %v", l.file(), err)
 		return false
 	}
 	return true

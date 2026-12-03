@@ -19,7 +19,7 @@ import (
 // line first. An entry that no longer sets it fails too, so the list
 // cannot rot.
 var logOwners = map[string]string{
-	"internal/applog/applog.go:Start":    "applog opens app.log and sends the logger to it and to a masked stderr",
+	"internal/applog/applog.go:start":    "applog opens the app's or serve's log and sends the logger to it and to a masked stderr",
 	"internal/applog/applog.go:Stop":     "applog puts the logger back to stderr for a test's teardown",
 	"internal/applog/writer.go:UseLog":   "applog sends the logger to a writer that masks each line",
 	"internal/testenv/log.go:CaptureLog": "tests capture the logger in a buffer and put it back when the test ends; it is not a surface a user reads",

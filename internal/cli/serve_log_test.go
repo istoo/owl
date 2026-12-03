@@ -13,7 +13,7 @@ import (
 )
 
 // TestServeLogMasksItsSecrets: `owl serve` sends what the gateway logs to
-// stderr, and stderr is a terminal, serve.log or journald. A key a
+// stderr (a terminal, a file or journald) and to its serve.log. A key a
 // vendor's error carries must not read there.
 func TestServeLogMasksItsSecrets(t *testing.T) {
 	var out bytes.Buffer
@@ -33,9 +33,9 @@ func TestServeLogMasksItsSecrets(t *testing.T) {
 }
 
 // TestServeLogReplaysTheCrash: `owl serve`'s panic trace goes to a crash
-// file of its own, and the next start adds it to serve's log, masked. A
-// launchd-managed serve writes stderr to serve.log, so that is the log
-// the trace reaches.
+// file of its own, and the next start adds it to serve's log, masked, and
+// to the stderr it was given. serve.log is the log the trace reaches
+// whichever way serve was started.
 func TestServeLogReplaysTheCrash(t *testing.T) {
 	testenv.CaptureLog(t)
 	t.Cleanup(func() { _ = os.RemoveAll(applog.ServeCrashPath()) })

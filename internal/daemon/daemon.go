@@ -115,15 +115,20 @@ func Install(o Options) error {
 
 // Mend brings a service written by an older owl up to what Install
 // writes now, where that can be done in place: on a Mac, a launch agent
-// that ran the gateway as Background runs it as Standard (#2961) from the
-// next login, or `owl daemon restart`. The service calls it as it
-// starts, so no user has to install it again.
+// that ran the gateway as Background runs it as Standard (#2961), and one
+// that had launchd write serve.log lets owl serve write it, from the next
+// login or `owl daemon restart`. The service calls it as it starts, so no
+// user has to install it again.
 func Mend() {
 	if goos != "darwin" {
 		return
 	}
-	if (launchd{}).mended() {
+	l := launchd{}
+	if l.mended() {
 		log.Print("daemon: the launch agent runs the gateway as Standard, not Background, from the next login or `owl daemon restart` (#2961)")
+	}
+	if l.logMended() {
+		log.Print("daemon: the launch agent no longer has launchd write serve.log; owl serve writes and rotates it itself, from the next login or `owl daemon restart`")
 	}
 }
 

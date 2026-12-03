@@ -23,9 +23,9 @@ func UseLog(w io.Writer) { log.SetOutput(Scrubbed(w)) }
 // ends every line it writes with a newline.
 //
 // Every surface a process logs to before app.log exists — `owl serve`'s
-// stderr (a terminal, serve.log under launchd, journald under systemd),
-// the TUI's, and the log a `owl tui` leaves in the background — goes
-// through it, so a vendor's error carrying a key or a signed URL is
+// stderr (a terminal, a file it was redirected into, journald under
+// systemd), the TUI's, and the log a `owl tui` leaves in the background —
+// goes through it, so a vendor's error carrying a key or a signed URL is
 // masked wherever it lands, not only in the app's log file.
 func Scrubbed(w io.Writer) io.Writer { return &scrubbed{w: w} }
 

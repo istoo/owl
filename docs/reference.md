@@ -3690,7 +3690,9 @@ port is free.
 - **macOS:** a launch agent, `~/Library/LaunchAgents/com.yetone.owl.serve.plist`,
   loaded with `launchctl bootstrap gui/$UID`. Its log:
   `~/Library/Logs/owl/serve.log`, beside the app's own `app.log`
-  (`owl log`).
+  (`owl log`). `owl serve` writes and rotates it itself (5 MiB to
+  `serve.old.log`); the launch agent sends its stdout and stderr to
+  `/dev/null`, so launchd doesn't append a second copy.
 - **Windows:** not a service; `owl autostart on` opens owl, which
   serves the gateway, when you log in. Inside WSL, `owl daemon` works as
   on Linux.

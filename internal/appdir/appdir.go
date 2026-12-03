@@ -320,9 +320,9 @@ func Cache() string {
 	return p
 }
 
-// Logs is the folder the desktop app writes its log in, where each system
-// keeps an app's logs: ~/Library/Logs/owl on a Mac (beside the launch
-// agent's serve.log, `owl daemon install`), %LOCALAPPDATA%\owl\logs
+// Logs is the folder owl writes its logs in, where each system keeps
+// an app's logs: the desktop app's app.log and `owl serve`'s serve.log,
+// ~/Library/Logs/owl on a Mac, %LOCALAPPDATA%\owl\logs
 // on Windows, and $XDG_STATE_HOME/owl (~/.local/state/owl) elsewhere;
 // portable, data/logs. A user asked for owl's log finds it there
 // (rayem1w on X: the app opened from the Finder had written none).

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/applog"
+	"github.com/istoo/owl/internal/tui"
 	"github.com/istoo/owl/internal/update"
 )
 
@@ -82,6 +83,50 @@ func TestLogListsRelaunchLog(t *testing.T) {
 	os.Remove(relaunch)
 	if out, err = logOut(t); err != nil || strings.Contains(out, relaunch) {
 		t.Errorf("owl log lists a relaunch log that isn't there: %v\n%s", err, out)
+	}
+}
+
+// `owl log` names serve's own log, the one before it, and the old place a
+// owl tui used to keep it, each only while it is there.
+func TestLogListsServeLog(t *testing.T) {
+	serve := applog.ServePath()
+	if err := os.MkdirAll(filepath.Dir(serve), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(serve, []byte("serve line\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old := applog.ServeOldPath()
+	if err := os.WriteFile(old, []byte("older\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	legacy := tui.LegacyBackgroundLog()
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte("legacy\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(serve); os.Remove(old); os.Remove(legacy) })
+	out, err := logOut(t)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{serve, "owl serve's log", old, "before it", legacy, "old place"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("owl log has no %q:\n%s", want, out)
+		}
+	}
+	os.Remove(serve)
+	os.Remove(old)
+	os.Remove(legacy)
+	if out, err = logOut(t); err != nil {
+		t.Fatal(err)
+	}
+	for _, gone := range []string{serve, old, legacy} {
+		if strings.Contains(out, gone) {
+			t.Errorf("owl log lists %s that isn't there:\n%s", gone, out)
+		}
 	}
 }
 

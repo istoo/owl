@@ -2,14 +2,16 @@
 // stderr. The app opened from the Finder, the Dock, the Start menu or a
 // desktop launcher has no terminal: what it logged went nowhere, so a user
 // asked for owl's log had none to send (rayem1w on X, a Codex "hit a
-// snag" through the gateway, 0.1.2330). Only the launch agent
-// (`owl daemon install`, serve.log) and a `owl tui` that left the
-// gateway running (serve.log in owl's cache) kept one.
+// snag" through the gateway, 0.1.2330).
 //
-// The file is app.log in appdir.Logs. It is the app's alone: the launch
-// agent's serve.log, in the same folder on a Mac, is written by launchd for
-// `owl serve`, a process of its own. At 5 MiB app.log becomes
-// app.old.log, over the one before, so two files at most are kept.
+// `owl serve` writes serve.log in the same folder through StartServe,
+// wherever it started from: launchd, a `owl tui` that left it in the
+// background, or a terminal. It rotates into serve.old.log the way app.log
+// does; under systemd journald keeps it instead.
+//
+// The app's file is app.log in appdir.Logs. At 5 MiB app.log becomes
+// app.old.log, over the one before, so two files at most are kept, as
+// serve.log and serve.old.log are.
 //
 // A panic or fatal error's trace goes to a file of its own beside the log,
 // crash.log (0600, debug.SetCrashOutput), because the runtime writes it
@@ -48,6 +50,12 @@ const (
 	Name = "app.log"
 	// OldName is the log before the last rotation, kept beside it.
 	OldName = "app.old.log"
+	// ServeName is `owl serve`'s log's file name, in the same folder as
+	// app.log.
+	ServeName = "serve.log"
+	// ServeOldName is serve's log before the last rotation, kept beside it;
+	// its name differs from OldName's so the two never collide.
+	ServeOldName = "serve.old.log"
 	// Limit is the size at which the log is rotated.
 	Limit = 5 << 20
 	// CrashName is the file the desktop app's panic or fatal error's trace
@@ -68,6 +76,32 @@ const (
 // Path is where the desktop app writes its log.
 func Path() string { return filepath.Join(appdir.Logs(), Name) }
 
+// ServePath is where `owl serve` writes its log, beside the app's: whichever
+// way it was started (the launch agent, a owl tui that left it running, a
+// terminal), it writes this one file. Under systemd journald keeps it
+// instead.
+func ServePath() string { return filepath.Join(appdir.Logs(), ServeName) }
+
+// ServeOldPath is serve's log before the last rotation.
+func ServeOldPath() string { return filepath.Join(appdir.Logs(), ServeOldName) }
+
+// StderrIsServe reports whether the process's stderr is already the file
+// serve.log: a launch agent an older owl wrote pointed launchd's
+// StandardErrorPath at it, so this process's stderr and the file StartServe
+// opens are one file, and writing both would duplicate every line. Read it
+// before QuietStderr, whose dup2 makes stderr /dev/null.
+func StderrIsServe() bool {
+	a, err := os.Stderr.Stat()
+	if err != nil {
+		return false
+	}
+	b, err := os.Stat(ServePath())
+	if err != nil {
+		return false
+	}
+	return os.SameFile(a, b)
+}
+
 // CrashPath is where the desktop app's crash trace goes.
 func CrashPath() string { return filepath.Join(appdir.Logs(), CrashName) }
 
@@ -83,7 +117,7 @@ var (
 )
 
 // Current is the log this process writes, or "" when it writes none (the
-// TUI, `owl serve`, a command).
+// TUI, a command, `owl serve` under systemd's journal).
 func Current() string {
 	if p := current.Load(); p != nil {
 		return *p
@@ -96,21 +130,66 @@ func Current() string {
 // this owl started. It answers the log's path; when the file can't be
 // opened, the error, and the log goes to stderr alone as before.
 func Start(version, how string) (string, error) {
-	path := Path()
-	w, err := open(path, Limit)
+	return start(startLog{
+		path: Path(), name: Name, oldName: OldName, crashName: CrashName,
+		stderr: os.Stderr,
+	}, version, how)
+}
+
+// StartServe sends `owl serve`'s log to w (the stderr it would have written:
+// a terminal, launchd's /dev/null, or a owl tui's null device) and to
+// serve.log in appdir.Logs, rotating it into serve.old.log at Limit as
+// app.log does, and replays a crash file into both. Under systemd
+// (JOURNAL_STREAM is set) journald keeps and rotates serve's log already, so
+// the file isn't opened and w alone is written. It answers the file's path,
+// "" under systemd; when the file can't be opened, the error, and the log
+// goes to w alone as before.
+func StartServe(w io.Writer, version, how string) (string, error) {
+	if os.Getenv("JOURNAL_STREAM") != "" {
+		UseLog(w)
+		if _, err := StartCrash(ServeCrashName, Scrubbed(w)); err != nil {
+			log.Printf("serve: the crash file: %v", err)
+		}
+		log.Printf("owl %s started (%s, pid %d, %s/%s); systemd's journal keeps this log", version, how, os.Getpid(), runtime.GOOS, runtime.GOARCH)
+		return "", nil
+	}
+	return start(startLog{
+		path: ServePath(), name: ServeName, oldName: ServeOldName, crashName: ServeCrashName,
+		stderr: w, crashToStderr: true,
+	}, version, how)
+}
+
+// startLog is a log's start: its file and rotation names, the crash file,
+// and the stderr written beside it. crashToStderr replays a crash into that
+// stderr too, not only the file: serve's is read by a person in a terminal.
+type startLog struct {
+	path, name, oldName, crashName string
+	stderr                         io.Writer
+	crashToStderr                  bool
+}
+
+// start opens the log and sends the standard logger to it and to stderr,
+// then replays a crash file and logs that this owl started.
+func start(o startLog, version, how string) (string, error) {
+	w, err := openOld(o.path, o.name, o.oldName, Limit)
 	if err != nil {
 		return "", err
 	}
-	log.SetOutput(io.MultiWriter(quiet{Scrubbed(os.Stderr)}, w))
+	out := io.MultiWriter(quiet{Scrubbed(o.stderr)}, w)
+	log.SetOutput(out)
 	if was := active.Swap(w); was != nil {
 		was.Close()
 	}
-	current.Store(&path)
-	if _, err := StartCrash(CrashName, w); err != nil {
+	current.Store(&o.path)
+	crashDst := io.Writer(w)
+	if o.crashToStderr {
+		crashDst = out
+	}
+	if _, err := StartCrash(o.crashName, crashDst); err != nil {
 		log.Printf("log: the crash file: %v", err)
 	}
-	log.Printf("owl %s started (%s, pid %d, %s/%s); this log: %s", version, how, os.Getpid(), runtime.GOOS, runtime.GOARCH, path)
-	return path, nil
+	log.Printf("owl %s started (%s, pid %d, %s/%s); this log: %s", version, how, os.Getpid(), runtime.GOOS, runtime.GOARCH, o.path)
+	return o.path, nil
 }
 
 // Stop sends the log to stderr alone again and closes the file: for
@@ -296,21 +375,24 @@ func crashSay(dst io.Writer, format string, args ...any) {
 
 // file is a log file rotated at limit bytes.
 type file struct {
-	mu    sync.Mutex
-	path  string
-	old   string
-	limit int64
-	f     *os.File
-	size  int64
+	mu      sync.Mutex
+	path    string
+	name    string // the log's name in the "emptied instead" line
+	old     string
+	oldName string // the name it rotates to, in that line
+	limit   int64
+	f       *os.File
+	size    int64
 }
 
-// open opens the log at path to append to, making its folder, readable by
-// the user alone.
-func open(path string, limit int64) (*file, error) {
+// openOld opens the log at path to append to, making its folder, readable by
+// the user alone. name is what the "couldn't be kept as" line calls it and
+// oldName the file a rotation moves it to.
+func openOld(path, name, oldName string, limit int64) (*file, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	w := &file{path: path, old: filepath.Join(filepath.Dir(path), OldName), limit: limit}
+	w := &file{path: path, name: name, oldName: oldName, old: filepath.Join(filepath.Dir(path), oldName), limit: limit}
 	if err := w.reopen(false); err != nil {
 		return nil, err
 	}
@@ -358,8 +440,8 @@ func (w *file) Write(p []byte) (int, error) {
 	return n, nil
 }
 
-// rotate makes the log app.old.log and starts a new one. When another
-// owl rotated it already (an update's new process beside the old one),
+// rotate makes the log its old file (app.old.log, serve.old.log) and starts
+// a new one. When another owl rotated it already (an update's new process beside the old one),
 // the log at w.path is already new and is only opened. When it can't be
 // moved (Windows, while another process has it open), it is emptied, so
 // it stays bounded either way.
@@ -380,7 +462,7 @@ func (w *file) rotate() {
 		return
 	}
 	if moved != nil {
-		n, _ := fmt.Fprintf(w.f, "applog: %s couldn't be kept as %s (%v): emptied instead\n", Name, OldName, moved)
+		n, _ := fmt.Fprintf(w.f, "applog: %s couldn't be kept as %s (%v): emptied instead\n", w.name, w.oldName, moved)
 		w.size += int64(n)
 	}
 }
