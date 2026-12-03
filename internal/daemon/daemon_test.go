@@ -328,7 +328,8 @@ func TestLaunchdInstall(t *testing.T) {
 	if err != nil || !st.Running || st.PID != 777 || st.State != "running" || st.LastExit != "" {
 		t.Errorf("status %+v, %v", st, err)
 	}
-	if !strings.Contains(st.Logs, filepath.Join("Library", "Logs", "owl", "serve.log")) {
+	// the file serve writes, where applog puts it on this system (#60)
+	if !strings.Contains(st.Logs, applog.ServePath()) {
 		t.Errorf("logs %q", st.Logs)
 	}
 
@@ -720,7 +721,11 @@ func TestLaunchdOldAgentLogMended(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := string(b)
-	old := strings.ReplaceAll(now, "<string>/dev/null</string>", "<string>"+applog.ServePath()+"</string>")
+	// what an older owl wrote: launchd appending to ~/Library/Logs/owl/serve.log,
+	// the path as it was, whatever applog.ServePath is on this system (#60;
+	// on Linux, where these tests run launchd's code too, it differs)
+	was := filepath.Join(os.Getenv("HOME"), "Library", "Logs", "owl", "serve.log")
+	old := strings.ReplaceAll(now, "<string>/dev/null</string>", "<string>"+was+"</string>")
 	if old == now {
 		t.Fatalf("the plist has no /dev/null to undo:\n%s", now)
 	}

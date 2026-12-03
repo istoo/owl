@@ -34,6 +34,12 @@ func (launchd) file() string {
 // every line.
 const nullPath = "/dev/null"
 
+// oldLogFile is the serve.log an older owl had launchd append to: the path
+// it wrote into the launch agent, ~/Library/Logs/owl/serve.log, whatever
+// applog.ServePath is now (a portable owl's logs are in its data folder).
+// logMended looks for this one, as it is what an old agent holds (#60).
+func oldLogFile() string { return filepath.Join(home(), "Library", "Logs", "owl", "serve.log") }
+
 // logs is how to read what the service logged: the file serve writes, and
 // rotates.
 func (launchd) logs() string { return "tail -f " + strconv.Quote(applog.ServePath()) }
@@ -200,7 +206,7 @@ func (l launchd) logMended() bool {
 		return false
 	}
 	text := string(b)
-	quoted := html.EscapeString(applog.ServePath())
+	quoted := html.EscapeString(oldLogFile())
 	if !strings.Contains(text, quoted) {
 		return false
 	}
