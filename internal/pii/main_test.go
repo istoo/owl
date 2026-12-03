@@ -2,13 +2,16 @@ package pii
 
 import (
 	"bufio"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -194,6 +197,7 @@ func fakeInstall(t *testing.T, mode string, vulkan bool) string {
 // fakeInstallAt is fakeInstall in folder d.
 func fakeInstallAt(t *testing.T, mode string, vulkan bool, d string) string {
 	t.Helper()
+	sampleStuckLoad(t)
 	upgrades.Wait() // one started before reads dir
 	if err := os.MkdirAll(d, 0o755); err != nil {
 		t.Fatal(err)
@@ -221,6 +225,7 @@ func fakeInstallAt(t *testing.T, mode string, vulkan bool, d string) string {
 		srv.cpu, srv.gpuLost, srv.failed = false, "", ""
 		srv.gpuFails, srv.gpuAgain = 0, time.Time{}
 		srv.lastErr, srv.fails, srv.retryAt = nil, 0, time.Time{}
+		srv.fellBack = nil
 		srv.mu.Unlock()
 		cache.mu.Lock()
 		cache.ll.Init()
@@ -279,4 +284,37 @@ func fakeLines(t *testing.T, log, prefix string) []string {
 		}
 	}
 	return out
+}
+
+// fellBackFrom is why the candidates a start gave up on before the one
+// that ran failed, so a failure that sees a fallback says why.
+func fellBackFrom(t *testing.T) error {
+	t.Helper()
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	return srv.fellBack
+}
+
+// sampleStuckLoad has a start that runs out its time sampled into t's
+// log on macOS, where a pf-serve stuck between exec and its own start
+// says nothing else: the sample names what it was doing, and ps its
+// state, both under their own timeout so neither holds the test.
+func sampleStuckLoad(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS != "darwin" {
+		return
+	}
+	was := onLoadTimeout
+	onLoadTimeout = func(pid int) {
+		p := strconv.Itoa(pid)
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		out, err := exec.CommandContext(ctx, "ps", "-o", "pid,stat,wchan,etime,command", "-p", p).CombinedOutput()
+		cancel()
+		t.Logf("pf-serve %s stuck, ps (%v):\n%s", p, err, out)
+		ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+		out, err = exec.CommandContext(ctx, "sample", p, "1").CombinedOutput()
+		cancel()
+		t.Logf("pf-serve %s stuck, sample (%v):\n%s", p, err, out)
+	}
+	t.Cleanup(func() { onLoadTimeout = was })
 }

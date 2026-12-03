@@ -174,7 +174,7 @@ func TestVulkanThatWontStartFallsBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve-vulkan MTL0", "start pf-serve CPU"}) {
-		t.Fatalf("starts = %q", starts)
+		t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 	}
 }
 
@@ -229,7 +229,7 @@ func TestHungGPULoadMovesToCPU(t *testing.T) {
 				t.Fatalf("Find = %v, %v", got.fs, got.err)
 			}
 			if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{gpu, "start pf-serve CPU"}) {
-				t.Fatalf("starts = %q, want the GPU, then the CPU", starts)
+				t.Fatalf("starts = %q, want the GPU, then the CPU; fell back from %v", starts, fellBackFrom(t))
 			}
 			if st := Now(); st.GPU || !strings.Contains(st.GPUError, "didn't load in 3s on the GPU") {
 				t.Fatalf("Now = %+v, want on the CPU saying the GPU didn't load", st)

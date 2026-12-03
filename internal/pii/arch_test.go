@@ -41,7 +41,7 @@ func TestBaseWhereTheCPULacksAVX2(t *testing.T) {
 		t.Fatal(err)
 	}
 	if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve-base CPU"}) {
-		t.Fatalf("starts = %q", starts)
+		t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 	}
 }
 
@@ -56,7 +56,7 @@ func TestBaseOnlyWhereNeeded(t *testing.T) {
 			t.Fatal(err)
 		}
 		if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve-vulkan MTL0", "start pf-serve CPU"}) {
-			t.Fatalf("starts = %q", starts)
+			t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 		}
 	})
 	t.Run("no base on disk", func(t *testing.T) {
@@ -66,7 +66,7 @@ func TestBaseOnlyWhereNeeded(t *testing.T) {
 			t.Fatal(err)
 		}
 		if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve-vulkan MTL0", "start pf-serve CPU"}) {
-			t.Fatalf("starts = %q", starts)
+			t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 		}
 	})
 }
@@ -180,7 +180,7 @@ func TestArmWindowsRunsX64Serve(t *testing.T) {
 			t.Fatal(err)
 		}
 		if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve CPU"}) {
-			t.Fatalf("starts = %q", starts)
+			t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 		}
 	})
 	// an emulation without AVX2 ends pf-serve at once: pf-serve-base then
@@ -192,7 +192,7 @@ func TestArmWindowsRunsX64Serve(t *testing.T) {
 			t.Fatal(err)
 		}
 		if starts := fakeLines(t, log, "start"); !reflect.DeepEqual(starts, []string{"start pf-serve CPU", "start pf-serve-base CPU"}) {
-			t.Fatalf("starts = %q", starts)
+			t.Fatalf("starts = %q, fell back from %v", starts, fellBackFrom(t))
 		}
 	})
 }

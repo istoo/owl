@@ -82,6 +82,11 @@ var srv struct {
 	lastErr error
 	fails   int
 	retryAt time.Time
+	// fellBack is why the candidates before the one that started failed,
+	// the last time one did: a fallback that worked still leaves this
+	// behind, for a test to say why it fell back (a first pf-serve that
+	// didn't load in time, one that ended without AVX2).
+	fellBack error
 	// loading is set while pf-serve loads the model
 	loading bool
 	// stop is closed by Stop: a load under way gives up, and the request
@@ -119,6 +124,11 @@ var gpuLoadTimeout = 40 * time.Second
 // giveUp is when a load is given up on; a test ends one when its state
 // says so rather than after a duration.
 var giveUp = time.After
+
+// onLoadTimeout runs with a pf-serve's pid when start gives up on it for
+// not loading in time, before owl ends it, for a test to sample where it
+// stuck; nil in owl's own runs.
+var onLoadTimeout func(pid int)
 
 // retryAfter is how long after the model failed a request that needs it
 // is held back at once, its n-th failure in a row: 30s, doubled each
@@ -234,14 +244,16 @@ func start(cpu bool, stop <-chan struct{}) (*helper, error) {
 	for _, c := range candidates(cpu) {
 		h, err := startOne(c.path, c.cpu, stop)
 		if err == nil {
+			srv.mu.Lock()
 			if gpuLost != "" {
 				// the GPU's failed and the CPU's loaded: the CPU until
 				// the GPU is tried again, as for a GPU that dies
 				// answering
-				srv.mu.Lock()
 				lostGPULocked(gpuLost)
-				srv.mu.Unlock()
 			}
+			// what this start fell back from, if anything, for a test
+			srv.fellBack = errors.Join(errs...)
+			srv.mu.Unlock()
 			return h, nil
 		}
 		if errors.Is(err, errStopped) {
@@ -324,8 +336,15 @@ func startOne(path string, cpu bool, stop <-chan struct{}) (*helper, error) {
 	select {
 	case s = <-line:
 	case <-giveUp(wait):
+		// say whether it still runs and what it wrote before owl ends
+		// it: a child stuck between exec and its own start says nothing,
+		// where one too slow to load says why
+		why := h.stuck()
+		if onLoadTimeout != nil && h.cmd.Process != nil {
+			onLoadTimeout(h.cmd.Process.Pid)
+		}
 		h.kill()
-		return nil, fmt.Errorf("%s: the model didn't load in %s%s", baseName(path), wait, onWhat(cpu))
+		return nil, fmt.Errorf("%s: the model didn't load in %s%s: %s", baseName(path), wait, onWhat(cpu), why)
 	case <-stop:
 		h.kill()
 		return nil, errStopped
@@ -381,6 +400,37 @@ func (h *helper) died() string {
 		why = append(why, t)
 	}
 	return strings.Join(why, ": ")
+}
+
+// stuck says what a pf-serve that didn't load in its time was doing when
+// start gave up on it: whether it still ran, and what it wrote to stderr,
+// if anything. One stuck between exec and its own start wrote nothing,
+// and one that wrote only ggml's startup lines isn't said to have failed
+// on them (lastSaid drops those).
+func (h *helper) stuck() string {
+	alive := true
+	select {
+	case <-h.exited:
+		alive = false
+	default:
+	}
+	var why string
+	switch {
+	case alive:
+		why = "still running"
+	case h.cmd.ProcessState != nil:
+		why = "ended (" + h.cmd.ProcessState.String() + ")"
+	default:
+		why = "ended"
+	}
+	stderr := h.stderr.String()
+	if stderr == "" {
+		return why + ", wrote nothing to stderr"
+	}
+	if said := lastSaid(stderr, 3); said != "" {
+		return why + ", stderr: " + said
+	}
+	return why + ", stderr had only ggml's startup lines"
 }
 
 // startup are the lines ggml writes as it starts, every time, on a GPU
