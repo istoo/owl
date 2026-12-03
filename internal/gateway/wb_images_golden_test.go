@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/testenv"
 )
 
 // The WorkBuddy image-model fetch and cache are recorded here before they
@@ -94,6 +95,10 @@ func wbWaitConfigs(t *testing.T, st *wbStudio, n int) {
 }
 
 func TestWBImagesGolden(t *testing.T) {
+	// each scenario signs in through the fake plugin, which needs bun: with
+	// none every scenario skipped and the golden read as 0 scenarios (red on
+	// CI's jobs without bun), so the whole test skips as they would
+	testenv.Bun(t)
 	var got wbImagesGolden
 
 	add := func(sc wbImagesScenario) { got.Scenarios = append(got.Scenarios, sc) }
