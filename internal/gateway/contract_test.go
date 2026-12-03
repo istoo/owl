@@ -11,10 +11,11 @@ import (
 
 // TestGatewayExportsNoContractNames keeps the address, token, version and
 // path contract in internal/gwaddr, the MCP hub, server paths, headers and
-// _meta keys in internal/mcpwire, and Claude Desktop's alias, tier and list
-// rules in internal/claudedesk. A name added back here, even as a
-// forwarding alias, would let callers keep importing the whole gateway
-// for it (ADR 0003: no old and new side by side).
+// _meta keys in internal/mcpwire, Claude Desktop's alias, tier and list
+// rules in internal/claudedesk, and the WSL contract and state in
+// internal/wslrun. A name added back here, even as a forwarding alias,
+// would let callers keep importing the whole gateway for it (ADR 0003: no
+// old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
 	moved := map[string]bool{
 		"DefaultAddr": true, "Token": true, "TokenFor": true, "Version": true,
@@ -42,6 +43,12 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"MemoryCwdHeader": true, "MemoryClientHeader": true,
 		"PluginToolsOf": true, "RunPluginToolOf": true, "RunClient": true,
 		"RunMCP": true, "SharedLibrary": true,
+
+		"WSLNets": true, "wslNets": true, "OnWSLNet": true, "WSLVia": true,
+		"wslTrying": true, "wslViaAll": true, "SetWSLVia": true, "wslLook": true,
+		"wslKeyPrefix": true, "wslKey": true, "wslKeyPath": true, "WSLKey": true,
+		"WSLKeyMade": true, "wslKeyHeld": true, "wslToken": true,
+		"wslServeEverywhere": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
