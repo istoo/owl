@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
+	"github.com/istoo/owl/internal/applog"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gui"
@@ -79,6 +80,9 @@ func webCmd(args []string) error {
 	// version manager put on PATH only in the shell's profile, as the app's
 	// does: a service or autostart has none of it (#3803)
 	proc.UserPath()
+	// its log lines are the gateway's and the page's: mask a secret before
+	// they reach the terminal, as app.log, `owl serve` and the TUI do
+	applog.UseLog(os.Stderr)
 	// a container's `owl web` (the Docker docs' command) is its PID 1
 	// as `owl serve` is, and is left the processes its children leave
 	// behind: a plugin's backend whose host ended stayed <defunct>, and

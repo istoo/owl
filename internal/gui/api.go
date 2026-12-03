@@ -1249,6 +1249,8 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		awayPage()
 		rw.WriteHeader(http.StatusNoContent)
 	})
+	// the page's own uncaught error: one line in owl's log (page_error.go)
+	mux.HandleFunc("POST /api/page-error", pageError)
 	// boot.js hands the page the saved language and theme before it paints:
 	// they came only with the settings, so the tabs showed English first
 	mux.HandleFunc("GET /boot.js", func(rw http.ResponseWriter, r *http.Request) {
@@ -3464,7 +3466,7 @@ func held(h http.Handler) http.Handler {
 			// 5x the CPU.
 			defer tightenGC()()
 		}
-		if !(api && r.Method == http.MethodGet) && r.URL.Path != "/api/update/using" && r.URL.Path != "/api/page-away" && !strings.HasPrefix(r.URL.Path, pluginPagePrefix) {
+		if !(api && r.Method == http.MethodGet) && r.URL.Path != "/api/update/using" && r.URL.Path != "/api/page-away" && r.URL.Path != "/api/page-error" && !strings.HasPrefix(r.URL.Path, pluginPagePrefix) {
 			// anything that may have written drops what was held, once it
 			// has answered with it (a page's word of input writes nothing).
 			// A plugin's page files and service take no key, so they never

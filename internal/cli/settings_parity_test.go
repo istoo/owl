@@ -290,6 +290,7 @@ var notYet = map[string]string{
 	"GET /api/quit":                              W,  // api.go: the window's Quit question
 	"POST /api/quit/disconnect":                  W,  // api.go: the Quit question's Disconnect and quit, which quits the app
 	"POST /api/page-away":                        W,  // api.go: the page says it went from view, so its caches can go
+	"POST /api/page-error":                       W,  // page_error.go: the page's own uncaught error goes to owl's log
 	"GET /api/remote":                            W,  // remote.go: another owl opened in a window of the app
 	"POST /api/remote":                           W,  // remote.go
 	"POST /api/remote/forget":                    W,  // remote.go
