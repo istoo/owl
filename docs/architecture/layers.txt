@@ -113,6 +113,11 @@ internal/claudetui
 # The plugin runtime, and the privacy and auth machinery requests pass
 # through.
 tier 2 runtime
+# The MCP contract: the hub, the paths, headers and _meta keys of owl's
+# MCP servers, and the hooks the gateway and the library call through.
+# It sits here, not in tier 0, because two plugin-tool hook signatures
+# name plugin.Tool; it imports no gateway or library code.
+internal/mcpwire
 internal/plugin
 internal/pii
 internal/masking
