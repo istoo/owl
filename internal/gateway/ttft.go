@@ -185,8 +185,11 @@ func flowContent(ev []byte) bool {
 // evenly gets its whole window, and one that came in a burst — the vendor
 // wrote it all at once after its first content (John on Discord: 1,367
 // tok/s from Kimi Code) — gets next to none, and tells no speed
-// (usage.DecodeOf). At least 1 when told; 0 when it can't be: no content
-// after from, or a stream read too far to keep (flowMost, firstMost).
+// (usage.DecodeOf). A stretch of a second or more with no content, much
+// longer than the reply's own spacing, is left out: the machine running owl
+// or the network paused, and that is not the reply being written (#63). At
+// least 1 when told; 0 when it can't be: no content after from, or a stream
+// read too far to keep (flowMost, firstMost).
 func (f *firstToken) flowMs(from int64) int64 {
 	if from <= 0 || len(f.flow) == 0 || f.read > firstMost {
 		return 0
@@ -202,17 +205,47 @@ func (f *firstToken) flowMs(from int64) int64 {
 	if total <= 0 {
 		return 0
 	}
-	at := func(share int) time.Duration {
-		for _, m := range f.flow {
+	at := func(share int) int {
+		for i, m := range f.flow {
 			if (m.sum-base)*100 >= total*share && m.at.Milliseconds() >= from {
-				return m.at
+				return i
 			}
 		}
-		return f.flow[len(f.flow)-1].at
+		return len(f.flow) - 1
 	}
-	span := at(90) - at(10)
+	lo, hi := at(10), at(90)
+	span := f.flow[hi].at - f.flow[lo].at
+	// A pause in which nothing came is not the reply being written: the
+	// machine running owl, or the network, can hold every event back for a
+	// moment, and the content then reads as if it took that long to come,
+	// which hid a held reply on macOS -race CI (#63). Only a gap much longer
+	// than the reply's own spacing is such a pause; content that came in
+	// steps, or in two moments with nothing to compare, keeps its span.
+	var longest, next time.Duration
+	gaps := 0
+	for i := lo + 1; i <= hi; i++ {
+		d := f.flow[i].at - f.flow[i-1].at
+		gaps++
+		if d > longest {
+			longest, next = d, longest
+		} else if d > next {
+			next = d
+		}
+	}
+	if gaps >= 2 && longest >= pauseMin && longest >= pauseGaps*next {
+		span -= longest
+	}
 	return max(span.Milliseconds()*10/8, 1)
 }
+
+// pauseMin is how long a stretch in which no content came must last to be
+// read as a pause rather than the reply's own spacing (flowMs); the window
+// already leaves room for shorter ones. pauseGaps is how many times the
+// next-longest gap it must be.
+const (
+	pauseMin  = time.Second
+	pauseGaps = 4
+)
 
 // ms are the two as milliseconds from start, 0 for none.
 func (f *firstToken) ms() (first, text int64) {

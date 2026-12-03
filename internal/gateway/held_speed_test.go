@@ -101,6 +101,17 @@ func kimiBurst(end time.Duration, text bool) []kimiStep {
 	return s
 }
 
+// kimiBurstPaused is kimiBurst with a pause of pause in the middle of its
+// writes: the machine running owl, or the network, held every event back
+// for that moment, as macOS -race CI did (#63).
+func kimiBurstPaused(end, pause time.Duration) []kimiStep {
+	s := kimiBurst(end, false)
+	for i := 21; i < len(s); i++ {
+		s[i].at += pause
+	}
+	return s
+}
+
 var kimiShapes = []kimiShape{
 	// its text came after the thought, and the tool call it wrote over the
 	// rest of the time came in a burst at the end: its flow (from its first
@@ -220,6 +231,33 @@ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
 					a.path, sh.name, n, w, got, rec.Output, rec.Reasoning, rec.Millis, rec.TTFT, rec.FirstText, rec.Flow, sh.want)
 			}
 		}
+	}
+}
+
+// A held reply whose burst was split by a pause of the machine running owl
+// still tells no speed (#63, macOS -race CI): the pause is time nothing
+// came, not time the reply took to be written. Read as the gateway reads a
+// Chat stream, without waiting the events out.
+func TestHeldBurstSplitByAPauseTellsNoSpeed(t *testing.T) {
+	const first, end = 500 * time.Millisecond, 1136 * time.Millisecond
+	const pause = 1700 * time.Millisecond
+	const out, reasoning = 550, 22
+	steps := kimiThought(first)
+	steps = append(steps, kimiStep{first + 200*time.Millisecond, []string{kimiChunk(`{"content":"I'll write the file."}`)}})
+	steps = append(steps, kimiBurstPaused(end, pause)...)
+	steps = append(steps, kimiStep{end + pause, kimiEnd("tool_calls", out, reasoning)})
+	f := firstToken{}
+	for _, s := range steps {
+		// as if the request were s.at ago
+		f.start = time.Now().Add(-s.at)
+		f.see([]byte(strings.Join(s.events, "\n\n") + "\n\n"))
+	}
+	ttft, text := f.ms()
+	flow := f.flowFor(reasoning)
+	n, w := usage.DecodeOf(out, reasoning, (end + pause).Milliseconds(), ttft, text, flow)
+	if n != 0 || w != 0 {
+		t.Errorf("%d tokens in %d ms read %.0f tok/s (ttft %d, first text %d, flow %d); want none",
+			n, w, float64(n)*1000/float64(w), ttft, text, flow)
 	}
 }
 

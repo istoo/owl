@@ -479,7 +479,9 @@ tool calls, one not streamed, and a burst (under 100 ms, or over 10,000 tok/s)
 tell no speed. So does a reply its vendor held back and let go in a burst at
 its end, however long the burst took to come: one whose content came in under
 a quarter of its window (`flow_ms`, from a tenth of its bytes to nine tenths,
-scaled to the whole), or that reasoned and whose answer would have come over
+scaled to the whole, less a pause in which no content came when it is much
+longer than the reply's own spacing: a paused machine or network is not the
+vendor writing), or that reasoned and whose answer would have come over
 20 times faster than its reasoning came before its first text (its text came
 with the burst), or whose window was under a second after a wait over four
 times longer (`usage.HeldWindowMs`: 392 tokens 0.25 s after an 8.2 s first
