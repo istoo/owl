@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/sessions"
 )
 
@@ -18,7 +19,7 @@ import (
 func sessionsCall(t *testing.T, h http.Handler, tool, args string) (string, bool) {
 	t.Helper()
 	body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"` + tool + `","arguments":` + args + `}}`
-	m := readMCP(t, mcpPostTo(h, SessionsMCPPath, "127.0.0.1:50000", body))
+	m := readMCP(t, mcpPostTo(h, mcpwire.SessionsMCPPath, "127.0.0.1:50000", body))
 	if m.Error != nil || len(m.Result.Content) != 1 {
 		t.Fatalf("%s: %+v", tool, m)
 	}
@@ -31,7 +32,7 @@ func TestSessionsMCPOnlyForAgentsHere(t *testing.T) {
 	fresh(t)
 	h := lanGuard(New().Handler())
 	list := `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`
-	m := readMCP(t, mcpPostTo(h, SessionsMCPPath, "127.0.0.1:50000", list))
+	m := readMCP(t, mcpPostTo(h, mcpwire.SessionsMCPPath, "127.0.0.1:50000", list))
 	if len(m.Result.Tools) != 2 || m.Result.Tools[0].Name != sessionsSearchTool || m.Result.Tools[1].Name != sessionsReadTool {
 		t.Fatalf("tools: %+v", m.Result.Tools)
 	}
@@ -43,7 +44,7 @@ func TestSessionsMCPOnlyForAgentsHere(t *testing.T) {
 		{"a browser", "127.0.0.1:50000", []string{"User-Agent", "Mozilla/5.0", "Sec-Fetch-Mode", "cors"}},
 		{"another computer", "192.0.2.7:4000", nil},
 	} {
-		w := mcpPostTo(h, SessionsMCPPath, c.addr, list, c.hdr...)
+		w := mcpPostTo(h, mcpwire.SessionsMCPPath, c.addr, list, c.hdr...)
 		if w.Code == 200 {
 			t.Errorf("%s was answered: %s", c.name, w.Body)
 		}

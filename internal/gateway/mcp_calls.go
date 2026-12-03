@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -20,22 +21,6 @@ import (
 // (MCPCalledMethod), as its calls never pass here. A call's arguments are
 // never kept: the row has the tool's name and, when it failed, what it
 // said, clipped as a vendor's error is (keepMsg).
-
-// MCPCalledMethod is the JSON-RPC method the Owl Image server an agent
-// runs tells the gateway's image MCP server of a tool call it answered:
-// MCPCalled, as params. It is answered with an empty result.
-const MCPCalledMethod = "owl/toolCalled"
-
-// MCPCalled is one tool call the Owl Image server answered.
-type MCPCalled struct {
-	Tool string `json:"tool"`
-	// Millis is how long the call took, to its answer
-	Millis int64 `json:"ms"`
-	// Model is what the gateway's answer named the model by: provider/model
-	Model string `json:"model,omitempty"`
-	// Error is what a failed call said
-	Error string `json:"error,omitempty"`
-}
 
 // imageServerName is what the request log names both image servers by.
 const imageServerName = "owl-image"
@@ -196,12 +181,12 @@ func mcpFailure(result any, rpcErr map[string]any) string {
 // imageMCPCalled writes the row of a call the Owl Image server an
 // agent runs answered (MCPCalledMethod).
 func imageMCPCalled(r *http.Request, raw json.RawMessage) (any, map[string]any) {
-	var c MCPCalled
+	var c mcpwire.MCPCalled
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return nil, map[string]any{"code": -32602, "message": "invalid params: " + err.Error()}
 	}
 	switch c.Tool {
-	case GenerateImageTool, GenerateVideoTool, GenerationResultTool:
+	case mcpwire.GenerateImageTool, mcpwire.GenerateVideoTool, mcpwire.GenerationResultTool:
 	default:
 		return nil, map[string]any{"code": -32602, "message": "no tool " + c.Tool + " is Owl Image's"}
 	}

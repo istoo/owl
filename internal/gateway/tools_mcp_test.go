@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwtool"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -31,7 +32,7 @@ func fakePluginTools(t *testing.T, pts []plugin.PluginTools) *[]string {
 }
 
 func toolsPost(h http.Handler, body string, hdr ...string) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(http.MethodPost, ToolsMCPPath, strings.NewReader(body))
+	r := httptest.NewRequest(http.MethodPost, mcpwire.ToolsMCPPath, strings.NewReader(body))
 	r.RemoteAddr, r.Host = "127.0.0.1:50000", "127.0.0.1:3425"
 	r.Header.Set("Content-Type", "application/json")
 	for i := 0; i+1 < len(hdr); i += 2 {
@@ -142,7 +143,7 @@ func TestToolsMCPHeldToKeyLimit(t *testing.T) {
 	setLimit(t, keys[0].ID, &access.Limit{Period: "day", Tokens: 700})
 	capped := access.Identity{KeyID: keys[0].ID, KeyName: "Capped", Limit: &access.Limit{Period: "day", Tokens: 700}}
 	s := New()
-	r := httptest.NewRequest("POST", ToolsMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
+	r := httptest.NewRequest("POST", mcpwire.ToolsMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
 	res, rpcErr := s.toolsMCPCall(r, mcpMessage{ID: json.RawMessage("1"), Method: "tools/call", Params: json.RawMessage(`{"name":"x_y","arguments":{}}`)})
 	b, _ := json.Marshal(res)
 	if rpcErr != nil || !strings.Contains(string(b), `"isError":true`) || !strings.Contains(string(b), "Key limits plugin") {

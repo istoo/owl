@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -70,7 +70,7 @@ func TestRemoteOwlRouterIsAServer(t *testing.T) {
 	if s == nil {
 		t.Fatalf("no server for the Remote owl: %+v", l.MCP)
 	}
-	if s.Bridge != "home" || !s.Local || s.Transport != "http" || s.URL != srv.URL+gateway.HubMCPAll ||
+	if s.Bridge != "home" || !s.Local || s.Transport != "http" || s.URL != srv.URL+mcpwire.HubMCPAll ||
 		s.Headers["Authorization"] != "Bearer k1" || !slices.Equal(s.Agents, []string{"claude"}) {
 		t.Fatalf("the Remote owl's server: %+v", s)
 	}
@@ -83,14 +83,14 @@ func TestRemoteOwlRouterIsAServer(t *testing.T) {
 	if got := hubNames(hub.Tools(ctx, "claude")); !slices.Contains(got, "home-owl/a") {
 		t.Fatalf("claude's hub tools %v, want home-owl's", got)
 	}
-	if seen.Get(gateway.RouterHeader) == "" || seen.Get("Authorization") != "Bearer k1" {
-		t.Errorf("the router asked with %v, want its key and %s", seen, gateway.RouterHeader)
+	if seen.Get(mcpwire.RouterHeader) == "" || seen.Get("Authorization") != "Bearer k1" {
+		t.Errorf("the router asked with %v, want its key and %s", seen, mcpwire.RouterHeader)
 	}
-	if ss := hub.Servers("claude"); !slices.ContainsFunc(ss, func(s gateway.HubServer) bool { return s.Name == "home-owl" && s.Bridge }) {
+	if ss := hub.Servers("claude"); !slices.ContainsFunc(ss, func(s mcpwire.HubServer) bool { return s.Name == "home-owl" && s.Bridge }) {
 		t.Errorf("the gateway isn't told home-owl is a Remote owl's router: %+v", ss)
 	}
 	// another owl's router isn't given it
-	rctx := gateway.WithRouter(ctx)
+	rctx := mcpwire.WithRouter(ctx)
 	if got := hubNames(hub.Tools(rctx, "claude")); slices.Contains(got, "home-owl/a") || !slices.Contains(got, "fake/a") {
 		t.Fatalf("a router's tools %v, want fake's alone", got)
 	}
@@ -139,7 +139,7 @@ func TestRemoteOwlRouterOfferedOnce(t *testing.T) {
 	has := func(name string) bool { t.Helper(); return loaded(t).server(name) != nil }
 
 	// the user's own at that owl's router: none beside it
-	ok(t)(SaveServer("", Server{Name: "office", Transport: "http", URL: "http://192.168.1.9:3425" + gateway.HubMCPPath + "claude"}))
+	ok(t)(SaveServer("", Server{Name: "office", Transport: "http", URL: "http://192.168.1.9:3425" + mcpwire.HubMCPPath + "claude"}))
 	ok(t)(SetRemoteMCP("home", true))
 	provider.RemoteHubFound("home")
 	if l := loaded(t); len(l.MCP) != 1 || !slices.Contains(l.BridgesOffered, "home") {
@@ -333,7 +333,7 @@ func TestRemoteOwlMCPFollowsRename(t *testing.T) {
 // Remote owl's here.
 func TestCarriedServerIsNoBridge(t *testing.T) {
 	l := &Library{}
-	l.putServers([]*Server{{Name: "home", Transport: "http", URL: "http://10.0.0.2:3425" + gateway.HubMCPAll, Bridge: "home"}})
+	l.putServers([]*Server{{Name: "home", Transport: "http", URL: "http://10.0.0.2:3425" + mcpwire.HubMCPAll, Bridge: "home"}})
 	if l.MCP[0].Bridge != "" {
 		t.Fatalf("carried in as a Remote owl's: %+v", l.MCP[0])
 	}

@@ -13,13 +13,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
+
 	"github.com/coder/websocket"
+
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/browserext"
 )
 
 func browserPost(h http.Handler, addr, body string, hdr ...string) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(http.MethodPost, BrowserMCPPath, strings.NewReader(body))
+	r := httptest.NewRequest(http.MethodPost, mcpwire.BrowserMCPPath, strings.NewReader(body))
 	r.RemoteAddr = addr
 	r.Host = "127.0.0.1:3425"
 	r.Header.Set("Content-Type", "application/json")
@@ -125,10 +128,10 @@ func TestBrowserMCPRelaysToTheExtension(t *testing.T) {
 	browserConnected(t, s)
 
 	body := imageToolCall("browser_navigate", map[string]any{"url": "example.com"})
-	req, _ := http.NewRequest(http.MethodPost, srv.URL+BrowserMCPPath, strings.NewReader(body))
+	req, _ := http.NewRequest(http.MethodPost, srv.URL+mcpwire.BrowserMCPPath, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
-	req.Header.Set(BrowserSessionHeader, "s1")
+	req.Header.Set(mcpwire.BrowserSessionHeader, "s1")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -306,7 +309,7 @@ func TestBrowserMCPPicksAmongBrowsers(t *testing.T) {
 	}
 	tabs := func(session string, args map[string]any) (string, bool) {
 		t.Helper()
-		w := browserPost(lanGuard(s.Handler()), "127.0.0.1:5000", imageToolCall("browser_tabs", args), BrowserSessionHeader, session)
+		w := browserPost(lanGuard(s.Handler()), "127.0.0.1:5000", imageToolCall("browser_tabs", args), mcpwire.BrowserSessionHeader, session)
 		m := readImageReply(t, w)
 		var all []string
 		for _, c := range m.Result.Content {
@@ -410,7 +413,7 @@ func TestBrowserIsItsKeys(t *testing.T) {
 		}
 		return strings.Join(all, "\n"), m.Result.IsError
 	}
-	mine := []string{"Authorization", "Bearer " + secrets[0], BrowserSessionHeader, "s1"}
+	mine := []string{"Authorization", "Bearer " + secrets[0], mcpwire.BrowserSessionHeader, "s1"}
 	if got, bad := tabs(there, map[string]any{}, mine...); bad || got != "tabs of the key's" {
 		t.Fatalf("the key's caller: %q", got)
 	}
@@ -419,7 +422,7 @@ func TestBrowserIsItsKeys(t *testing.T) {
 	}
 	// naming this computer's session, or another key's, it still has its own
 	for _, named := range []string{"hub:x", "key:" + keys[1].ID + "/s1", "key:/s1", "default"} {
-		if got, bad := tabs(there, map[string]any{}, "Authorization", "Bearer "+secrets[0], BrowserSessionHeader, named); bad || got != "tabs of the key's" {
+		if got, bad := tabs(there, map[string]any{}, "Authorization", "Bearer "+secrets[0], mcpwire.BrowserSessionHeader, named); bad || got != "tabs of the key's" {
 			t.Fatalf("the key's caller as %q: %q", named, got)
 		}
 		<-sessions
@@ -433,16 +436,16 @@ func TestBrowserIsItsKeys(t *testing.T) {
 	if got, bad := tabs(there, map[string]any{}, "Authorization", "Bearer "+secrets[1]); !bad || !strings.Contains(got, "isn't connected with this gateway key") {
 		t.Fatalf("another key's caller: %q", got)
 	}
-	if got, bad := tabs("127.0.0.1:5000", map[string]any{}, BrowserSessionHeader, "s1"); bad || got != "tabs of here" {
+	if got, bad := tabs("127.0.0.1:5000", map[string]any{}, mcpwire.BrowserSessionHeader, "s1"); bad || got != "tabs of here" {
 		t.Fatalf("this computer's caller: %q", got)
 	}
 	<-sessions
-	if got, _ := tabs("127.0.0.1:5000", map[string]any{"action": "use", "browser": "b2"}, BrowserSessionHeader, "s1"); !strings.Contains(got, `no connected browser is "b2"`) {
+	if got, _ := tabs("127.0.0.1:5000", map[string]any{"action": "use", "browser": "b2"}, mcpwire.BrowserSessionHeader, "s1"); !strings.Contains(got, `no connected browser is "b2"`) {
 		t.Fatalf("this computer's caller picked the key's browser: %q", got)
 	}
 	// owl's router runs `owl mcp browser` here, which names its
 	// keyed caller's session as the router gave it (hubCall)
-	if got, bad := tabs("127.0.0.1:5000", map[string]any{}, BrowserSessionHeader, "hub:"+keyedSession(keys[0].ID, "c1")); bad || got != "tabs of the key's" {
+	if got, bad := tabs("127.0.0.1:5000", map[string]any{}, mcpwire.BrowserSessionHeader, "hub:"+keyedSession(keys[0].ID, "c1")); bad || got != "tabs of the key's" {
 		t.Fatalf("the router's keyed caller: %q", got)
 	}
 	<-sessions
@@ -532,29 +535,29 @@ func TestOwnBrowserKeyIsThisComputers(t *testing.T) {
 	// another key's browser alone: not this computer's
 	fakeExtensionWith(t, srv.URL, secrets[1], away, "Chrome/141", reply("the other key's"))
 	connected(keys[1].ID, 1)
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); !bad || got == "tabs of the other key's" {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); !bad || got == "tabs of the other key's" {
 		t.Fatalf("this computer's caller used another key's browser: %q", got)
 	}
 	// the own key's copy, from another computer: not this computer's
 	fakeExtensionWith(t, srv.URL, secrets[0], away, "Chrome/141", reply("a copy's"))
 	connected(keys[0].ID, 1)
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); !bad || got == "tabs of a copy's" {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); !bad || got == "tabs of a copy's" {
 		t.Fatalf("this computer's caller used the browser a copy of the own key connected from elsewhere: %q", got)
 	}
 	// nor from loopback through a proxy, which is someone else's
 	fakeExtensionWith(t, srv.URL, secrets[0], http.Header{testPeer: {"127.0.0.1:40001"}, testHost: {"owl.example:3425"}, "X-Forwarded-For": {"203.0.113.9"}}, "Chrome/141", reply("a proxied copy's"))
 	connected(keys[0].ID, 2)
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); !bad || strings.Contains(got, "copy's") {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); !bad || strings.Contains(got, "copy's") {
 		t.Fatalf("this computer's caller used the browser a proxied copy connected: %q", got)
 	}
 	// from this computer, by a name that isn't loopback's: this computer's
 	fakeExtensionWith(t, srv.URL, secrets[0], http.Header{testPeer: {"127.0.0.1:40002"}, testHost: {"host.docker.internal:3425"}}, "Chrome/141", reply("own"))
 	connected(keys[0].ID, 3)
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); bad || got != "tabs of own" {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); bad || got != "tabs of own" {
 		t.Fatalf("this computer's caller: %q", got)
 	}
 	// the own key calls no MCP server, the browser's included
-	r := httptest.NewRequest("POST", BrowserMCPPath, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+	r := httptest.NewRequest("POST", mcpwire.BrowserMCPPath, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
 	r.RemoteAddr = "172.17.0.1:40000"
 	r.Header.Set("Authorization", "Bearer "+secrets[0])
 	r.Header.Set("Content-Type", "application/json")
@@ -563,7 +566,7 @@ func TestOwnBrowserKeyIsThisComputers(t *testing.T) {
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), BrowserKeyCode) {
 		t.Fatalf("the own key's caller reached the browser MCP: %d %.200s", w.Code, w.Body.String())
 	}
-	if got, bad := tabs("172.17.0.1:40000", "Authorization", "Bearer "+secrets[1], BrowserSessionHeader, "s1"); bad || got != "tabs of the other key's" {
+	if got, bad := tabs("172.17.0.1:40000", "Authorization", "Bearer "+secrets[1], mcpwire.BrowserSessionHeader, "s1"); bad || got != "tabs of the other key's" {
 		t.Fatalf("the other key's caller: %q", got)
 	}
 }

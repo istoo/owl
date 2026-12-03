@@ -2,7 +2,7 @@ package library
 
 // The MCP hub (#2679): with the Library's switch on (MCPHub), an agent
 // that can reach a streamable HTTP server is given one, owl's own, at
-// gateway.HubMCPPath<agent>, in place of the library's servers ticked for
+// mcpwire.HubMCPPath<agent>, in place of the library's servers ticked for
 // it; the gateway lists their tools as one server's and hands each call on
 // to the server it is of (gateway/hub_mcp.go). The servers are run here:
 //
@@ -19,7 +19,7 @@ package library
 //
 // owl's own image server saves into the calling agent's project, which
 // a server started once for every agent can't ask its client for: the
-// gateway asks the agent for its roots on each call (gateway.HubCaller)
+// gateway asks the agent for its roots on each call (mcpwire.HubCaller)
 // and the call carries them to it, in _meta (imageMeta). An agent in WSL
 // is given it directly still, run in the distro, whose paths it takes.
 // owl's memory server (isMemory) is sent the same, for the project and
@@ -48,12 +48,12 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
-func init() { gateway.MCPHub = theHub{} }
+func init() { mcpwire.MCPHub = theHub{} }
 
 // HubEntry is the name of the one entry the hub is given to an agent by.
 const HubEntry = "owl"
@@ -109,7 +109,7 @@ func ServerHub(name string, direct bool) (*Result, error) {
 // another machine (a WSL distro under NAT, a computer on the LAN).
 func (l *Library) hubServerFor(t *Target) *Server {
 	base := strings.TrimRight(gatewayOf(t), "/")
-	s := &Server{Name: HubEntry, Transport: "http", URL: base + gateway.HubMCPPath + url.PathEscape(t.Agent.ID)}
+	s := &Server{Name: HubEntry, Transport: "http", URL: base + mcpwire.HubMCPPath + url.PathEscape(t.Agent.ID)}
 	if k := agent.KeyAt(base); k != gwaddr.Token {
 		s.Headers = map[string]string{"Authorization": "Bearer " + k}
 	}
@@ -119,7 +119,7 @@ func (l *Library) hubServerFor(t *Target) *Server {
 	// (extensions/mcp, serverSummary): told the router's instructions
 	// alone, a Pi asked about a repository never saw DeepWiki (11-01)
 	if t.MCP != nil && t.MCP.Format == fmtPiNative {
-		s.about = gateway.HubLine(hubAbouts(l.hubServers(t.Agent.ID)))
+		s.about = mcpwire.HubLine(hubAbouts(l.hubServers(t.Agent.ID)))
 	}
 	return s
 }
@@ -131,7 +131,7 @@ func (l *Library) hubServerFor(t *Target) *Server {
 // (code.visualstudio.com, "Add an MCP server": URL handler). Each app asks
 // its user before it adds the server.
 func HubLink(app string) (string, error) {
-	u := strings.TrimRight(gwaddr.URL(), "/") + gateway.HubMCPAll
+	u := strings.TrimRight(gwaddr.URL(), "/") + mcpwire.HubMCPAll
 	switch app {
 	case "cursor":
 		cfg, _ := json.Marshal(map[string]string{"url": u})
@@ -202,11 +202,11 @@ func hubServers(agentID string) []*Server {
 }
 
 // hubServers are the servers the hub gives agentID from l, by name. An
-// id with a project's key after it (gateway.HubProjectSep, projectHubs)
+// id with a project's key after it (mcpwire.HubProjectSep, projectHubs)
 // is the agent in that project: the global set with the project's own
 // servers added and those it turns off left out.
 func (l *Library) hubServers(agentID string) []*Server {
-	id, key, scoped := strings.Cut(agentID, gateway.HubProjectSep)
+	id, key, scoped := strings.Cut(agentID, mcpwire.HubProjectSep)
 	var p *Project
 	if scoped {
 		p = l.projectByKey(key)
@@ -229,11 +229,11 @@ func (l *Library) hubServers(agentID string) []*Server {
 	return out
 }
 
-func (theHub) Servers(agentID string) []gateway.HubServer { return hubAbouts(hubServers(agentID)) }
+func (theHub) Servers(agentID string) []mcpwire.HubServer { return hubAbouts(hubServers(agentID)) }
 
 // hubAbouts are ss as an agent is told of them.
-func hubAbouts(ss []*Server) []gateway.HubServer {
-	out := make([]gateway.HubServer, len(ss))
+func hubAbouts(ss []*Server) []mcpwire.HubServer {
+	out := make([]mcpwire.HubServer, len(ss))
 	for i, s := range ss {
 		out[i] = hubServerOf(s)
 	}
@@ -241,7 +241,7 @@ func hubAbouts(ss []*Server) []gateway.HubServer {
 }
 
 // hereOnly is whether s acts as this computer's user beyond what its
-// tools' arguments say (gateway.HubServer's HereOnly): Owl Browser and
+// tools' arguments say (mcpwire.HubServer's HereOnly): Owl Browser and
 // another owl's router (keepsSession), and owl's image, memory and
 // sessions servers.
 func hereOnly(s *Server) bool { return keepsSession(s) || isSelf(s) || isMemory(s) || isSessions(s) }
@@ -263,20 +263,20 @@ func isMemory(s *Server) bool {
 func wantsCaller(s *Server) bool { return isSelf(s) || isMemory(s) }
 
 // visitorServers are ss without those the hub's caller of ctx isn't
-// given (gateway.HubVisitor): the gateway leaves them out too, and this
+// given (mcpwire.HubVisitor): the gateway leaves them out too, and this
 // holds when it doesn't.
 func visitorServers(ctx context.Context, ss []*Server) []*Server {
-	v := gateway.HubVisitorOf(ctx)
+	v := mcpwire.HubVisitorOf(ctx)
 	return slices.DeleteFunc(ss, func(s *Server) bool { return !v.Gives(hubServerOf(s)) })
 }
 
-func (theHub) Tools(ctx context.Context, agentID string) []gateway.HubTool {
+func (theHub) Tools(ctx context.Context, agentID string) []mcpwire.HubTool {
 	ss := visitorServers(ctx, hubServers(agentID))
-	if gateway.FromRouter(ctx) {
+	if mcpwire.FromRouter(ctx) {
 		// another owl's router: not given a Remote owl's back
 		ss = slices.DeleteFunc(ss, func(s *Server) bool { return s.Bridge != "" })
 	}
-	lists := make([][]gateway.HubTool, len(ss))
+	lists := make([][]mcpwire.HubTool, len(ss))
 	var wg sync.WaitGroup
 	for i, s := range ss {
 		wg.Add(1)
@@ -301,12 +301,12 @@ func (theHub) Tools(ctx context.Context, agentID string) []gateway.HubTool {
 				if json.Unmarshal(t["name"], &name) != nil || name == "" || slices.Contains(s.DisabledTools, name) {
 					continue
 				}
-				lists[i] = append(lists[i], gateway.HubTool{Server: s.Name, Tool: name, Spec: t, Roots: wantsCaller(s)})
+				lists[i] = append(lists[i], mcpwire.HubTool{Server: s.Name, Tool: name, Spec: t, Roots: wantsCaller(s)})
 			}
 		}()
 	}
 	wg.Wait()
-	var out []gateway.HubTool
+	var out []mcpwire.HubTool
 	for _, l := range lists {
 		out = append(out, l...)
 	}
@@ -316,17 +316,17 @@ func (theHub) Tools(ctx context.Context, agentID string) []gateway.HubTool {
 func (theHub) Call(ctx context.Context, agentID, server, tool string, args json.RawMessage) (json.RawMessage, error) {
 	ss := hubServers(agentID)
 	i := slices.IndexFunc(ss, func(s *Server) bool { return s.Name == server })
-	if i >= 0 && !gateway.HubVisitorOf(ctx).Gives(hubServerOf(ss[i])) {
+	if i >= 0 && !mcpwire.HubVisitorOf(ctx).Gives(hubServerOf(ss[i])) {
 		return nil, errors.New("it acts as this computer's user, so owl runs it for this computer's agents only")
 	}
 	if i < 0 && agentID == "" {
 		return nil, errors.New("it isn't in owl's Library")
 	}
 	if i < 0 {
-		return nil, fmt.Errorf("it isn't switched on for %s in owl's Library", gateway.HubAgentOf(agentID))
+		return nil, fmt.Errorf("it isn't switched on for %s in owl's Library", mcpwire.HubAgentOf(agentID))
 	}
 	s := ss[i]
-	if s.Bridge != "" && gateway.FromRouter(ctx) {
+	if s.Bridge != "" && mcpwire.FromRouter(ctx) {
 		return nil, errors.New("it is another owl's router, which isn't run for a owl's router")
 	}
 	if slices.Contains(s.DisabledTools, tool) {
@@ -334,16 +334,16 @@ func (theHub) Call(ctx context.Context, agentID, server, tool string, args json.
 	}
 	var meta map[string]any
 	if wantsCaller(s) {
-		meta = imageMeta(gateway.HubCallerOf(ctx))
+		meta = imageMeta(mcpwire.HubCallerOf(ctx))
 	}
-	if c := gateway.HubCallerOf(ctx); c.Session != "" && keepsSession(s) {
+	if c := mcpwire.HubCallerOf(ctx); c.Session != "" && keepsSession(s) {
 		if meta == nil {
 			meta = map[string]any{}
 		}
-		meta[gateway.HubSessionMeta] = c.Session
+		meta[mcpwire.HubSessionMeta] = c.Session
 	}
 	if s.Plugin != "" {
-		return pluginHubCall(ctx, gateway.HubAgentOf(agentID), s, tool, args)
+		return pluginHubCall(ctx, mcpwire.HubAgentOf(agentID), s, tool, args)
 	}
 	return backendOf(s).call(ctx, tool, args, meta)
 }
@@ -356,7 +356,7 @@ func (theHub) Call(ctx context.Context, agentID, server, tool string, args json.
 func keepsSession(s *Server) bool {
 	if s.Remote() {
 		u, err := url.Parse(s.URL)
-		return err == nil && strings.HasPrefix(u.Path, gateway.HubMCPAll)
+		return err == nil && strings.HasPrefix(u.Path, mcpwire.HubMCPAll)
 	}
 	return len(s.Args) >= 2 && s.Args[0] == "mcp" && s.Args[1] == "browser"
 }
@@ -365,10 +365,10 @@ func keepsSession(s *Server) bool {
 // made with:
 // the calling agent's roots, which it saves into, and its name, which its
 // requests go under.
-func imageMeta(c gateway.HubCaller) map[string]any {
-	m := map[string]any{gateway.HubRootsMeta: append([]string{}, c.Roots...)}
+func imageMeta(c mcpwire.HubCaller) map[string]any {
+	m := map[string]any{mcpwire.HubRootsMeta: append([]string{}, c.Roots...)}
 	if c.Client != "" {
-		m[gateway.HubClientMeta] = c.Client
+		m[mcpwire.HubClientMeta] = c.Client
 	}
 	return m
 }

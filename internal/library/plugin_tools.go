@@ -36,8 +36,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -45,8 +45,12 @@ import (
 // pluginToolsOf and runPluginToolOf are the gateway's, a test's fakes in
 // their place; pluginsInstalled and toolsNoted are the plugin package's.
 var (
-	pluginToolsOf    = gateway.PluginToolsOf
-	runPluginToolOf  = gateway.RunPluginToolOf
+	pluginToolsOf = func(ctx context.Context, name string) ([]plugin.Tool, error) {
+		return mcpwire.PluginToolsOf(ctx, name)
+	}
+	runPluginToolOf = func(ctx context.Context, name, tool string, args json.RawMessage, agent string) (string, error) {
+		return mcpwire.RunPluginToolOf(ctx, name, tool, args, agent)
+	}
 	pluginsInstalled = plugin.ReadList
 	toolsNoted       = plugin.ToolNames
 )
@@ -65,7 +69,7 @@ func init() {
 
 // pluginURL is the address of the plugin's tools at the gateway at base.
 func pluginURL(base, spec string) string {
-	return strings.TrimRight(base, "/") + gateway.ToolsMCPOne + url.PathEscape(gateway.ToolPrefix(spec))
+	return strings.TrimRight(base, "/") + mcpwire.ToolsMCPOne + url.PathEscape(mcpwire.ToolPrefix(spec))
 }
 
 // adoptPluginTools gives each plugin with tools its server, and takes out
@@ -119,7 +123,7 @@ func (l *Library) adoptPlugins() bool {
 		if slices.ContainsFunc(l.MCP, func(s *Server) bool { return s.Plugin == name }) {
 			continue
 		}
-		l.MCP = append(l.MCP, &Server{Name: l.freeName(gateway.ToolPrefix(e.Spec)), Transport: "http",
+		l.MCP = append(l.MCP, &Server{Name: l.freeName(mcpwire.ToolPrefix(e.Spec)), Transport: "http",
 			URL: pluginURL(gwaddr.URL(), e.Spec), Plugin: name, Local: true, Agents: l.hubAgents()})
 	}
 	// the gateway's address, which the check and the page use, as it is now

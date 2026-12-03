@@ -25,9 +25,6 @@ import (
 // VisionMCPPath, served and guarded as SearchMCPPath is (serveMCP), a
 // gateway key's limit holding each look (reserveFor).
 
-// VisionMCPPath is where the image recognition MCP server is served.
-const VisionMCPPath = "/mcp/owl/vision"
-
 const visionMCPTool = "analyze_image"
 
 // visionMCPBody is how long a message to the server may be: an image is

@@ -1,20 +1,20 @@
 // Package browsermcp is `owl mcp browser`: the browser MCP server
-// (gateway.BrowserMCPPath) over stdio, for an agent that starts its MCP
+// (mcpwire.BrowserMCPPath) over stdio, for an agent that starts its MCP
 // servers as commands. Each message is passed to the running gateway and
 // its answer back; the process is one agent session, which goes on in the
 // tab it was working in.
 //
-// `owl mcp search` is the web search MCP server (gateway.SearchMCPPath)
+// `owl mcp search` is the web search MCP server (mcpwire.SearchMCPPath)
 // passed on the same way, with no session: the Library's Owl Web
 // Search, which an agent is given as a command as it is Owl Browser
 // (lutra_fs on Discord: the search was an address in Settings alone).
-// `owl mcp vision` is image recognition's (gateway.VisionMCPPath), the
+// `owl mcp vision` is image recognition's (mcpwire.VisionMCPPath), the
 // Library's Owl Image Recognition (matrix0487 on Discord, #4653).
-// `owl mcp memory` is memory's (gateway.MemoryMCPPath), sent with the
+// `owl mcp memory` is memory's (mcpwire.MemoryMCPPath), sent with the
 // folder the agent started it in, for the project its memories are kept
 // for, and the client name the agent gave at initialize, for which agent
 // it is.
-// `owl mcp sessions` is the sessions' (gateway.SessionsMCPPath): what
+// `owl mcp sessions` is the sessions' (mcpwire.SessionsMCPPath): what
 // was said in every agent's sessions on this computer.
 package browsermcp
 
@@ -33,8 +33,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // Run serves stdin and stdout until stdin ends.
@@ -85,7 +85,7 @@ func RunSessions(args []string) error {
 // serveSessions passes each line to the gateway's sessions server. A
 // search while the index is first made reads for a few seconds.
 func serveSessions(in io.Reader, out io.Writer, base string) error {
-	return relay(in, &bridge{base: base, path: gateway.SessionsMCPPath, title: "Owl Sessions", client: &http.Client{Timeout: time.Minute}, out: out})
+	return relay(in, &bridge{base: base, path: mcpwire.SessionsMCPPath, title: "Owl Sessions", client: &http.Client{Timeout: time.Minute}, out: out})
 }
 
 func gatewayBase() string {
@@ -108,13 +108,13 @@ type message struct {
 }
 
 func serve(in io.Reader, out io.Writer, base string) error {
-	return relay(in, &bridge{base: base, path: gateway.BrowserMCPPath, title: "Owl Browser", session: session(), client: &http.Client{Timeout: 2 * time.Minute}, out: out})
+	return relay(in, &bridge{base: base, path: mcpwire.BrowserMCPPath, title: "Owl Browser", session: session(), client: &http.Client{Timeout: 2 * time.Minute}, out: out})
 }
 
 // serveSearch passes each line to the gateway's web search server. A
 // search that reads a page through a slow searcher model takes minutes.
 func serveSearch(in io.Reader, out io.Writer, base string) error {
-	return relay(in, &bridge{base: base, path: gateway.SearchMCPPath, title: "Owl Web Search", client: &http.Client{Timeout: 5 * time.Minute}, out: out})
+	return relay(in, &bridge{base: base, path: mcpwire.SearchMCPPath, title: "Owl Web Search", client: &http.Client{Timeout: 5 * time.Minute}, out: out})
 }
 
 // serveVision passes each line to the gateway's image recognition server.
@@ -122,7 +122,7 @@ func serveSearch(in io.Reader, out io.Writer, base string) error {
 // (32 MiB), and a look by a slow model takes minutes.
 func serveVision(in io.Reader, out io.Writer, base string) error {
 	wd, _ := os.Getwd()
-	return relay(in, &bridge{base: base, path: gateway.VisionMCPPath, title: "Owl Image Recognition", client: &http.Client{Timeout: 5 * time.Minute}, out: out,
+	return relay(in, &bridge{base: base, path: mcpwire.VisionMCPPath, title: "Owl Image Recognition", client: &http.Client{Timeout: 5 * time.Minute}, out: out,
 		most: 32 << 20, fix: func(b []byte) []byte { return imageFrom(b, wd) }})
 }
 
@@ -132,7 +132,7 @@ func serveVision(in io.Reader, out io.Writer, base string) error {
 func serveMemory(in io.Reader, out io.Writer, base, wd string) error {
 	var mu sync.Mutex
 	client := ""
-	b := &bridge{base: base, path: gateway.MemoryMCPPath, title: "Owl Memory", client: &http.Client{Timeout: time.Minute}, out: out}
+	b := &bridge{base: base, path: mcpwire.MemoryMCPPath, title: "Owl Memory", client: &http.Client{Timeout: time.Minute}, out: out}
 	b.fix = func(body []byte) []byte {
 		// read in order, before the calls after it are passed on
 		if name := clientName(body); name != "" {
@@ -144,12 +144,12 @@ func serveMemory(in io.Reader, out io.Writer, base, wd string) error {
 	}
 	b.header = func(h http.Header) {
 		if wd != "" {
-			h.Set(gateway.MemoryCwdHeader, wd)
+			h.Set(mcpwire.MemoryCwdHeader, wd)
 		}
 		mu.Lock()
 		defer mu.Unlock()
 		if client != "" {
-			h.Set(gateway.MemoryClientHeader, client)
+			h.Set(mcpwire.MemoryClientHeader, client)
 		}
 	}
 	return relay(in, b)
@@ -209,7 +209,7 @@ func imageFrom(b []byte, wd string) []byte {
 
 // callerSession is the browser session a message goes on in: the hub's
 // caller's, which owl's MCP router names in a call's _meta
-// (gateway.HubSessionMeta) since it runs this one process for every agent
+// (mcpwire.HubSessionMeta) since it runs this one process for every agent
 // behind it, else this process's own. Two agents behind the router then
 // work in tabs of their own, as two given this server directly do.
 func callerSession(b []byte, own string) string {
@@ -220,7 +220,7 @@ func callerSession(b []byte, own string) string {
 		} `json:"params"`
 	}
 	var v string
-	if json.Unmarshal(b, &m) != nil || m.Method != "tools/call" || json.Unmarshal(m.Params.Meta[gateway.HubSessionMeta], &v) != nil {
+	if json.Unmarshal(b, &m) != nil || m.Method != "tools/call" || json.Unmarshal(m.Params.Meta[mcpwire.HubSessionMeta], &v) != nil {
 		return own
 	}
 	if v = strings.TrimSpace(v); v == "" {
@@ -297,7 +297,7 @@ func (s *bridge) pass(m message, body []byte) {
 	r.Header.Set("Accept", "application/json")
 	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	if s.session != "" {
-		r.Header.Set(gateway.BrowserSessionHeader, callerSession(body, s.session))
+		r.Header.Set(mcpwire.BrowserSessionHeader, callerSession(body, s.session))
 	}
 	if s.header != nil {
 		s.header(r.Header)

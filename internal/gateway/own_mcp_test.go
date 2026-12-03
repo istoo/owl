@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gwtool"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -47,7 +48,7 @@ func toolsAre(t *testing.T, n int) {
 func TestOwnMCPNoneWhenNothingIsOn(t *testing.T) {
 	fresh(t)
 	toolsAre(t, 0)
-	if got := ownMCPNames(t, New()); len(got) != 2 || got[memoryServerName] != MemoryMCPPath || got[sessionsServerName] != SessionsMCPPath {
+	if got := ownMCPNames(t, New()); len(got) != 2 || got[memoryServerName] != mcpwire.MemoryMCPPath || got[sessionsServerName] != mcpwire.SessionsMCPPath {
 		t.Fatalf("listed %v", got)
 	}
 }
@@ -58,7 +59,7 @@ func TestOwnMCPNoneWhenNothingIsOn(t *testing.T) {
 func TestOwnMCPListsVisionWhileOn(t *testing.T) {
 	s, _ := eyed(t)
 	toolsAre(t, 0)
-	if got := ownMCPNames(t, s); got["owl-vision"] != VisionMCPPath {
+	if got := ownMCPNames(t, s); got["owl-vision"] != mcpwire.VisionMCPPath {
 		t.Fatalf("vision on: %v", got)
 	}
 	noVision(t)
@@ -71,7 +72,7 @@ func TestOwnMCPListsVisionWhileOn(t *testing.T) {
 func TestOwnMCPListsImageWhileOn(t *testing.T) {
 	s, _ := easeled(t)
 	toolsAre(t, 0)
-	if got := ownMCPNames(t, s); got[imageServerName] != ImageMCPPath {
+	if got := ownMCPNames(t, s); got[imageServerName] != mcpwire.ImageMCPPath {
 		t.Fatalf("image on: %v", got)
 	}
 	st := settings.Load()
@@ -94,7 +95,7 @@ func TestOwnMCPListsSearchWhileOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := New()
-	if got := ownMCPNames(t, s); got["owl-web-search"] != SearchMCPPath {
+	if got := ownMCPNames(t, s); got["owl-web-search"] != mcpwire.SearchMCPPath {
 		t.Fatalf("search on: %v", got)
 	}
 	stop := gwtool.Gate() // plugins/search off: nothing serves web_search
@@ -112,7 +113,7 @@ func TestOwnMCPListsPluginToolsWhileOn(t *testing.T) {
 	fresh(t)
 	s := New()
 	toolsAre(t, 2)
-	if got := ownMCPNames(t, s); got["owl-tools"] != ToolsMCPPath {
+	if got := ownMCPNames(t, s); got["owl-tools"] != mcpwire.ToolsMCPPath {
 		t.Fatalf("tools on: %v", got)
 	}
 	toolsAre(t, 0)
@@ -126,7 +127,7 @@ func TestOwnMCPListsPluginToolsWhileOn(t *testing.T) {
 		t.Fatalf("plugins/tools off: %v", got)
 	}
 	defer gwtool.Serve(gwtool.PluginTools)()
-	if got := ownMCPNames(t, s); got["owl-tools"] != ToolsMCPPath {
+	if got := ownMCPNames(t, s); got["owl-tools"] != mcpwire.ToolsMCPPath {
 		t.Fatalf("plugins/tools on: %v", got)
 	}
 }

@@ -5,7 +5,7 @@ package library
 // servers took adding that owl again under Library → MCP). Once the
 // other owl, its models listed, says its router has a server to give
 // (provider/remote_hub.go), the library adds a server named for the
-// provider, at that owl's gateway.HubMCPAll with the provider's key.
+// provider, at that owl's mcpwire.HubMCPAll with the provider's key.
 // It is then a server as any other: switched on per agent, its tools
 // turned off one by one, behind the MCP hub as <name>__<tool>, or written
 // into an agent as its own entry with the hub off.
@@ -30,9 +30,9 @@ package library
 //   - Added with the hub on, it is on for the agents given the hub's entry;
 //     with the hub off, on for none until the user switches it on.
 //   - Two owls that have each other as Remote owls don't ask each
-//     other round: a router asks another's with gateway.RouterHeader, and
+//     other round: a router asks another's with mcpwire.RouterHeader, and
 //     a request with it isn't given a server of this kind
-//     (gateway.FromRouter).
+//     (mcpwire.FromRouter).
 
 import (
 	"log"
@@ -41,7 +41,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -62,7 +62,7 @@ func init() {
 }
 
 // bridgeURL is the address of the router of the owl at root.
-func bridgeURL(root string) string { return strings.TrimRight(root, "/") + gateway.HubMCPAll }
+func bridgeURL(root string) string { return strings.TrimRight(root, "/") + mcpwire.HubMCPAll }
 
 // bridgeHeaders are the headers its router is asked with.
 func bridgeHeaders(key string) map[string]string {
@@ -72,7 +72,7 @@ func bridgeHeaders(key string) map[string]string {
 // routerAt is whether u is a owl's router at host (scheme and host).
 func routerAt(u, host string) bool {
 	p, err := url.Parse(u)
-	return err == nil && strings.EqualFold(p.Scheme+"://"+p.Host, host) && strings.HasPrefix(p.Path, gateway.HubMCPAll)
+	return err == nil && strings.EqualFold(p.Scheme+"://"+p.Host, host) && strings.HasPrefix(p.Path, mcpwire.HubMCPAll)
 }
 
 // originOf is u's scheme and host.

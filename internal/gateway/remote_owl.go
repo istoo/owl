@@ -7,12 +7,15 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"sync"
-	"unicode"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/usage"
 )
+
+// hostName is this computer's name, a test's in its place; the name
+// itself is mcpwire.HostName.
+var hostName = func() string { return mcpwire.HostName() }
 
 // A request passed on to another computer's owl (a Remote owl
 // provider) goes as owl's own, with owl's User-Agent and the other
@@ -150,9 +153,9 @@ func callerFrom(r *http.Request) caller {
 		if v := strings.TrimSpace(r.Header.Get(MaskedAsHeader)); len(v) <= 128 {
 			c.maskedAs = v
 		}
-		if a := label(r.Header.Get(AgentHeader)); a != "" {
+		if a := mcpwire.Label(r.Header.Get(AgentHeader)); a != "" {
 			c.agent = usage.AgentOf(a)
-			c.via = label(r.Header.Get(ViaHeader))
+			c.via = mcpwire.Label(r.Header.Get(ViaHeader))
 			if c.via == "" {
 				c.via, _, _ = net.SplitHostPort(r.RemoteAddr)
 			}
@@ -199,16 +202,6 @@ func callerOf(r *http.Request) caller {
 		return c
 	}
 	return caller{agent: agentOf(r)}
-}
-
-// label is a header's name for an agent or a computer, if it is a fit one
-// to show: short, one word of printable characters.
-func label(v string) string {
-	v = strings.TrimSpace(v)
-	if v == "" || len(v) > 64 || strings.IndexFunc(v, func(r rune) bool { return !unicode.IsPrint(r) || unicode.IsSpace(r) }) >= 0 {
-		return ""
-	}
-	return v
 }
 
 // boundedSession is a session header's value as owl keeps it: trimmed,
@@ -270,11 +263,3 @@ func passOnCaller(ctx context.Context, req *http.Request) {
 		req.Header.Set(ViaHeader, c.via)
 	}
 }
-
-// hostName is this computer's name as people know it (MacBook-Pro, not
-// MacBook-Pro.local).
-var hostName = sync.OnceValue(func() string {
-	h, _ := os.Hostname()
-	h, _, _ = strings.Cut(h, ".")
-	return label(h)
-})

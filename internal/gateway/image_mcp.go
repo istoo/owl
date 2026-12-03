@@ -25,6 +25,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
@@ -46,11 +47,8 @@ import (
 // request's caller, so a gateway key's models, limits and usage hold it
 // as they hold /v1/images.
 
-// ImageMCPPath is where the image generation MCP server is served.
-const ImageMCPPath = "/mcp/owl/image"
-
 // ImageMCPFiles is where the images it made are served from.
-const ImageMCPFiles = ImageMCPPath + "/files/"
+const ImageMCPFiles = mcpwire.ImageMCPPath + "/files/"
 
 // Under these keys of a tool result's _meta the image server tells a
 // client that saves what it made (owl tool) what its text tells an
@@ -71,47 +69,6 @@ type MadeFile struct {
 func withMeta(res map[string]any, k string, v any) map[string]any {
 	res["_meta"] = map[string]any{k: v}
 	return res
-}
-
-// The tools Owl Image and the image MCP server have.
-const (
-	GenerateImageTool    = "generate_image"
-	GenerateVideoTool    = "generate_video"
-	GenerationResultTool = "generation_result"
-)
-
-// ImageToolProps is generate_image's arguments but where to save: images
-// says how an image to draw from may be given.
-func ImageToolProps(images string) map[string]any {
-	return map[string]any{
-		"prompt":           map[string]any{"type": "string", "description": "What to draw, or how to change the reference images."},
-		"size":             map[string]any{"type": "string", "description": "WIDTHxHEIGHT (1024x1024, 1536x1024, 1024x1536) or an aspect ratio (16:9). Default: the model's."},
-		"n":                map[string]any{"type": "integer", "minimum": 1, "maximum": 4, "description": "How many images (default 1)."},
-		"reference_images": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Images to edit or draw from: " + images + "."},
-		"quality":          map[string]any{"type": "string", "description": "low, medium, high, xhigh, max or auto, for models that take it (xhigh and max: GPT Image 2.5 and later)."},
-		"complexity":       map[string]any{"type": "string", "description": "low, medium or high: how much detail GPT Image 2.6 and later put in (default high)."},
-		"background":       map[string]any{"type": "string", "description": "transparent, opaque or auto, for models that take it."},
-	}
-}
-
-// VideoToolProps is generate_video's arguments but where to save: image
-// says how the image to animate may be given, images how those its
-// subjects are drawn from may.
-func VideoToolProps(image, images string) map[string]any {
-	return map[string]any{
-		"prompt":           map[string]any{"type": "string", "description": "What happens in the video: the subject, its motion, the camera."},
-		"seconds":          map[string]any{"type": "integer", "minimum": 1, "maximum": 15, "description": "Length in whole seconds (1-15). Default: the model's (about 8)."},
-		"size":             map[string]any{"type": "string", "description": "An aspect ratio (16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3) or WIDTHxHEIGHT (1280x720; its shorter side picks 480p, 720p or 1080p). Default: the model's."},
-		"image":            map[string]any{"type": "string", "description": "An image to animate, the video's first frame: " + image + "."},
-		"reference_images": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Images the video's subjects are drawn from: " + images + "."},
-	}
-}
-
-// ResultToolProps is generation_result's arguments.
-func ResultToolProps() map[string]any {
-	return map[string]any{
-		"id": map[string]any{"type": "string", "description": "The id " + GenerateImageTool + " or " + GenerateVideoTool + " answered with."},
-	}
 }
 
 // imageMCPWithin is how long a call waits for its image or video before it
@@ -146,29 +103,29 @@ func imageMCPTools(r *http.Request) []any {
 	}
 	return []any{
 		map[string]any{
-			"name":  GenerateImageTool,
+			"name":  mcpwire.GenerateImageTool,
 			"title": "Generate image",
 			"description": "Generate an image from a text prompt, or edit/combine images given as reference_images, with the image model set in Owl (Settings → Models → Images → Image generation) or the one model names. " +
 				"The image comes back in the answer and at a URL Owl keeps it at for an hour (the link opens without a header, in a browser too, until it expires); nothing is saved in your project, so save it there yourself if you need it. " +
-				"When it is not ready within about 20 seconds, the answer is an id to wait on with " + GenerationResultTool + " instead. Write a detailed prompt: subject, style, composition, colours, any text to render exactly.",
-			"inputSchema": ro(ImageToolProps(imageMCPFrom+"s"), false),
+				"When it is not ready within about 20 seconds, the answer is an id to wait on with " + mcpwire.GenerationResultTool + " instead. Write a detailed prompt: subject, style, composition, colours, any text to render exactly.",
+			"inputSchema": ro(mcpwire.ImageToolProps(imageMCPFrom+"s"), false),
 			"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "openWorldHint": true},
 		},
 		map[string]any{
-			"name":  GenerateVideoTool,
+			"name":  mcpwire.GenerateVideoTool,
 			"title": "Generate video",
 			"description": "Generate a short video from a text prompt, optionally starting from an image to animate, with a video model set up in Owl (the one model names, else the default). It takes from ten seconds to a few minutes; " +
-				"the answer is the URL to download the mp4 from (with the same Authorization header this server is called with), or, when it is not ready within about 20 seconds, an id to wait on with " + GenerationResultTool + ". " +
+				"the answer is the URL to download the mp4 from (with the same Authorization header this server is called with), or, when it is not ready within about 20 seconds, an id to wait on with " + mcpwire.GenerationResultTool + ". " +
 				"Nothing is saved in your project. Describe the subject, the motion and the camera: what moves, how, and what the shot is.",
-			"inputSchema": ro(VideoToolProps(imageMCPFrom, imageMCPFrom+"s"), true),
+			"inputSchema": ro(mcpwire.VideoToolProps(imageMCPFrom, imageMCPFrom+"s"), true),
 			"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "openWorldHint": true},
 		},
 		map[string]any{
-			"name":  GenerationResultTool,
+			"name":  mcpwire.GenerationResultTool,
 			"title": "Generation result",
-			"description": "Wait for an image or video that " + GenerateImageTool + " or " + GenerateVideoTool + " said is still being made, by the id it gave, and get it. " +
+			"description": "Wait for an image or video that " + mcpwire.GenerateImageTool + " or " + mcpwire.GenerateVideoTool + " said is still being made, by the id it gave, and get it. " +
 				"It answers within about " + strconv.Itoa(int(imageMCPWithin/time.Second)) + " seconds: if it is still not ready, call this again with the same id (don't generate it again).",
-			"inputSchema": map[string]any{"type": "object", "properties": ResultToolProps(), "required": []string{"id"}},
+			"inputSchema": map[string]any{"type": "object", "properties": mcpwire.ResultToolProps(), "required": []string{"id"}},
 			"annotations": map[string]any{"readOnlyHint": true, "openWorldHint": false},
 		},
 	}
@@ -229,19 +186,19 @@ func (s *Server) imageMCPCall(r *http.Request, m mcpMessage) (any, map[string]an
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
 			"serverInfo":      map[string]any{"name": "owl-image", "title": "Owl Image", "version": gwaddr.Version},
-			"instructions":    GenerateImageTool + " draws with the image model set in owl (Settings → Models → Images → Image generation) and " + GenerateVideoTool + " makes a short video; images come back in the answer and at a URL, videos at a URL, nothing is saved in your project.",
+			"instructions":    mcpwire.GenerateImageTool + " draws with the image model set in owl (Settings → Models → Images → Image generation) and " + mcpwire.GenerateVideoTool + " makes a short video; images come back in the answer and at a URL, videos at a URL, nothing is saved in your project.",
 		}, nil
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
 		return map[string]any{"tools": imageMCPTools(r)}, nil
-	case MediaModelMethod:
+	case mcpwire.MediaModelMethod:
 		var p struct {
 			Tool  string `json:"tool"`
 			Model string `json:"model"`
 		}
 		json.Unmarshal(m.Params, &p)
-		if p.Tool != GenerateImageTool && p.Tool != GenerateVideoTool {
+		if p.Tool != mcpwire.GenerateImageTool && p.Tool != mcpwire.GenerateVideoTool {
 			return nil, map[string]any{"code": -32602, "message": "no tool " + p.Tool + " takes a model"}
 		}
 		ref, err := mediaModelFor(r, p.Tool, p.Model)
@@ -249,7 +206,7 @@ func (s *Server) imageMCPCall(r *http.Request, m mcpMessage) (any, map[string]an
 			return nil, map[string]any{"code": -32602, "message": err.Error()}
 		}
 		return map[string]any{"model": ref}, nil
-	case MCPCalledMethod:
+	case mcpwire.MCPCalledMethod:
 		return imageMCPCalled(r, m.Params)
 	case "tools/call":
 		var p struct {
@@ -260,18 +217,18 @@ func (s *Server) imageMCPCall(r *http.Request, m mcpMessage) (any, map[string]an
 			return nil, map[string]any{"code": -32602, "message": "invalid params: " + err.Error()}
 		}
 		switch p.Name {
-		case GenerateImageTool:
+		case mcpwire.GenerateImageTool:
 			return s.imageMCPDraw(r, p.Arguments), nil
-		case GenerateVideoTool:
+		case mcpwire.GenerateVideoTool:
 			return s.imageMCPFilm(r, p.Arguments), nil
-		case GenerationResultTool:
+		case mcpwire.GenerationResultTool:
 			var a struct {
 				ID string `json:"id"`
 			}
 			json.Unmarshal(p.Arguments, &a)
 			return s.imageMCPResult(r, strings.TrimSpace(a.ID)), nil
 		}
-		return nil, map[string]any{"code": -32602, "message": "unknown tool " + p.Name + ": this server has " + GenerateImageTool + ", " + GenerateVideoTool + " and " + GenerationResultTool}
+		return nil, map[string]any{"code": -32602, "message": "unknown tool " + p.Name + ": this server has " + mcpwire.GenerateImageTool + ", " + mcpwire.GenerateVideoTool + " and " + mcpwire.GenerationResultTool}
 	}
 	return nil, map[string]any{"code": -32601, "message": "method not found: " + m.Method}
 }
@@ -305,13 +262,13 @@ func (s *Server) imageMCPDraw(r *http.Request, raw json.RawMessage) map[string]a
 		return toolResult("invalid arguments: "+err.Error(), true)
 	}
 	if strings.TrimSpace(a.Prompt) == "" {
-		return toolResult(GenerateImageTool+" needs a prompt", true)
+		return toolResult(mcpwire.GenerateImageTool+" needs a prompt", true)
 	}
 	req := map[string]any{"prompt": a.Prompt, "n": max(1, min(a.N, maxDrawings)), "response_format": "b64_json"}
 	// a model named goes to the images API named, so a gateway key's
 	// models hold it there (#882)
 	if strings.TrimSpace(a.Model) != "" {
-		ref, err := mediaModelFor(r, GenerateImageTool, a.Model)
+		ref, err := mediaModelFor(r, mcpwire.GenerateImageTool, a.Model)
 		if err != nil {
 			return toolResult(err.Error(), true)
 		}
@@ -327,7 +284,7 @@ func (s *Server) imageMCPDraw(r *http.Request, raw json.RawMessage) map[string]a
 	if edit {
 		var images []map[string]string
 		for _, ref := range a.References {
-			src, err := mcpImageSrc(r, strings.TrimSpace(ref), GenerateImageTool)
+			src, err := mcpImageSrc(r, strings.TrimSpace(ref), mcpwire.GenerateImageTool)
 			if err != nil {
 				return toolResult(err.Error(), true)
 			}
@@ -473,11 +430,11 @@ func (s *Server) imageMCPFilm(r *http.Request, raw json.RawMessage) map[string]a
 		return toolResult("invalid arguments: "+err.Error(), true)
 	}
 	if strings.TrimSpace(a.Prompt) == "" {
-		return toolResult(GenerateVideoTool+" needs a prompt", true)
+		return toolResult(mcpwire.GenerateVideoTool+" needs a prompt", true)
 	}
 	req := map[string]any{"prompt": a.Prompt}
 	if strings.TrimSpace(a.Model) != "" {
-		ref, err := mediaModelFor(r, GenerateVideoTool, a.Model)
+		ref, err := mediaModelFor(r, mcpwire.GenerateVideoTool, a.Model)
 		if err != nil {
 			return toolResult(err.Error(), true)
 		}
@@ -504,7 +461,7 @@ func (s *Server) imageMCPFilm(r *http.Request, raw json.RawMessage) map[string]a
 	}
 	size := len(a.Prompt)
 	if a.Image != "" {
-		src, err := mcpImageSrc(r, strings.TrimSpace(a.Image), GenerateVideoTool)
+		src, err := mcpImageSrc(r, strings.TrimSpace(a.Image), mcpwire.GenerateVideoTool)
 		if err != nil {
 			return toolResult(err.Error(), true)
 		}
@@ -514,7 +471,7 @@ func (s *Server) imageMCPFilm(r *http.Request, raw json.RawMessage) map[string]a
 	if len(a.References) > 0 {
 		var refs []map[string]string
 		for _, ref := range a.References {
-			src, err := mcpImageSrc(r, strings.TrimSpace(ref), GenerateVideoTool)
+			src, err := mcpImageSrc(r, strings.TrimSpace(ref), mcpwire.GenerateVideoTool)
 			if err != nil {
 				return toolResult(err.Error(), true)
 			}
@@ -584,11 +541,11 @@ func (s *Server) imageMCPVideo(r *http.Request, id string) map[string]any {
 		}
 		if !time.Now().Add(imageMCPPoll).Before(deadline) {
 			return withMeta(toolResult(fmt.Sprintf("The video is still being made (%s, %d s so far; it can take a few minutes). It goes on without this call. "+
-				"Don't ask for it again: call %s with id %q to wait for it and get where to download it.\n", cmp.Or(v.Status, "queued"), int(time.Since(started)/time.Second), GenerationResultTool, id), false), PendingMeta, id)
+				"Don't ask for it again: call %s with id %q to wait for it and get where to download it.\n", cmp.Or(v.Status, "queued"), int(time.Since(started)/time.Second), mcpwire.GenerationResultTool, id), false), PendingMeta, id)
 		}
 		select {
 		case <-r.Context().Done():
-			return toolResult("the call ended before the video was made: call "+GenerationResultTool+" with id "+strconv.Quote(id), true)
+			return toolResult("the call ended before the video was made: call "+mcpwire.GenerationResultTool+" with id "+strconv.Quote(id), true)
 		case <-time.After(imageMCPPoll):
 		}
 	}
@@ -598,7 +555,7 @@ func (s *Server) imageMCPVideo(r *http.Request, id string) map[string]any {
 // own id, or a drawing's, started by the same key.
 func (s *Server) imageMCPResult(r *http.Request, id string) map[string]any {
 	if id == "" {
-		return toolResult(GenerationResultTool+" needs the id "+GenerateImageTool+" or "+GenerateVideoTool+" answered with", true)
+		return toolResult(mcpwire.GenerationResultTool+" needs the id "+mcpwire.GenerateImageTool+" or "+mcpwire.GenerateVideoTool+" answered with", true)
 	}
 	if strings.HasPrefix(id, "video_") {
 		return s.imageMCPVideo(r, id)
@@ -656,7 +613,7 @@ func (s *Server) imageMCPAwait(r *http.Request, j *imageJob) map[string]any {
 	case <-r.Context().Done():
 	}
 	return withMeta(toolResult(fmt.Sprintf("The image is still being made (%d s so far; it can take a few minutes). It goes on without this call. "+
-		"Don't ask for it again: call %s with id %q to wait for it and get it.\n", int(time.Since(j.started)/time.Second), GenerationResultTool, j.id), false), PendingMeta, j.id)
+		"Don't ask for it again: call %s with id %q to wait for it and get it.\n", int(time.Since(j.started)/time.Second), mcpwire.GenerationResultTool, j.id), false), PendingMeta, j.id)
 }
 
 // imageMCPKeepFile keeps img for an hour, for key, and is its file's name

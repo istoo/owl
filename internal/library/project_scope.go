@@ -13,7 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/claudelock"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // A project is the library's global set, the servers and skills given to
@@ -39,7 +39,7 @@ import (
 // With the router on, an agent's servers are one entry (HubEntry). A
 // project that adds or turns off a server the router serves gives Claude
 // Code and Codex its own hub entry, at the hub's address with the
-// project's key after the agent's id (gateway.HubProjectSep): the router
+// project's key after the agent's id (mcpwire.HubProjectSep): the router
 // serves that address the project's set, starting each server once
 // however many projects use it. Claude Code's goes in the local scope
 // above, Codex's in the project's .codex/config.toml.
@@ -135,11 +135,11 @@ func (l *Library) projectHubs(p *Project) map[string]*Server {
 		if es, err := t.MCP.entries(); err != nil {
 			continue
 		} else if e := es[HubEntry]; e != nil {
-			if u, _ := e["url"].(string); !strings.Contains(u, gateway.HubMCPPath) {
+			if u, _ := e["url"].(string); !strings.Contains(u, mcpwire.HubMCPPath) {
 				continue
 			}
 		}
-		hs.URL += url.PathEscape(gateway.HubProjectSep + projectKey(p.Dir))
+		hs.URL += url.PathEscape(mcpwire.HubProjectSep + projectKey(p.Dir))
 		out[id] = hs
 	}
 	return out

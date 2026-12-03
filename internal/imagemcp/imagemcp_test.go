@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 var png = []byte("\x89PNG\r\n\x1a\n fake")
@@ -32,7 +32,7 @@ type gw struct {
 
 func (g *gw) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b, _ := io.ReadAll(r.Body)
-	if r.URL.Path == gateway.ImageMCPPath {
+	if r.URL.Path == mcpwire.ImageMCPPath {
 		modelsMCP(w, b)
 		return
 	}
@@ -70,7 +70,7 @@ func modelsMCP(w http.ResponseWriter, b []byte) {
 	case "tools/list":
 		out["result"] = map[string]any{"tools": []any{map[string]any{"name": "generate_image", "inputSchema": map[string]any{"properties": map[string]any{
 			"model": map[string]any{"type": "string", "enum": []string{"art/gpt-image-1", "art/painter"}, "description": "The image model to use."}}}}}}
-	case gateway.MediaModelMethod:
+	case mcpwire.MediaModelMethod:
 		switch m.Params.Model {
 		case "art/painter", "painter":
 			out["result"] = map[string]any{"model": "art/painter"}
@@ -240,7 +240,7 @@ type vgw struct {
 
 func (g *vgw) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b, _ := io.ReadAll(r.Body)
-	if r.URL.Path == gateway.ImageMCPPath {
+	if r.URL.Path == mcpwire.ImageMCPPath {
 		http.NotFound(w, r)
 		return
 	}

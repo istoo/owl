@@ -7,6 +7,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwtool"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -41,23 +42,23 @@ var toolsOn = plugin.ToolsOn
 func ownMCP() []OwnMCP {
 	out := []OwnMCP{}
 	if canSearch() {
-		out = append(out, OwnMCP{"owl-web-search", "Owl Web Search", SearchMCPPath})
+		out = append(out, OwnMCP{"owl-web-search", "Owl Web Search", mcpwire.SearchMCPPath})
 	}
 	if _, ok := seer(); ok {
-		out = append(out, OwnMCP{"owl-vision", "Owl Image Recognition", VisionMCPPath})
+		out = append(out, OwnMCP{"owl-vision", "Owl Image Recognition", mcpwire.VisionMCPPath})
 	}
 	if _, ok := drawer(); ok {
-		out = append(out, OwnMCP{imageServerName, "Owl Image", ImageMCPPath})
+		out = append(out, OwnMCP{imageServerName, "Owl Image", mcpwire.ImageMCPPath})
 	}
 	// memory is always there: it needs no model
-	out = append(out, OwnMCP{memoryServerName, "Owl Memory", MemoryMCPPath})
+	out = append(out, OwnMCP{memoryServerName, "Owl Memory", mcpwire.MemoryMCPPath})
 	// and so are the sessions: it reads what Settings › Sessions allows
-	out = append(out, OwnMCP{sessionsServerName, "Owl Sessions", SessionsMCPPath})
+	out = append(out, OwnMCP{sessionsServerName, "Owl Sessions", mcpwire.SessionsMCPPath})
 	if gwtool.Served(gwtool.PluginTools) {
 		// a note that can't be read says nothing: the server is listed,
 		// and its tools/list tells
 		if n, err := toolsOn(); err != nil || n > 0 {
-			out = append(out, OwnMCP{"owl-tools", "Owl Plugin Tools", ToolsMCPPath})
+			out = append(out, OwnMCP{"owl-tools", "Owl Plugin Tools", mcpwire.ToolsMCPPath})
 		}
 	}
 	return out
@@ -85,7 +86,7 @@ func OwnMCPTools(ctx context.Context) []OwnMCPServer {
 		case "owl-vision":
 			s.Tools = []string{visionMCPTool}
 		case imageServerName:
-			s.Tools = []string{GenerateImageTool, GenerateVideoTool, GenerationResultTool}
+			s.Tools = []string{mcpwire.GenerateImageTool, mcpwire.GenerateVideoTool, mcpwire.GenerationResultTool}
 		case memoryServerName:
 			s.Tools = []string{memorySearchTool, memorySaveTool, memoryForgetTool, memoryContextTool}
 		case sessionsServerName:

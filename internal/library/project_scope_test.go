@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // claudeRecord is Claude Code's record of the project at root in h's
@@ -127,14 +127,14 @@ func TestProjectSetThroughRouter(t *testing.T) {
 	key := projectKey(proj)
 	rec := claudeRecord(t, h, proj)
 	hub, _ := rec["mcpServers"].(map[string]any)["owl"].(map[string]any)
-	if u, _ := hub["url"].(string); !strings.HasSuffix(u, gateway.HubMCPPath+"claude"+gateway.HubProjectSep+key) {
+	if u, _ := hub["url"].(string); !strings.HasSuffix(u, mcpwire.HubMCPPath+"claude"+mcpwire.HubProjectSep+key) {
 		t.Fatalf("claude's project hub entry: %v", rec["mcpServers"])
 	}
 	if _, err := os.Stat(filepath.Join(proj, ".mcp.json")); err == nil {
 		t.Errorf("the router's server was written into .mcp.json:\n%s", read(t, filepath.Join(proj, ".mcp.json")))
 	}
 	c := read(t, filepath.Join(proj, ".codex", "config.toml"))
-	if !strings.Contains(c, "[mcp_servers.owl]") || !strings.Contains(c, "codex"+gateway.HubProjectSep+key) || strings.Contains(c, "erp-mcp") {
+	if !strings.Contains(c, "[mcp_servers.owl]") || !strings.Contains(c, "codex"+mcpwire.HubProjectSep+key) || strings.Contains(c, "erp-mcp") {
 		t.Errorf("codex project config:\n%s", c)
 	}
 	if g := excluded(t, proj); !strings.Contains(g, "/.codex/config.toml\n") {
@@ -151,19 +151,19 @@ func TestProjectSetThroughRouter(t *testing.T) {
 	}
 	for id, want := range map[string][]string{
 		"claude":                               {"docs", "fs"},
-		"claude" + gateway.HubProjectSep + key: {"erp", "fs"},
+		"claude" + mcpwire.HubProjectSep + key: {"erp", "fs"},
 		"codex":                                {"fs"},
-		"codex" + gateway.HubProjectSep + key:  {"erp"},
-		"claude" + gateway.HubProjectSep + "0": {"docs", "fs"},
+		"codex" + mcpwire.HubProjectSep + key:  {"erp"},
+		"claude" + mcpwire.HubProjectSep + "0": {"docs", "fs"},
 	} {
 		if got := names(id); !slices.Equal(got, want) {
 			t.Errorf("%s: %v, want %v", id, got, want)
 		}
 	}
-	if gateway.HubAgentOf("claude~"+key) != "claude" || gateway.HubAgentOf("claude@wsl:Ubuntu") != "claude@wsl:Ubuntu" {
+	if mcpwire.HubAgentOf("claude~"+key) != "claude" || mcpwire.HubAgentOf("claude@wsl:Ubuntu") != "claude@wsl:Ubuntu" {
 		t.Error("HubAgentOf")
 	}
-	if got := hubNames(theHub{}.Tools(context.Background(), "gemini"+gateway.HubProjectSep+key)); len(got) != 0 {
+	if got := hubNames(theHub{}.Tools(context.Background(), "gemini"+mcpwire.HubProjectSep+key)); len(got) != 0 {
 		t.Errorf("gemini, given none, gets %v in the project", got)
 	}
 

@@ -7,20 +7,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
 
 // manyHubTools are n tools of two servers, github's create_issue among
 // them, more than an agent is given whole.
-func manyHubTools(n int) []HubTool {
-	ts := []HubTool{{Server: "github", Tool: "create_issue", Spec: map[string]json.RawMessage{
+func manyHubTools(n int) []mcpwire.HubTool {
+	ts := []mcpwire.HubTool{{Server: "github", Tool: "create_issue", Spec: map[string]json.RawMessage{
 		"name":        json.RawMessage(`"create_issue"`),
 		"description": json.RawMessage(`"Opens a new issue in a GitHub repository. Needs a title."`),
 		"inputSchema": json.RawMessage(`{"type":"object","properties":{"title":{"type":"string"}},"required":["title"]}`),
 	}}}
 	for i := 1; len(ts) < n; i++ {
-		ts = append(ts, HubTool{Server: "fs", Tool: fmt.Sprintf("op%d", i), Spec: hubSpec(fmt.Sprintf("op%d", i))})
+		ts = append(ts, mcpwire.HubTool{Server: "fs", Tool: fmt.Sprintf("op%d", i), Spec: hubSpec(fmt.Sprintf("op%d", i))})
 	}
 	return ts
 }
@@ -57,12 +58,12 @@ const hubInit = `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protoc
 func TestHubMCPToolsOnDemand(t *testing.T) {
 	fresh(t)
 	tools := manyHubTools(hubOnDemandOver + 2)
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"opencode": tools},
-		servers: map[string][]HubServer{"opencode": {
-			{Name: "github", Known: true, Tools: []HubToolNote{{Name: "create_issue", About: "Opens a new issue"}}},
-			{Name: "fs", Known: true, Tools: func() (ns []HubToolNote) {
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"opencode": tools},
+		servers: map[string][]mcpwire.HubServer{"opencode": {
+			{Name: "github", Known: true, Tools: []mcpwire.HubToolNote{{Name: "create_issue", About: "Opens a new issue"}}},
+			{Name: "fs", Known: true, Tools: func() (ns []mcpwire.HubToolNote) {
 				for _, x := range tools[1:] {
-					ns = append(ns, HubToolNote{Name: x.Tool})
+					ns = append(ns, mcpwire.HubToolNote{Name: x.Tool})
 				}
 				return
 			}()},
@@ -134,7 +135,7 @@ func TestHubMCPToolsOnDemand(t *testing.T) {
 func TestHubMCPToolsWhole(t *testing.T) {
 	fresh(t)
 	many := manyHubTools(hubOnDemandOver + 2)
-	f := &fakeHub{on: true, tools: map[string][]HubTool{
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{
 		"claude": many, "claude@wsl:Ubuntu": many, "claude-desktop": many, "codex": many, "pi": many, "": many,
 		"droid": many, "droid@wsl:Ubuntu": many, "omp": many,
 		"gemini": manyHubTools(hubOnDemandOver), "opencode": many,
@@ -146,7 +147,7 @@ func TestHubMCPToolsWhole(t *testing.T) {
 			t.Fatalf("%s listed %v", a, got)
 		}
 	}
-	if got := listedNames(t, readMCP(t, hubPostAt(h, HubMCPAll, here, toolsList))); len(got) != len(many) {
+	if got := listedNames(t, readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, here, toolsList))); len(got) != len(many) {
 		t.Fatalf("any app listed %v", got)
 	}
 	s := settings.Load()
@@ -185,22 +186,22 @@ func listedSpecs(t *testing.T, body string) map[string]string {
 // imageAndNotes are an image server and one of n tools, ticked for agent,
 // as the hub lists and describes them.
 func imageAndNotes(agent string, n int) *fakeHub {
-	img := []HubTool{
+	img := []mcpwire.HubTool{
 		{Server: "owl-image", Tool: "generate_image", Spec: map[string]json.RawMessage{
 			"name":        json.RawMessage(`"generate_image"`),
 			"description": json.RawMessage(`"Generate an image from a text prompt, saved in the project."`),
 			"inputSchema": json.RawMessage(`{"type":"object","properties":{"prompt":{"type":"string"}},"required":["prompt"]}`),
 		}},
 	}
-	notes := HubServer{Name: "notes", Known: true}
+	notes := mcpwire.HubServer{Name: "notes", Known: true}
 	ts := slices.Clone(img)
 	for i := 1; i <= n; i++ {
 		name := fmt.Sprintf("note_op%d", i)
-		ts = append(ts, HubTool{Server: "notes", Tool: name, Spec: hubSpec(name)})
-		notes.Tools = append(notes.Tools, HubToolNote{Name: name, About: "Does " + name})
+		ts = append(ts, mcpwire.HubTool{Server: "notes", Tool: name, Spec: hubSpec(name)})
+		notes.Tools = append(notes.Tools, mcpwire.HubToolNote{Name: name, About: "Does " + name})
 	}
-	return &fakeHub{on: true, tools: map[string][]HubTool{agent: ts}, servers: map[string][]HubServer{agent: {
-		{Name: "owl-image", About: "Generate and edit images", Known: true, Tools: []HubToolNote{{Name: "generate_image", About: "Generate an image from a text prompt"}}},
+	return &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{agent: ts}, servers: map[string][]mcpwire.HubServer{agent: {
+		{Name: "owl-image", About: "Generate and edit images", Known: true, Tools: []mcpwire.HubToolNote{{Name: "generate_image", About: "Generate an image from a text prompt"}}},
 		notes,
 	}}}
 }
@@ -232,19 +233,19 @@ func TestHubFindToolsSaysWhatIsBehind(t *testing.T) {
 	}
 
 	// forty servers of twenty tools each: the description stays bounded
-	many := &fakeHub{on: true, tools: map[string][]HubTool{}, servers: map[string][]HubServer{}}
+	many := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{}, servers: map[string][]mcpwire.HubServer{}}
 	for i := range 40 {
-		s := HubServer{Name: fmt.Sprintf("server%02d", i), About: "Does a long list of things for the user, each of them described at length", Known: true}
+		s := mcpwire.HubServer{Name: fmt.Sprintf("server%02d", i), About: "Does a long list of things for the user, each of them described at length", Known: true}
 		for j := range 20 {
 			name := fmt.Sprintf("tool_with_a_long_name_%d", j)
-			many.tools["opencode"] = append(many.tools["opencode"], HubTool{Server: s.Name, Tool: name, Spec: hubSpec(name)})
-			s.Tools = append(s.Tools, HubToolNote{Name: name, About: "Does something rather long to describe in a clause"})
+			many.tools["opencode"] = append(many.tools["opencode"], mcpwire.HubTool{Server: s.Name, Tool: name, Spec: hubSpec(name)})
+			s.Tools = append(s.Tools, mcpwire.HubToolNote{Name: name, About: "Does something rather long to describe in a clause"})
 		}
 		many.servers["opencode"] = append(many.servers["opencode"], s)
 	}
 	withHub(t, many)
 	find = listedSpecs(t, hubPost(h, "opencode", here, toolsList).Body.String())[hubFindTool]
-	if max := hubLineMax + len(hubFindHow) + hubFindSayMax + 2; runeLen(find) > max || !strings.Contains(find, "server00") {
-		t.Fatalf("with 40 servers find_tools' description is %d characters (at most %d): %s", runeLen(find), max, find)
+	if max := mcpwire.HubLineMax + len(hubFindHow) + hubFindSayMax + 2; mcpwire.RuneLen(find) > max || !strings.Contains(find, "server00") {
+		t.Fatalf("with 40 servers find_tools' description is %d characters (at most %d): %s", mcpwire.RuneLen(find), max, find)
 	}
 }

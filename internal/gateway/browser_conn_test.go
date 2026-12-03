@@ -12,7 +12,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
+
 	"github.com/coder/websocket"
+
 	"github.com/istoo/owl/internal/browserext"
 )
 
@@ -137,7 +140,7 @@ func TestBrowserDisconnectEndsAPendingCall(t *testing.T) {
 	h := lanGuard(s.Handler())
 	res := make(chan string, 1)
 	go func() {
-		w := browserPost(h, "127.0.0.1:5000", imageToolCall("browser_snapshot", nil), BrowserSessionHeader, "s1")
+		w := browserPost(h, "127.0.0.1:5000", imageToolCall("browser_snapshot", nil), mcpwire.BrowserSessionHeader, "s1")
 		var m imageReply
 		if json.Unmarshal(w.Body.Bytes(), &m) != nil {
 			res <- w.Body.String()

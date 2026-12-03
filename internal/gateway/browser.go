@@ -15,7 +15,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
+
 	"github.com/coder/websocket"
+
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/browserext"
 	"github.com/istoo/owl/internal/gwaddr"
@@ -53,19 +56,11 @@ import (
 // it is this computer's too only when it connected from this computer
 // (local); a connection lives only while its key is on (watchKey).
 
-// BrowserMCPPath is where the browser MCP server is served.
-const BrowserMCPPath = "/mcp/owl/browser"
-
 // BrowserExtensionPath is where the extension connects.
 const BrowserExtensionPath = "/v1/owl/browser/extension"
 
 // BrowserStatusPath tells whether the extension is connected.
 const BrowserStatusPath = "/v1/owl/browser"
-
-// BrowserSessionHeader names the agent session a call is from, so each
-// one goes on in the tab it was working in; `owl mcp browser` sends one
-// a process.
-const BrowserSessionHeader = "X-Magpie-Browser-Session"
 
 // browserCallWait is how long a call waits for the extension: a
 // browser_wait waits up to 60s, a load 30s, and each acts then waits for the
@@ -770,7 +765,7 @@ func (b *browserRelay) list(session string) string {
 // computer's callers are trusted with any.
 func browserSession(r *http.Request) string {
 	session := "default"
-	for _, h := range []string{BrowserSessionHeader, "Mcp-Session-Id"} {
+	for _, h := range []string{mcpwire.BrowserSessionHeader, "Mcp-Session-Id"} {
 		if v := boundedSession(r.Header.Get(h)); v != "" {
 			session = v
 			break

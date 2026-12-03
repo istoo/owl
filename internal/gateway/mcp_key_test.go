@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -114,18 +115,18 @@ func TestKeyMCPOwnServer(t *testing.T) {
 // fallback); any other is unknown and never runs.
 func TestKeyMCPHub(t *testing.T) {
 	fresh(t)
-	tools := []HubTool{
+	tools := []mcpwire.HubTool{
 		{Server: "github", Tool: "create_issue", Spec: hubSpec("create_issue")},
 		{Server: "github", Tool: "delete_repo", Spec: hubSpec("delete_repo")},
 		{Server: "fs", Tool: "read", Spec: hubSpec("read")},
 		{Server: "linear", Tool: "list_issues", Spec: hubSpec("list_issues")},
 	}
-	servers := []HubServer{
-		{Name: "github", Known: true, Tools: []HubToolNote{{Name: "create_issue", About: "Opens an issue"}, {Name: "delete_repo", About: "Deletes a repository"}}},
-		{Name: "fs", Known: true, Tools: []HubToolNote{{Name: "read", About: "Reads a file"}}},
-		{Name: "linear", Known: true, About: "Linear's issues", Tools: []HubToolNote{{Name: "list_issues", About: "Lists issues"}}},
+	servers := []mcpwire.HubServer{
+		{Name: "github", Known: true, Tools: []mcpwire.HubToolNote{{Name: "create_issue", About: "Opens an issue"}, {Name: "delete_repo", About: "Deletes a repository"}}},
+		{Name: "fs", Known: true, Tools: []mcpwire.HubToolNote{{Name: "read", About: "Reads a file"}}},
+		{Name: "linear", Known: true, About: "Linear's issues", Tools: []mcpwire.HubToolNote{{Name: "list_issues", About: "Lists issues"}}},
 	}
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"claude": tools}, servers: map[string][]HubServer{"claude": servers}}
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"claude": tools}, servers: map[string][]mcpwire.HubServer{"claude": servers}}
 	withHub(t, f)
 	h := lanGuard(New().Handler())
 	held := keyHeldToMCP(t, "Held", "github/create_issue", "fs")
@@ -154,7 +155,7 @@ func TestKeyMCPHub(t *testing.T) {
 
 	// on demand: find_tools and call_tool are held the same way
 	srv := New()
-	r := httptest.NewRequest("POST", HubMCPPath+"claude", nil)
+	r := httptest.NewRequest("POST", mcpwire.HubMCPPath+"claude", nil)
 	who, _ := access.Authenticate(held)
 	r = r.WithContext(access.WithIdentity(t.Context(), who))
 	ts := hubTools(r.Context(), "claude")
@@ -165,7 +166,7 @@ func TestKeyMCPHub(t *testing.T) {
 		t.Fatalf("find_tools found %v", found)
 	}
 	// every hub call is held where it runs, however it was found
-	res, _ := json.Marshal(srv.hubMCPRun(r, "claude", hubTool{HubTool: HubTool{Server: "github", Tool: "delete_repo"}, name: "github__delete_repo"}, nil))
+	res, _ := json.Marshal(srv.hubMCPRun(r, "claude", hubTool{HubTool: mcpwire.HubTool{Server: "github", Tool: "delete_repo"}, name: "github__delete_repo"}, nil))
 	if !strings.Contains(string(res), "may not use the tool delete_repo") {
 		t.Fatalf("hubMCPRun: %s", res)
 	}
@@ -232,8 +233,8 @@ func TestKeyMCPRun(t *testing.T) {
 	fresh(t)
 	const list = `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"read","inputSchema":{"type":"object"}},{"name":"write","inputSchema":{"type":"object"}}]}}`
 	var got []string
-	was := RunMCP
-	RunMCP = func(w http.ResponseWriter, r *http.Request, name string) {
+	was := mcpwire.RunMCP
+	mcpwire.RunMCP = func(w http.ResponseWriter, r *http.Request, name string) {
 		b, _ := io.ReadAll(r.Body)
 		got = append(got, name+" "+string(b))
 		if r.Header.Get("X-Stream") == "" {
@@ -252,7 +253,7 @@ func TestKeyMCPRun(t *testing.T) {
 			w.(http.Flusher).Flush()
 		}
 	}
-	t.Cleanup(func() { RunMCP = was })
+	t.Cleanup(func() { mcpwire.RunMCP = was })
 	h := lanGuard(New().Handler())
 	call := func(secret, body string, stream bool) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "/mcp/run/fs", strings.NewReader(body))
@@ -320,14 +321,14 @@ func TestKeyMCPFilterRefusesUnreadable(t *testing.T) {
 func TestKeyMCPRelayReadsOneWay(t *testing.T) {
 	fresh(t)
 	var got []string
-	was := RunMCP
-	RunMCP = func(w http.ResponseWriter, r *http.Request, name string) {
+	was := mcpwire.RunMCP
+	mcpwire.RunMCP = func(w http.ResponseWriter, r *http.Request, name string) {
 		b, _ := io.ReadAll(r.Body)
 		got = append(got, string(b))
 		w.Header().Set("Content-Type", "application/json")
 		io.WriteString(w, `{"jsonrpc":"2.0","id":3,"result":{}}`)
 	}
-	t.Cleanup(func() { RunMCP = was })
+	t.Cleanup(func() { mcpwire.RunMCP = was })
 	h := lanGuard(New().Handler())
 	some := keyHeldToMCP(t, "Some", "fs/read")
 	call := func(body string) *httptest.ResponseRecorder {

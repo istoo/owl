@@ -13,6 +13,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
+
 	// search by meaning, when switched on (memory.Semantic)
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/localzone"
@@ -35,16 +37,6 @@ import (
 // repository the agent works in, by its remote, so every clone and
 // worktree shares it) or for one agent. Searches look in the global ones,
 // the agent's own and the project's.
-
-// MemoryMCPPath is where the memory MCP server is served.
-const MemoryMCPPath = "/mcp/owl/memory"
-
-// MemoryCwdHeader and MemoryClientHeader are the folder `owl mcp
-// memory` was started in and the client name the agent gave at initialize.
-const (
-	MemoryCwdHeader    = "X-Magpie-Cwd"
-	MemoryClientHeader = "X-Magpie-Mcp-Client"
-)
 
 const (
 	memorySearchTool  = "memory_search"
@@ -270,7 +262,7 @@ func memoryCallerOf(r *http.Request, rawMeta json.RawMessage) memoryCaller {
 	// the client the hub or `owl mcp memory` names first: their own
 	// requests go under owl's key and a Go User-Agent
 	c := memoryCaller{}
-	for i, name := range []string{extra.Client, r.Header.Get(MemoryClientHeader)} {
+	for i, name := range []string{extra.Client, r.Header.Get(mcpwire.MemoryClientHeader)} {
 		if c.agent == "" && strings.TrimSpace(name) != "" {
 			c.agent = memoryAgent(usage.AgentOf(name))
 			c.agentFrom = []string{"the client the MCP router names", "the client named at owl mcp memory's initialize"}[i]
@@ -296,7 +288,7 @@ func memoryCallerOf(r *http.Request, rawMeta json.RawMessage) memoryCaller {
 	if extra.Roots != nil {
 		// behind the hub: its roots, none when the agent has none
 		dirs, from = rootDirs(*extra.Roots), "the roots the MCP router names"
-	} else if d := strings.TrimSpace(r.Header.Get(MemoryCwdHeader)); d != "" {
+	} else if d := strings.TrimSpace(r.Header.Get(mcpwire.MemoryCwdHeader)); d != "" {
 		dirs, from = []string{d}, "the folder the client runs in"
 	} else {
 		dirs, from = rootDirs(hubRoots(r, meta)), "the agent's roots or its Codex thread"
@@ -749,7 +741,7 @@ func rememberMemoryClient(r *http.Request, m mcpMessage) {
 
 // RunClient names the agent behind a request to /mcp/run/<server>, the
 // route only Codex is given: what its headers say, else Codex.
-func RunClient(r *http.Request) string {
+func runClient(r *http.Request) string {
 	if a := memoryAgent(agentOf(r)); a != "" {
 		return a
 	}

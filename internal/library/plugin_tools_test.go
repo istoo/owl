@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -87,7 +87,7 @@ func TestPluginToolsInHub(t *testing.T) {
 		t.Fatalf("no server for the plugin: %+v", l.MCP)
 	}
 	if s.Plugin != "@magpie-community/tools-search1api" || !s.Local || !slices.Equal(s.Agents, []string{"claude"}) ||
-		s.URL != strings.TrimRight(gwaddr.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
+		s.URL != strings.TrimRight(gwaddr.URL(), "/")+mcpwire.ToolsMCPOne+"search1api" {
 		t.Fatalf("the plugin's server: %+v", s)
 	}
 
@@ -136,7 +136,7 @@ func TestPluginToolsInHub(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u, _ := e["search1api"]["url"].(string); u != strings.TrimRight(gwaddr.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
+	if u, _ := e["search1api"]["url"].(string); u != strings.TrimRight(gwaddr.URL(), "/")+mcpwire.ToolsMCPOne+"search1api" {
 		t.Errorf("claude's search1api entry: %v\n%s", e["search1api"], read(t, filepath.Join(h, ".claude.json")))
 	}
 }
@@ -207,12 +207,12 @@ func TestPluginToolsServerComesAndGoes(t *testing.T) {
 // NAT) is given the plugin's tools at that address.
 func TestPluginToolsServerThroughAnotherAddress(t *testing.T) {
 	sandbox(t)
-	s := &Server{Name: "search1api", Transport: "http", URL: "http://127.0.0.1:3425" + gateway.ToolsMCPOne + "search1api", Plugin: "@magpie-community/tools-search1api", Local: true}
+	s := &Server{Name: "search1api", Transport: "http", URL: "http://127.0.0.1:3425" + mcpwire.ToolsMCPOne + "search1api", Plugin: "@magpie-community/tools-search1api", Local: true}
 	c := through(s, "http://172.20.0.1:3425")
-	if c.URL != "http://172.20.0.1:3425"+gateway.ToolsMCPOne+"search1api" {
+	if c.URL != "http://172.20.0.1:3425"+mcpwire.ToolsMCPOne+"search1api" {
 		t.Errorf("through another address: %s", c.URL)
 	}
-	if s.URL != "http://127.0.0.1:3425"+gateway.ToolsMCPOne+"search1api" {
+	if s.URL != "http://127.0.0.1:3425"+mcpwire.ToolsMCPOne+"search1api" {
 		t.Errorf("the stored server changed: %s", s.URL)
 	}
 }

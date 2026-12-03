@@ -39,8 +39,8 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -108,7 +108,7 @@ var runWired = func(a *agent.Agent) bool { return a.Wired() && !a.Disconnected()
 var runOn = true
 
 func init() {
-	gateway.RunMCP = ServeRun
+	mcpwire.RunMCP = ServeRun
 	// a Codex connected or disconnected is given its servers the other
 	// way: through the gateway on owl, by their commands off it
 	agent.Rewired = func(id string) {
@@ -659,7 +659,7 @@ func ServeRun(w http.ResponseWriter, r *http.Request, name string) {
 		return
 	}
 	if m.Method == "initialize" {
-		m.Params = namedIfNone(m.Params, gateway.RunClient(r))
+		m.Params = namedIfNone(m.Params, mcpwire.RunClient(r))
 		runInitialize(w, name, spec, m)
 		return
 	}
@@ -670,7 +670,7 @@ func ServeRun(w http.ResponseWriter, r *http.Request, name string) {
 	// a session owl didn't see start (Codex kept it across a restart)
 	// has no initialize to tell its server who the client is: the
 	// request does (#6392)
-	s := session(sid, name, spec, namedInit(defaultInit(), gateway.RunClient(r)))
+	s := session(sid, name, spec, namedInit(defaultInit(), mcpwire.RunClient(r)))
 	w.Header().Set("Mcp-Session-Id", sid)
 	s.mu.Lock()
 	s.last = time.Now()
@@ -819,7 +819,7 @@ func runStream(w http.ResponseWriter, r *http.Request, name, sid string) {
 		http.Error(w, "no session", http.StatusNotFound)
 		return
 	}
-	s := session(sid, name, spec, namedInit(defaultInit(), gateway.RunClient(r)))
+	s := session(sid, name, spec, namedInit(defaultInit(), mcpwire.RunClient(r)))
 	events := make(chan []byte, 64)
 	s.mu.Lock()
 	// below the requests' streams, which are newer

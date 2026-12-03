@@ -10,7 +10,7 @@ import (
 
 // A Remote owl's MCP router (treeman_26897 on Discord): the other
 // owl serves the MCP servers in its Library at its hub
-// (gateway.HubMCPAll), and the Library here gives that address a server
+// (mcpwire.HubMCPAll), and the Library here gives that address a server
 // of its own (library/bridge_mcp.go), the user not adding the same
 // owl a second time. Its info (GET /v1) says "mcp_hub" when it has a
 // server there to give, which a owl from before this doesn't; the

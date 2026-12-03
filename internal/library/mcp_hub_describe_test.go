@@ -11,13 +11,14 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // routerSays is what an agent connecting to this owl's router at
 // agent's address is told in initialize: its instructions and title.
 func routerSays(t *testing.T, agent string) (instructions, title string) {
 	t.Helper()
-	r := httptest.NewRequest(http.MethodPost, gateway.HubMCPPath+agent, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"claude-code","version":"2.1.0"}}}`))
+	r := httptest.NewRequest(http.MethodPost, mcpwire.HubMCPPath+agent, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"claude-code","version":"2.1.0"}}}`))
 	r.RemoteAddr, r.Host = "127.0.0.1:50000", "127.0.0.1:3425"
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", "application/json, text/event-stream")

@@ -25,6 +25,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
+
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/access"
@@ -1262,19 +1264,19 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("POST "+claudeMCPPath+"{token}", s.subscription.mcpCall, noKeySlot)
 	mux.HandleFunc("/mcp/{name}", s.mcpProxy, noKeySlot)
 	mux.HandleFunc("/mcp/run/{name}", runMCP, noKeySlot)
-	mux.HandleFunc(SearchMCPPath, s.searchMCP, noKeySlot)
-	mux.HandleFunc(VisionMCPPath, s.visionMCP, noKeySlot)
-	mux.HandleFunc(MemoryMCPPath, s.memoryMCP, noKeySlot)
-	mux.HandleFunc(SessionsMCPPath, s.sessionsMCP, noKeySlot)
-	mux.HandleFunc(ImageMCPPath, s.imageMCP, noKeySlot)
-	mux.HandleFunc(BrowserMCPPath, s.browserMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.SearchMCPPath, s.searchMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.VisionMCPPath, s.visionMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.MemoryMCPPath, s.memoryMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.SessionsMCPPath, s.sessionsMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.ImageMCPPath, s.imageMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.BrowserMCPPath, s.browserMCP, noKeySlot)
 	mux.HandleFunc("GET "+BrowserExtensionPath, s.browserExtension, noKeySlot)
 	mux.HandleFunc("GET "+BrowserStatusPath, s.browserStatus, noKeySlot)
 	mux.HandleFunc(ImageMCPFiles+"{name}", s.imageMCPFile, noKeySlot)
-	mux.HandleFunc(ToolsMCPPath, s.toolsMCP, noKeySlot)
-	mux.HandleFunc(ToolsMCPOne+"{plugin}", s.toolsMCPOne, noKeySlot)
-	mux.HandleFunc(HubMCPPath+"{agent}", s.hubMCP, noKeySlot)
-	mux.HandleFunc(HubMCPAll, s.hubMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.ToolsMCPPath, s.toolsMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.ToolsMCPOne+"{plugin}", s.toolsMCPOne, noKeySlot)
+	mux.HandleFunc(mcpwire.HubMCPPath+"{agent}", s.hubMCP, noKeySlot)
+	mux.HandleFunc(mcpwire.HubMCPAll, s.hubMCP, noKeySlot)
 	mux.HandleFunc(gwaddr.CodexPath+"/", s.codexBackend, lazyKeySlot)
 	mux.HandleFunc("GET "+CodexCatalogPath, s.codexCatalog, noKeySlot)
 	mux.HandleFunc("GET /v1beta/models", s.geminiModels, noKeySlot)
@@ -1309,7 +1311,7 @@ var catalogSize = provider.NewCache[struct{}, int](false)
 
 func (s *Server) info(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"name": "owl", "version": gwaddr.Version, "models": catalogSize.Get(struct{}{}, func() int { return len(provider.Catalog()) }), "window": Window,
-		"apis": []string{"/v1/chat/completions", "/v1/responses", "/v1/messages", "/v1/systemone", "/v1beta/models/{model}:generateContent", "/v1/images/generations", "/v1/images/edits", "/v1/videos", NativePath + "{provider}/{path}", "/v1/embeddings", "/v1/rerank", "/v1/decisions", "/v1/audio/transcriptions", "/v1/audio/translations", "/v1/audio/speech", "/v1/realtime", "/v1/owl/quotas", "/v1/owl/quotas/history", "/v1/owl/usage", "/v1/owl/usage/requests", "/v1/owl/route", StatuslinePath, "/v1/owl/trace", OwnMCPPath, SearchMCPPath, VisionMCPPath, MemoryMCPPath, SessionsMCPPath, ImageMCPPath, BrowserMCPPath, ToolsMCPPath, HubMCPAll, HubMCPPath + "{agent}"}}
+		"apis": []string{"/v1/chat/completions", "/v1/responses", "/v1/messages", "/v1/systemone", "/v1beta/models/{model}:generateContent", "/v1/images/generations", "/v1/images/edits", "/v1/videos", NativePath + "{provider}/{path}", "/v1/embeddings", "/v1/rerank", "/v1/decisions", "/v1/audio/transcriptions", "/v1/audio/translations", "/v1/audio/speech", "/v1/realtime", "/v1/owl/quotas", "/v1/owl/quotas/history", "/v1/owl/usage", "/v1/owl/usage/requests", "/v1/owl/route", StatuslinePath, "/v1/owl/trace", OwnMCPPath, mcpwire.SearchMCPPath, mcpwire.VisionMCPPath, mcpwire.MemoryMCPPath, mcpwire.SessionsMCPPath, mcpwire.ImageMCPPath, mcpwire.BrowserMCPPath, mcpwire.ToolsMCPPath, mcpwire.HubMCPAll, mcpwire.HubMCPPath + "{agent}"}}
 	// which process serves, for another owl on this computer to name it
 	// on its Routing page (#2606); not told to another machine
 	if local(r) {
@@ -1373,10 +1375,6 @@ func (s *Server) quotaCards(w http.ResponseWriter, r *http.Request) {
 	writeCards(w, r, scope)
 }
 
-// SharedLibrary is the Library as another owl is told it (JSON), set
-// by the app: the gateway doesn't know the library package.
-var SharedLibrary func() ([]byte, error)
-
 // sharedLibrary tells another owl that has this one as its provider
 // the skills and prompts of the Library, to use them as its own (KoiLx0
 // on X). Only to this computer and to a full-access key of a owl
@@ -1387,11 +1385,11 @@ func (s *Server) sharedLibrary(w http.ResponseWriter, r *http.Request) {
 		refuseHeld(w, r, heldQuotasOff)
 		return
 	}
-	if SharedLibrary == nil {
+	if mcpwire.SharedLibrary == nil {
 		writeError(w, provider.Chat, http.StatusNotFound, "this owl has no Library to tell")
 		return
 	}
-	b, err := SharedLibrary()
+	b, err := mcpwire.SharedLibrary()
 	if err != nil {
 		writeError(w, provider.Chat, http.StatusInternalServerError, "reading the Library: "+err.Error())
 		return

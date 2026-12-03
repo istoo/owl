@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/browserext"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // The fixture page the real browser works in, served from this test.
@@ -348,10 +349,10 @@ func realBrowserFrom(t *testing.T, ext func(*httptest.Server) string) (srv, site
 func browserCaller(t *testing.T, srv *httptest.Server, session string) (call func(string, map[string]any) imageReply, ok func(string, map[string]any, ...string) string) {
 	call = func(tool string, args map[string]any) imageReply {
 		t.Helper()
-		req, _ := http.NewRequest(http.MethodPost, srv.URL+BrowserMCPPath, strings.NewReader(imageToolCall(tool, args)))
+		req, _ := http.NewRequest(http.MethodPost, srv.URL+mcpwire.BrowserMCPPath, strings.NewReader(imageToolCall(tool, args)))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json, text/event-stream")
-		req.Header.Set(BrowserSessionHeader, session)
+		req.Header.Set(mcpwire.BrowserSessionHeader, session)
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			t.Fatal(err)

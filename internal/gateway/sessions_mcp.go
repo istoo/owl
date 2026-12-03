@@ -19,9 +19,6 @@ import (
 // given as `owl mcp sessions`. It reads only the agents Settings ›
 // Sessions lets owl read (sessions.Reads), as the Sessions page does.
 
-// SessionsMCPPath is where the sessions MCP server is served.
-const SessionsMCPPath = "/mcp/owl/sessions"
-
 const (
 	sessionsServerName = "owl-sessions"
 	sessionsSearchTool = "search_sessions"

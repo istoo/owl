@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // toolSandbox is a HOME of the test's own and a real gateway in front of
@@ -84,7 +85,7 @@ func TestToolReadsAnEventStreamAndAnswersTheServer(t *testing.T) {
 		var m map[string]any
 		json.Unmarshal(b, &m)
 		mu.Lock()
-		cwds = append(cwds, r.Header.Get(gateway.MemoryCwdHeader))
+		cwds = append(cwds, r.Header.Get(mcpwire.MemoryCwdHeader))
 		mu.Unlock()
 		if _, ok := m["method"]; !ok {
 			answers <- m

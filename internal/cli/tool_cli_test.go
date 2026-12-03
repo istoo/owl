@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -83,7 +84,7 @@ func (f *fakeTools) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 	var result any
 	switch {
-	case m.Method == "tools/list" && r.URL.Path == gateway.ImageMCPPath:
+	case m.Method == "tools/list" && r.URL.Path == mcpwire.ImageMCPPath:
 		result = map[string]any{"tools": []any{
 			map[string]any{"name": "generate_image", "description": "Generates an image from a text prompt. More words here.", "inputSchema": map[string]any{
 				"type": "object", "required": []string{"prompt"},
@@ -94,10 +95,10 @@ func (f *fakeTools) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					"reference_images": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Images to edit: file paths or URLs"},
 					"model":            map[string]any{"type": "string", "enum": []string{"art/gpt-image-1", "art/painter"}, "description": "The image model to use, as provider/model."},
 				}}},
-			map[string]any{"name": gateway.GenerationResultTool, "description": "Waits.", "inputSchema": map[string]any{
+			map[string]any{"name": mcpwire.GenerationResultTool, "description": "Waits.", "inputSchema": map[string]any{
 				"type": "object", "required": []string{"id"}, "properties": map[string]any{"id": map[string]any{"type": "string"}}}},
 		}}
-	case m.Method == "tools/list" && r.URL.Path == gateway.SearchMCPPath:
+	case m.Method == "tools/list" && r.URL.Path == mcpwire.SearchMCPPath:
 		result = map[string]any{"tools": []any{
 			map[string]any{"name": "web_search", "description": "Searches the web.", "inputSchema": map[string]any{
 				"type": "object", "required": []string{"query"},
@@ -282,7 +283,7 @@ func TestToolSavesTheImage(t *testing.T) {
 	if got := strings.Join(filesIn(t, dir), " "); len(filesIn(t, dir)) != 3 || !strings.Contains(got, "owl") {
 		t.Fatalf("files %s", got)
 	}
-	if c := f.toolCalls(); len(c) != 3 || !strings.Contains(c[0], gateway.ImageMCPPath+` tools/call generate_image {"prompt":"a owl on a branch"}`) {
+	if c := f.toolCalls(); len(c) != 3 || !strings.Contains(c[0], mcpwire.ImageMCPPath+` tools/call generate_image {"prompt":"a owl on a branch"}`) {
 		t.Fatalf("calls %v", c)
 	}
 	// --json prints the answer and saves nothing

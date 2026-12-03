@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/browserext"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // An extension older than owl's keeps running its old code until it is
@@ -52,14 +53,14 @@ func TestBrowserSaysTheExtensionIsOlder(t *testing.T) {
 
 	fakeExtensionVersion(t, srv.URL, "", nil, "Chrome/141", old, page)
 	browserConnected(t, s)
-	got := call("127.0.0.1:5000", BrowserSessionHeader, "s1")
+	got := call("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1")
 	if len(got) != 2 || got[1] != "Page: Example" || !strings.Contains(got[0], old) || !strings.Contains(got[0], browserext.Version()) ||
 		!strings.Contains(got[0], "reloaded on chrome://extensions") || strings.Contains(got[0], "downloaded again") {
 		t.Fatalf("the first answer: %q", got)
 	}
 	// once a connection, whichever session asks next
 	for _, session := range []string{"s1", "s2"} {
-		if got := call("127.0.0.1:5000", BrowserSessionHeader, session); len(got) != 1 || got[0] != "Page: Example" {
+		if got := call("127.0.0.1:5000", mcpwire.BrowserSessionHeader, session); len(got) != 1 || got[0] != "Page: Example" {
 			t.Fatalf("%s's next answer: %q", session, got)
 		}
 	}
@@ -72,7 +73,7 @@ func TestBrowserSaysTheExtensionIsOlder(t *testing.T) {
 			t.Fatal("the keyed extension never connected")
 		}
 	}
-	mine := []string{"Authorization", "Bearer " + secrets[0], BrowserSessionHeader, "s1"}
+	mine := []string{"Authorization", "Bearer " + secrets[0], mcpwire.BrowserSessionHeader, "s1"}
 	got = call("172.17.0.1:40000", mine...)
 	if len(got) != 2 || !strings.Contains(got[0], "downloaded again from owl's Library → Owl Browser") {
 		t.Fatalf("the keyed one's first answer: %q", got)
@@ -92,7 +93,7 @@ func TestBrowserSaysNothingOfACurrentExtension(t *testing.T) {
 		return map[string]any{"content": []any{map[string]any{"type": "text", "text": "Page: Example"}}}
 	})
 	browserConnected(t, s)
-	m := readImageReply(t, browserPost(lanGuard(s.Handler()), "127.0.0.1:5000", imageToolCall("browser_navigate", map[string]any{"url": "example.com"}), BrowserSessionHeader, "s1"))
+	m := readImageReply(t, browserPost(lanGuard(s.Handler()), "127.0.0.1:5000", imageToolCall("browser_navigate", map[string]any{"url": "example.com"}), mcpwire.BrowserSessionHeader, "s1"))
 	if len(m.Result.Content) != 1 || m.Result.Content[0].Text != "Page: Example" {
 		t.Fatalf("%+v", m.Result.Content)
 	}

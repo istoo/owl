@@ -16,12 +16,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
 func init() {
-	gateway.SharedLibrary = func() ([]byte, error) {
+	mcpwire.SharedLibrary = func() ([]byte, error) {
 		b, err := Shared()
 		if err != nil {
 			return nil, err

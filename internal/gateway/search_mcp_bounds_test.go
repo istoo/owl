@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // A body past an MCP route's limit is refused whole (#1766, ggbdpq): a
@@ -21,16 +22,16 @@ func TestOwnMCPRejectsOversizedBody(t *testing.T) {
 		path  string
 		limit int
 	}{
-		{"vision", VisionMCPPath, visionMCPBody},
-		{"search", SearchMCPPath, 1 << 20},
-		{"tools", ToolsMCPPath, toolsMCPBody},
-		{"hub", HubMCPPath + "claude", hubBody},
+		{"vision", mcpwire.VisionMCPPath, visionMCPBody},
+		{"search", mcpwire.SearchMCPPath, 1 << 20},
+		{"tools", mcpwire.ToolsMCPPath, toolsMCPBody},
+		{"hub", mcpwire.HubMCPPath + "claude", hubBody},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, upstream := eyed(t)
 			h := lanGuard(s.Handler())
 			call := `{"jsonrpc":"2.0","id":1,"method":"ping"}`
-			if tc.path == VisionMCPPath {
+			if tc.path == mcpwire.VisionMCPPath {
 				call = analyzeCall("https://image.invalid/screenshot.png", "Read the screenshot")
 			}
 			bounded := call + strings.Repeat(" ", tc.limit-len(call))

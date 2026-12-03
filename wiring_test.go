@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -76,9 +77,9 @@ func TestLowerPackageHooksAreWired(t *testing.T) {
 		{"gateway.CodexSideSet", gateway.CodexSideSet != nil},
 		{"gateway.CodexDesktopChanged", gateway.CodexDesktopChanged != nil},
 		{"agent.CodexDesktopList", agent.CodexDesktopList != nil},
-		{"gateway.MCPHub", gateway.MCPHub != nil},
-		{"gateway.RunMCP", gateway.RunMCP != nil},
-		{"gateway.SharedLibrary", gateway.SharedLibrary != nil},
+		{"mcpwire.MCPHub", mcpwire.MCPHub != nil},
+		{"mcpwire.RunMCP", mcpwire.RunMCP != nil},
+		{"mcpwire.SharedLibrary", mcpwire.SharedLibrary != nil},
 		{"gateway.SharedAgentModels", gateway.SharedAgentModels != nil},
 	} {
 		if !c.ok {

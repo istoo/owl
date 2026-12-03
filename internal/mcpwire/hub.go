@@ -222,13 +222,8 @@ const hubLineMax = 250
 // the router's first line.
 const HubLineMax = hubLineMax
 
-// oneLine, hubClause, hubCut and runeLen came here with HubLine, whose
-// body is unchanged; the gateway's instruction lines (hubDetails,
-// hubServerLine) keep their own copies in hub_mcp.go, so a change to one
-// set is made to the other.
-
-// oneLine is s with every run of spaces and line breaks one space.
-func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
+// OneLine is s with every run of spaces and line breaks one space.
+func OneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 // HubLine is one line naming the servers behind the hub, each with what
 // it is for cut to fit hubLineMax: "" when there is none.
@@ -242,7 +237,7 @@ func HubLine(ss []HubServer) string {
 	for i, s := range ss {
 		// another owl's router says "Tools of a (…), b.": the line
 		// says "Tools of" once
-		short[i] = hubClause(strings.TrimPrefix(oneLine(s.About), head))
+		short[i] = HubClause(strings.TrimPrefix(OneLine(s.About), head))
 	}
 	line := func(abouts []string, kept int) string {
 		parts := make([]string, 0, kept+1)
@@ -261,36 +256,36 @@ func HubLine(ss []HubServer) string {
 	// the names first: as many as fit, the rest counted
 	none := make([]string, len(ss))
 	kept := len(ss)
-	for kept > 0 && runeLen(line(none, kept)) > room {
+	for kept > 0 && RuneLen(line(none, kept)) > room {
 		kept--
 	}
 	// what's left goes to the abouts, the short ones whole, the rest an
 	// equal share, cut at a word; a share too small to say anything is none
 	abouts := make([]string, len(ss))
-	left := room - runeLen(line(none, kept))
+	left := room - RuneLen(line(none, kept))
 	order := make([]int, 0, kept)
 	for i := range kept {
 		if short[i] != "" {
 			order = append(order, i)
 		}
 	}
-	slices.SortStableFunc(order, func(a, b int) int { return runeLen(short[a]) - runeLen(short[b]) })
+	slices.SortStableFunc(order, func(a, b int) int { return RuneLen(short[a]) - RuneLen(short[b]) })
 	for j, i := range order {
 		share := left/(len(order)-j) - len(" ()")
 		if share < 12 {
 			continue
 		}
-		abouts[i] = hubCut(short[i], share)
-		left -= runeLen(abouts[i]) + len(" ()")
+		abouts[i] = HubCut(short[i], share)
+		left -= RuneLen(abouts[i]) + len(" ()")
 	}
 	return line(abouts, kept) + "."
 }
 
-// hubClause is the first part of a description: up to its first comma,
+// HubClause is the first part of a description: up to its first comma,
 // colon, semicolon or full stop outside brackets, on one line, so another
 // owl's "Tools of a (what a is for, …), b." isn't cut inside a's.
-func hubClause(s string) string {
-	s = oneLine(s)
+func HubClause(s string) string {
+	s = OneLine(s)
 	depth := 0
 	for i, c := range s {
 		switch {
@@ -305,8 +300,8 @@ func hubClause(s string) string {
 	return strings.TrimSuffix(s, ".")
 }
 
-// hubCut is s in at most n characters, cut at a word with an ellipsis.
-func hubCut(s string, n int) string {
+// HubCut is s in at most n characters, cut at a word with an ellipsis.
+func HubCut(s string, n int) string {
 	r := []rune(s)
 	if len(r) <= n {
 		return s
@@ -318,4 +313,5 @@ func hubCut(s string, n int) string {
 	return strings.TrimRight(c, " ,") + "…"
 }
 
-func runeLen(s string) int { return len([]rune(s)) }
+// RuneLen is s in characters.
+func RuneLen(s string) int { return len([]rune(s)) }

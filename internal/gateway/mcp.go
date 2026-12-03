@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/netproxy"
 )
 
@@ -38,11 +39,6 @@ var mcpHop = map[string]bool{
 	"Transfer-Encoding": true, "Upgrade": true, "Content-Length": true, "Accept-Encoding": true,
 }
 
-// RunMCP serves /mcp/run/<server>: a server owl runs by its command,
-// for an agent on this computer given it that way (library's ServeRun);
-// nil until the library sets it.
-var RunMCP func(w http.ResponseWriter, r *http.Request, name string)
-
 // runMCP is RunMCP, for this computer's agents alone: it starts a command
 // the user gave their agents, and no other machine, and no web page (one
 // posting a form, or of a name pointed at 127.0.0.1), may have it started.
@@ -51,7 +47,7 @@ func runMCP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "owl runs the Library's MCP servers for the agents on this computer alone", http.StatusForbidden)
 		return
 	}
-	if RunMCP == nil {
+	if mcpwire.RunMCP == nil {
 		http.Error(w, "owl runs no MCP server here", http.StatusNotFound)
 		return
 	}
@@ -61,7 +57,7 @@ func runMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer done()
-	RunMCP(w, r, r.PathValue("name"))
+	mcpwire.RunMCP(w, r, r.PathValue("name"))
 }
 
 // mcpProxy is /mcp/<server>: a remote MCP server owl signed in to once,

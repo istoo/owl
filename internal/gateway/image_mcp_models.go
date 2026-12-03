@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -20,12 +21,6 @@ import (
 // images and videos APIs, so a gateway key's models hold it there as they
 // hold one named at /v1/images (keyHolds, #882): that check is the API's,
 // on every route to it.
-
-// MediaModelMethod is the image MCP server's JSON-RPC method, not a tool,
-// that the stdio Owl Image server asks which model a call's model
-// argument stands for: {"tool": …, "model": …} → {"model": provider/model},
-// or an error naming those it may be.
-const MediaModelMethod = "owl/media_model"
 
 // mediaEnumMost is the most models a tool's schema lists as its model's
 // enum; more are described instead, and named in full by the error an
@@ -221,7 +216,7 @@ func pickMediaModel(tool, asked string, video bool, all, shown []string, def str
 // mediaModelFor is the model r's call of tool asked for (pickMediaModel),
 // among those r's key may use.
 func mediaModelFor(r *http.Request, tool, asked string) (string, error) {
-	video := tool == GenerateVideoTool
+	video := tool == mcpwire.GenerateVideoTool
 	all, shown, def := mediaModelsFor(r, video)
 	return pickMediaModel(tool, asked, video, all, shown, def)
 }

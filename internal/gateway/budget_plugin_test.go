@@ -9,6 +9,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
 	"github.com/istoo/owl/internal/gwbudget"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // The budget point with plugins/budget on and off, for a key held to a
@@ -43,7 +44,7 @@ func TestKeyLimitsOnAndOff(t *testing.T) {
 	}
 	capped := access.Identity{KeyID: keys[0].ID, KeyName: "Capped", Limit: &access.Limit{Period: "day", Tokens: 700}}
 	mcp := func() error {
-		r := httptest.NewRequest("POST", SearchMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
+		r := httptest.NewRequest("POST", mcpwire.SearchMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
 		_, err := s.searchMCPRun(r, "latest go", nil, nil)
 		return err
 	}
@@ -51,7 +52,7 @@ func TestKeyLimitsOnAndOff(t *testing.T) {
 	// (M1), so a key held to a limit with no plugin serving it is refused
 	// there too, before the page is asked for
 	webFetch := func() error {
-		r := httptest.NewRequest("POST", SearchMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
+		r := httptest.NewRequest("POST", mcpwire.SearchMCPPath, nil).WithContext(access.WithIdentity(t.Context(), capped))
 		_, err := s.fetchMCPRun(r, fetchArgs{URL: "https://example.com/"})
 		return err
 	}

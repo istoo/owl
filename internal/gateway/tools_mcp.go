@@ -8,13 +8,13 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
-	"strings"
 	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwtool"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -30,9 +30,6 @@ import (
 // (or a shared one with a key), never to a vendor, so masking has nothing
 // to do with it; what the agent then sends a model is masked as any
 // request is.
-
-// ToolsMCPPath is where the plugin tools MCP server is served.
-const ToolsMCPPath = "/mcp/owl/tools"
 
 // toolsMCPBody is the longest body the server takes: a tool's arguments
 // may carry a file's text.
@@ -60,20 +57,6 @@ type mcpTool struct {
 }
 
 var unsafeToolChars = lazyre.New(`[^A-Za-z0-9_-]+`)
-
-// toolPrefix is the plugin's part of its tools' names: its short name
-// (opencode-weather-tools → weather-tools), in the characters MCP clients
-// take.
-func toolPrefix(spec string) string {
-	p := strings.Trim(unsafeToolChars.ReplaceAllString(plugin.ShortName(plugin.Name(spec)), "-"), "-_")
-	if p == "" {
-		p = "plugin"
-	}
-	if len(p) > 24 {
-		p = p[:24]
-	}
-	return p
-}
 
 // servedTools are the tools of the plugins that are on (namedTools). With
 // no plugin on, the plugin host isn't started for it.
@@ -107,7 +90,7 @@ func namedTools(pts []plugin.PluginTools) []mcpTool {
 	var out []mcpTool
 	seen := map[string]bool{}
 	for _, pt := range pts {
-		pre := toolPrefix(pt.Spec)
+		pre := mcpwire.ToolPrefix(pt.Spec)
 		for _, t := range pt.Tools {
 			base := pre + "_" + t.Name
 			name := cutName(base, 64)
@@ -150,22 +133,11 @@ func (s *Server) toolsMCPCall(r *http.Request, m mcpMessage) (any, map[string]an
 	return s.toolsMCPServe(r, m, "", servedTools)
 }
 
-// ToolsMCPOne is where one plugin's tools are served, each by its own
-// name, the plugin's short name (ToolPrefix) after it: the address of the
-// Library server owl gives each plugin with tools
-// (library/plugin_tools.go), so it can be switched on per agent and put
-// behind the MCP hub like any other.
-const ToolsMCPOne = ToolsMCPPath + "/"
-
-// ToolPrefix is the name a plugin's tools are under: its short name, in
-// the characters MCP clients take.
-func ToolPrefix(spec string) string { return toolPrefix(spec) }
-
 func (s *Server) toolsMCPOne(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("plugin")
 	serveMCP(w, r, "owl's plugin tools", "owl-tools", toolsMCPBody, func(r *http.Request, m mcpMessage) (any, map[string]any) {
 		return s.toolsMCPServe(r, m, name, func(ctx context.Context) ([]mcpTool, error) {
-			spec, ts, err := pluginToolsBy(ctx, func(spec string) bool { return toolPrefix(spec) == name })
+			spec, ts, err := pluginToolsBy(ctx, func(spec string) bool { return mcpwire.ToolPrefix(spec) == name })
 			out := make([]mcpTool, 0, len(ts))
 			for _, t := range ts {
 				out = append(out, mcpTool{spec: spec, Tool: t, name: t.Name})
@@ -197,7 +169,7 @@ func pluginToolsBy(ctx context.Context, is func(spec string) bool) (string, []pl
 // PluginToolsOf are the tools of the plugin called name (plugin.Name of
 // its spec) while it is on and Plugin tools is served: what the MCP hub
 // lists for its Library server.
-func PluginToolsOf(ctx context.Context, name string) ([]plugin.Tool, error) {
+func pluginToolsOf(ctx context.Context, name string) ([]plugin.Tool, error) {
 	_, ts, err := pluginToolsBy(ctx, func(spec string) bool { return plugin.Name(spec) == name })
 	return ts, err
 }
@@ -205,7 +177,7 @@ func PluginToolsOf(ctx context.Context, name string) ([]plugin.Tool, error) {
 // RunPluginToolOf runs tool of the plugin called name for agent, as the
 // MCP hub calls it: the text it answered, or why it couldn't run. The hub
 // has held the call to the caller's key limit already.
-func RunPluginToolOf(ctx context.Context, name, tool string, args json.RawMessage, agent string) (string, error) {
+func runPluginToolOf(ctx context.Context, name, tool string, args json.RawMessage, agent string) (string, error) {
 	if !gwtool.Served(gwtool.PluginTools) {
 		return "", errors.New(errToolsOff)
 	}

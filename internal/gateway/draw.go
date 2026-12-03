@@ -40,9 +40,6 @@ import (
 // generateContent. A request that names no model draws with the Settings'
 // image generation model, or one owl picks (AutoDrawer).
 
-// DrawAgent is the User-Agent owl's generate_image tool adds to its own.
-const DrawAgent = "owl-image/1"
-
 // drawTimeout is how long a vendor is given to draw: to answer, and to send
 // all of its answer. It is Settings' Image generation timeout (neighbads on
 // X: a slow image endpoint needs more than the 5 minutes it was fixed at),

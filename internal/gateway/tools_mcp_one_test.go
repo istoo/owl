@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gwtool"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -37,7 +38,7 @@ func TestToolsMCPOnePlugin(t *testing.T) {
 		{Spec: "opencode-weather-tools", Tools: []plugin.Tool{{Name: "now"}}},
 	})
 	h := lanGuard(New().Handler())
-	at := ToolsMCPOne + "search1api"
+	at := mcpwire.ToolsMCPOne + "search1api"
 	m := readMCP(t, toolsPostTo(h, at, toolsList))
 	var names []string
 	for _, x := range m.Result.Tools {
@@ -53,19 +54,19 @@ func TestToolsMCPOnePlugin(t *testing.T) {
 	if m := readMCP(t, toolsPostTo(h, at, toolsCall("now", `{}`))); m.Error == nil || m.Error.Code != -32602 {
 		t.Errorf("another plugin's tool at search1api's address: %+v", m)
 	}
-	if m := readMCP(t, toolsPostTo(h, ToolsMCPOne+"nope", toolsList)); len(m.Result.Tools) != 0 {
+	if m := readMCP(t, toolsPostTo(h, mcpwire.ToolsMCPOne+"nope", toolsList)); len(m.Result.Tools) != 0 {
 		t.Errorf("a plugin not on lists %+v", m)
 	}
 
 	ctx := context.Background()
-	ts, err := PluginToolsOf(ctx, "@magpie-community/tools-search1api")
+	ts, err := mcpwire.PluginToolsOf(ctx, "@magpie-community/tools-search1api")
 	if err != nil || len(ts) != 2 {
 		t.Fatalf("PluginToolsOf = %v %v", ts, err)
 	}
-	if said, err := RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "crawl", json.RawMessage(`{}`), "claude"); err != nil || said != "ran crawl" {
+	if said, err := mcpwire.RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "crawl", json.RawMessage(`{}`), "claude"); err != nil || said != "ran crawl" {
 		t.Fatalf("RunPluginToolOf = %q %v", said, err)
 	}
-	if _, err := RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "now", json.RawMessage(`{}`), "claude"); err == nil {
+	if _, err := mcpwire.RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "now", json.RawMessage(`{}`), "claude"); err == nil {
 		t.Error("RunPluginToolOf ran another plugin's tool")
 	}
 	if got := (*ran)[len(*ran)-1]; got != `@magpie-community/tools-search1api@0.1.1 crawl {} claude` {
@@ -75,10 +76,10 @@ func TestToolsMCPOnePlugin(t *testing.T) {
 	// off, nothing is listed or run
 	stop := gwtool.Gate()
 	defer stop()
-	if ts, _ := PluginToolsOf(ctx, "@magpie-community/tools-search1api"); len(ts) != 0 {
+	if ts, _ := mcpwire.PluginToolsOf(ctx, "@magpie-community/tools-search1api"); len(ts) != 0 {
 		t.Errorf("off, PluginToolsOf = %v", ts)
 	}
-	if _, err := RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "search", nil, ""); err == nil || !strings.Contains(err.Error(), "Plugin tools plugin is off") {
+	if _, err := mcpwire.RunPluginToolOf(ctx, "@magpie-community/tools-search1api", "search", nil, ""); err == nil || !strings.Contains(err.Error(), "Plugin tools plugin is off") {
 		t.Errorf("off, RunPluginToolOf: %v", err)
 	}
 }

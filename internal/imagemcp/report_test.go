@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // reportGW is gw that keeps the tool calls the server reports.
@@ -20,14 +20,14 @@ type reportGW struct {
 }
 
 func (g *reportGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == gateway.ImageMCPPath {
+	if r.URL.Path == mcpwire.ImageMCPPath {
 		b, _ := io.ReadAll(r.Body)
 		var m struct {
 			Method string          `json:"method"`
 			Params json.RawMessage `json:"params"`
 		}
 		json.Unmarshal(b, &m)
-		if m.Method == gateway.MCPCalledMethod {
+		if m.Method == mcpwire.MCPCalledMethod {
 			g.mu.Lock()
 			g.calls = append(g.calls, string(m.Params))
 			g.mu.Unlock()
@@ -69,9 +69,9 @@ func TestToolCallsAreReported(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("reported %v", got)
 	}
-	by := map[string]gateway.MCPCalled{}
+	by := map[string]mcpwire.MCPCalled{}
 	for _, x := range got {
-		var c gateway.MCPCalled
+		var c mcpwire.MCPCalled
 		json.Unmarshal([]byte(x), &c)
 		by[c.Tool] = c
 	}

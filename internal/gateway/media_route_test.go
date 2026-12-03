@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -73,7 +74,7 @@ func TestImageIsOnRouting(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/images/generations", strings.NewReader(`{"model":"art/gpt-image-1","prompt":"a owl"}`))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "claude-code/2.1.0 "+DrawAgent)
+	req.Header.Set("User-Agent", "claude-code/2.1.0 "+mcpwire.DrawAgent)
 	req.Header.Set("X-Magpie-Session", "draw-session")
 	s.Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 {

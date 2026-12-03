@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -61,7 +62,7 @@ func TestMCPToolCallIsARequestRow(t *testing.T) {
 	t.Cleanup(s.imageStore.running.Wait)
 	h := lanGuard(s.Handler())
 	const prompt = "a owl on a secret-plum-branch"
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": prompt}), "User-Agent", "claude-cli/2.1.0 (external, cli)"))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": prompt}), "User-Agent", "claude-cli/2.1.0 (external, cli)"))
 	if m.Result.IsError {
 		t.Fatalf("drawn: %+v", m)
 	}
@@ -70,7 +71,7 @@ func TestMCPToolCallIsARequestRow(t *testing.T) {
 		t.Fatalf("MCP rows %+v", rows)
 	}
 	r := rows[0]
-	if r.Requested != GenerateImageTool || r.Host != imageServerName || r.Kind != usage.KindMCP || r.Endpoint != ImageMCPPath ||
+	if r.Requested != mcpwire.GenerateImageTool || r.Host != imageServerName || r.Kind != usage.KindMCP || r.Endpoint != mcpwire.ImageMCPPath ||
 		r.Provider != "art" || r.Model == "" || r.Error != "" || r.Operation != "execute_tool" || r.Time.IsZero() {
 		t.Fatalf("row %+v", r)
 	}
@@ -99,13 +100,13 @@ func TestMCPToolCallFailureIsKept(t *testing.T) {
 	t.Setenv("OWL_PUBLIC_URL", "")
 	t.Cleanup(s.imageStore.running.Wait)
 	h := lanGuard(s.Handler())
-	readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": "img_nothing"})))
+	readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": "img_nothing"})))
 	w := imagePost(h, "127.0.0.1:5000", imageToolCall("draw_me", map[string]any{"prompt": "x"}))
 	if w.Code != 200 {
 		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 	rows := mcpRows(t)
-	if len(rows) != 2 || rows[0].Requested != GenerationResultTool || !strings.Contains(rows[0].Error, "no image is being made") ||
+	if len(rows) != 2 || rows[0].Requested != mcpwire.GenerationResultTool || !strings.Contains(rows[0].Error, "no image is being made") ||
 		rows[1].Requested != "draw_me" || rows[1].Error == "" {
 		t.Fatalf("rows %+v", rows)
 	}
@@ -139,7 +140,7 @@ func TestMCPGenerationResultNamesTheJobsModel(t *testing.T) {
 	was := imageMCPWithin
 	t.Cleanup(func() { imageMCPWithin = was })
 	imageMCPWithin = 10 * time.Millisecond
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"})))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"})))
 	text := m.Result.Content[0].Text
 	i := strings.Index(text, `"img_`)
 	if m.Result.IsError || i < 0 {
@@ -148,12 +149,12 @@ func TestMCPGenerationResultNamesTheJobsModel(t *testing.T) {
 	id := strings.Trim(strings.Fields(text[i:])[0], `".,`)
 	open()
 	imageMCPWithin = time.Minute
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": id})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": id})))
 	if m.Result.IsError {
 		t.Fatalf("waited on: %+v", m)
 	}
 	rows := mcpRows(t)
-	if len(rows) != 2 || rows[1].Requested != GenerationResultTool || rows[1].Provider != "art" || rows[1].Model != "gpt-image-1" {
+	if len(rows) != 2 || rows[1].Requested != mcpwire.GenerationResultTool || rows[1].Provider != "art" || rows[1].Model != "gpt-image-1" {
 		t.Fatalf("rows %+v", rows)
 	}
 }
@@ -162,7 +163,7 @@ func TestMCPGenerationResultNamesTheJobsModel(t *testing.T) {
 // the hub is mounted for; its arguments are not kept.
 func TestMCPHubCallIsARequestRow(t *testing.T) {
 	fresh(t)
-	f := &fakeHub{on: true, tools: map[string][]HubTool{
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{
 		"claude": {{Server: "github", Tool: "create_issue", Spec: hubSpec("create_issue")}, {Server: "fs", Tool: "read", Spec: hubSpec("read")}},
 	}}
 	f.call = func(_ context.Context, server, tool string) (json.RawMessage, error) {
@@ -215,23 +216,23 @@ func TestMCPSearchCallIsARequestRow(t *testing.T) {
 func TestMCPCalledFromStdioIsARow(t *testing.T) {
 	s, _ := easeled(t)
 	h := lanGuard(s.Handler())
-	body := func(c MCPCalled) string {
-		b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 9, "method": MCPCalledMethod, "params": c})
+	body := func(c mcpwire.MCPCalled) string {
+		b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 9, "method": mcpwire.MCPCalledMethod, "params": c})
 		return string(b)
 	}
-	m := readMCP(t, imagePost(h, "127.0.0.1:5000", body(MCPCalled{Tool: GenerateImageTool, Millis: 1500, Model: "art/gpt-image-1"})))
+	m := readMCP(t, imagePost(h, "127.0.0.1:5000", body(mcpwire.MCPCalled{Tool: mcpwire.GenerateImageTool, Millis: 1500, Model: "art/gpt-image-1"})))
 	if m.Error != nil {
 		t.Fatalf("reported: %+v", m)
 	}
-	readMCP(t, imagePost(h, "127.0.0.1:5000", body(MCPCalled{Tool: GenerateVideoTool, Millis: 20, Error: "no model makes videos"})))
-	if m := readMCP(t, imagePost(h, "127.0.0.1:5000", body(MCPCalled{Tool: "rm_rf"}))); m.Error == nil || m.Error.Code != -32602 {
+	readMCP(t, imagePost(h, "127.0.0.1:5000", body(mcpwire.MCPCalled{Tool: mcpwire.GenerateVideoTool, Millis: 20, Error: "no model makes videos"})))
+	if m := readMCP(t, imagePost(h, "127.0.0.1:5000", body(mcpwire.MCPCalled{Tool: "rm_rf"}))); m.Error == nil || m.Error.Code != -32602 {
 		t.Fatalf("another tool: %+v", m)
 	}
 	rows := mcpRows(t)
 	if len(rows) != 2 {
 		t.Fatalf("rows %+v", rows)
 	}
-	if r := rows[0]; r.Requested != GenerateImageTool || r.Host != imageServerName || r.Endpoint != "stdio" || r.Provider != "art" || r.Model != "gpt-image-1" || r.Millis != 1500 {
+	if r := rows[0]; r.Requested != mcpwire.GenerateImageTool || r.Host != imageServerName || r.Endpoint != "stdio" || r.Provider != "art" || r.Model != "gpt-image-1" || r.Millis != 1500 {
 		t.Fatalf("row %+v", r)
 	}
 	if r := rows[1]; r.Provider != "" || r.Error != "no model makes videos" {
@@ -243,7 +244,7 @@ func TestMCPCalledFromStdioIsARow(t *testing.T) {
 // back from usage.jsonl: the model requests it made are its calls.
 func TestMCPCallCountsInNoKeyLimit(t *testing.T) {
 	fresh(t)
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"claude": {{Server: "fs", Tool: "read", Spec: hubSpec("read")}}}}
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"claude": {{Server: "fs", Tool: "read", Spec: hubSpec("read")}}}}
 	withHub(t, f)
 	keys, secrets := newCaller(t, "Capped")
 	lim := &access.Limit{Period: "day", Tokens: 700}

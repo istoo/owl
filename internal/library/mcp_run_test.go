@@ -14,6 +14,10 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/agent"
+	// ServeRun names the client with the gateway's mcpwire.RunClient; a
+	// binary that serves the gateway links it, and this test binary does
+	// the same.
+	_ "github.com/istoo/owl/internal/gateway"
 )
 
 // The fake server owl runs for Codex: this test binary again, with

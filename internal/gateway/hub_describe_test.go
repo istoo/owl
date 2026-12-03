@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // However many servers and tools there are, the instructions stay within
@@ -13,15 +15,15 @@ func TestHubAboutBounded(t *testing.T) {
 	const tail = "The tools of every MCP server in owl's Library, each named <server>__<tool>."
 	for _, n := range []int{1, 3, 12, 40} {
 		for _, tools := range []int{0, 2, 30, 200} {
-			ss := make([]HubServer, n)
+			ss := make([]mcpwire.HubServer, n)
 			for i := range ss {
-				ss[i] = HubServer{Name: fmt.Sprintf("srv%02d", i), About: strings.Repeat("Reads and writes things for you. ", 6), Known: true}
+				ss[i] = mcpwire.HubServer{Name: fmt.Sprintf("srv%02d", i), About: strings.Repeat("Reads and writes things for you. ", 6), Known: true}
 				for j := range tools {
-					ss[i].Tools = append(ss[i].Tools, HubToolNote{Name: fmt.Sprintf("tool_%03d", j), About: strings.Repeat("word ", 60)})
+					ss[i].Tools = append(ss[i].Tools, mcpwire.HubToolNote{Name: fmt.Sprintf("tool_%03d", j), About: strings.Repeat("word ", 60)})
 				}
 			}
 			say := hubAbout(ss, "This router: Los Angeles.", tail)
-			if l := runeLen(say); l > hubSayMax {
+			if l := mcpwire.RuneLen(say); l > hubSayMax {
 				t.Errorf("%d servers × %d tools: %d characters", n, tools, l)
 			}
 			if !strings.HasSuffix(say, tail) {
@@ -42,17 +44,17 @@ func TestHubAboutBounded(t *testing.T) {
 // router's "[name] " before a description is left out, and a server
 // owl knows nothing of has no line.
 func TestHubServerLine(t *testing.T) {
-	s := HubServer{Name: "la", Title: "Owl MCP hub · Los Angeles", Tools: []HubToolNote{
+	s := mcpwire.HubServer{Name: "la", Title: "Owl MCP hub · Los Angeles", Tools: []mcpwire.HubToolNote{
 		{Name: "fetch__fetch", About: "[Los Angeles] Fetches a URL, and more."},
 		{Name: "x", About: ""},
 	}}
 	if got, want := hubServerLine(s, 1000), "- la (Owl MCP hub · Los Angeles): Tools: fetch__fetch (Fetches a URL), x."; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got := hubServerLine(HubServer{Name: "bare"}, 1000); got != "" {
+	if got := hubServerLine(mcpwire.HubServer{Name: "bare"}, 1000); got != "" {
 		t.Errorf("a server known by name only has a line: %q", got)
 	}
-	if got := hubServerLine(s, 30); runeLen(got) > 30 {
+	if got := hubServerLine(s, 30); mcpwire.RuneLen(got) > 30 {
 		t.Errorf("%q is over 30", got)
 	}
 }
@@ -65,8 +67,8 @@ func TestHubClauseBrackets(t *testing.T) {
 		"Search [docs: all of them]. Then more.":            "Search [docs: all of them]",
 		"Plain words, then more":                            "Plain words",
 	} {
-		if got := hubClause(in); got != want {
-			t.Errorf("hubClause(%q) = %q, want %q", in, got, want)
+		if got := mcpwire.HubClause(in); got != want {
+			t.Errorf("mcpwire.HubClause(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
@@ -74,7 +76,7 @@ func TestHubClauseBrackets(t *testing.T) {
 // Another owl's router says "Tools of a (…), b." of itself; the first
 // line names it with what follows, not "Tools of" twice.
 func TestHubLineOfARouter(t *testing.T) {
-	got := HubLine([]HubServer{{Name: "la", About: "Tools of notes (Notes the team keeps), time."}})
+	got := mcpwire.HubLine([]mcpwire.HubServer{{Name: "la", About: "Tools of notes (Notes the team keeps), time."}})
 	if want := "Tools of la (notes (Notes the team keeps))."; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}

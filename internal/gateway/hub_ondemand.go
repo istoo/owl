@@ -9,6 +9,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -63,7 +64,7 @@ func hubOnDemand(agent string, n int) bool {
 	if agent == "" || n <= hubOnDemandOver {
 		return false
 	}
-	id, _, _ := strings.Cut(HubAgentOf(agent), "@")
+	id, _, _ := strings.Cut(mcpwire.HubAgentOf(agent), "@")
 	id, _, _ = strings.Cut(id, "#")
 	if hubSearchesItself[id] {
 		return false
@@ -72,7 +73,7 @@ func hubOnDemand(agent string, n int) bool {
 }
 
 // hubToolCount is how many tools ss have, as the instructions know them.
-func hubToolCount(ss []HubServer) int {
+func hubToolCount(ss []mcpwire.HubServer) int {
 	n := 0
 	for _, s := range ss {
 		n += len(s.Tools)
@@ -99,8 +100,8 @@ const hubFindHow = "Finds the tools of the MCP servers behind this one that matc
 // A model given only find_tools and call_tool learns from it what there is
 // to find: told only how to search, a model asked for a picture of a cat
 // searched three times and stopped (tao5010 on Discord, 11-04).
-func hubFindSay(ss []HubServer) string {
-	line := HubLine(ss)
+func hubFindSay(ss []mcpwire.HubServer) string {
+	line := mcpwire.HubLine(ss)
 	if line == "" {
 		return hubFindHow
 	}
@@ -109,7 +110,7 @@ func hubFindSay(ss []HubServer) string {
 
 // hubOnDemandSpecs are the two tools an agent is given in place of its
 // tools, ss's, their descriptions after where, as each tool's are.
-func hubOnDemandSpecs(where string, ss []HubServer) []any {
+func hubOnDemandSpecs(where string, ss []mcpwire.HubServer) []any {
 	pre := ""
 	if where != "" {
 		pre = "[" + where + "] "

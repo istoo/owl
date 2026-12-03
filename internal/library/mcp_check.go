@@ -20,9 +20,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
@@ -146,7 +146,7 @@ func checkTransport() http.RoundTripper {
 type viaRemoteOwl struct{ next http.RoundTripper }
 
 func (t viaRemoteOwl) RoundTrip(r *http.Request) (*http.Response, error) {
-	if strings.HasSuffix(strings.TrimRight(r.URL.Path, "/"), gateway.HubMCPAll) {
+	if strings.HasSuffix(strings.TrimRight(r.URL.Path, "/"), mcpwire.HubMCPAll) {
 		r = r.WithContext(provider.ViaRemoteOwlAt(r.Context(), r.URL))
 	}
 	return t.next.RoundTrip(r)
@@ -860,8 +860,8 @@ func remoteHeaders(ctx context.Context, s *Server) (http.Header, *ServerHealth) 
 	}
 	// another owl's router is told the call is a router's, for it not
 	// to ask this one's back (bridge_mcp.go)
-	if u, err := url.Parse(s.URL); err == nil && strings.HasPrefix(u.Path, gateway.HubMCPAll) {
-		h.Set(gateway.RouterHeader, "1")
+	if u, err := url.Parse(s.URL); err == nil && strings.HasPrefix(u.Path, mcpwire.HubMCPAll) {
+		h.Set(mcpwire.RouterHeader, "1")
 	}
 	if s.Transport == "http" && mcpauth.SignedIn(s.Name, s.URL) {
 		tok, err := mcpauth.Token(ctx, s.Name)

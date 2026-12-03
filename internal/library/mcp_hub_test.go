@@ -16,8 +16,8 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // hubSandbox is a sandbox with the hub's servers ended when the test is.
@@ -38,7 +38,7 @@ func hubText(t *testing.T, res json.RawMessage) string {
 	return r.Content[0].Text
 }
 
-func hubNames(ts []gateway.HubTool) []string {
+func hubNames(ts []mcpwire.HubTool) []string {
 	var out []string
 	for _, t := range ts {
 		out = append(out, t.Server+"/"+t.Tool)
@@ -261,7 +261,7 @@ func TestHubEntrySwap(t *testing.T) {
 	if got := names("claude"); !slices.Equal(got, []string{"mine", "owl"}) {
 		t.Fatalf("claude with the hub on: %v\n%s", got, read(t, claude))
 	}
-	if u, _ := entries("claude")["owl"]["url"].(string); !strings.HasSuffix(u, gateway.HubMCPPath+"claude") {
+	if u, _ := entries("claude")["owl"]["url"].(string); !strings.HasSuffix(u, mcpwire.HubMCPPath+"claude") {
 		t.Errorf("claude's owl entry: %v", entries("claude")["owl"])
 	}
 	// codex has a owl of its own: left as it is, its servers kept
@@ -272,7 +272,7 @@ func TestHubEntrySwap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !v.MCPHub || v.HubPath != gateway.HubMCPPath {
+	if !v.MCPHub || v.HubPath != mcpwire.HubMCPPath {
 		t.Errorf("view: mcpHub %v, hubPath %q", v.MCPHub, v.HubPath)
 	}
 	for _, a := range v.Agents {
@@ -338,7 +338,7 @@ func TestHubConnectAnAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u, _ := e["owl"]["url"].(string); !strings.HasSuffix(u, gateway.HubMCPPath+"claude") || e["fs"] != nil {
+	if u, _ := e["owl"]["url"].(string); !strings.HasSuffix(u, mcpwire.HubMCPPath+"claude") || e["fs"] != nil {
 		t.Fatalf("claude connected:\n%s", read(t, claude))
 	}
 }
@@ -464,7 +464,7 @@ func TestHubEntryFromAnotherMachine(t *testing.T) {
 	at := func(gw string) *Server {
 		return (&Library{}).hubServerFor(&Target{Agent: &agent.Agent{ID: "claude", Gateway: func() string { return gw }}})
 	}
-	if s := at(there); s.URL != there+gateway.HubMCPPath+"claude" || len(s.Headers) != 0 {
+	if s := at(there); s.URL != there+mcpwire.HubMCPPath+"claude" || len(s.Headers) != 0 {
 		t.Errorf("nothing shared: %+v", s)
 	}
 	if err := access.ConfigureLAN(true, false); err != nil {
@@ -475,7 +475,7 @@ func TestHubEntryFromAnotherMachine(t *testing.T) {
 	if !strings.HasPrefix(lan, access.Prefix) {
 		t.Fatalf("LAN key %q", lan)
 	}
-	if s := at(there + "/"); s.URL != there+gateway.HubMCPPath+"claude" || s.Headers["Authorization"] != "Bearer "+lan {
+	if s := at(there + "/"); s.URL != there+mcpwire.HubMCPPath+"claude" || s.Headers["Authorization"] != "Bearer "+lan {
 		t.Errorf("from another machine: %+v", s)
 	}
 	if s := at("http://127.0.0.1:3425"); len(s.Headers) != 0 {
@@ -487,7 +487,7 @@ func TestHubEntryFromAnotherMachine(t *testing.T) {
 // address, and an error for an app with none.
 func TestHubLink(t *testing.T) {
 	hubSandbox(t)
-	want := strings.TrimRight(gwaddr.URL(), "/") + gateway.HubMCPAll
+	want := strings.TrimRight(gwaddr.URL(), "/") + mcpwire.HubMCPAll
 	link, err := HubLink("cursor")
 	if err != nil {
 		t.Fatal(err)
@@ -627,11 +627,11 @@ func TestHubSaysWhatServersAreFor(t *testing.T) {
 	ok(t)(SetMCPHub(true))
 	m, _ := marketServer("deepwiki")
 	c, _ := marketServer("context7")
-	want := []gateway.HubServer{{Name: "context7", About: c.Description, Program: true}, {Name: "notes", Program: true}, {Name: "wiki", About: m.Description}}
+	want := []mcpwire.HubServer{{Name: "context7", About: c.Description, Program: true}, {Name: "notes", Program: true}, {Name: "wiki", About: m.Description}}
 	if got := (theHub{}).Servers("pi"); !reflect.DeepEqual(got, want) || m.Description == "" || c.Description == "" {
 		t.Fatalf("pi's servers %+v, want %+v", got, want)
 	}
-	if got := (theHub{}).Servers("claude"); !reflect.DeepEqual(got, []gateway.HubServer{{Name: "notes", Program: true}}) {
+	if got := (theHub{}).Servers("claude"); !reflect.DeepEqual(got, []mcpwire.HubServer{{Name: "notes", Program: true}}) {
 		t.Fatalf("claude's servers %+v", got)
 	}
 }
@@ -654,7 +654,7 @@ func TestHubPiDescription(t *testing.T) {
 		return d
 	}
 	wiki, _ := marketServer("deepwiki")
-	if d := about(); d != gateway.HubLine([]gateway.HubServer{{Name: "wiki", About: wiki.Description}}) || !strings.Contains(d, "GitHub repository") {
+	if d := about(); d != mcpwire.HubLine([]mcpwire.HubServer{{Name: "wiki", About: wiki.Description}}) || !strings.Contains(d, "GitHub repository") {
 		t.Fatalf("the hub entry's description %q:\n%s", d, read(t, file))
 	}
 	ok(t)(SaveServer("", Server{Name: "context7", Transport: "http", URL: "https://mcp.context7.com/mcp", Agents: []string{"pi"}}))
@@ -700,7 +700,7 @@ func TestHubGivesOwlImage(t *testing.T) {
 		t.Fatalf("claude's file:\n%s", read(t, claude))
 	}
 
-	res, err := hub.Call(gateway.WithHubCaller(ctx, gateway.HubCaller{Roots: []string{"file:///work/proj"}, Client: "claude-code/2.1.314"}), "claude", selfServerName, "a", json.RawMessage(`{}`))
+	res, err := hub.Call(mcpwire.WithHubCaller(ctx, mcpwire.HubCaller{Roots: []string{"file:///work/proj"}, Client: "claude-code/2.1.314"}), "claude", selfServerName, "a", json.RawMessage(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -737,7 +737,7 @@ func TestHubTellsOwlMemoryItsCaller(t *testing.T) {
 			t.Errorf("%s/%s: roots asked %v", x.Server, x.Tool, x.Roots)
 		}
 	}
-	caller := gateway.WithHubCaller(ctx, gateway.HubCaller{Roots: []string{"file:///work/proj"}, Client: "codex-mcp-client"})
+	caller := mcpwire.WithHubCaller(ctx, mcpwire.HubCaller{Roots: []string{"file:///work/proj"}, Client: "codex-mcp-client"})
 	res, err := hub.Call(caller, "claude", memoryServerName, "a", json.RawMessage(`{}`))
 	if err != nil {
 		t.Fatal(err)
@@ -772,7 +772,7 @@ func TestHubTellsOwlBrowserItsCaller(t *testing.T) {
 	ctx := context.Background()
 
 	for _, s := range []string{"hub-claude-one", "hub-claude-two"} {
-		res, err := hub.Call(gateway.WithHubCaller(ctx, gateway.HubCaller{Session: s}), "claude", browserServerName, "a", json.RawMessage(`{}`))
+		res, err := hub.Call(mcpwire.WithHubCaller(ctx, mcpwire.HubCaller{Session: s}), "claude", browserServerName, "a", json.RawMessage(`{}`))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -780,7 +780,7 @@ func TestHubTellsOwlBrowserItsCaller(t *testing.T) {
 			t.Errorf("browser called as %q, want session %s", got, s)
 		}
 	}
-	res, err := hub.Call(gateway.WithHubCaller(ctx, gateway.HubCaller{Session: "hub-claude-one"}), "claude", "fake", "a", json.RawMessage(`{}`))
+	res, err := hub.Call(mcpwire.WithHubCaller(ctx, mcpwire.HubCaller{Session: "hub-claude-one"}), "claude", "fake", "a", json.RawMessage(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -833,8 +833,8 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 	ok(t)(SetMCPHub(true))
 	hub := theHub{}
 	here := context.Background()
-	away := gateway.WithHubVisitor(here, gateway.HubVisitor{Away: true})
-	held := gateway.WithHubVisitor(here, gateway.HubVisitor{Away: true, Held: true})
+	away := mcpwire.WithHubVisitor(here, mcpwire.HubVisitor{Away: true})
+	held := mcpwire.WithHubVisitor(here, mcpwire.HubVisitor{Away: true, Held: true})
 
 	servers := func(ctx context.Context) []string {
 		var out []string
@@ -860,7 +860,7 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 		server string
 	}{{away, browserServerName}, {held, browserServerName}, {held, "fake"}} {
 		if _, err := hub.Call(c.ctx, "claude", c.server, "a", json.RawMessage(`{}`)); err == nil {
-			t.Errorf("%s ran for %+v", c.server, gateway.HubVisitorOf(c.ctx))
+			t.Errorf("%s ran for %+v", c.server, mcpwire.HubVisitorOf(c.ctx))
 		}
 	}
 	if _, err := hub.Call(away, "claude", "fake", "a", json.RawMessage(`{}`)); err != nil {
@@ -884,12 +884,12 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 		if got := hubServerOf(&c.s); got.HereOnly != c.here || got.Program != c.program {
 			t.Errorf("%+v: here-only %v program %v, want %v %v", c.s, got.HereOnly, got.Program, c.here, c.program)
 		}
-		// only Owl Browser's browsers are a gateway key's (gateway.HubServer's Keyed)
+		// only Owl Browser's browsers are a gateway key's (mcpwire.HubServer's Keyed)
 		if got, want := hubServerOf(&c.s).Keyed, len(c.s.Args) > 1 && c.s.Args[1] == "browser"; got != want {
 			t.Errorf("%+v: keyed %v, want %v", c.s, got, want)
 		}
 	}
-	keyed := gateway.WithHubVisitor(here, gateway.HubVisitor{Away: true, Key: "k1"})
+	keyed := mcpwire.WithHubVisitor(here, mcpwire.HubVisitor{Away: true, Key: "k1"})
 	if got := servers(keyed); !slices.Equal(got, []string{"fake", browserServerName}) && !slices.Equal(got, []string{browserServerName, "fake"}) {
 		t.Errorf("listed for a key from elsewhere: %v", got)
 	}

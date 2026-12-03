@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -30,20 +31,16 @@ import (
 // (reserveFor), and a web page is turned away, as the MCP spec has a
 // server check Origin.
 
-// SearchMCPPath is where the web search MCP server is served. It has two
-// segments under /mcp/, so it can't hide a signed-in server's /mcp/{name}.
-const SearchMCPPath = "/mcp/owl/web-search"
-
 // OwnMCPServers are the MCP servers the gateway serves itself, by the
 // names `owl tools` lists their tools under, in the order a tool name
 // two of them have is looked for.
 var OwnMCPServers = []struct{ Name, Path string }{
-	{"image", ImageMCPPath},
-	{"vision", VisionMCPPath},
-	{"web-search", SearchMCPPath},
-	{"memory", MemoryMCPPath},
-	{"sessions", SessionsMCPPath},
-	{"tools", ToolsMCPPath},
+	{"image", mcpwire.ImageMCPPath},
+	{"vision", mcpwire.VisionMCPPath},
+	{"web-search", mcpwire.SearchMCPPath},
+	{"memory", mcpwire.MemoryMCPPath},
+	{"sessions", mcpwire.SessionsMCPPath},
+	{"tools", mcpwire.ToolsMCPPath},
 }
 
 // searchMCPVersions are the MCP versions the server speaks, newest first:

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // A caller on another computer, by any gateway key, is never given a
@@ -24,18 +25,18 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	t.Setenv("OWL_PUBLIC_URL", "")
 	t.Setenv("OWL_TRUST_PROXY", "")
-	servers := []HubServer{
+	servers := []mcpwire.HubServer{
 		{Name: "owl-browser", HereOnly: true, Program: true},
 		{Name: "owl-image", HereOnly: true, Program: true},
 		{Name: "home-owl", HereOnly: true, Bridge: true},
 		{Name: "shell", Program: true},
 		{Name: "docs"},
 	}
-	var tools []HubTool
+	var tools []mcpwire.HubTool
 	for _, s := range servers {
-		tools = append(tools, HubTool{Server: s.Name, Tool: "do", Spec: hubSpec("do")})
+		tools = append(tools, mcpwire.HubTool{Server: s.Name, Tool: "do", Spec: hubSpec("do")})
 	}
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"": tools}, servers: map[string][]HubServer{"": servers}}
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"": tools}, servers: map[string][]mcpwire.HubServer{"": servers}}
 	withHub(t, f)
 	h := lanGuard(New().Handler())
 	keys, secrets := newCaller(t, "Full", "Narrow")
@@ -45,7 +46,7 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 	const there = "192.0.2.7:4000"
 	listed := func(addr string, hdr ...string) []string {
 		t.Helper()
-		m := readMCP(t, hubPostAt(h, HubMCPAll, addr, toolsList, hdr...))
+		m := readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, addr, toolsList, hdr...))
 		var out []string
 		for _, t := range m.Result.Tools {
 			out = append(out, strings.TrimSuffix(t.Name, hubSep+"do"))
@@ -74,7 +75,7 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 		{"owl-browser", full}, {"owl-image", full}, {"home-owl", full},
 		{"owl-browser", narrow}, {"shell", narrow},
 	} {
-		m := readMCP(t, hubPostAt(h, HubMCPAll, there, toolsCall(c.name+hubSep+"do", `{"action":"tabs"}`), c.auth...))
+		m := readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, there, toolsCall(c.name+hubSep+"do", `{"action":"tabs"}`), c.auth...))
 		if m.Error == nil && !m.Result.IsError {
 			t.Errorf("%s ran for %s from there: %+v", c.name, c.auth[1][:12], m)
 		}
@@ -82,11 +83,11 @@ func TestHubKeepsThisComputersOwnServersHere(t *testing.T) {
 	if got := f.ran(); len(got) != 0 {
 		t.Fatalf("ran for a caller not given them: %q", got)
 	}
-	m := readMCP(t, hubPostAt(h, HubMCPAll, there, toolsCall("docs"+hubSep+"do", `{}`), narrow...))
+	m := readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, there, toolsCall("docs"+hubSep+"do", `{}`), narrow...))
 	if m.Error != nil || m.Result.IsError {
 		t.Fatalf("docs for the held key: %+v", m)
 	}
-	m = readMCP(t, hubPostAt(h, HubMCPAll, there, toolsCall("shell"+hubSep+"do", `{}`), full...))
+	m = readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, there, toolsCall("shell"+hubSep+"do", `{}`), full...))
 	if m.Error != nil || m.Result.IsError {
 		t.Fatalf("shell for the full key: %+v", m)
 	}
@@ -100,13 +101,13 @@ func TestHubGivesAKeyItsBrowser(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	t.Setenv("OWL_PUBLIC_URL", "")
 	t.Setenv("OWL_TRUST_PROXY", "")
-	servers := []HubServer{{Name: "owl-browser", HereOnly: true, Program: true, Keyed: true}}
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"": {{Server: "owl-browser", Tool: "do", Spec: hubSpec("do")}}}, servers: map[string][]HubServer{"": servers}}
+	servers := []mcpwire.HubServer{{Name: "owl-browser", HereOnly: true, Program: true, Keyed: true}}
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"": {{Server: "owl-browser", Tool: "do", Spec: hubSpec("do")}}}, servers: map[string][]mcpwire.HubServer{"": servers}}
 	var mu sync.Mutex
 	var seen []string
 	f.call = func(ctx context.Context, server, tool string) (json.RawMessage, error) {
 		mu.Lock()
-		seen = append(seen, HubCallerOf(ctx).Session)
+		seen = append(seen, mcpwire.HubCallerOf(ctx).Session)
 		mu.Unlock()
 		return json.RawMessage(`{"content":[{"type":"text","text":"ok"}]}`), nil
 	}
@@ -119,15 +120,15 @@ func TestHubGivesAKeyItsBrowser(t *testing.T) {
 	const there = "192.0.2.7:4000"
 	call := toolsCall("owl-browser"+hubSep+"do", `{}`)
 	for i, auth := range [][]string{{"Authorization", "Bearer " + secrets[0], "Mcp-Session-Id", "abc"}, {"Authorization", "Bearer " + secrets[1]}} {
-		m := readMCP(t, hubPostAt(h, HubMCPAll, there, call, auth...))
+		m := readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, there, call, auth...))
 		if m.Error != nil || m.Result.IsError {
 			t.Fatalf("key %d from there: %+v", i, m)
 		}
 	}
-	if w := hubPostAt(h, HubMCPAll, here, call, "Origin", "http://localhost:5173"); w.Code != http.StatusForbidden {
+	if w := hubPostAt(h, mcpwire.HubMCPAll, here, call, "Origin", "http://localhost:5173"); w.Code != http.StatusForbidden {
 		t.Fatalf("a page here: %d %s", w.Code, w.Body.String())
 	}
-	m := readMCP(t, hubPostAt(h, HubMCPAll, here, call, "Mcp-Session-Id", "abc"))
+	m := readMCP(t, hubPostAt(h, mcpwire.HubMCPAll, here, call, "Mcp-Session-Id", "abc"))
 	if m.Error != nil || m.Result.IsError {
 		t.Fatalf("here: %+v", m)
 	}
@@ -137,12 +138,12 @@ func TestHubGivesAKeyItsBrowser(t *testing.T) {
 	if !slices.Equal(seen, want) {
 		t.Fatalf("sessions %q, want %q", seen, want)
 	}
-	for _, v := range []HubVisitor{{Away: true}, {Away: true, Held: true}} {
+	for _, v := range []mcpwire.HubVisitor{{Away: true}, {Away: true, Held: true}} {
 		if v.Gives(servers[0]) {
 			t.Errorf("%+v is given Owl Browser", v)
 		}
 	}
-	if (HubVisitor{Away: true, Key: "k"}).Gives(HubServer{Name: "owl-image", HereOnly: true}) {
+	if (mcpwire.HubVisitor{Away: true, Key: "k"}).Gives(mcpwire.HubServer{Name: "owl-image", HereOnly: true}) {
 		t.Error("a key from elsewhere is given owl's image server")
 	}
 }
@@ -157,19 +158,19 @@ func TestHubGivesAlmaItsHereOnlyServersNotAPage(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	t.Setenv("OWL_PUBLIC_URL", "")
 	t.Setenv("OWL_TRUST_PROXY", "")
-	servers := []HubServer{{Name: "owl-image", HereOnly: true, Program: true}, {Name: "owl-vision"}}
-	var tools []HubTool
+	servers := []mcpwire.HubServer{{Name: "owl-image", HereOnly: true, Program: true}, {Name: "owl-vision"}}
+	var tools []mcpwire.HubTool
 	for _, s := range servers {
-		tools = append(tools, HubTool{Server: s.Name, Tool: "do", Spec: hubSpec("do")})
+		tools = append(tools, mcpwire.HubTool{Server: s.Name, Tool: "do", Spec: hubSpec("do")})
 	}
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"alma": tools}, servers: map[string][]HubServer{"alma": servers}}
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"alma": tools}, servers: map[string][]mcpwire.HubServer{"alma": servers}}
 	withHub(t, f)
 	h := lanGuard(New().Handler())
 	listed := func(host string, hdr ...string) (int, []string) {
 		t.Helper()
-		w := hubPostAt(h, HubMCPPath+"alma", here, toolsList, hdr...)
+		w := hubPostAt(h, mcpwire.HubMCPPath+"alma", here, toolsList, hdr...)
 		if host != "" {
-			r := httptest.NewRequest(http.MethodPost, HubMCPPath+"alma", strings.NewReader(toolsList))
+			r := httptest.NewRequest(http.MethodPost, mcpwire.HubMCPPath+"alma", strings.NewReader(toolsList))
 			r.RemoteAddr, r.Host = here, host
 			for i := 0; i+1 < len(hdr); i += 2 {
 				r.Header.Set(hdr[i], hdr[i+1])
@@ -208,7 +209,7 @@ func TestHubGivesAlmaItsHereOnlyServersNotAPage(t *testing.T) {
 		if _, got := listed("", hdr...); slices.Contains(got, "owl-image") {
 			t.Errorf("a page %v is given %v", hdr, got)
 		}
-		w := hubPostAt(h, HubMCPPath+"alma", here, toolsCall("owl-image"+hubSep+"do", `{}`), hdr...)
+		w := hubPostAt(h, mcpwire.HubMCPPath+"alma", here, toolsCall("owl-image"+hubSep+"do", `{}`), hdr...)
 		if w.Code == http.StatusOK {
 			if m := readMCP(t, w); m.Error == nil && !m.Result.IsError {
 				t.Errorf("a page %v ran owl-image", hdr)

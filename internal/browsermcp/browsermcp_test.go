@@ -15,6 +15,7 @@ import (
 
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // Each line goes to the gateway's browser server with this process's
@@ -24,12 +25,12 @@ func TestBridgePassesLinesWithItsSession(t *testing.T) {
 	var mu sync.Mutex
 	var sessions []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != gateway.BrowserMCPPath || r.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
+		if r.URL.Path != mcpwire.BrowserMCPPath || r.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
 			http.Error(w, "wrong", 400)
 			return
 		}
 		mu.Lock()
-		sessions = append(sessions, r.Header.Get(gateway.BrowserSessionHeader))
+		sessions = append(sessions, r.Header.Get(mcpwire.BrowserSessionHeader))
 		mu.Unlock()
 		b, _ := io.ReadAll(r.Body)
 		var m struct {
@@ -82,7 +83,7 @@ func TestSearchBridgePassesLines(t *testing.T) {
 		}
 		mu.Lock()
 		paths = append(paths, r.URL.Path)
-		sessions = append(sessions, r.Header.Get(gateway.BrowserSessionHeader))
+		sessions = append(sessions, r.Header.Get(mcpwire.BrowserSessionHeader))
 		mu.Unlock()
 		b, _ := io.ReadAll(r.Body)
 		var m struct {
@@ -107,7 +108,7 @@ func TestSearchBridgePassesLines(t *testing.T) {
 	if lines := strings.Split(strings.TrimSpace(out.String()), "\n"); len(lines) != 2 || !strings.Contains(out.String(), `"method":"tools/call"`) {
 		t.Fatalf("out: %q", out.String())
 	}
-	if len(paths) != 3 || paths[0] != gateway.SearchMCPPath || paths[2] != gateway.SearchMCPPath || strings.Join(sessions, "") != "" {
+	if len(paths) != 3 || paths[0] != mcpwire.SearchMCPPath || paths[2] != mcpwire.SearchMCPPath || strings.Join(sessions, "") != "" {
 		t.Fatalf("paths %q, sessions %q", paths, sessions)
 	}
 
@@ -170,7 +171,7 @@ func TestVisionBridgePassesLines(t *testing.T) {
 	// the bridge passes messages side by side, so they reach the gateway
 	// in any order: the one image named is the call's
 	named := slices.DeleteFunc(slices.Clone(images), func(v string) bool { return v == "" })
-	if len(paths) != 3 || slices.ContainsFunc(paths, func(p string) bool { return p != gateway.VisionMCPPath }) || len(named) != 1 || named[0] != filepath.Join(wd, "shots", "a.png") {
+	if len(paths) != 3 || slices.ContainsFunc(paths, func(p string) bool { return p != mcpwire.VisionMCPPath }) || len(named) != 1 || named[0] != filepath.Join(wd, "shots", "a.png") {
 		t.Fatalf("paths %q, images %q", paths, images)
 	}
 
@@ -258,7 +259,7 @@ func TestMemoryBridgeSendsFolderAndClient(t *testing.T) {
 		}
 		json.Unmarshal(b, &m)
 		mu.Lock()
-		got = append(got, seen{r.URL.Path, m.Method, r.Header.Get(gateway.MemoryCwdHeader), r.Header.Get(gateway.MemoryClientHeader)})
+		got = append(got, seen{r.URL.Path, m.Method, r.Header.Get(mcpwire.MemoryCwdHeader), r.Header.Get(mcpwire.MemoryClientHeader)})
 		mu.Unlock()
 		if len(m.ID) == 0 {
 			w.WriteHeader(http.StatusAccepted)
@@ -278,7 +279,7 @@ func TestMemoryBridgeSendsFolderAndClient(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 	for _, g := range got {
-		if g.path != gateway.MemoryMCPPath || g.cwd != "/work/repo" || g.client != "claude-code" {
+		if g.path != mcpwire.MemoryMCPPath || g.cwd != "/work/repo" || g.client != "claude-code" {
 			t.Fatalf("%s sent %+v", g.method, g)
 		}
 	}

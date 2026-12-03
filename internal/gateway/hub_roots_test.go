@@ -12,20 +12,21 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/usage"
 )
 
 // rootsHub is a hub with owl's image server (a Roots tool) and another,
 // each call's caller kept.
-func rootsHub(t *testing.T) (*fakeHub, chan HubCaller) {
+func rootsHub(t *testing.T) (*fakeHub, chan mcpwire.HubCaller) {
 	t.Helper()
-	got := make(chan HubCaller, 8)
-	f := &fakeHub{on: true, tools: map[string][]HubTool{"claude": {
+	got := make(chan mcpwire.HubCaller, 8)
+	f := &fakeHub{on: true, tools: map[string][]mcpwire.HubTool{"claude": {
 		{Server: "owl-image", Tool: "generate_image", Spec: hubSpec("generate_image"), Roots: true},
 		{Server: "fs", Tool: "read", Spec: hubSpec("read")},
 	}}}
 	f.call = func(ctx context.Context, server, tool string) (json.RawMessage, error) {
-		got <- HubCallerOf(ctx)
+		got <- mcpwire.HubCallerOf(ctx)
 		return json.RawMessage(`{"content":[{"type":"text","text":"ran ` + server + `"}]}`), nil
 	}
 	withHub(t, f)
@@ -91,7 +92,7 @@ func TestHubAsksTheAgentItsRoots(t *testing.T) {
 	_, got := rootsHub(t)
 	srv := httptest.NewServer(lanGuard(New().Handler()))
 	t.Cleanup(srv.Close)
-	url := srv.URL + HubMCPPath + "claude"
+	url := srv.URL + mcpwire.HubMCPPath + "claude"
 
 	res := hubPostTo(t, url, toolsCall("owl-image__generate_image", `{"prompt":"a owl"}`), bothAccept, "claude-code/2.1.314 (sdk-cli)")
 	if res.StatusCode != 200 || !strings.HasPrefix(res.Header.Get("Content-Type"), "text/event-stream") {
@@ -136,7 +137,7 @@ func TestHubRootsUnasked(t *testing.T) {
 	t.Cleanup(func() { hubRootsWait = old })
 	srv := httptest.NewServer(lanGuard(New().Handler()))
 	t.Cleanup(srv.Close)
-	url := srv.URL + HubMCPPath + "claude"
+	url := srv.URL + mcpwire.HubMCPPath + "claude"
 	call := toolsCall("owl-image__generate_image", `{}`)
 
 	res := hubPostTo(t, url, call, "application/json", "some-client/1")
@@ -183,9 +184,9 @@ func TestHubRootsOfACodexThread(t *testing.T) {
 	t.Cleanup(srv.Close)
 	call := `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"owl-image__generate_image","arguments":{},"_meta":{"threadId":"` + id + `"}}}`
 
-	ev := hubEvents(t, hubPostTo(t, srv.URL+HubMCPPath+"codex", call, bothAccept, "codex-mcp-client/0.165.0"))
+	ev := hubEvents(t, hubPostTo(t, srv.URL+mcpwire.HubMCPPath+"codex", call, bothAccept, "codex-mcp-client/0.165.0"))
 	ask := nextEvent(t, ev, "roots/list")
-	hubPostTo(t, srv.URL+HubMCPPath+"codex", `{"jsonrpc":"2.0","id":`+string(ask.ID)+`,"result":{"roots":[]}}`, bothAccept, "codex-mcp-client/0.165.0")
+	hubPostTo(t, srv.URL+mcpwire.HubMCPPath+"codex", `{"jsonrpc":"2.0","id":`+string(ask.ID)+`,"result":{"roots":[]}}`, bothAccept, "codex-mcp-client/0.165.0")
 	nextEvent(t, ev, "the call's result")
 	if c := <-got; strings.Join(c.Roots, " ") != "file:///work/proj" || c.Client != "codex-mcp-client/0.165.0" {
 		t.Fatalf("called for %+v, want the thread's folder", c)
@@ -194,9 +195,9 @@ func TestHubRootsOfACodexThread(t *testing.T) {
 	// in a git repository Codex names it in the turn's metadata, which is
 	// read before any rollout (a thread this computer has none of here)
 	inRepo := `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"owl-image__generate_image","arguments":{},"_meta":{"threadId":"019a0000-0000-7000-8000-000000000000","x-codex-turn-metadata":{"workspaces":{"/work/repo":{"has_changes":false},"relative":{}}}}}}`
-	ev = hubEvents(t, hubPostTo(t, srv.URL+HubMCPPath+"codex", inRepo, bothAccept, "codex-mcp-client/0.165.0"))
+	ev = hubEvents(t, hubPostTo(t, srv.URL+mcpwire.HubMCPPath+"codex", inRepo, bothAccept, "codex-mcp-client/0.165.0"))
 	ask = nextEvent(t, ev, "roots/list")
-	hubPostTo(t, srv.URL+HubMCPPath+"codex", `{"jsonrpc":"2.0","id":`+string(ask.ID)+`,"result":{"roots":[]}}`, bothAccept, "codex-mcp-client/0.165.0")
+	hubPostTo(t, srv.URL+mcpwire.HubMCPPath+"codex", `{"jsonrpc":"2.0","id":`+string(ask.ID)+`,"result":{"roots":[]}}`, bothAccept, "codex-mcp-client/0.165.0")
 	nextEvent(t, ev, "the call's result")
 	if c := <-got; strings.Join(c.Roots, " ") != "file:///work/repo" {
 		t.Fatalf("called for %+v, want the turn's workspace", c)
@@ -232,11 +233,11 @@ func TestHubRowNamesTheImageModel(t *testing.T) {
 	fresh(t)
 	f, _ := rootsHub(t)
 	f.call = func(ctx context.Context, server, tool string) (json.RawMessage, error) {
-		return json.RawMessage(`{"content":[{"type":"text","text":"ran ` + server + `"}],"_meta":{"` + HubModelMeta + `":"art/painter-` + server + `"}}`), nil
+		return json.RawMessage(`{"content":[{"type":"text","text":"ran ` + server + `"}],"_meta":{"` + mcpwire.HubModelMeta + `":"art/painter-` + server + `"}}`), nil
 	}
 	srv := httptest.NewServer(lanGuard(New().Handler()))
 	t.Cleanup(srv.Close)
-	url := srv.URL + HubMCPPath + "claude"
+	url := srv.URL + mcpwire.HubMCPPath + "claude"
 	hubPostTo(t, url, toolsCall("owl-image__generate_image", `{}`), "application/json", "claude-code/2.1.314 (sdk-cli)")
 	hubPostTo(t, url, toolsCall("fs__read", `{}`), "application/json", "claude-code/2.1.314 (sdk-cli)")
 	var rows []usage.Record

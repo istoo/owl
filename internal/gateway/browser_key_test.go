@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -183,13 +184,13 @@ func TestBrowserKeyOffClosesItsBrowser(t *testing.T) {
 	browserKeyCheck = time.Hour
 	fakeExtensionWith(t, srv.URL, secrets[3], http.Header{testPeer: {"127.0.0.1:40002"}, testHost: {"host.docker.internal:3425"}}, "Chrome/141", reply)
 	waitFor("the own browser never connected", func() bool { return count(keys[3].ID) == 1 })
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); bad || got != "tabs" {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); bad || got != "tabs" {
 		t.Fatalf("this computer's caller: %q", got)
 	}
 	if _, err := access.Update("off-key", access.Change{Key: keys[3].ID}); err != nil {
 		t.Fatal(err)
 	}
-	if got, bad := tabs("127.0.0.1:5000", BrowserSessionHeader, "s1"); !bad || got == "tabs" {
+	if got, bad := tabs("127.0.0.1:5000", mcpwire.BrowserSessionHeader, "s1"); !bad || got == "tabs" {
 		t.Fatalf("this computer's caller used the browser of a key turned off: %q", got)
 	}
 	waitFor("the own browser stayed connected after its key was off", func() bool { return count(keys[3].ID) == 0 })
@@ -202,7 +203,7 @@ func TestBrowserKeyOffClosesItsBrowser(t *testing.T) {
 	if err != nil || fresh2 == "" {
 		t.Fatal(fresh2, err)
 	}
-	if got, bad := tabs("172.17.0.1:40000", "Authorization", "Bearer "+fresh2, BrowserSessionHeader, "s1"); !bad || got == "tabs" {
+	if got, bad := tabs("172.17.0.1:40000", "Authorization", "Bearer "+fresh2, mcpwire.BrowserSessionHeader, "s1"); !bad || got == "tabs" {
 		t.Fatalf("the new secret's caller used the browser the old one connected: %q", got)
 	}
 

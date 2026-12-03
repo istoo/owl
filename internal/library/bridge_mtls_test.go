@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/mtls"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -43,7 +43,7 @@ func TestRemoteOwlRouterShowsClientCert(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Server{Name: "office", Transport: "http", URL: srv.URL + gateway.HubMCPAll, Bridge: "office", Headers: bridgeHeaders("remote-key")}
+	s := &Server{Name: "office", Transport: "http", URL: srv.URL + mcpwire.HubMCPAll, Bridge: "office", Headers: bridgeHeaders("remote-key")}
 	// the server's CA alone: trusted, but no certificate to show
 	if err := provider.Save(provider.Provider{ID: "office", Name: "Office", Preset: provider.RemoteOwlPreset, Key: "remote-key", Chat: srv.URL,
 		ServerCA: filepath.Join(dir, "ca.pem")}); err != nil {

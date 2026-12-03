@@ -19,8 +19,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/lastgood"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -173,8 +173,8 @@ func writeCards(m map[string]hubCard) {
 // hubServerOf is s as an agent is told of it: what the market says it is
 // for, else what it says of itself; its title; and its tools but those
 // turned off, as it last listed them.
-func hubServerOf(s *Server) gateway.HubServer {
-	out := gateway.HubServer{Name: s.Name, About: serverAbout(s), Bridge: s.Bridge != "", HereOnly: hereOnly(s), Program: s.Plugin != "" || !s.Remote(), Keyed: keepsSession(s) && !s.Remote()}
+func hubServerOf(s *Server) mcpwire.HubServer {
+	out := mcpwire.HubServer{Name: s.Name, About: serverAbout(s), Bridge: s.Bridge != "", HereOnly: hereOnly(s), Program: s.Plugin != "" || !s.Remote(), Keyed: keepsSession(s) && !s.Remote()}
 	c := cardOf(s)
 	if c == nil {
 		return out
@@ -186,7 +186,7 @@ func hubServerOf(s *Server) gateway.HubServer {
 	out.Title = c.Title
 	for _, t := range c.Tools {
 		if !slices.Contains(s.DisabledTools, t.Name) {
-			out.Tools = append(out.Tools, gateway.HubToolNote{Name: t.Name, About: t.Description})
+			out.Tools = append(out.Tools, mcpwire.HubToolNote{Name: t.Name, About: t.Description})
 		}
 	}
 	return out
@@ -197,7 +197,7 @@ func hubServerOf(s *Server) gateway.HubServer {
 // has), for the picker of the servers and tools a gateway key may use
 // (wakaka on Discord): the hub, /mcp/<name> and /mcp/run/<name> reach
 // each, whether or not the hub gives it.
-func KeyMCPServers() []gateway.HubServer {
+func KeyMCPServers() []mcpwire.HubServer {
 	mu.Lock()
 	l, err := load()
 	var ss []*Server

@@ -31,6 +31,7 @@ import (
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -42,11 +43,11 @@ const (
 )
 
 // The tools and their arguments are the gateway's image MCP server's too
-// (gateway.ImageMCPPath), but where to save, which only this server can.
+// (mcpwire.ImageMCPPath), but where to save, which only this server can.
 const (
-	tool       = gateway.GenerateImageTool
-	videoTool  = gateway.GenerateVideoTool
-	resultTool = gateway.GenerationResultTool
+	tool       = mcpwire.GenerateImageTool
+	videoTool  = mcpwire.GenerateVideoTool
+	resultTool = mcpwire.GenerationResultTool
 )
 
 // withPath is props with path, where to save, said as what.
@@ -82,7 +83,7 @@ var videoSchema = map[string]any{
 		"/ unless path says where) and its path is returned; when it is not ready within about 20 seconds, the answer is an id to wait on with " + resultTool + " instead. Describe the subject, the motion and the camera: what moves, how, and what the shot is.",
 	"inputSchema": map[string]any{
 		"type": "object",
-		"properties": withPath(gateway.VideoToolProps("a file path (relative to the project or absolute) or an http(s) URL", "file paths or http(s) URLs"),
+		"properties": withPath(mcpwire.VideoToolProps("a file path (relative to the project or absolute) or an http(s) URL", "file paths or http(s) URLs"),
 			"Where to save it: a file (e.g. assets/intro.mp4) or a folder, relative to the project or absolute. Never written over."),
 		"required": []string{"prompt"},
 	},
@@ -94,7 +95,7 @@ var resultSchema = map[string]any{
 		"It answers within about " + strconv.Itoa(int(answerWithin/time.Second)) + " seconds: if it is still not ready, call this again with the same id (don't generate it again).",
 	"inputSchema": map[string]any{
 		"type":       "object",
-		"properties": gateway.ResultToolProps(),
+		"properties": mcpwire.ResultToolProps(),
 		"required":   []string{"id"},
 	},
 }
@@ -106,7 +107,7 @@ var schema = map[string]any{
 		"reference it from code or docs by that path. Write a detailed prompt: subject, style, composition, colours, any text to render exactly.",
 	"inputSchema": map[string]any{
 		"type": "object",
-		"properties": withPath(gateway.ImageToolProps("file paths or http(s) URLs"),
+		"properties": withPath(mcpwire.ImageToolProps("file paths or http(s) URLs"),
 			"Where to save it: a file (e.g. assets/hero.png) or a folder, relative to the project or absolute. With n > 1 a number is added to the name."),
 		"required": []string{"prompt"},
 	},
@@ -139,7 +140,7 @@ type server struct {
 
 // caller is who a tool call is made for: the agent that started this
 // server, or, behind owl's MCP hub (one server for every agent), the
-// agent the hub's call carries in its _meta (gateway.HubRootsMeta).
+// agent the hub's call carries in its _meta (mcpwire.HubRootsMeta).
 type caller struct {
 	hub   bool     // the call came through the hub
 	roots []string // the hub's caller's roots, file URIs
@@ -245,7 +246,7 @@ func Run(args []string) error {
 	if base == "" {
 		base = gwaddr.URL()
 	}
-	s := &server{gateway: base, client: &http.Client{Timeout: callLongest()}, enc: json.NewEncoder(os.Stdout), agent: gateway.DrawAgent, pending: map[string]chan rpc{}}
+	s := &server{gateway: base, client: &http.Client{Timeout: callLongest()}, enc: json.NewEncoder(os.Stdout), agent: mcpwire.DrawAgent, pending: map[string]chan rpc{}}
 	err := s.serve(os.Stdin)
 	// what is still being made is saved, though the agent has gone
 	done := make(chan struct{})
@@ -299,7 +300,7 @@ func (s *server) handle(req rpc) {
 	var result any
 	var rpcErr any
 	began := time.Now()
-	var called *gateway.MCPCalled // a tool call, for the gateway's request log
+	var called *mcpwire.MCPCalled // a tool call, for the gateway's request log
 	var viaHub bool               // the hub's own row of the call is its request log's
 	var j *job
 	switch req.Method {
@@ -321,7 +322,7 @@ func (s *server) handle(req rpc) {
 			if p.ClientInfo.Version != "" {
 				name += "/" + p.ClientInfo.Version
 			}
-			s.agent = name + " " + gateway.DrawAgent
+			s.agent = name + " " + mcpwire.DrawAgent
 		}
 		s.mu.Unlock()
 		result = map[string]any{
@@ -348,14 +349,14 @@ func (s *server) handle(req rpc) {
 			rpcErr = map[string]any{"code": -32602, "message": "unknown tool " + p.Name}
 			break
 		}
-		called = &gateway.MCPCalled{Tool: p.Name}
+		called = &mcpwire.MCPCalled{Tool: p.Name}
 		s.mu.Lock()
 		c := caller{agent: s.agent}
 		s.mu.Unlock()
 		if p.Meta.Roots != nil {
 			c.hub, c.roots = true, *p.Meta.Roots
 			if name := strings.TrimSpace(p.Meta.Client); name != "" {
-				c.agent = name + " " + gateway.DrawAgent
+				c.agent = name + " " + mcpwire.DrawAgent
 			}
 		}
 		viaHub = c.hub
@@ -388,7 +389,7 @@ func (s *server) handle(req rpc) {
 		}
 		if viaHub && j.model != "" {
 			// the hub's row of the call names the model, as report does
-			res["_meta"] = map[string]any{gateway.HubModelMeta: j.model}
+			res["_meta"] = map[string]any{mcpwire.HubModelMeta: j.model}
 		}
 		result = res
 	default:
@@ -423,14 +424,14 @@ func (s *server) handle(req rpc) {
 }
 
 // report tells the gateway of a tool call this server answered, for its
-// request log (gateway.MCPCalledMethod): in the background, after the
+// request log (mcpwire.MCPCalledMethod): in the background, after the
 // answer, and a gateway that can't take it (not running, an older owl)
 // is let be. The call's arguments are never sent.
-func (s *server) report(c gateway.MCPCalled) {
+func (s *server) report(c mcpwire.MCPCalled) {
 	s.running.Add(1)
 	go func() {
 		defer s.running.Done()
-		s.ask(gateway.MCPCalledMethod, c)
+		s.ask(mcpwire.MCPCalledMethod, c)
 	}()
 }
 
@@ -1071,7 +1072,7 @@ func (s *server) film(raw json.RawMessage, used *string, c caller) (string, erro
 // The model a generate tool takes is the gateway's to say: it knows the
 // providers, which this process may not read (an agent in WSL, a gateway
 // elsewhere), and the models its caller may use. Its image MCP server's
-// tools list them (gateway.MediaModelMethod checks one).
+// tools list them (mcpwire.MediaModelMethod checks one).
 
 // modelAsk bounds asking the gateway for the models.
 const modelAsk = 10 * time.Second
@@ -1082,7 +1083,7 @@ func (s *server) ask(method string, params any) (json.RawMessage, int, error) {
 	body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
 	ctx, cancel := context.WithTimeout(context.Background(), modelAsk)
 	defer cancel()
-	r, _ := http.NewRequestWithContext(ctx, http.MethodPost, s.gateway+gateway.ImageMCPPath, bytes.NewReader(body))
+	r, _ := http.NewRequestWithContext(ctx, http.MethodPost, s.gateway+mcpwire.ImageMCPPath, bytes.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", "application/json, text/event-stream")
 	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
@@ -1158,7 +1159,7 @@ func withModel(sc map[string]any, prop any) map[string]any {
 // mediaModel is the model of the gateway's that asked stands for in a call
 // of name, or why there is none.
 func (s *server) mediaModel(name, asked string) (string, error) {
-	res, code, err := s.ask(gateway.MediaModelMethod, map[string]any{"tool": name, "model": asked})
+	res, code, err := s.ask(mcpwire.MediaModelMethod, map[string]any{"tool": name, "model": asked})
 	if code == -32601 {
 		// a owl older than this one: it takes the model as named
 		return strings.TrimSpace(asked), nil

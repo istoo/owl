@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -34,7 +35,7 @@ func userAgentFor(p provider.Provider, ua string) string {
 // agent it draws for before its own (claude-code/2.1.0 owl-image/1)
 // from what the agent told it, not from a User-Agent the agent sent.
 func owlsOwn(ua string) bool {
-	return strings.HasPrefix(ua, "owl/") || strings.HasPrefix(ua, "owl-") || strings.HasSuffix(ua, " "+DrawAgent)
+	return strings.HasPrefix(ua, "owl/") || strings.HasPrefix(ua, "owl-") || strings.HasSuffix(ua, " "+mcpwire.DrawAgent)
 }
 
 // callerUA is the User-Agent the request ctx is for came with (withCaller),

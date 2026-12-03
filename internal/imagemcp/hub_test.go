@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // Behind owl's MCP hub the server is started once for every agent, in
@@ -28,7 +28,7 @@ func TestHubCallSavesInTheCallersProject(t *testing.T) {
 
 	project := t.TempDir()
 	r := c.call("tools/call", map[string]any{"name": "generate_image", "arguments": map[string]any{"prompt": "a owl"},
-		"_meta": map[string]any{gateway.HubRootsMeta: []string{"https://example.com/x", fileURI(project)}, gateway.HubClientMeta: "claude-code/2.1.314"}})
+		"_meta": map[string]any{mcpwire.HubRootsMeta: []string{"https://example.com/x", fileURI(project)}, mcpwire.HubClientMeta: "claude-code/2.1.314"}})
 	if r["isError"] == true || !strings.Contains(text(r), filepath.Join(project, Folder)) {
 		t.Fatalf("%v", r)
 	}
@@ -39,12 +39,12 @@ func TestHubCallSavesInTheCallersProject(t *testing.T) {
 		t.Errorf("asked as %q", got)
 	}
 	// the hub's row names the model, from the result's _meta
-	if m, _ := r["_meta"].(map[string]any); m == nil || !strings.Contains(fmt.Sprint(m[gateway.HubModelMeta]), "/") {
+	if m, _ := r["_meta"].(map[string]any); m == nil || !strings.Contains(fmt.Sprint(m[mcpwire.HubModelMeta]), "/") {
 		t.Errorf("no model in the result's _meta: %v", r)
 	}
 
 	r = c.call("tools/call", map[string]any{"name": "generate_image", "arguments": map[string]any{"prompt": "a owl"},
-		"_meta": map[string]any{gateway.HubRootsMeta: []string{}}})
+		"_meta": map[string]any{mcpwire.HubRootsMeta: []string{}}})
 	pictures := filepath.Join(home, "Pictures", "Owl")
 	if r["isError"] == true || !strings.Contains(text(r), pictures) {
 		t.Fatalf("no roots: %v", r)

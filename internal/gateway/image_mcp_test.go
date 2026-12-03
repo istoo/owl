@@ -13,12 +13,13 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
 
 func imagePost(h http.Handler, addr, body string, hdr ...string) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(http.MethodPost, ImageMCPPath, strings.NewReader(body))
+	r := httptest.NewRequest(http.MethodPost, mcpwire.ImageMCPPath, strings.NewReader(body))
 	r.RemoteAddr = addr
 	r.Host = "127.0.0.1:3425"
 	r.Header.Set("Content-Type", "application/json")
@@ -121,10 +122,10 @@ func TestImageMCPDrawsAndServesTheImage(t *testing.T) {
 			t.Fatalf("%s takes a path the gateway can't write to", tl.Name)
 		}
 	}
-	if strings.Join(names, ",") != "generate_image,generate_video,generation_result" || len(list.Result.Tools[0].InputSchema.Properties) != len(ImageToolProps(""))+1 {
+	if strings.Join(names, ",") != "generate_image,generate_video,generation_result" || len(list.Result.Tools[0].InputSchema.Properties) != len(mcpwire.ImageToolProps(""))+1 {
 		t.Fatalf("tools: %s", w.Body.String())
 	}
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl", "size": "1024x1024", "complexity": "low"})))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl", "size": "1024x1024", "complexity": "low"})))
 	if m.Result.IsError || len(m.Result.Content) != 2 {
 		t.Fatalf("drawn: %+v", m)
 	}
@@ -152,12 +153,12 @@ func TestImageMCPDrawsAndServesTheImage(t *testing.T) {
 	}
 	// OWL_PUBLIC_URL is the address the agent is given
 	t.Setenv("OWL_PUBLIC_URL", "https://owl.example.net/")
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"})))
 	if u := urlsIn(m.Result.Content[0].Text); len(u) != 1 || !strings.HasPrefix(u[0], "https://owl.example.net"+ImageMCPFiles) {
 		t.Fatalf("public URL: %q", m.Result.Content[0].Text)
 	}
 	// a reference image makes it an edit
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "bluer", "reference_images": []string{"data:image/png;base64," + base64.StdEncoding.EncodeToString(pngBytes)}})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "bluer", "reference_images": []string{"data:image/png;base64," + base64.StdEncoding.EncodeToString(pngBytes)}})))
 	if m.Result.IsError || len(e.got("/v1/images/edits")) != 1 {
 		t.Fatalf("edit: %+v %v", m, e.got("/v1/images/edits"))
 	}
@@ -172,7 +173,7 @@ func TestImageMCPSaysWhenOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := lanGuard(s.Handler())
-	for _, tool := range []string{GenerateImageTool, GenerateVideoTool} {
+	for _, tool := range []string{mcpwire.GenerateImageTool, mcpwire.GenerateVideoTool} {
 		m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(tool, map[string]any{"prompt": "a owl"})))
 		if !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, "Image generation is off in owl") {
 			t.Fatalf("%s: %+v", tool, m)
@@ -194,7 +195,7 @@ func TestImageMCPGuarded(t *testing.T) {
 	h := lanGuard(s.Handler())
 	file, _ := pngFile(t)
 	const there = "192.0.2.7:4000"
-	draw := imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"})
+	draw := imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"})
 	if w := imagePost(h, there, draw); w.Code != http.StatusForbidden {
 		t.Fatalf("not shared: %d %s", w.Code, w.Body.String())
 	}
@@ -205,7 +206,7 @@ func TestImageMCPGuarded(t *testing.T) {
 	if w := imagePost(h, "127.0.0.1:50000", draw, "Origin", "http://localhost:5173"); w.Code != http.StatusForbidden {
 		t.Fatalf("a page on this computer: %d %s", w.Code, w.Body.String())
 	}
-	for _, tool := range []string{GenerateImageTool, GenerateVideoTool} {
+	for _, tool := range []string{mcpwire.GenerateImageTool, mcpwire.GenerateVideoTool} {
 		args := map[string]any{"prompt": "a owl", "reference_images": []string{file}}
 		m := readImageReply(t, imagePost(h, there, imageToolCall(tool, args), "Authorization", "Bearer "+secrets[0]))
 		if !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, tool+" reads a file only for an agent on the computer owl runs on") {
@@ -258,7 +259,7 @@ func TestImageMCPFileLinkOpensWithoutKey(t *testing.T) {
 	h := lanGuard(s.Handler())
 	keys, secrets := newCaller(t, "Laptop", "Phone")
 	const there = "192.0.2.7:4000"
-	draw := imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"})
+	draw := imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"})
 	var urls []string
 	for range 2 {
 		m := readImageReply(t, imagePost(h, there, draw, "Authorization", "Bearer "+secrets[0]))
@@ -390,7 +391,7 @@ func TestImageMCPHeldToKeyLimit(t *testing.T) {
 	if calls.Load() != 2 {
 		t.Fatal(calls.Load())
 	}
-	for _, tool := range []string{GenerateImageTool, GenerateVideoTool} {
+	for _, tool := range []string{mcpwire.GenerateImageTool, mcpwire.GenerateVideoTool} {
 		m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(tool, map[string]any{"prompt": "a owl"}), "Authorization", "Bearer "+secrets[0]))
 		if !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, `"Capped"`) {
 			t.Fatalf("%s, a spent key: %+v", tool, m)
@@ -400,7 +401,7 @@ func TestImageMCPHeldToKeyLimit(t *testing.T) {
 		t.Fatalf("a spent key drew %d times", n)
 	}
 	// without a key, from this computer, it draws
-	if m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"}))); m.Result.IsError {
+	if m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"}))); m.Result.IsError {
 		t.Fatalf("keyless: %+v", m)
 	}
 }
@@ -436,10 +437,10 @@ func TestImageMCPSlowDrawingIsWaitedOn(t *testing.T) {
 	was := imageMCPWithin
 	t.Cleanup(func() { imageMCPWithin = was })
 	imageMCPWithin = 10 * time.Millisecond
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"}), "Authorization", "Bearer "+secrets[0]))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"}), "Authorization", "Bearer "+secrets[0]))
 	text := m.Result.Content[0].Text
 	i := strings.Index(text, `"img_`)
-	if m.Result.IsError || i < 0 || !strings.Contains(text, GenerationResultTool) {
+	if m.Result.IsError || i < 0 || !strings.Contains(text, mcpwire.GenerationResultTool) {
 		t.Fatalf("still drawing: %+v", m)
 	}
 	id := strings.Trim(strings.Fields(text[i:])[0], `".,`)
@@ -447,13 +448,13 @@ func TestImageMCPSlowDrawingIsWaitedOn(t *testing.T) {
 		t.Fatalf("_meta %v, want pending %s", m.Result.Meta, id)
 	}
 	// another key's call can't have it
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": id}), "Authorization", "Bearer "+secrets[1]))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": id}), "Authorization", "Bearer "+secrets[1]))
 	if !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, "no image is being made") {
 		t.Fatalf("another key: %+v", m)
 	}
 	open()
 	imageMCPWithin = time.Minute
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": id}), "Authorization", "Bearer "+secrets[0]))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": id}), "Authorization", "Bearer "+secrets[0]))
 	if m.Result.IsError || len(m.Result.Content) != 2 || m.Result.Content[1].Data != base64.StdEncoding.EncodeToString(pngBytes) {
 		t.Fatalf("waited on: %+v", m)
 	}
@@ -478,10 +479,10 @@ func TestImageMCPMakesVideos(t *testing.T) {
 	t.Cleanup(func() { imageMCPWithin, imageMCPPoll = was, wasPoll })
 	// still being made when the call answers: its id is waited on
 	imageMCPWithin, imageMCPPoll = 0, time.Millisecond
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "a kite sways", "seconds": 6})))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "a kite sways", "seconds": 6})))
 	text := m.Result.Content[0].Text
 	i := strings.Index(text, `"video_`)
-	if m.Result.IsError || i < 0 || !strings.Contains(text, GenerationResultTool) {
+	if m.Result.IsError || i < 0 || !strings.Contains(text, mcpwire.GenerationResultTool) {
 		t.Fatalf("still making: %+v", m)
 	}
 	id := strings.Trim(strings.Fields(text[i:])[0], `".,`)
@@ -489,7 +490,7 @@ func TestImageMCPMakesVideos(t *testing.T) {
 		t.Fatalf("_meta %v, want pending %s", m.Result.Meta, id)
 	}
 	imageMCPWithin = time.Minute
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": id})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": id})))
 	text = m.Result.Content[0].Text
 	urls := urlsIn(text)
 	if m.Result.IsError || len(urls) != 1 || urls[0] != "http://127.0.0.1:3425/v1/videos/"+id+"/content" || !strings.Contains(text, "6-second") || !strings.Contains(text, "grok/grok-imagine-video") {
@@ -502,15 +503,15 @@ func TestImageMCPMakesVideos(t *testing.T) {
 		t.Fatalf("content: %d %s", w.Code, w.Body.String())
 	}
 	// made within the call: its URL at once
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "a kite"})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "a kite"})))
 	if u := urlsIn(m.Result.Content[0].Text); m.Result.IsError || len(u) != 1 || !strings.HasSuffix(u[0], "/content") {
 		t.Fatalf("at once: %+v", m)
 	}
-	if m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "a kite", "seconds": 40}))); !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, "1 to 15") {
+	if m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "a kite", "seconds": 40}))); !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, "1 to 15") {
 		t.Fatalf("seconds: %+v", m)
 	}
 	// the vendor's video failing is said
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "FAILING"})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "FAILING"})))
 	if !m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, "the video failed: image_url must") {
 		t.Fatalf("failed: %+v", m)
 	}
@@ -519,14 +520,14 @@ func TestImageMCPMakesVideos(t *testing.T) {
 // The gateway serves the server (and its files) on the address `owl
 // web` and a shared owl forward.
 func TestImageMCPIsServed(t *testing.T) {
-	for _, p := range []string{ImageMCPPath, ImageMCPFiles + "x.png"} {
+	for _, p := range []string{mcpwire.ImageMCPPath, ImageMCPFiles + "x.png"} {
 		if !ClientPath(p) {
 			t.Fatalf("%s isn't a client path", p)
 		}
 	}
 	fresh(t)
 	w := imageGet(New().Handler(), "127.0.0.1:5000", "http://127.0.0.1:3425/v1")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), `"`+ImageMCPPath+`"`) {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"`+mcpwire.ImageMCPPath+`"`) {
 		t.Fatalf("apis: %d %s", w.Code, w.Body.String())
 	}
 }

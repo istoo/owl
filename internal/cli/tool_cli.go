@@ -29,6 +29,7 @@ import (
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/imagemcp"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 const toolUsage = `usage:
@@ -57,7 +58,7 @@ const toolUsage = `usage:
        owl tool web_search "go 1.27 release notes"`
 
 // toolAgent is the User-Agent the calls go with: owl's own, as the
-// image tool's (gateway.DrawAgent), so a vendor is sent owl's.
+// image tool's (mcpwire.DrawAgent), so a vendor is sent owl's.
 const toolAgent = "owl-tool/1"
 
 // toolCallMost bounds one ask of the gateway: the image server answers
@@ -113,7 +114,7 @@ func (g *toolGateway) do(method, path string, body []byte) (*http.Response, erro
 		// memory server's project (--scope project), and no roots/list
 		// asked of it to find one (#6049)
 		if d, err := os.Getwd(); err == nil {
-			r.Header.Set(gateway.MemoryCwdHeader, d)
+			r.Header.Set(mcpwire.MemoryCwdHeader, d)
 		}
 	}
 	res, err := g.client.Do(r)
@@ -747,7 +748,7 @@ func (a toolAnswer) text() string {
 
 // stillMaking is the id an answer says to wait on with generation_result;
 // a gateway older than PendingMeta says it in its text alone.
-var stillMakingText = lazyre.New(gateway.GenerationResultTool + ` with id "([^"]+)"`)
+var stillMakingText = lazyre.New(mcpwire.GenerationResultTool + ` with id "([^"]+)"`)
 
 func (a toolAnswer) pending() string {
 	var id string
@@ -776,7 +777,7 @@ func callTool(g *toolGateway, t listedTool, args map[string]any) (json.RawMessag
 		}
 		fmt.Fprintln(os.Stderr, muted.Render("still being made ("+id+"), waiting…"))
 		time.Sleep(toolPoll)
-		res, err = g.rpc(t.path, "tools/call", map[string]any{"name": gateway.GenerationResultTool, "arguments": map[string]any{"id": id}})
+		res, err = g.rpc(t.path, "tools/call", map[string]any{"name": mcpwire.GenerationResultTool, "arguments": map[string]any{"id": id}})
 	}
 	return res, err
 }

@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -72,7 +73,7 @@ func TestImageGroupPickedInSettingsDraws(t *testing.T) {
 	// the MCP draws with the pick too
 	h := lanGuard(s.Handler())
 	before := len(e.got("/v1/images/generations"))
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateImageTool, map[string]any{"prompt": "a owl"})))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl"})))
 	if m.Result.IsError || len(e.got("/v1/images/generations")) != before+1 || !strings.Contains(m.Result.Content[0].Text, "art/gpt-image-2.5-flare") {
 		t.Fatalf("MCP: %+v", m)
 	}

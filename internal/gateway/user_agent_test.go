@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -138,7 +139,7 @@ func TestUserAgentPassedOn(t *testing.T) {
 		{"default", true, nil, pi, pi},
 		{"default, the agent sent none", true, nil, "", owl},
 		{"default, owl's classifier", true, nil, RouterAgent, owl},
-		{"default, owl's image tool", true, nil, "claude-code/2.1.0 " + DrawAgent, owl},
+		{"default, owl's image tool", true, nil, "claude-code/2.1.0 " + mcpwire.DrawAgent, owl},
 		{"default, the user's own header", true, map[string]string{"User-Agent": "mine/1"}, pi, "mine/1"},
 		{"as owl, the user's own header", false, map[string]string{"User-Agent": "mine/1"}, pi, "mine/1"},
 	} {

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -400,19 +401,19 @@ func TestImageMCPMakesMiniMaxVideos(t *testing.T) {
 	was, wasPoll := imageMCPWithin, imageMCPPoll
 	t.Cleanup(func() { imageMCPWithin, imageMCPPoll = was, wasPoll })
 	imageMCPWithin, imageMCPPoll = 30*time.Millisecond, time.Millisecond
-	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "STUCK kite", "seconds": 4})))
+	m := readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "STUCK kite", "seconds": 4})))
 	text := m.Result.Content[0].Text
 	i := strings.Index(text, `"video_minimax-cn.424010985738699.`)
-	if m.Result.IsError || i < 0 || !strings.Contains(text, GenerationResultTool) {
+	if m.Result.IsError || i < 0 || !strings.Contains(text, mcpwire.GenerationResultTool) {
 		t.Fatalf("still queued: %+v", m)
 	}
 	id := strings.Trim(strings.Fields(text[i:])[0], `".,`)
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerationResultTool, map[string]any{"id": id})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerationResultTool, map[string]any{"id": id})))
 	if m.Result.IsError || !strings.Contains(m.Result.Content[0].Text, id) {
 		t.Fatalf("still queued again: %+v", m)
 	}
 	imageMCPWithin = time.Minute
-	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(GenerateVideoTool, map[string]any{"prompt": "a kite", "seconds": 4})))
+	m = readImageReply(t, imagePost(h, "127.0.0.1:5000", imageToolCall(mcpwire.GenerateVideoTool, map[string]any{"prompt": "a kite", "seconds": 4})))
 	urls := urlsIn(m.Result.Content[0].Text)
 	if m.Result.IsError || len(urls) != 1 || !strings.HasSuffix(urls[0], "/content") {
 		t.Fatalf("made: %+v", m)

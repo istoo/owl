@@ -4,6 +4,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/mcpwire"
 )
 
 // heldHub's Prune holds until released, and says while it runs.
@@ -37,9 +39,9 @@ func TestGatewayEndEndsHubPruner(t *testing.T) {
 	hubPruneEvery = time.Millisecond
 	t.Cleanup(func() { hubPruneEvery = was })
 	h := &heldHub{entered: make(chan struct{}, 1), release: make(chan struct{})}
-	old := MCPHub
-	MCPHub = h
-	t.Cleanup(func() { MCPHub = old })
+	old := mcpwire.MCPHub
+	mcpwire.MCPHub = h
+	t.Cleanup(func() { mcpwire.MCPHub = old })
 	stop, done := listening(t, New())
 	select {
 	case <-h.entered:
