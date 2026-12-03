@@ -2766,7 +2766,7 @@ Covered by `TestVisionMCPAnalyzesImage`, `TestVisionMCPWithNoSeer`,
 
 ## Image generation as an MCP server
 
-`ImageMCPPath`, `/mcp/owl/image` ([`image_mcp.go`](../../internal/gateway/image_mcp.go)),
+`ImageMCPPath`, `/mcp/owl/image` ([`mcpwire`](../../internal/mcpwire); served in [`image_mcp.go`](../../internal/gateway/image_mcp.go)),
 serves Settings › Models › Images › Image generation as a Streamable HTTP MCP server
 with the tools the stdio Owl Image server has (`internal/imagemcp`):
 `generate_image`, `generate_video` and `generation_result` (JonahFu on X:

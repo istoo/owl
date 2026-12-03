@@ -684,7 +684,7 @@ update; turning gateway mode on or off closes the index (`Reset` →
   list or another's, opens the conversation sheet there: the part is ringed
   (`sess-found`), its words marked with the CSS Custom Highlight API where
   the browser has it, and the sheet, never the page, scrolled to it once.
-- The `owl-sessions` MCP server (`SessionsMCPPath`,
+- The `owl-sessions` MCP server (`mcpwire.SessionsMCPPath`,
   `/mcp/owl/sessions`, [`sessions_mcp.go`](../../internal/gateway/sessions_mcp.go))
   gives an agent `search_sessions(query, agent?, limit)` and
   `read_session(session, find?, from?, max_chars?)`, as text: each hit's
@@ -1121,7 +1121,7 @@ arguments are never kept, not even masked.
   model. The stdio Owl Image server calls the gateway's `/v1/images`
   and `/v1/videos` itself, so it reports each call it answered to the
   gateway's image MCP server with the JSON-RPC method `owl/toolCalled`
-  (`gateway.MCPCalledMethod`, params `MCPCalled`: tool, ms, model,
+  (`mcpwire.MCPCalledMethod`, params `MCPCalled`: tool, ms, model,
   error); a tool not Owl Image's is -32602. Behind the [MCP router](mcp-router.md) it sends none: the router's `tools/call` is the row. An older gateway that
   doesn't know the method just leaves the call unlisted.
 - **Counted nowhere:** `Record.IsProbe` is true for these rows, so they

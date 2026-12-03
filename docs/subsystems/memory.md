@@ -77,7 +77,7 @@ and refuses empty or over-long text, an unknown kind and a bad scope
 
 [internal/gateway/memory_mcp.go](../../internal/gateway/memory_mcp.go):
 `memory_search`, `memory_save`, `memory_forget`, `memory_context`, Streamable HTTP at
-`MemoryMCPPath` (`/mcp/owl/memory`), served like the search server
+`mcpwire.MemoryMCPPath` (`/mcp/owl/memory`), served like the search server
 (`serveMCP`) but to the agents on this computer alone, as the hub gives it
 (`HereOnly`): memory is what is known about this computer's user, and its
 digest goes into every agent's instructions here, so another computer's

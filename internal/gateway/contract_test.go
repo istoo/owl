@@ -10,7 +10,8 @@ import (
 )
 
 // TestGatewayExportsNoContractNames keeps the address, token, version and
-// path contract in internal/gwaddr. A name added back here, even as a
+// path contract in internal/gwaddr, and the MCP hub, server paths, headers
+// and _meta keys in internal/mcpwire. A name added back here, even as a
 // forwarding alias, would let callers keep importing the whole gateway
 // for it (ADR 0003: no old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
@@ -18,6 +19,23 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"DefaultAddr": true, "Token": true, "TokenFor": true, "Version": true,
 		"Addr": true, "SavedURL": true, "URL": true, "Port": true,
 		"CodexPath": true, "AgentPath": true, "AgentURL": true,
+
+		"HubMCPPath": true, "HubProjectSep": true, "HubAgentOf": true, "HubMCPAll": true,
+		"HubTool": true, "HubCaller": true, "HubRootsMeta": true, "HubClientMeta": true,
+		"HubModelMeta": true, "HubSessionMeta": true, "WithHubCaller": true,
+		"HubCallerOf": true, "Hub": true, "HubServer": true, "HubVisitor": true,
+		"WithHubVisitor": true, "HubVisitorOf": true, "RouterHeader": true,
+		"WithRouter": true, "FromRouter": true, "HubToolNote": true, "MCPHub": true,
+		"HubLine": true, "ToolsMCPPath": true, "ToolsMCPOne": true, "ToolPrefix": true,
+		"HostName": true, "ImageMCPPath": true, "GenerateImageTool": true,
+		"GenerateVideoTool": true, "GenerationResultTool": true, "ImageToolProps": true,
+		"VideoToolProps": true, "ResultToolProps": true, "DrawAgent": true,
+		"MCPCalled": true, "MCPCalledMethod": true, "MediaModelMethod": true,
+		"SearchMCPPath": true, "VisionMCPPath": true, "MemoryMCPPath": true,
+		"SessionsMCPPath": true, "BrowserMCPPath": true, "BrowserSessionHeader": true,
+		"MemoryCwdHeader": true, "MemoryClientHeader": true,
+		"PluginToolsOf": true, "RunPluginToolOf": true, "RunClient": true,
+		"RunMCP": true, "SharedLibrary": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -64,6 +82,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr and internal/mcpwire", strings.Join(found, ", "))
 	}
 }
