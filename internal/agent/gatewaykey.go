@@ -4,8 +4,8 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // keyAt is the key an agent that reaches the gateway at gw sends it. On
@@ -15,12 +15,12 @@ import (
 // named key away, so it is the LAN sharing key, while sharing is on
 // (whqtian on Discord: omp, then OpenCode, in WSL were refused). At the
 // address Windows has on a WSL network, which the gateway listens on while
-// it is on loopback, it is the WSL key (gateway.WSLKey), sharing or not
+// it is on loopback, it is the WSL key (wslrun.WSLKey), sharing or not
 // (zaidu259434 on X: Codex in WSL failed with sharing off).
 func keyAt(gw string) string {
 	if onAnotherMachine(gw) {
-		if gateway.OnWSLNet(gw) {
-			if k := gateway.WSLKey(); k != "" {
+		if wslrun.OnWSLNet(gw) {
+			if k := wslrun.WSLKey(); k != "" {
 				return k
 			}
 		}
@@ -42,7 +42,7 @@ func (p place) gwKey() string { return keyAt(p.gw()) }
 // (gwaddr.TokenFor), for requests that carry nothing else of it.
 func agentKeyAt(agent, gw string) string {
 	k := keyAt(gw)
-	if wk := gateway.WSLKeyMade(); k == wk && wk != "" {
+	if wk := wslrun.WSLKeyMade(); k == wk && wk != "" {
 		return wk + "-" + agent // the gateway reads it as TokenFor(agent)
 	}
 	if k != gwaddr.Token {
@@ -67,7 +67,7 @@ func ourKey(k string) bool {
 	if k == gwaddr.Token {
 		return true
 	}
-	return k != "" && (k == access.LANSecret() || k == gateway.WSLKeyMade())
+	return k != "" && (k == access.LANSecret() || k == wslrun.WSLKeyMade())
 }
 
 // gatewayTakes says the gateway would authenticate a request carrying k: a
@@ -89,7 +89,7 @@ func gatewayKey(want string) bool {
 	if ourKey(want) || strings.HasPrefix(want, gwaddr.Token+"-") && !strings.ContainsAny(want, "/:") {
 		return true
 	}
-	wk := gateway.WSLKeyMade()
+	wk := wslrun.WSLKeyMade()
 	return wk != "" && strings.HasPrefix(want, wk+"-") && !strings.ContainsAny(want, "/:")
 }
 

@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // Claude Science in a WSL distro (shuitunlulu_ on Discord): its daemon
@@ -121,7 +121,7 @@ func scienceInWSL(d distro) *scienceHost {
 			if !relay {
 				return d.base()
 			}
-			k := gateway.WSLKey()
+			k := wslrun.WSLKey()
 			if k == "" {
 				return ""
 			}

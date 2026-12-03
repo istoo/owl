@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // fakeWSLScience is a distro's claude-science and its relay, as owl
@@ -99,7 +99,7 @@ func TestClaudeScienceInWSLUnderNAT(t *testing.T) {
 		t.Fatal(err)
 	}
 	port := gwaddr.Port()
-	key := gateway.WSLKey()
+	key := wslrun.WSLKey()
 	if !strings.HasPrefix(key, "wsl-") {
 		t.Fatalf("WSL key %q", key)
 	}

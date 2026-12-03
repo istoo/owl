@@ -12,6 +12,7 @@ import (
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // serveAgent is serve for a request an agent sent: the agent middleware
@@ -244,7 +245,7 @@ func ownComputer(r *http.Request) bool {
 		return true
 	}
 	ip := net.IP(a.AsSlice())
-	return slices.ContainsFunc(WSLNets(), func(n *net.IPNet) bool { return n.Contains(ip) })
+	return slices.ContainsFunc(wslrun.Nets(), func(n *net.IPNet) bool { return n.Contains(ip) })
 }
 
 // hookKind is the kind a request tells an async hook: "subagent" when the

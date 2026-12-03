@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/mtls"
 	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // mTLS (hhdaxia on X, #5596): with Settings → Network and sharing →
@@ -250,5 +251,5 @@ func fromWSLNet(c net.Conn) bool {
 	if !ok || !ok2 {
 		return false
 	}
-	return slices.ContainsFunc(WSLNets(), func(n *net.IPNet) bool { return n.IP.Equal(l.IP) && n.Contains(r.IP) })
+	return slices.ContainsFunc(wslrun.Nets(), func(n *net.IPNet) bool { return n.IP.Equal(l.IP) && n.Contains(r.IP) })
 }

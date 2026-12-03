@@ -6,7 +6,6 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // fakeWSLNet makes nets the WSL networks Windows has an address on.
@@ -28,9 +28,9 @@ func fakeWSLNet(t *testing.T, cidrs ...string) {
 		n.IP = ip
 		nets = append(nets, n)
 	}
-	old := WSLNets
-	WSLNets = func() []*net.IPNet { return nets }
-	t.Cleanup(func() { WSLNets = old })
+	old := wslrun.Nets
+	wslrun.Nets = func() []*net.IPNet { return nets }
+	t.Cleanup(func() { wslrun.Nets = old })
 }
 
 // zaidu259434 on X: Codex in a WSL distro under NAT, pointed at Windows'
@@ -45,12 +45,9 @@ func TestWSLCallerServedWithSharingOff(t *testing.T) {
 	fresh(t)
 	t.Setenv("OWL_ADDR", "")
 	fakeWSLNet(t, "172.17.32.1/20")
-	key := WSLKey()
-	if !strings.HasPrefix(key, wslKeyPrefix) || strings.HasPrefix(key, gwaddr.Token) {
+	key := wslrun.WSLKey()
+	if !strings.HasPrefix(key, wslrun.WSLKeyPrefix) || strings.HasPrefix(key, gwaddr.Token) {
 		t.Fatalf("key %q", key)
-	}
-	if fi, err := os.Stat(wslKeyPath()); err != nil || fi.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {
-		t.Fatalf("key file: %v %v", fi, err)
 	}
 	var seen *http.Request
 	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { seen = r }))
@@ -117,7 +114,7 @@ func TestWSLKeyInPath(t *testing.T) {
 	fresh(t)
 	t.Setenv("OWL_ADDR", "")
 	fakeWSLNet(t, "172.17.32.1/20")
-	key := WSLKey()
+	key := wslrun.WSLKey()
 	var seen *http.Request
 	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { seen = r }))
 	call := func(from, path string) (int, string) {
@@ -168,15 +165,15 @@ func TestServeWSLListensBesideLoopback(t *testing.T) {
 	} else {
 		l6.Close()
 	}
-	old, oldW := wslServeEverywhere, wslWatch
-	wslServeEverywhere, wslWatch = true, 20*time.Millisecond
-	t.Cleanup(func() { wslServeEverywhere, wslWatch = old, oldW })
+	old, oldW := wslrun.ServeEverywhere, wslWatch
+	wslrun.ServeEverywhere, wslWatch = true, 20*time.Millisecond
+	t.Cleanup(func() { wslrun.ServeEverywhere, wslWatch = old, oldW })
 	var nets atomic.Pointer[[]*net.IPNet]
 	setNets := func(n []*net.IPNet) { nets.Store(&n) }
 	setNets(nil)
-	oldNets := WSLNets
-	WSLNets = func() []*net.IPNet { return *nets.Load() }
-	t.Cleanup(func() { WSLNets = oldNets })
+	oldNets := wslrun.Nets
+	wslrun.Nets = func() []*net.IPNet { return *nets.Load() }
+	t.Cleanup(func() { wslrun.Nets = oldNets })
 
 	s := &Server{}
 	s.ln = ln
@@ -236,10 +233,10 @@ func TestWSLViaCallerServed(t *testing.T) {
 	fresh(t)
 	t.Setenv("OWL_ADDR", "")
 	fakeWSLNet(t, "172.17.32.1/20")
-	oldVia := WSLVia
-	WSLVia = func() []net.IP { return []net.IP{net.ParseIP("10.0.0.132")} }
-	t.Cleanup(func() { WSLVia = oldVia })
-	key := WSLKey()
+	oldVia := wslrun.WSLVia
+	wslrun.WSLVia = func() []net.IP { return []net.IP{net.ParseIP("10.0.0.132")} }
+	t.Cleanup(func() { wslrun.WSLVia = oldVia })
+	key := wslrun.WSLKey()
 	served := false
 	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { served = local(r) }))
 	call := func(from, at string) int {
@@ -323,13 +320,13 @@ func TestServeWSLListensAtVia(t *testing.T) {
 	} else {
 		l6.Close()
 	}
-	old, oldW := wslServeEverywhere, wslWatch
-	wslServeEverywhere, wslWatch = true, time.Hour // only SetWSLVia's nudge looks again
-	t.Cleanup(func() { wslServeEverywhere, wslWatch = old, oldW })
+	old, oldW := wslrun.ServeEverywhere, wslWatch
+	wslrun.ServeEverywhere, wslWatch = true, time.Hour // only wslrun.SetWSLVia's nudge looks again
+	t.Cleanup(func() { wslrun.ServeEverywhere, wslWatch = old, oldW })
 	fakeWSLNet(t)
 	oldOwn := ownIP
 	ownIP = func(ip net.IP) bool { return ip.Equal(net.IPv6loopback) }
-	t.Cleanup(func() { ownIP = oldOwn; SetWSLVia(nil, nil) })
+	t.Cleanup(func() { ownIP = oldOwn; wslrun.SetWSLVia(nil, nil) })
 
 	s := &Server{}
 	s.ln = ln
@@ -359,15 +356,15 @@ func TestServeWSLListensAtVia(t *testing.T) {
 	if answers() {
 		t.Fatal("answering before any via")
 	}
-	if err := SetWSLVia(nil, []string{"::1", "10.9.9.9"}); err != nil { // the second isn't this computer's
+	if err := wslrun.SetWSLVia(nil, []string{"::1", "10.9.9.9"}); err != nil { // the second isn't this computer's
 		t.Fatal(err)
 	}
 	waitFor(true, "via set")
-	if err := SetWSLVia([]string{"::1"}, nil); err != nil {
+	if err := wslrun.SetWSLVia([]string{"::1"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(true, "the one tried kept")
-	if err := SetWSLVia(nil, nil); err != nil {
+	if err := wslrun.SetWSLVia(nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(false, "via unset")
@@ -387,7 +384,7 @@ func TestAgentPathAfterWSLPathKey(t *testing.T) {
 		return []usage.Known{{ID: "openbot", Names: []string{"openbot"}}}
 	}
 	t.Cleanup(func() { usage.PluginAgents = was })
-	key := WSLKey()
+	key := wslrun.WSLKey()
 	var gotPath, gotAgent string
 	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath, gotAgent = r.URL.Path, pathAgent(r)

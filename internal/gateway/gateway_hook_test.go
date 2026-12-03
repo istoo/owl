@@ -20,6 +20,7 @@ import (
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 func TestAsyncGatewayResponseDoesNotHoldStream(t *testing.T) {
@@ -305,11 +306,11 @@ func TestAsyncGatewayOrigin(t *testing.T) {
 		t.Fatalf("no default sharing key: %q", mine)
 	}
 	// this computer's own network address, and a WSL distro's NAT network
-	oldOwn, oldNets := ownAddr, WSLNets
+	oldOwn, oldNets := ownAddr, wslrun.Nets
 	ownAddr = func(a netip.Addr) bool { return a == netip.MustParseAddr("192.168.50.7") }
 	_, wslNet, _ := net.ParseCIDR("172.28.80.1/20")
-	WSLNets = func() []*net.IPNet { return []*net.IPNet{wslNet} }
-	t.Cleanup(func() { ownAddr, WSLNets = oldOwn, oldNets })
+	wslrun.Nets = func() []*net.IPNet { return []*net.IPNet{wslNet} }
+	t.Cleanup(func() { ownAddr, wslrun.Nets = oldOwn, oldNets })
 	abs := filepath.Join(t.TempDir(), "origin.hooks.mjs")
 	script := `export function onRequest(body,ctx){ctx.state.origin=ctx.origin;body.origin=ctx.origin;return body}
 export async function onResponse(reply,ctx){await fetch(ctx.options.url,{method:"POST",body:JSON.stringify({origin:ctx.origin,before:ctx.state.origin}),signal:ctx.signal})}`

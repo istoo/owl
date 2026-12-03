@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // ecalpal_ on Discord (owl 0.1.2689, WSL 3.0.3.0, Ubuntu 22.04.5,
@@ -93,8 +93,8 @@ func TestWSLBridgedOldRouterWrittenOver(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := pi()
-	if p["baseUrl"] != "http://192.168.9.147:"+gwaddr.Port()+"/v1" || p["apiKey"] != gateway.WSLKey() || gateway.WSLKey() == "" {
-		t.Fatalf("after a sync: %v (WSL key %q)", p, gateway.WSLKey())
+	if p["baseUrl"] != "http://192.168.9.147:"+gwaddr.Port()+"/v1" || p["apiKey"] != wslrun.WSLKey() || wslrun.WSLKey() == "" {
+		t.Fatalf("after a sync: %v (WSL key %q)", p, wslrun.WSLKey())
 	}
 }
 

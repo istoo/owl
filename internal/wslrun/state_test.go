@@ -1,4 +1,4 @@
-package gateway
+package wslrun
 
 import (
 	"net"
@@ -7,12 +7,29 @@ import (
 	"testing"
 )
 
-// The WSL key and OnWSLNet move to internal/wslrun whole. The golden below
-// was recorded on the tree before the move (dfa99b3b9) and is compared
-// after it, line for line: the key's shape and file, its cache per path,
-// and what OnWSLNet makes of each kind of base URL.
+// The golden below was recorded in the gateway on the tree before the
+// move (dfa99b3b9) and is compared after it, line for line: the key's
+// shape and file, its cache per path, and what OnWSLNet makes of each
+// kind of base URL.
 
 var wslKeyShape = regexp.MustCompile(`^wsl-[0-9a-f]{48}$`)
+
+// fakeWSLNets makes cidrs the WSL networks Windows has an address on.
+func fakeWSLNets(t *testing.T, cidrs ...string) {
+	t.Helper()
+	var nets []*net.IPNet
+	for _, c := range cidrs {
+		ip, n, err := net.ParseCIDR(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n.IP = ip
+		nets = append(nets, n)
+	}
+	old := Nets
+	Nets = func() []*net.IPNet { return nets }
+	t.Cleanup(func() { Nets = old })
+}
 
 func TestWSLKeyGolden(t *testing.T) {
 	home := t.TempDir()
@@ -51,7 +68,7 @@ func TestWSLKeyGolden(t *testing.T) {
 }
 
 func TestOnWSLNetGolden(t *testing.T) {
-	fakeWSLNet(t, "172.17.32.1/20", "fd00::1/64")
+	fakeWSLNets(t, "172.17.32.1/20", "fd00::1/64")
 	oldVia := WSLVia
 	WSLVia = func() []net.IP { return []net.IP{net.ParseIP("10.0.0.132"), net.ParseIP("::1")} }
 	t.Cleanup(func() { WSLVia = oldVia })

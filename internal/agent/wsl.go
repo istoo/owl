@@ -22,7 +22,6 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/proc"
@@ -397,12 +396,12 @@ func (d distro) base() string {
 }
 
 // host is Windows as the distro reaches it: Gateway, or under NAT the WSL
-// via (gateway.WSLVia) where a firewall keeps WSL off Gateway (wslFindVia).
+// via (wslrun.WSLVia) where a firewall keeps WSL off Gateway (wslFindVia).
 func (d distro) host() string {
-	if d.Gateway == "" || d.Net == "bridged" || wslrun.HostLoopback(d.Net) || !gateway.OnWSLNet(d.Gateway) {
+	if d.Gateway == "" || d.Net == "bridged" || wslrun.HostLoopback(d.Net) || !wslrun.OnWSLNet(d.Gateway) {
 		return d.Gateway
 	}
-	if v := gateway.WSLVia(); len(v) > 0 {
+	if v := wslrun.WSLVia(); len(v) > 0 {
 		return v[0].String()
 	}
 	return d.Gateway
@@ -959,7 +958,7 @@ func wslAgent(k wslKind, d distro) *Agent {
 				return true // stopped since: never started to be asked
 			}
 			ok, told := wslReach(d.Name, base)
-			if told && !ok && d.Gateway != "" && d.Net != "bridged" && gateway.OnWSLNet(base) {
+			if told && !ok && d.Gateway != "" && d.Net != "bridged" && wslrun.OnWSLNet(base) {
 				// shut from WSL: another of Windows' addresses may answer
 				wslFindVia(d, base)
 			}
@@ -2265,7 +2264,7 @@ func parseProbe(name, out string) *distro {
 	// at its address on the bridge's adapter (wslrun.HostAt), and an agent
 	// an older owl pointed at the router is written over on the next
 	// sync, the router being among the addresses it was seen at (Was)
-	d.Gateway = wslrun.HostAt(d.Net, d.Gateway, gateway.WSLNets())
+	d.Gateway = wslrun.HostAt(d.Net, d.Gateway, wslrun.Nets())
 	return d
 }
 
@@ -2362,7 +2361,7 @@ var (
 // while Windows' own address on the LAN answered from WSL. Where the
 // gateway's address on the WSL network (or the WSL via in its place) is
 // found shut from inside a distro under NAT, owl asks the gateway to
-// listen at each of Windows' other addresses as well (gateway.SetWSLVia,
+// listen at each of Windows' other addresses as well (wslrun.SetWSLVia,
 // let in only from Windows itself or WSL), asks from the distro which of
 // them answers, keeps that one as the via and lets the others go. Every
 // NAT distro's agents on owl are then set again to reach it there
@@ -2390,7 +2389,7 @@ var wslViaCandidates = func() []string {
 		addrs, _ := i.Addrs()
 		for _, a := range addrs {
 			n, ok := a.(*net.IPNet)
-			if !ok || n.IP.To4() == nil || n.IP.IsLinkLocalUnicast() || n.IP.IsLoopback() || gateway.OnWSLNet(n.IP.String()) {
+			if !ok || n.IP.To4() == nil || n.IP.IsLinkLocalUnicast() || n.IP.IsLoopback() || wslrun.OnWSLNet(n.IP.String()) {
 				continue
 			}
 			if strings.HasPrefix(i.Name, "vEthernet") {
@@ -2431,12 +2430,12 @@ func wslFindVia(d distro, shut string) {
 	port := gwaddr.Port()
 	url := func(ip string) string { return "http://" + net.JoinHostPort(ip, port) }
 	var old []string
-	for _, ip := range gateway.WSLVia() {
+	for _, ip := range wslrun.WSLVia() {
 		old = append(old, ip.String())
 	}
 	keep := func(via []string) {
 		if slices.Equal(via, old) {
-			if err := gateway.SetWSLVia(old, nil); err != nil {
+			if err := wslrun.SetWSLVia(old, nil); err != nil {
 				log.Printf("wsl: can't keep the way to owl from WSL: %v", err)
 			}
 			return
@@ -2446,7 +2445,7 @@ func wslFindVia(d distro, shut string) {
 		for i, a := range on {
 			from[i] = a.pointedAt()
 		}
-		if err := gateway.SetWSLVia(via, nil); err != nil {
+		if err := wslrun.SetWSLVia(via, nil); err != nil {
 			log.Printf("wsl: can't keep the way to owl from WSL: %v", err)
 			return
 		}
@@ -2505,7 +2504,7 @@ func wslFindVia(d distro, shut string) {
 	if len(cands) == 0 {
 		return
 	}
-	if err := gateway.SetWSLVia(old, cands); err != nil {
+	if err := wslrun.SetWSLVia(old, cands); err != nil {
 		log.Printf("wsl: can't listen for WSL beyond its network: %v", err)
 		return
 	}

@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/wslrun"
 )
 
 // The route reach matrix records, for every route the gateway registers,
@@ -52,7 +53,7 @@ type reachCaller struct {
 // that reached loopback under a foreign name (DNS rebinding).
 func reachCallers(t *testing.T, full, readOnly string) []reachCaller {
 	t.Helper()
-	wslKey := WSLKey()
+	wslKey := wslrun.WSLKey()
 	if wslKey == "" {
 		t.Fatal("no WSL key under the test home")
 	}

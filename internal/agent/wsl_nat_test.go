@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -21,9 +20,9 @@ func fakeWSLNet(t *testing.T, cidr string) {
 		t.Fatal(err)
 	}
 	n.IP = ip
-	old := gateway.WSLNets
-	gateway.WSLNets = func() []*net.IPNet { return []*net.IPNet{n} }
-	t.Cleanup(func() { gateway.WSLNets = old })
+	old := wslrun.Nets
+	wslrun.Nets = func() []*net.IPNet { return []*net.IPNet{n} }
+	t.Cleanup(func() { wslrun.Nets = old })
 }
 
 // zaidu259434 on X: Codex in WSL (NAT) failed to connect with owl's
@@ -36,7 +35,7 @@ func TestWSLAgentsGetTheWSLKey(t *testing.T) {
 	fakeWSLNet(t, "172.20.0.1/20")
 	nat := "http://172.20.0.1:" + gwaddr.Port()
 	k := keyAt(nat)
-	if k == gwaddr.Token || k != gateway.WSLKey() || !strings.HasPrefix(k, "wsl-") {
+	if k == gwaddr.Token || k != wslrun.WSLKey() || !strings.HasPrefix(k, "wsl-") {
 		t.Fatalf("key at the WSL network: %q", k)
 	}
 	if keyAt(gwaddr.URL()) != gwaddr.Token || keyAt("http://192.168.1.5:3425") != gwaddr.Token {
@@ -140,9 +139,9 @@ func TestWSLFirewalledFindsAnotherWay(t *testing.T) {
 	fakeWSLNet(t, "172.20.0.1/20")
 	nat, lan := "http://172.20.0.1:"+gwaddr.Port(), "http://10.0.0.132:"+gwaddr.Port()
 	fakeReach(t, map[string]bool{gwaddr.URL(): true, nat: true, lan: true})
-	oldVia := gateway.WSLVia
-	gateway.WSLVia = func() []net.IP { v, _ := wslrun.Via(); return v }
-	t.Cleanup(func() { gateway.WSLVia = oldVia; gateway.SetWSLVia(nil, nil) })
+	oldVia := wslrun.WSLVia
+	wslrun.WSLVia = func() []net.IP { v, _ := wslrun.Via(); return v }
+	t.Cleanup(func() { wslrun.WSLVia = oldVia; wslrun.SetWSLVia(nil, nil) })
 	oldC, oldL := wslViaCandidates, wslViaListening
 	var mu sync.Mutex
 	var tried [][]net.IP

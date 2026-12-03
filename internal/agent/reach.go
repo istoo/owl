@@ -15,7 +15,6 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/dialguard"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/wslrun"
@@ -298,7 +297,7 @@ func (a *Agent) unreachable(on Field, now string) *Drift {
 		return nil
 	}
 	// both asked at once, so one round of probes settles it
-	inside := a.reachFrom != nil && gateway.OnWSLNet(addr)
+	inside := a.reachFrom != nil && wslrun.OnWSLNet(addr)
 	var ok, known bool
 	if inside {
 		ok, known = a.reachFrom(addr)
