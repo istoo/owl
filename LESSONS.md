@@ -651,7 +651,16 @@ browser API is tried in the real Linux app too.
   XDG_DATA_HOME, so the drift test was red on ubuntu CI (f38f65030). Force
   the OS switch in a test, and give the sandbox every variable the code
   reads.
-- Seen 1× (2026-10-11).
+- 12-03: batch 69 had launchd's logs() and the old agent's mend read
+  applog.ServePath(), which follows the real OS. The daemon tests force
+  goos to darwin on Linux, so TestLaunchdInstall was red on ubuntu CI
+  (#60). It also hid a gap: the mend looked for today's log path in an
+  old launch agent, which holds the literal ~/Library/Logs/owl/serve.log
+  an older owl wrote, and its test built the "old" plist from today's
+  path, not those bytes. When a package forces one OS's code, everything
+  that code reads follows that switch, or the test says which OS it
+  means; a fixture of what an older owl wrote holds what it wrote.
+- Seen 2× (2026-10-11, 2026-12-03).
 
 **Two paths are compared with links followed on both sides.**
 - 3bb9575dc followed the rtk path's links and compared it with a winget
