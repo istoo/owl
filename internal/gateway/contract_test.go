@@ -18,7 +18,8 @@ import (
 // the auto-mode review knowledge and Antigravity's model-level rules in
 // internal/provider, the hooks the gateway and the agent call through in
 // internal/provider, internal/codexcat, internal/claudecode and
-// internal/gwaddr, and the draw and video model selection in internal/media.
+// internal/gwaddr, the draw and video model selection in internal/media,
+// and the web search's selection in internal/search.
 // A name added back here, even as a forwarding alias, would let callers keep
 // importing the whole gateway for it (ADR 0003: no old and new side by
 // side).
@@ -109,6 +110,23 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"codexDrawerFamily": true, "grokDrawerFamily": true, "codexDrawers": true,
 		"grokDrawers": true, "grokVideoModels": true, "minimaxDrawModels": true,
 		"minimaxVideoModels": true, "museDrawer": true, "kindDecision": true,
+
+		"searchesItself": true, "geminiKeySearches": true, "searchModel": true,
+		"searchModels": true, "searchModelsHosts": true, "modelSearches": true,
+		"modelSearchesAny": true, "pluginSearches": true, "searchesAlone": true,
+		"partSearcher": true, "searchHosts": true, "searcher": true,
+		"searchRank": true, "manualRelayRank": true, "namedSearcherRank": true,
+		"autoSearcher": true, "autoSearcherReady": true, "SearcherGone": true,
+		"SearcherOff": true, "SearcherCant": true, "SearcherNoneOf": true,
+		"chosenSearcher": true, "namedSearcher": true, "searcherModels": true,
+		"smallReadyOf": true, "smallCand": true, "smallCands": true,
+		"smallKept": true, "smallKey": true, "keptSmallCands": true,
+		"smallWords": true, "rankSmall": true, "falseFirst": true,
+		"searcherModel": true, "searcherReady": true, "searchServed": true,
+		"canSearch": true, "CanSearch": true, "NamedSearchModel": true,
+		"arkHost": true, "codexSearchModel": true, "codexSearches": true,
+		"searchNative": true, "searchOwl": true, "remoteSearch": true,
+		"remoteSearchesAny": true, "searchableModel": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -155,6 +173,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog, internal/provider, internal/codexcat, internal/claudecode and internal/media", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog, internal/provider, internal/codexcat, internal/claudecode, internal/media and internal/search", strings.Join(found, ", "))
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpwire"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -88,6 +89,7 @@ func TestLowerPackageHooksAreWired(t *testing.T) {
 		{"mcpwire.RunMCP", mcpwire.RunMCP != nil},
 		{"mcpwire.SharedLibrary", mcpwire.SharedLibrary != nil},
 		{"provider.SharedAgentModels", provider.SharedAgentModels != nil},
+		{"search.Spent", search.Spent != nil},
 	} {
 		if !c.ok {
 			t.Errorf("%s is not wired by the supplying package's init", c.name)
