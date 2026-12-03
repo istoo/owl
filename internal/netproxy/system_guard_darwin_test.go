@@ -26,6 +26,10 @@ func TestSystemProxyNotReadUnderGuard(t *testing.T) {
 	}
 	t.Setenv("PATH", dir+":/bin:/usr/bin")
 	resetSystemCache(t)
+	// A read an earlier test left in flight resolves its tool when it
+	// execs, which resetSystemCache has now waited past; whatever marker
+	// it left was written before the guard, not under it.
+	_ = os.Remove(marker)
 
 	restore := dialguard.Set(func(string) error { return errors.New("refused") })
 	t.Cleanup(restore)
