@@ -1,0 +1,114 @@
+[
+  {
+    "case": "anthropic-official-claude",
+    "model": "claude-sonnet-5",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": true
+  },
+  {
+    "case": "anthropic-official-other-name",
+    "model": "some-new-name",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": true
+  },
+  {
+    "case": "anthropic-official-empty-model",
+    "model": "",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": true
+  },
+  {
+    "case": "relay-claude",
+    "model": "anthropic/claude-sonnet-5",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": false
+  },
+  {
+    "case": "relay-bedrock-name",
+    "model": "us.anthropic.claude-opus-4-8-v1:0",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": false
+  },
+  {
+    "case": "relay-non-claude",
+    "model": "openai/gpt-6",
+    "reviewed": false,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "relay-lookalike-name",
+    "model": "claudette-7",
+    "reviewed": false,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "chat-only-relay-claude",
+    "model": "claude-sonnet-5",
+    "reviewed": true,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "chat-only-relay-non-claude",
+    "model": "deepseek-v4.1-flash",
+    "reviewed": false,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "relay-model-on-chat",
+    "model": "claude-sonnet-5",
+    "reviewed": true,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "relay-model-unlisted",
+    "model": "claude-opus-4-8",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": false
+  },
+  {
+    "case": "subscription-claude",
+    "model": "claude-opus-4-8",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": true
+  },
+  {
+    "case": "subscription-codex",
+    "model": "gpt-6.1-sol",
+    "reviewed": false,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "subscription-plugin-claude-name",
+    "model": "claude-opus-4-8",
+    "reviewed": false,
+    "reviewable": false,
+    "answered": false
+  },
+  {
+    "case": "bedrock-claude",
+    "model": "us.anthropic.claude-opus-4-8-v1:0",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": false
+  },
+  {
+    "case": "vertex-claude",
+    "model": "claude-sonnet-5",
+    "reviewed": true,
+    "reviewable": true,
+    "answered": false
+  }
+]

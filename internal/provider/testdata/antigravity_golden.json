@@ -1,0 +1,127 @@
+[
+  {
+    "ref": "ds/multi",
+    "want": "",
+    "got": "ds/multi:medium"
+  },
+  {
+    "ref": "ds/multi",
+    "want": "medium",
+    "got": "ds/multi:medium"
+  },
+  {
+    "ref": "ds/multi",
+    "want": "xhigh",
+    "got": "ds/multi:xhigh"
+  },
+  {
+    "ref": "ds/multi",
+    "want": "HIGH",
+    "got": "ds/multi:high"
+  },
+  {
+    "ref": "ds/multi",
+    "want": "ultra",
+    "got": "ds/multi:max"
+  },
+  {
+    "ref": "ds/one",
+    "want": "",
+    "got": "ds/one"
+  },
+  {
+    "ref": "ds/one",
+    "want": "medium",
+    "got": "ds/one"
+  },
+  {
+    "ref": "ds/one",
+    "want": "xhigh",
+    "got": "ds/one"
+  },
+  {
+    "ref": "ds/one",
+    "want": "HIGH",
+    "got": "ds/one"
+  },
+  {
+    "ref": "ds/one",
+    "want": "ultra",
+    "got": "ds/one"
+  },
+  {
+    "ref": "ds/plain",
+    "want": "",
+    "got": "ds/plain"
+  },
+  {
+    "ref": "ds/plain",
+    "want": "medium",
+    "got": "ds/plain"
+  },
+  {
+    "ref": "ds/plain",
+    "want": "xhigh",
+    "got": "ds/plain"
+  },
+  {
+    "ref": "ds/plain",
+    "want": "HIGH",
+    "got": "ds/plain"
+  },
+  {
+    "ref": "ds/plain",
+    "want": "ultra",
+    "got": "ds/plain"
+  },
+  {
+    "ref": "ds/two",
+    "want": "",
+    "got": "ds/two:low"
+  },
+  {
+    "ref": "ds/two",
+    "want": "medium",
+    "got": "ds/two:high"
+  },
+  {
+    "ref": "ds/two",
+    "want": "xhigh",
+    "got": "ds/two:high"
+  },
+  {
+    "ref": "ds/two",
+    "want": "HIGH",
+    "got": "ds/two:high"
+  },
+  {
+    "ref": "ds/two",
+    "want": "ultra",
+    "got": "ds/two:high"
+  },
+  {
+    "ref": "ds/gone",
+    "want": "",
+    "got": "ds/gone"
+  },
+  {
+    "ref": "ds/gone",
+    "want": "medium",
+    "got": "ds/gone"
+  },
+  {
+    "ref": "ds/gone",
+    "want": "xhigh",
+    "got": "ds/gone"
+  },
+  {
+    "ref": "ds/gone",
+    "want": "HIGH",
+    "got": "ds/gone"
+  },
+  {
+    "ref": "ds/gone",
+    "want": "ultra",
+    "got": "ds/gone"
+  }
+]
