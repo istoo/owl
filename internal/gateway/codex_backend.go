@@ -2648,24 +2648,14 @@ func modelsEtag(h http.Header) {
 	}
 }
 
-// CodexOwnOnly reports whether the Codex asking for its model list at
-// CodexPath reaches owl for account failover alone, not connected to
-// it (agent.CodexOwnOnly): it is then handed only its own models (#1385).
-// Wired by agent's init; nil, every Codex gets owl's models too.
-var CodexOwnOnly func() bool
-
-// CodexModelNow is the model this machine's Codex is set to
-// (agent.CodexModelNow); nil, none.
-var CodexModelNow func() string
-
 func codexModelNow() string {
-	if CodexModelNow == nil {
+	if provider.CodexModelNow == nil {
 		return ""
 	}
-	return CodexModelNow()
+	return provider.CodexModelNow()
 }
 
-func codexOwnOnly() bool { return CodexOwnOnly != nil && CodexOwnOnly() }
+func codexOwnOnly() bool { return provider.CodexOwnOnly != nil && provider.CodexOwnOnly() }
 
 // codexListTag is the tag of the list codexModels hands out now.
 func codexListTag() string {

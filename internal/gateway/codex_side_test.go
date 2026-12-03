@@ -59,12 +59,12 @@ func TestCodexSideTurnsOnThePickedModel(t *testing.T) {
 		io.WriteString(w, sse(`data: {"type":"response.completed","response":{"id":"r1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"{\"summary\":\"From ChatGPT\"}"}]}],"usage":{"input_tokens":9,"output_tokens":2}}}`))
 	})
 	side := ""
-	CodexSideModel = func() string { return side }
+	provider.CodexSideModel = func() string { return side }
 	// no turn comes before these side turns: each takes the config's
 	// model once its wait for one is over (codexLeads.sideOf)
 	wasWait := codexSideWait
 	codexSideWait = 0
-	t.Cleanup(func() { CodexSideModel, codexSideWait = nil, wasWait })
+	t.Cleanup(func() { provider.CodexSideModel, codexSideWait = nil, wasWait })
 	s := New()
 
 	// on Codex's own model: every side turn to ChatGPT, as before

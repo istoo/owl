@@ -948,7 +948,7 @@ func settingsState() settingsJSON {
 	login := loginState()
 	s.Login, s.LoginAllow = login != autostart.Off, login == autostart.NeedsAllowing
 	if s.LAN {
-		s.LANURLs, s.LANContainer = gateway.LANURLs(), gateway.ContainerAddrs()
+		s.LANURLs, s.LANContainer = gwaddr.LANAddresses(), gateway.ContainerAddrs()
 		s.LANContainerHost = gateway.ContainerHostURL()
 		s.LANLazyCat, s.LANLazyCatBox = gateway.LazyCatURL(), gateway.LazyCatBox()
 		s.LANPublic = gateway.PublicURLs(s.LANURLs)
@@ -1330,7 +1330,7 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 			// and, shared, the addresses other machines use, which the
 			// window's line names from the first paint (coeo91 on Discord)
 			if s.LAN || gateway.OnNetwork() {
-				side["lan"], side["lanURLs"] = true, gateway.LANURLs()
+				side["lan"], side["lanURLs"] = true, gwaddr.LANAddresses()
 				// in a container they are its own: the line names the host's
 				if gateway.ContainerAddrs() {
 					side["container"] = true

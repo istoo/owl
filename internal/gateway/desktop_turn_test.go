@@ -139,13 +139,13 @@ func TestClaudeDesktopDefault(t *testing.T) {
 	if got := desktopTurn("claude-haiku-4-5", title, false, false); got != "fake/m1" {
 		t.Fatalf("title = %q", got)
 	}
-	StandIn = func(agent, model string) string {
+	provider.StandIn = func(agent, model string) string {
 		if agent == "claude-desktop" {
 			return "fake/claude-opus-4-8"
 		}
 		return ""
 	}
-	t.Cleanup(func() { StandIn = nil })
+	t.Cleanup(func() { provider.StandIn = nil })
 	if got := desktopTurn("claude-haiku-4-5", title, false, false); got != "fake/claude-opus-4-8" {
 		t.Fatalf("title with a stand-in = %q", got)
 	}

@@ -1,11 +1,13 @@
 package gateway
 
 import (
-	"github.com/istoo/owl/internal/gwaddr"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/provider"
 )
 
 // codexFollowSetup is Codex signed in to ChatGPT, its conversation put on
@@ -15,9 +17,9 @@ func codexFollowSetup(t *testing.T, set bool) (*chatgptSeen, *relayOfChatGPT, *S
 	t.Helper()
 	up := codexSubagentSetup(t)
 	relay := relayOn(t, "third")
-	was := CodexSideSet
-	CodexSideSet = func(string) bool { return set }
-	t.Cleanup(func() { CodexSideSet = was })
+	was := provider.CodexSideSet
+	provider.CodexSideSet = func(string) bool { return set }
+	t.Cleanup(func() { provider.CodexSideSet = was })
 	s := New()
 	if rec := codexSubTurn(s, "third/gpt-6-astra", "lead-1", "", leadAsk); rec.Code != 200 {
 		t.Fatalf("lead: %d %s", rec.Code, rec.Body.String())
@@ -85,9 +87,9 @@ func TestCodexSideCallsKeepTheConfigsModel(t *testing.T) {
 func TestCodexSideCallsStayOnChatGPT(t *testing.T) {
 	up := codexSubagentSetup(t)
 	relay := relayOn(t, "third")
-	was := CodexSideSet
-	CodexSideSet = func(string) bool { return false }
-	t.Cleanup(func() { CodexSideSet = was })
+	was := provider.CodexSideSet
+	provider.CodexSideSet = func(string) bool { return false }
+	t.Cleanup(func() { provider.CodexSideSet = was })
 	s := New()
 	codexSide(t, s, "", leadAsk)
 	codexSide(t, s, "collab_spawn", plainTask)
@@ -126,9 +128,9 @@ func codexAppSide(t *testing.T, s *Server, source, session string) {
 // its own models. They follow the session now, as the memories do.
 func TestCodexAppSideTurnsFollowTheSession(t *testing.T) {
 	up, relay, s := codexFollowSetup(t, false)
-	was := CodexSideModel
-	CodexSideModel = func() string { return "" }
-	t.Cleanup(func() { CodexSideModel = was })
+	was := provider.CodexSideModel
+	provider.CodexSideModel = func() string { return "" }
+	t.Cleanup(func() { provider.CodexSideModel = was })
 	for _, src := range []string{"composer_predictions", "thread_title", "thread_description"} {
 		codexAppSide(t, s, src, "lead-1")
 		if got := up.asked(); len(got) != 0 {
@@ -153,12 +155,12 @@ func TestCodexAppSideTurnsFollowTheSession(t *testing.T) {
 func TestCodexTitleBeforeTheFirstTurnFollowsTheSwitch(t *testing.T) {
 	up, old, s := codexFollowSetup(t, false)
 	switched := relayOn(t, "fourth")
-	wasModel, wasFresh, wasWait := CodexSideModel, codexSideFresh, codexSideWait
-	CodexSideModel = func() string { return "" }
+	wasModel, wasFresh, wasWait := provider.CodexSideModel, codexSideFresh, codexSideWait
+	provider.CodexSideModel = func() string { return "" }
 	// the old conversation's turn is long past; the title waits on the
 	// new one's, not on the clock
 	codexSideFresh, codexSideWait = 0, time.Minute
-	t.Cleanup(func() { CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
+	t.Cleanup(func() { provider.CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -204,11 +206,11 @@ func TestCodexFirstTitleFollowsThePickNotTheConfig(t *testing.T) {
 	up := codexSubagentSetup(t)
 	config := relayOn(t, "third")
 	picked := relayOn(t, "fourth")
-	wasSet, wasModel, wasWait := CodexSideSet, CodexSideModel, codexSideWait
-	CodexSideSet = func(string) bool { return false }
-	CodexSideModel = func() string { return "third/gpt-6-astra" }
+	wasSet, wasModel, wasWait := provider.CodexSideSet, provider.CodexSideModel, codexSideWait
+	provider.CodexSideSet = func(string) bool { return false }
+	provider.CodexSideModel = func() string { return "third/gpt-6-astra" }
 	codexSideWait = time.Minute
-	t.Cleanup(func() { CodexSideSet, CodexSideModel, codexSideWait = wasSet, wasModel, wasWait })
+	t.Cleanup(func() { provider.CodexSideSet, provider.CodexSideModel, codexSideWait = wasSet, wasModel, wasWait })
 	s := New()
 	beforeTheTurn(t, s, func() { codexAppSide(t, s, "thread_title", "title-thread") }, func() {
 		if rec := codexSubTurn(s, "fourth/gpt-6-astra", "lead-1", "", leadAsk); rec.Code != 200 {
@@ -251,10 +253,10 @@ func TestCodexOwnTitleFollowsThePickNotTheAppsChoice(t *testing.T) {
 	fresh(t)
 	appChose := relayOn(t, "third")
 	picked := relayOn(t, "fourth")
-	wasModel, wasWait := CodexSideModel, codexSideWait
-	CodexSideModel = func() string { return "" }
+	wasModel, wasWait := provider.CodexSideModel, codexSideWait
+	provider.CodexSideModel = func() string { return "" }
 	codexSideWait = time.Minute
-	t.Cleanup(func() { CodexSideModel, codexSideWait = wasModel, wasWait })
+	t.Cleanup(func() { provider.CodexSideModel, codexSideWait = wasModel, wasWait })
 	s := New()
 	beforeTheTurn(t, s, func() { codexOwnCall(t, s, "third/gpt-6-astra", "title-thread", "thread_title") }, func() {
 		codexOwnCall(t, s, "fourth/gpt-6-astra", "conv-1", "")
@@ -276,9 +278,9 @@ func TestCodexOwnTitleFollowsThePickNotTheAppsChoice(t *testing.T) {
 func TestCodexPredictionFollowsTheThreadItForks(t *testing.T) {
 	_, lead, s := codexFollowSetup(t, false)
 	other := relayOn(t, "fourth")
-	was := CodexSideModel
-	CodexSideModel = func() string { return "" }
-	t.Cleanup(func() { CodexSideModel = was })
+	was := provider.CodexSideModel
+	provider.CodexSideModel = func() string { return "" }
+	t.Cleanup(func() { provider.CodexSideModel = was })
 	if rec := codexSubTurn(s, "fourth/gpt-6-astra", "lead-2", "", leadAsk); rec.Code != 200 {
 		t.Fatalf("other conversation: %d %s", rec.Code, rec.Body.String())
 	}
@@ -301,10 +303,10 @@ func TestCodexPredictionFollowsTheThreadItForks(t *testing.T) {
 // at once, however long ago that turn was, with no wait.
 func TestCodexTitleOfAKnownThreadDoesNotWait(t *testing.T) {
 	_, relay, s := codexFollowSetup(t, false)
-	wasModel, wasFresh, wasWait := CodexSideModel, codexSideFresh, codexSideWait
-	CodexSideModel = func() string { return "" }
+	wasModel, wasFresh, wasWait := provider.CodexSideModel, codexSideFresh, codexSideWait
+	provider.CodexSideModel = func() string { return "" }
 	codexSideFresh, codexSideWait = 0, time.Minute
-	t.Cleanup(func() { CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
+	t.Cleanup(func() { provider.CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
 	start := time.Now()
 	codexAppSide(t, s, "thread_title", "lead-1")
 	if d := time.Since(start); d > 30*time.Second {
@@ -321,9 +323,9 @@ func TestCodexTitleOfAKnownThreadDoesNotWait(t *testing.T) {
 func TestCodexAppSideTurnsStayWithAnOwnModelSession(t *testing.T) {
 	up := codexSubagentSetup(t)
 	relay := relayOn(t, "third")
-	was := CodexSideModel
-	CodexSideModel = func() string { return "third/gpt-6-astra" }
-	t.Cleanup(func() { CodexSideModel = was })
+	was := provider.CodexSideModel
+	provider.CodexSideModel = func() string { return "third/gpt-6-astra" }
+	t.Cleanup(func() { provider.CodexSideModel = was })
 	s := New()
 	codexSide(t, s, "", leadAsk)
 	codexAppSide(t, s, "thread_title", "worker-1")
@@ -341,10 +343,10 @@ func TestCodexAppSideTurnsStayWithAnOwnModelSession(t *testing.T) {
 func TestCodexMemoriesBeforeAnyTurnFollowTheConfig(t *testing.T) {
 	up := codexSubagentSetup(t)
 	relay := relayOn(t, "third")
-	wasSet, wasModel := CodexSideSet, CodexSideModel
-	CodexSideSet = func(string) bool { return false }
-	CodexSideModel = func() string { return "third/gpt-6-astra" }
-	t.Cleanup(func() { CodexSideSet, CodexSideModel = wasSet, wasModel })
+	wasSet, wasModel := provider.CodexSideSet, provider.CodexSideModel
+	provider.CodexSideSet = func(string) bool { return false }
+	provider.CodexSideModel = func() string { return "third/gpt-6-astra" }
+	t.Cleanup(func() { provider.CodexSideSet, provider.CodexSideModel = wasSet, wasModel })
 	s := New()
 	codexSide(t, s, "memgen", leadAsk)
 	if got := up.asked(); len(got) != 0 {
@@ -419,10 +421,10 @@ func TestCodexSideCallsBeforeTheFirstTurnFollowTheSwitch(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			up, old, s := codexFollowSetup(t, false)
 			switched := relayOn(t, "fourth")
-			wasModel, wasFresh, wasWait := CodexSideModel, codexSideFresh, codexSideWait
-			CodexSideModel = func() string { return "" }
+			wasModel, wasFresh, wasWait := provider.CodexSideModel, codexSideFresh, codexSideWait
+			provider.CodexSideModel = func() string { return "" }
 			codexSideFresh, codexSideWait = 0, time.Minute
-			t.Cleanup(func() { CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
+			t.Cleanup(func() { provider.CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
 			beforeTheTurn(t, s, func() { codexSideAsk(s, "gpt-5.6-luna", c.h) }, func() {
 				if rec := codexSubTurn(s, "fourth/gpt-6-astra", "lead-2", "", leadAsk); rec.Code != 200 {
 					t.Errorf("new conversation: %d %s", rec.Code, rec.Body.String())
@@ -449,10 +451,10 @@ func TestCodexSideCallsBeforeTheFirstTurnFollowTheSwitch(t *testing.T) {
 func TestCodexMemoryOfASwitchedConversationFollowsTheSwitch(t *testing.T) {
 	up, old, s := codexFollowSetup(t, false)
 	switched := relayOn(t, "fourth")
-	wasModel, wasFresh, wasWait := CodexSideModel, codexSideFresh, codexSideWait
-	CodexSideModel = func() string { return "" }
+	wasModel, wasFresh, wasWait := provider.CodexSideModel, codexSideFresh, codexSideWait
+	provider.CodexSideModel = func() string { return "" }
 	codexSideFresh, codexSideWait = 0, time.Minute
-	t.Cleanup(func() { CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
+	t.Cleanup(func() { provider.CodexSideModel, codexSideFresh, codexSideWait = wasModel, wasFresh, wasWait })
 	memory := map[string]string{"session_id": "lead-1", "x-codex-turn-metadata": `{"thread_source":"memory_consolidation","request_kind":"memory"}`}
 	beforeTheTurn(t, s, func() { codexSideAsk(s, "gpt-5.6-luna", memory) }, func() {
 		if rec := codexSubTurn(s, "fourth/gpt-6-astra", "lead-1", "", leadAsk); rec.Code != 200 {

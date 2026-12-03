@@ -26,11 +26,6 @@ import (
 // owl's entries); left to Codex it stays on codex-auto-review, which a
 // ChatGPT sign-in runs free (#1593).
 
-// CodexSideSet says whether Codex's own config names the model for a side
-// call ("memories": [memories] extract_model or consolidation_model), true when the config can't be
-// read; nil leaves every such call as Codex sent it (agent.CodexSideSet).
-var CodexSideSet func(which string) bool
-
 // codexLeadsCap bounds how many conversations codexLeads keeps.
 const codexLeadsCap = 512
 
@@ -186,7 +181,7 @@ func (s *Server) codexFollowTo(r *http.Request, agent, kind, asked string, body 
 	}
 	// the user's own pick in Codex's config is kept; read before the
 	// session, which a memory call may wait on
-	if CodexSideSet == nil || CodexSideSet("memories") {
+	if provider.CodexSideSet == nil || provider.CodexSideSet("memories") {
 		return ""
 	}
 	// started with a turn, maybe the first after a switch
@@ -221,8 +216,8 @@ func (s *Server) codexMemorySession(r *http.Request, body []byte) string {
 // owl can't serve its model now (turned off, gone, or one the caller's
 // key is held from).
 func (s *Server) servedSession(r *http.Request, to string) string {
-	if to == "" && CodexSideModel != nil {
-		to = CodexSideModel()
+	if to == "" && provider.CodexSideModel != nil {
+		to = provider.CodexSideModel()
 	}
 	if !strings.Contains(to, "/") {
 		return ""

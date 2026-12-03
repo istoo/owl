@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -69,7 +70,7 @@ func TestCodexModelListRevokedSignIn(t *testing.T) {
 	}
 }
 
-// The Codex app's file list (CodexDesktopCatalog) for a sign-in the
+// The Codex app's file list (codexDesktopCatalog) for a sign-in the
 // backend calls revoked, with no list of the backend's from before: Codex's
 // last list of its own and owl's models, told as a change for the file
 // to be written. A network error after it says nothing either way, and a
@@ -103,7 +104,7 @@ func TestCodexDesktopCatalogRevokedSignIn(t *testing.T) {
 	provider.CodexBase = up.URL + "/backend-api/codex"
 	defer func() { provider.CodexBase = was }()
 	var changed atomic.Int32
-	CodexDesktopChanged = func() { changed.Add(1) }
+	codexcat.CodexDesktopChanged = func() { changed.Add(1) }
 	slugs := func(b []byte) map[string]bool {
 		var got struct {
 			Models []map[string]any `json:"models"`
@@ -120,31 +121,31 @@ func TestCodexDesktopCatalogRevokedSignIn(t *testing.T) {
 		codexDesk.Lock()
 		codexDesk.got, codexDesk.tried = time.Time{}, time.Time{}
 		codexDesk.Unlock()
-		CodexDesktopCatalog()
+		codexDesktopCatalog()
 		codexDeskAsked(t)
 	}
 
-	if _, ok := CodexDesktopCatalog(); ok {
+	if _, ok := codexDesktopCatalog(); ok {
 		t.Fatal("known before the backend answered")
 	}
 	codexDeskAsked(t)
 	if changed.Load() != 1 {
 		t.Fatalf("revoked told %d times, want once", changed.Load())
 	}
-	b, ok := CodexDesktopCatalog()
+	b, ok := codexDesktopCatalog()
 	if s := slugs(b); !ok || !s["relay/claude-opus-5.5"] || !s["gpt-5.5"] {
 		t.Fatalf("revoked sign-in: %v %s", ok, b)
 	}
 
 	say.Store("down")
 	again()
-	if _, ok := CodexDesktopCatalog(); ok {
+	if _, ok := codexDesktopCatalog(); ok {
 		t.Fatal("a 502 after the revoked sign-in taken as an answer")
 	}
 
 	say.Store("ok")
 	again()
-	b, ok = CodexDesktopCatalog()
+	b, ok = codexDesktopCatalog()
 	if s := slugs(b); !ok || !s["gpt-new"] || !s["relay/claude-opus-5.5"] || s["gpt-5.5"] {
 		t.Fatalf("signed in again: %v %s", ok, b)
 	}

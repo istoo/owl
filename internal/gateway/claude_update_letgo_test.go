@@ -13,7 +13,7 @@ import (
 // CLJY (Discord): npm couldn't remove claude.exe while a Claude Code run
 // owl kept for a conversation's next turn still ran it (EPERM), so an
 // update stopped partway and left %APPDATA%\npm with the sh shim alone.
-// LetGoIdleClaudeCode, which an npm update on Windows asks first, ends
+// letGoIdleClaudeCode, which an npm update on Windows asks first, ends
 // every waiting run and returns once its process has exited: the exe it
 // ran can then be removed. Its conversation is shelved for its next turn;
 // a run in a turn is left to finish it.
@@ -74,13 +74,13 @@ func TestLetGoIdleClaudeCodeFreesTheExe(t *testing.T) {
 
 	bridges.Store(b, true)
 	t.Cleanup(func() { bridges.Delete(b) })
-	if n := LetGoIdleClaudeCode(); n < 1 {
+	if n := letGoIdleClaudeCode(); n < 1 {
 		t.Fatalf("let go of %d runs; one was waiting", n)
 	}
 	select {
 	case <-waiting.exited:
 	default:
-		t.Fatal("LetGoIdleClaudeCode returned before the waiting run's Claude Code exited")
+		t.Fatal("letGoIdleClaudeCode returned before the waiting run's Claude Code exited")
 	}
 	if len(b.idle) != 0 {
 		t.Fatalf("%d runs still kept for a next turn", len(b.idle))

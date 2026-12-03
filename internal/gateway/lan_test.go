@@ -157,7 +157,7 @@ func TestPublicURLShared(t *testing.T) {
 		{"http://[fd00::20]:13425", "http://[fd00::20]:13425", "fd00::20"},
 	} {
 		t.Setenv("OWL_PUBLIC_URL", c.env)
-		if got := LANURLs(); len(got) != 1 || got[0] != c.want {
+		if got := lanURLs(); len(got) != 1 || got[0] != c.want {
 			t.Errorf("OWL_PUBLIC_URL=%q: %v, want %s", c.env, got, c.want)
 		}
 		if got := PublicHost(); got != c.host {
@@ -257,7 +257,7 @@ func TestLazyCatPublicURL(t *testing.T) {
 		if c.want == "" {
 			continue
 		}
-		if got := LANURLs(); !slices.Equal(got, []string{c.want}) {
+		if got := lanURLs(); !slices.Equal(got, []string{c.want}) {
 			t.Errorf("LAZYCAT_APP_DOMAIN=%q: shared at %v, want %s", c.domain, got, c.want)
 		}
 		if ContainerAddrs() {
@@ -488,9 +488,9 @@ func TestNetworkGatewayGuardsEveryRoute(t *testing.T) {
 		t.Fatal("loopback:", c, b)
 	}
 	// the agents' models, to a owl with this one as its provider
-	was := SharedAgentModels
-	SharedAgentModels = func() ([]byte, error) { return []byte(`{"agents":{"claude":{"model":"group/smart"}}}`), nil }
-	t.Cleanup(func() { SharedAgentModels = was })
+	was := provider.SharedAgentModels
+	provider.SharedAgentModels = func() ([]byte, error) { return []byte(`{"agents":{"claude":{"model":"group/smart"}}}`), nil }
+	t.Cleanup(func() { provider.SharedAgentModels = was })
 	if c, b := call("GET", provider.RemoteAgentModelsPath, "127.0.0.1:5000"); c != 200 || !strings.Contains(b, "group/smart") {
 		t.Fatal("agent models on loopback:", c, b)
 	}

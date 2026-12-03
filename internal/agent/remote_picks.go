@@ -9,7 +9,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -30,7 +29,7 @@ import (
 //     remote's pick again.
 
 func init() {
-	gateway.SharedAgentModels = func() ([]byte, error) {
+	provider.SharedAgentModels = func() ([]byte, error) {
 		return json.Marshal(provider.AgentModels{Agents: SharedModels()})
 	}
 }

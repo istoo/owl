@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -162,7 +162,7 @@ func TestGatewayConnectionAddressesFollowLANSharing(t *testing.T) {
 		if !on && len(g.LANURLs) != 0 {
 			t.Fatal("shared addresses remain after sharing is off", g.LANURLs)
 		}
-		if on && !slices.Equal(g.LANURLs, gateway.LANURLs()) {
+		if on && !slices.Equal(g.LANURLs, gwaddr.LANAddresses()) {
 			t.Fatal("Connect does not list the gateway's network addresses", g.LANURLs)
 		}
 	}

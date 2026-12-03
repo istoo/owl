@@ -110,9 +110,9 @@ func TestCodexMemoryOnACollidingBareNameFollowsTheSession(t *testing.T) {
 		t.Fatal(err)
 	}
 	session := relayOn(t, "third")
-	was := CodexSideSet
-	CodexSideSet = func(string) bool { return false }
-	t.Cleanup(func() { CodexSideSet = was })
+	was := provider.CodexSideSet
+	provider.CodexSideSet = func(string) bool { return false }
+	t.Cleanup(func() { provider.CodexSideSet = was })
 	s := New()
 	if rec := codexCall(t, s, "third/gpt-6-astra", ""); rec.Code != 200 {
 		t.Fatalf("the turn: %d %s", rec.Code, rec.Body.String())
@@ -133,7 +133,7 @@ func TestCodexMemoryOnACollidingBareNameFollowsTheSession(t *testing.T) {
 	}
 
 	// a model Codex's config names is the user's own pick: as it came
-	CodexSideSet = func(string) bool { return true }
+	provider.CodexSideSet = func(string) bool { return true }
 	if rec := codexCall(t, s, "gpt-5.6-terra", "memory_consolidation"); rec.Code != 200 {
 		t.Fatalf("memory on the config's model: %d %s", rec.Code, rec.Body.String())
 	}
@@ -159,9 +159,9 @@ func TestCodexMemoryOnACollidingBareNameFollowsTheSession(t *testing.T) {
 func TestCodexMemoryOnAQualifiedModelKeepsIt(t *testing.T) {
 	fresh(t)
 	session, picked := relayOn(t, "third"), relayOn(t, "fourth")
-	was := CodexSideSet
-	CodexSideSet = func(string) bool { return false }
-	t.Cleanup(func() { CodexSideSet = was })
+	was := provider.CodexSideSet
+	provider.CodexSideSet = func(string) bool { return false }
+	t.Cleanup(func() { provider.CodexSideSet = was })
 	s := New()
 	if rec := codexCall(t, s, "third/gpt-6-astra", ""); rec.Code != 200 {
 		t.Fatalf("the turn: %d %s", rec.Code, rec.Body.String())

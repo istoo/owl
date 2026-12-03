@@ -315,8 +315,8 @@ func TestUnredactedAskedButSentElsewhereMasked(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := `{"model":"claude-sonnet-4-6","max_tokens":10,"messages":[{"role":"user","content":"my key is ` + key + `"}]}`
-	StandIn = func(agent, model string) string { return "vendor/m9" }
-	t.Cleanup(func() { StandIn = nil })
+	provider.StandIn = func(agent, model string) string { return "vendor/m9" }
+	t.Cleanup(func() { provider.StandIn = nil })
 	scans := scanCount(t)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))

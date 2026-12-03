@@ -22,10 +22,6 @@ import (
 // for no list then: the backend's part of it is asked for here, with
 // Codex's sign-in, and kept.
 
-// CodexDesktopChanged is called when the backend's list for the Codex app
-// changed, for the file to be written again (agent.SyncCatalogSoon).
-var CodexDesktopChanged func()
-
 // codexDeskFetch asks the backend for its list (a test's stands in).
 var codexDeskFetch = provider.CodexLiveList
 
@@ -58,14 +54,9 @@ var codexDesk struct {
 	done             chan struct{} // closed as the ask under way ends
 }
 
-// CodexDesktopCatalog is the list a Codex beside its ChatGPT sign-in is
-// handed (/backend-api/codex/models), as a file Codex reads with
-// model_catalog_json: the backend's entries as it sent them, narrowed and
-// set as the codex provider has them, owl's after them. ok is false
-// while the backend's list is not known: none asked for yet, or none it
-// gave. That is unknown, never an empty list, and the file as it was
-// stands. The backend is asked again in the background when its list is
-// old, CodexDesktopChanged told when it changed.
+// codexDesktopCatalog is codexcat.CodexDesktopCatalog: the list a Codex
+// beside its ChatGPT sign-in is handed (/backend-api/codex/models), as a
+// file Codex reads with model_catalog_json.
 //
 // A sign-in the backend calls revoked, with no list of its from before,
 // is handed Codex's last list of its own and owl's models, as
@@ -79,7 +70,7 @@ var codexDesk struct {
 // at once, and the file stands as it was until it answers (chzbz on X: a
 // 20x account added and switched to, GPT-6.1 Sol not in the app's picker,
 // the file kept the other account's list up to an hour).
-func CodexDesktopCatalog() (b []byte, ok bool) {
+func codexDesktopCatalog() (b []byte, ok bool) {
 	who := codexDeskWho()
 	codexDesk.Lock()
 	codexDesk.want = who
@@ -144,12 +135,12 @@ func codexDeskRefresh(done chan struct{}, who string) {
 		codexDesk.body, codexDesk.got, codexDesk.revoked, codexDesk.failed = b, time.Now(), false, false
 	} else if revoked := provider.CodexListRevoked(err); revoked != codexDesk.revoked {
 		// told only where it changes what is handed out: with no list
-		// from before (CodexDesktopCatalog)
+		// from before (codexcat.CodexDesktopCatalog)
 		changed = codexDesk.body == nil
 		codexDesk.revoked = revoked
 	}
 	// no list for who from before, and none now: the cached one stands in
-	// (CodexDesktopCatalog), told once
+	// (codexcat.CodexDesktopCatalog), told once
 	// (a 502 after the backend called the sign-in revoked is still no
 	// answer, as before)
 	if err != nil && codexDesk.body == nil && !codexDesk.failed && !wasRevoked && !codexDesk.revoked {
@@ -166,8 +157,8 @@ func codexDeskRefresh(done chan struct{}, who string) {
 	if err != nil {
 		log.Println("codex: the ChatGPT backend's model list for the Codex app:", err)
 	}
-	if changed && CodexDesktopChanged != nil {
-		CodexDesktopChanged()
+	if changed && codexcat.CodexDesktopChanged != nil {
+		codexcat.CodexDesktopChanged()
 	}
 	close(done)
 }

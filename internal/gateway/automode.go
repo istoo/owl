@@ -203,21 +203,15 @@ func autoModeClassifierAsk(body []byte) bool {
 	return err == nil && autoModeClassifier(req)
 }
 
-// ClassifierStandIn is the model Claude Code's auto mode classifier goes
-// to in place of the tier's it named, while that tier follows a main model
-// /model has moved since owl wrote it; "" leaves it as asked. Wired by
-// agent's init (agent.ClassifierStandIn).
-var ClassifierStandIn func(agent, model string) string
-
-// classifierStandIn is ClassifierStandIn for a request Claude Code sent,
-// when it is the auto mode classifier: Claude Code names its sonnet tier
-// for it, not the session's model, so the first one after a switch in
+// classifierStandIn is provider.ClassifierStandIn for a request Claude Code
+// sent, when it is the auto mode classifier: Claude Code names its sonnet
+// tier for it, not the session's model, so the first one after a switch in
 // /model went to the model before it until owl moved the tier.
 func classifierStandIn(agent string, from provider.Protocol, asked string, body []byte) string {
-	if ClassifierStandIn == nil || agent != "claude" || from != provider.Anthropic || !autoModeClassifierAsk(body) {
+	if provider.ClassifierStandIn == nil || agent != "claude" || from != provider.Anthropic || !autoModeClassifierAsk(body) {
 		return ""
 	}
-	if m := ClassifierStandIn(agent, asked); m != asked {
+	if m := provider.ClassifierStandIn(agent, asked); m != asked {
 		return m
 	}
 	return ""

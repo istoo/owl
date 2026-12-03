@@ -6,7 +6,6 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 )
 
@@ -22,7 +21,7 @@ func TestDesktopPointedAtLANHTTPS(t *testing.T) {
 	t.Cleanup(func() { access.ConfigureLAN(false, false) })
 	lan := "https://owl.example.test"
 	if len(desktopLANURLs()) == 0 {
-		t.Fatalf("no https address offered: %v (LANURLs %v)", desktopLANURLs(), gateway.LANURLs())
+		t.Fatalf("no https address offered: %v (LANURLs %v)", desktopLANURLs(), gwaddr.LANAddresses())
 	}
 	a := claudeDesktop(home)
 	f := a.Field("gateway")

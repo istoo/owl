@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mtls"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -49,7 +50,7 @@ func httpsNow() httpsState {
 		if _, fp, err := gateway.CA(); err == nil {
 			s.CA = fp
 		}
-		for _, u := range gateway.LANURLs() {
+		for _, u := range gwaddr.LANAddresses() {
 			s.CAURLs = append(s.CAURLs, u+gateway.CAPath)
 		}
 	}

@@ -139,20 +139,6 @@ func startedByAgent(r *http.Request, agent string) bool {
 	return agent != "claude-desktop" && agent != "cursor-local" && agent != claudedesk.ScienceID && !usage.IsAgent(agent)
 }
 
-// StandIn is the model an agent is set to use in place of one it named that
-// owl doesn't serve it: Claude Code asks for claude-haiku-… by name for
-// its small tasks, whatever its haiku tier is set to, and that goes to the
-// tier's model rather than to some provider that happens to list the name.
-// "" leaves the model as asked. Wired by agent's init (agent.StandIn).
-var StandIn func(agent, model string) string
-
-// SetToGroup reports whether owl set one of agent's fields to the
-// routing group gid ("group/<id>"): the user picked that found group for
-// the agent, so a bare model's name it asks for by (#750) stays on the
-// group rather than going to the agent's own subscription (ownFirst).
-// Wired by agent's init; nil reads as no.
-var SetToGroup func(agent, gid string) bool
-
 // ownFirst is where a bare model's id agent asks for goes when the agent's
 // own subscription in owl serves it (provider.OwnRoute; freefcw on X:
 // Codex's gpt-6-astra went to Devin through the group owl found, and
@@ -167,7 +153,7 @@ func ownFirst(r *http.Request, agent, m string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	if group != "" && SetToGroup != nil && SetToGroup(agent, group) {
+	if group != "" && provider.SetToGroup != nil && provider.SetToGroup(agent, group) {
 		return "", false
 	}
 	return to, true
@@ -220,10 +206,10 @@ const (
 // standIn is StandIn's model for one owl shows no entry for: not a
 // catalog id or model, nor a ready provider's "provider/model".
 func standIn(agent, asked string) string {
-	if StandIn == nil || !unserved(asked) {
+	if provider.StandIn == nil || !unserved(asked) {
 		return ""
 	}
-	m := StandIn(agent, asked)
+	m := provider.StandIn(agent, asked)
 	if m == asked {
 		return ""
 	}
@@ -250,7 +236,7 @@ func standIn(agent, asked string) string {
 // An id the user does serve (a Claude account, an Anthropic key) goes
 // where it is served, and an agent owl knows keeps its own models.
 func claudeTierStandIn(r *http.Request, agent, asked string) string {
-	if StandIn == nil || !claudedesk.FamilyID(asked) {
+	if provider.StandIn == nil || !claudedesk.FamilyID(asked) {
 		return ""
 	}
 	if agent != "claude" {
@@ -262,7 +248,7 @@ func claudeTierStandIn(r *http.Request, agent, asked string) string {
 	if gid, ok := provider.GroupFor(asked); ok && !strings.HasPrefix(gid, provider.GroupPrefix+"auto-") {
 		return ""
 	}
-	m := StandIn(agent, asked)
+	m := provider.StandIn(agent, asked)
 	if m == asked {
 		return ""
 	}
@@ -1393,11 +1379,6 @@ func (s *Server) sharedLibrary(w http.ResponseWriter, r *http.Request) {
 	w.Write(b)
 }
 
-// SharedAgentModels is the models this owl's agents are on as another
-// owl is told them (JSON, provider.AgentModels), set by the agent
-// package: the gateway doesn't read agents' configs.
-var SharedAgentModels func() ([]byte, error)
-
 // sharedAgentModels tells another owl that has this one as its
 // provider the models this computer's agents are on, so its own agents
 // start on them and follow a change made here (KoiLx0 on X). Asked as the
@@ -1408,11 +1389,11 @@ func (s *Server) sharedAgentModels(w http.ResponseWriter, r *http.Request) {
 		refuseHeld(w, r, heldQuotasOff)
 		return
 	}
-	if SharedAgentModels == nil {
+	if provider.SharedAgentModels == nil {
 		writeError(w, provider.Chat, http.StatusNotFound, "this owl has no agents to tell")
 		return
 	}
-	b, err := SharedAgentModels()
+	b, err := provider.SharedAgentModels()
 	if err != nil {
 		writeError(w, provider.Chat, http.StatusInternalServerError, "reading the agents' models: "+err.Error())
 		return

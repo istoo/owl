@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -37,11 +38,11 @@ func codexDeskReset(t *testing.T) {
 	}
 	reset()
 	t.Cleanup(reset)
-	was := CodexDesktopChanged
-	t.Cleanup(func() { CodexDesktopChanged = was })
+	was := codexcat.CodexDesktopChanged
+	t.Cleanup(func() { codexcat.CodexDesktopChanged = was })
 }
 
-// codexDeskAsked waits for the ask CodexDesktopCatalog started.
+// codexDeskAsked waits for the ask codexDesktopCatalog started.
 func codexDeskAsked(t *testing.T) {
 	t.Helper()
 	codexDesk.Lock()
@@ -81,9 +82,9 @@ func TestCodexDesktopCatalog(t *testing.T) {
 	provider.CodexBase = up.URL + "/backend-api/codex"
 	defer func() { provider.CodexBase = was }()
 	var changed atomic.Int32
-	CodexDesktopChanged = func() { changed.Add(1) }
+	codexcat.CodexDesktopChanged = func() { changed.Add(1) }
 
-	if b, ok := CodexDesktopCatalog(); ok || b != nil {
+	if b, ok := codexDesktopCatalog(); ok || b != nil {
 		t.Fatalf("known before the backend answered: %s", b)
 	}
 	codexDeskAsked(t)
@@ -93,7 +94,7 @@ func TestCodexDesktopCatalog(t *testing.T) {
 	if a, _ := auth.Load().(string); a == "" {
 		t.Fatal("asked without Codex's sign-in")
 	}
-	b, ok := CodexDesktopCatalog()
+	b, ok := codexDesktopCatalog()
 	if !ok {
 		t.Fatal("not known after the backend answered")
 	}
@@ -119,11 +120,11 @@ func TestCodexDesktopCatalog(t *testing.T) {
 	codexDesk.Lock()
 	codexDesk.got, codexDesk.tried = time.Time{}, time.Time{}
 	codexDesk.Unlock()
-	if _, ok := CodexDesktopCatalog(); !ok {
+	if _, ok := codexDesktopCatalog(); !ok {
 		t.Fatal("the last list forgotten as the backend is asked again")
 	}
 	codexDeskAsked(t)
-	if b2, ok := CodexDesktopCatalog(); !ok || string(b2) != string(b) {
+	if b2, ok := codexDesktopCatalog(); !ok || string(b2) != string(b) {
 		t.Fatalf("after a failed ask: %v\n%s", ok, b2)
 	}
 	if changed.Load() != 1 {
@@ -156,7 +157,7 @@ func TestCodexDesktopCatalogFollowsTheSignIn(t *testing.T) {
 	provider.CodexBase = up.URL + "/backend-api/codex"
 	defer func() { provider.CodexBase = was }()
 	var changed atomic.Int32
-	CodexDesktopChanged = func() { changed.Add(1) }
+	codexcat.CodexDesktopChanged = func() { changed.Add(1) }
 	has := func(b []byte, slug string) bool {
 		var got struct {
 			Models []map[string]any `json:"models"`
@@ -170,9 +171,9 @@ func TestCodexDesktopCatalogFollowsTheSignIn(t *testing.T) {
 		return false
 	}
 
-	CodexDesktopCatalog()
+	codexDesktopCatalog()
 	codexDeskAsked(t)
-	b, ok := CodexDesktopCatalog()
+	b, ok := codexDesktopCatalog()
 	if !ok || has(b, "gpt-6.1-sol") {
 		t.Fatalf("the Plus account's list: %v\n%s", ok, b)
 	}
@@ -192,14 +193,14 @@ func TestCodexDesktopCatalogFollowsTheSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	told := changed.Load()
-	if b, ok := CodexDesktopCatalog(); ok {
+	if b, ok := codexDesktopCatalog(); ok {
 		t.Fatalf("the other account's list handed out as the Pro account's:\n%s", b)
 	}
 	codexDeskAsked(t)
 	if changed.Load() == told {
 		t.Fatal("the Pro account's list not told as a change")
 	}
-	if b, ok := CodexDesktopCatalog(); !ok || !has(b, "gpt-6.1-sol") {
+	if b, ok := codexDesktopCatalog(); !ok || !has(b, "gpt-6.1-sol") {
 		t.Fatalf("the Pro account's list: %v\n%s", ok, b)
 	}
 }
@@ -243,9 +244,9 @@ func TestCodexDesktopCatalogKeepsNewlyListedBesidePicks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	CodexDesktopCatalog()
+	codexDesktopCatalog()
 	codexDeskAsked(t)
-	b, ok := CodexDesktopCatalog()
+	b, ok := codexDesktopCatalog()
 	if !ok {
 		t.Fatal("not known after the backend answered")
 	}
@@ -287,14 +288,14 @@ func TestCodexDesktopCatalogBackendUnreachable(t *testing.T) {
 	provider.CodexBase = up.URL + "/backend-api/codex"
 	defer func() { provider.CodexBase = was }()
 	var changed atomic.Int32
-	CodexDesktopChanged = func() { changed.Add(1) }
+	codexcat.CodexDesktopChanged = func() { changed.Add(1) }
 
 	// no cache either: unknown, the file as it was
-	if _, ok := CodexDesktopCatalog(); ok {
+	if _, ok := codexDesktopCatalog(); ok {
 		t.Fatal("known before the backend answered")
 	}
 	codexDeskAsked(t)
-	if b, ok := CodexDesktopCatalog(); ok {
+	if b, ok := codexDesktopCatalog(); ok {
 		t.Fatalf("no list and no cache, yet known: %s", b)
 	}
 	if changed.Load() != 1 {
@@ -308,9 +309,9 @@ func TestCodexDesktopCatalogBackendUnreachable(t *testing.T) {
 	codexDesk.Lock()
 	codexDesk.tried = time.Time{}
 	codexDesk.Unlock()
-	CodexDesktopCatalog()
+	codexDesktopCatalog()
 	codexDeskAsked(t)
-	b, ok := CodexDesktopCatalog()
+	b, ok := codexDesktopCatalog()
 	if !ok {
 		t.Fatal("the cached list does not stand in for a backend that can't be reached")
 	}

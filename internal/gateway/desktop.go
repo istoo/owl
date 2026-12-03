@@ -365,8 +365,8 @@ func servedBeside(asked, picked string, byClaudeCode bool) string {
 // doesn't restrict), which is owl's first model shown to it. "" when
 // that is asked itself or owl shows Desktop no model.
 func desktopDefault(asked string) string {
-	if StandIn != nil {
-		if m := StandIn("claude-desktop", asked); m != "" && m != asked {
+	if provider.StandIn != nil {
+		if m := provider.StandIn("claude-desktop", asked); m != "" && m != asked {
 			return m
 		}
 	}

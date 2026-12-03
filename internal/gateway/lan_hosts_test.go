@@ -33,8 +33,8 @@ func TestLANHostsKeepAPublicAddress(t *testing.T) {
 	for _, h := range want {
 		urls = append(urls, Scheme()+"://"+net.JoinHostPort(h, gwaddr.Port()))
 	}
-	if got := LANURLs(); !slices.Equal(got, urls) {
-		t.Errorf("LANURLs: %v, want %v", got, urls)
+	if got := lanURLs(); !slices.Equal(got, urls) {
+		t.Errorf("lanURLs: %v, want %v", got, urls)
 	}
 	if got := PublicURLs(urls); !slices.Equal(got, urls[2:]) {
 		t.Errorf("PublicURLs: %v, want %v", got, urls[2:])
@@ -63,8 +63,8 @@ func TestLANHostsLeaveOutAProxysTUN(t *testing.T) {
 	if got := LANHosts(); !slices.Equal(got, want) {
 		t.Fatalf("LANHosts: %v, want %v", got, want)
 	}
-	if got := LANURLs(); len(got) == 0 || got[0] != Scheme()+"://192.168.110.23:"+gwaddr.Port() {
-		t.Errorf("LANURLs: %v, want 192.168.110.23 first", got)
+	if got := lanURLs(); len(got) == 0 || got[0] != Scheme()+"://192.168.110.23:"+gwaddr.Port() {
+		t.Errorf("lanURLs: %v, want 192.168.110.23 first", got)
 	}
 	// it isn't on the internet either
 	if PublicIP(net.ParseIP("198.18.0.1")) {

@@ -1228,7 +1228,7 @@ func whatsOff(name, file, k, v, want string) string {
 // routing group gid ("group/<id>"), by its id or its model's name (#750),
 // at an effort or not: the user picked that group for the agent. The
 // gateway then keeps a bare name the agent asks for by on the group,
-// rather than on the agent's own subscription. For gateway.SetToGroup.
+// rather than on the agent's own subscription. For provider.SetToGroup.
 func SetToGroup(agent, gid string) bool {
 	if agent == "" || gid == "" {
 		return false

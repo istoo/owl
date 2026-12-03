@@ -180,10 +180,10 @@ func TestCodexFailoverOnlyKeepsOwnModels(t *testing.T) {
 		io.WriteString(w, `{"models":[{"slug":"gpt-5.5","priority":1}]}`)
 	}))
 	defer up.Close()
-	wasBase, wasHook := provider.CodexBase, gateway.CodexOwnOnly
+	wasBase, wasHook := provider.CodexBase, provider.CodexOwnOnly
 	provider.CodexBase = up.URL + "/backend-api/codex"
-	gateway.CodexOwnOnly = CodexOwnOnly
-	defer func() { provider.CodexBase, gateway.CodexOwnOnly = wasBase, wasHook }()
+	provider.CodexOwnOnly = CodexOwnOnly
+	defer func() { provider.CodexBase, provider.CodexOwnOnly = wasBase, wasHook }()
 	models := func() []string {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)

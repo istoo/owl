@@ -29,9 +29,9 @@ import (
 	"unicode/utf16"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -1119,7 +1119,11 @@ func updateEnv(u *updater) []string {
 var letGoBeforeUpdate = func(ctx context.Context, id string) {
 	switch id {
 	case "claude":
-		if n := gateway.LetGoIdleClaudeCode(); n > 0 {
+		n := 0
+		if claudecode.LetGoIdleClaudeCode != nil {
+			n = claudecode.LetGoIdleClaudeCode()
+		}
+		if n > 0 {
 			log.Printf("claude: ended %d Claude Code runs waiting for their next turn, to update it", n)
 		}
 	case "codex":

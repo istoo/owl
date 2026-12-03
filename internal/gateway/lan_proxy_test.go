@@ -170,7 +170,7 @@ func TestSharedKeepsPinnedAddr(t *testing.T) {
 	if a := listenAddr(); a != "127.0.0.1:4555" {
 		t.Fatal("shared, OWL_ADDR on loopback, listens on", a)
 	}
-	if u := LANURLs(); len(u) != 0 {
+	if u := lanURLs(); len(u) != 0 {
 		t.Fatal("shared on loopback offers", u)
 	}
 	for _, bad := range [][]string{nil, {"Authorization", "Bearer owl"}, {"x-api-key", "sk-owl-wrong"}} {
@@ -189,7 +189,7 @@ func TestSharedKeepsPinnedAddr(t *testing.T) {
 	if a := listenAddr(); a != "100.64.0.1:4555" {
 		t.Fatal("shared, OWL_ADDR on one address, listens on", a)
 	}
-	if u := LANURLs(); len(u) != 1 || u[0] != "http://100.64.0.1:4555" {
+	if u := lanURLs(); len(u) != 1 || u[0] != "http://100.64.0.1:4555" {
 		t.Fatal("shared on one address offers", u)
 	}
 	// every interface, said or left to Settings, is every interface still

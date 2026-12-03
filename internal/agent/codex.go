@@ -3193,8 +3193,8 @@ var (
 
 // CodexDesktopList is the list a Codex beside its ChatGPT sign-in is
 // handed, as the file the Codex app reads it from (deskList); ok false
-// while it isn't known. Set to gateway.CodexDesktopCatalog; nil writes
-// none.
+// while it isn't known. It reads codexcat.CodexDesktopCatalog, which the
+// gateway registers; nil writes none.
 var CodexDesktopList func() (b []byte, ok bool)
 
 // CodexOwnOnly reports whether the Codex that asks the gateway for its
@@ -3227,7 +3227,7 @@ func CodexOwnOnly() bool {
 }
 
 // CodexModelNow is the model this machine's Codex is set to, whoever's it
-// is (gateway.CodexModelNow); "" when it can't be read.
+// is (provider.CodexModelNow); "" when it can't be read.
 func CodexModelNow() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -3238,7 +3238,7 @@ func CodexModelNow() string {
 
 // CodexSideModel is the model this machine's Codex is set to when it is
 // one of owl's, picked beside its ChatGPT sign-in (SideModel), for the
-// gateway to answer the Codex app's side turns on (gateway.CodexSideModel).
+// gateway to answer the Codex app's side turns on (provider.CodexSideModel).
 func CodexSideModel() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -3251,7 +3251,7 @@ func CodexSideModel() string {
 // for a side call itself: "memories" for [memories] extract_model or
 // consolidation_model. A config
 // that can't be read counts as set, so the gateway leaves the call as Codex
-// sent it (gateway.CodexSideSet).
+// sent it (provider.CodexSideSet).
 func CodexSideSet(which string) bool {
 	home, err := os.UserHomeDir()
 	if err != nil {

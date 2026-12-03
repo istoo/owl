@@ -1712,7 +1712,7 @@ func shareLines() []string {
 		return nil
 	}
 	var out []string
-	for _, u := range gateway.LANURLs() {
+	for _, u := range gwaddr.LANAddresses() {
 		out = append(out, muted.Render("  network ")+" "+u)
 	}
 	if gateway.ContainerAddrs() {

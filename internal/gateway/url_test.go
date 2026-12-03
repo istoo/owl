@@ -62,13 +62,13 @@ func TestPublicURL(t *testing.T) {
 				if got := ContainerAddrs(); got != (inContainer("/") && !hostNetwork(ifaceNames())) {
 					t.Errorf("invalid URL must be treated as unset in a container: %v", got)
 				}
-				for _, got := range LANURLs() {
+				for _, got := range lanURLs() {
 					if !strings.HasPrefix(got, "http://") {
 						t.Errorf("invalid LAN URL: %q", got)
 					}
 				}
 			} else if c.public != "" {
-				if got := LANURLs(); len(got) != 1 || got[0] != c.want {
+				if got := lanURLs(); len(got) != 1 || got[0] != c.want {
 					t.Errorf("LAN URLs: %v, want [%s]", got, c.want)
 				}
 				if ContainerAddrs() {
@@ -115,7 +115,7 @@ func TestPublicURLWarningOnce(t *testing.T) {
 		for range 3 {
 			PublicURL()
 			PublicHost()
-			LANURLs()
+			lanURLs()
 			ContainerAddrs()
 		}
 	}

@@ -7,8 +7,11 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/claudecode"
+	"github.com/istoo/owl/internal/codexcat"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -68,19 +71,22 @@ func TestLowerPackageHooksAreWired(t *testing.T) {
 		name string
 		ok   bool
 	}{
-		{"gateway.StandIn", gateway.StandIn != nil},
-		{"gateway.SetToGroup", gateway.SetToGroup != nil},
-		{"gateway.ClassifierStandIn", gateway.ClassifierStandIn != nil},
-		{"gateway.CodexOwnOnly", gateway.CodexOwnOnly != nil},
-		{"gateway.CodexSideModel", gateway.CodexSideModel != nil},
-		{"gateway.CodexModelNow", gateway.CodexModelNow != nil},
-		{"gateway.CodexSideSet", gateway.CodexSideSet != nil},
-		{"gateway.CodexDesktopChanged", gateway.CodexDesktopChanged != nil},
+		{"provider.StandIn", provider.StandIn != nil},
+		{"provider.SetToGroup", provider.SetToGroup != nil},
+		{"provider.ClassifierStandIn", provider.ClassifierStandIn != nil},
+		{"provider.CodexOwnOnly", provider.CodexOwnOnly != nil},
+		{"provider.CodexSideModel", provider.CodexSideModel != nil},
+		{"provider.CodexModelNow", provider.CodexModelNow != nil},
+		{"provider.CodexSideSet", provider.CodexSideSet != nil},
+		{"codexcat.CodexDesktopChanged", codexcat.CodexDesktopChanged != nil},
+		{"codexcat.CodexDesktopCatalog", codexcat.CodexDesktopCatalog != nil},
 		{"agent.CodexDesktopList", agent.CodexDesktopList != nil},
+		{"claudecode.LetGoIdleClaudeCode", claudecode.LetGoIdleClaudeCode != nil},
+		{"gwaddr.LANURLs", gwaddr.LANURLs != nil},
 		{"mcpwire.MCPHub", mcpwire.MCPHub != nil},
 		{"mcpwire.RunMCP", mcpwire.RunMCP != nil},
 		{"mcpwire.SharedLibrary", mcpwire.SharedLibrary != nil},
-		{"gateway.SharedAgentModels", gateway.SharedAgentModels != nil},
+		{"provider.SharedAgentModels", provider.SharedAgentModels != nil},
 	} {
 		if !c.ok {
 			t.Errorf("%s is not wired by the supplying package's init", c.name)

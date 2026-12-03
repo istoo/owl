@@ -1273,9 +1273,9 @@ func TestCodexModelListOwnOnlyForFailover(t *testing.T) {
 			`data: {"type":"response.completed","response":{"id":"r1"}}`))
 	})
 	ownOnly := false
-	was := CodexOwnOnly
-	CodexOwnOnly = func() bool { return ownOnly }
-	t.Cleanup(func() { CodexOwnOnly = was })
+	was := provider.CodexOwnOnly
+	provider.CodexOwnOnly = func() bool { return ownOnly }
+	t.Cleanup(func() { provider.CodexOwnOnly = was })
 	list := func() ([]string, string) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
@@ -1462,9 +1462,9 @@ func TestCodexListWithOwnModelsOff(t *testing.T) {
 	if got["gpt-6-sol"] || got["gpt-5.5"] || !got["codex-auto-review"] || after == before {
 		t.Errorf("own models off: %v, ETag %q then %q", got, before, after)
 	}
-	wasNow := CodexModelNow
-	CodexModelNow = func() string { return "gpt-5.5" }
-	defer func() { CodexModelNow = wasNow }()
+	wasNow := provider.CodexModelNow
+	provider.CodexModelNow = func() string { return "gpt-5.5" }
+	defer func() { provider.CodexModelNow = wasNow }()
 	if got, _ = list(); got["gpt-6-sol"] || !got["gpt-5.5"] {
 		t.Errorf("set to gpt-5.5: %v", got)
 	}

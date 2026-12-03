@@ -97,7 +97,7 @@ func (s *Server) codexMemoryStandIn(r *http.Request, who, agent, kind, asked str
 		// here says — a Remote owl can't read the Codex config on the
 		// computer the call came from, and a Codex on a profile or a
 		// CODEX_HOME of its own has its config elsewhere too (#5413).
-		if !isMemoryKind(kind) || strings.Contains(asked, "/") || CodexSideSet == nil || CodexSideSet("memories") {
+		if !isMemoryKind(kind) || strings.Contains(asked, "/") || provider.CodexSideSet == nil || provider.CodexSideSet("memories") {
 			return "", ""
 		}
 		to := s.codexMemorySession(r, body)

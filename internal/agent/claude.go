@@ -3159,7 +3159,7 @@ var claudeManaged = func() string {
 // task goes to its haiku tier's model, and a name of no tier to its main
 // model. For Codex, the model it is set to (codexStandIn), in a WSL
 // distro the distro's config names (wslCodexStandIn). "" when the
-// agent isn't routed through owl or is neither. For gateway.StandIn.
+// agent isn't routed through owl or is neither. For provider.StandIn.
 func StandIn(agent, model string) string {
 	if agent != "claude" && agent != "codex" {
 		return ""
@@ -3196,7 +3196,7 @@ func StandIn(agent, model string) string {
 // the tiers following it move only when owl next looks (Follow), so
 // the first classifier request after a switch named the model before it
 // (CyberCaius on Discord). "" leaves the model as asked. For
-// gateway.ClassifierStandIn.
+// provider.ClassifierStandIn.
 func ClassifierStandIn(agent, model string) string {
 	if agent != "claude" {
 		return ""

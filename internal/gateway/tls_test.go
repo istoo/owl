@@ -237,12 +237,12 @@ func TestCheckTLS(t *testing.T) {
 func TestTLSAddressesForOtherComputers(t *testing.T) {
 	t.Setenv("OWL_PUBLIC_URL", "")
 	t.Setenv("OWL_ADDR", "10.1.2.3:3425")
-	if got := LANURLs(); len(got) != 1 || got[0] != "http://10.1.2.3:3425" {
+	if got := lanURLs(); len(got) != 1 || got[0] != "http://10.1.2.3:3425" {
 		t.Fatalf("without TLS: %v", got)
 	}
 	cert, key := tlsFiles(t)
 	writeCert(t, cert, key, "relay.example")
-	if got := LANURLs(); len(got) != 1 || got[0] != "https://10.1.2.3:3425" {
+	if got := lanURLs(); len(got) != 1 || got[0] != "https://10.1.2.3:3425" {
 		t.Errorf("with TLS: %v", got)
 	}
 	t.Setenv("OWL_PUBLIC_URL", "relay.example:3425")

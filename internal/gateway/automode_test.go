@@ -913,7 +913,7 @@ func TestAutoModeClassifierEffortRefusedGoesWithout(t *testing.T) {
 // classifier request went to the model before it. Claude Code names its
 // sonnet tier for the classifier, and that tier followed the old main
 // model until owl moved it. The classifier goes to the model the tier
-// follows now (ClassifierStandIn); a turn of the conversation naming the
+// follows now (provider.ClassifierStandIn); a turn of the conversation naming the
 // same model, another session still on it, goes as asked.
 func TestAutoModeClassifierFollowsTheSwitchedModel(t *testing.T) {
 	setHome(t, t.TempDir())
@@ -928,14 +928,14 @@ func TestAutoModeClassifierFollowsTheSwitchedModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	var asked []string
-	ClassifierStandIn = func(agent, model string) string {
+	provider.ClassifierStandIn = func(agent, model string) string {
 		asked = append(asked, agent+" "+model)
 		if model == "fake/m1" {
 			return "fake/m2"
 		}
 		return ""
 	}
-	t.Cleanup(func() { ClassifierStandIn = nil })
+	t.Cleanup(func() { provider.ClassifierStandIn = nil })
 	send := func(body string) {
 		t.Helper()
 		f.got = nil

@@ -328,13 +328,13 @@ func overlayRoot(mountinfo string) bool {
 	return false
 }
 
-// LANURLs are the addresses other machines on the network reach the
+// lanURLs are the addresses other machines on the network reach the
 // gateway at: OWL_PUBLIC_URL when set, else one per IPv4 address this
 // computer has there. In a LazyCat app on the box's network, the box's
 // LAN addresses come first, before the app's domain, which only devices
 // with LazyCat's client reach; a OWL_PUBLIC_URL of the user's own
 // (another domain, an address) stays first.
-func LANURLs() []string {
+func lanURLs() []string {
 	if u := publicURL(); u != "" {
 		lc := lazyCatURL()
 		if lc == "" || pinnedHost() != "" {
@@ -453,7 +453,7 @@ func URLKind(u string) string {
 	return "local"
 }
 
-// PublicURLs are those of urls (LANURLs) at an internet address.
+// PublicURLs are those of urls (lanURLs) at an internet address.
 func PublicURLs(urls []string) []string {
 	var out []string
 	for _, u := range urls {

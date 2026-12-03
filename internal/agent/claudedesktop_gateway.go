@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -21,7 +20,7 @@ import (
 // loopback)"), and the profile's sshHostAllowlist, empty by default in 3p
 // mode, says which hosts may be used at all (zyc-bit and ZYar-er on X,
 // #4546). So Desktop can be given, instead of 127.0.0.1, one of this
-// computer's https:// addresses (gateway.LANURLs) with the LAN sharing
+// computer's https:// addresses (gwaddr.LANURLs) with the LAN sharing
 // key, which the gateway takes from other machines: the setting is
 // DesktopGateway, the "gateway" field of Desktop's row, offered while
 // sharing is on and an address is https. Loopback stays the default.
@@ -34,7 +33,7 @@ func desktopLANURLs() []string {
 		return nil
 	}
 	var out []string
-	for _, u := range gateway.LANURLs() {
+	for _, u := range gwaddr.LANAddresses() {
 		if strings.HasPrefix(u, "https://") {
 			out = append(out, u)
 		}
@@ -113,10 +112,10 @@ func desktopGatewayField(ps []desktopPaths, apply func() error) Field {
 }
 
 // desktopOurAddress: a is an address of this computer's own that other
-// machines reach the gateway at (gateway.LANURLs, or the one Desktop is
+// machines reach the gateway at (gwaddr.LANURLs, or the one Desktop is
 // pointed at), as a profile exported here holds it.
 func desktopOurAddress(a *url.URL) bool {
-	for _, l := range append(gateway.LANURLs(), settings.Shared().DesktopGateway) {
+	for _, l := range append(gwaddr.LANAddresses(), settings.Shared().DesktopGateway) {
 		u, err := url.Parse(l)
 		if err == nil && u.Hostname() == a.Hostname() && portOf(u) == portOf(a) {
 			return true

@@ -112,8 +112,8 @@ func TestProviderOffStandIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := "a/m"
-	StandIn = func(agent, model string) string { return now }
-	t.Cleanup(func() { StandIn = nil })
+	provider.StandIn = func(agent, model string) string { return now }
+	t.Cleanup(func() { provider.StandIn = nil })
 	s := New()
 	code, body := postAs(t, s, "", `{"model":"b/m","messages":[{"role":"user","content":"hi"}]}`)
 	if code != 200 || !strings.Contains(body, "from ka") || len(b.tried) != 0 {

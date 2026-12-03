@@ -17,8 +17,8 @@ func TestStandIn(t *testing.T) {
 	f := &fake{t: t, ctype: "application/json", reply: `{"id":"c1","choices":[{"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}]}`}
 	setup(t, provider.Chat, f)
 	var asked []string
-	StandIn = func(agent, model string) string { asked = append(asked, model); return "fake/m1" }
-	t.Cleanup(func() { StandIn = nil })
+	provider.StandIn = func(agent, model string) string { asked = append(asked, model); return "fake/m1" }
+	t.Cleanup(func() { provider.StandIn = nil })
 
 	code, body := post(t, "/v1/chat/completions", `{"model":"claude-haiku-4-5-20251001","messages":[{"role":"user","content":"hi"}]}`)
 	if code != 200 || modelOf(f.got) != "m1" || !strings.Contains(body, "OK") {
@@ -31,7 +31,7 @@ func TestStandIn(t *testing.T) {
 		}
 	}
 	// no stand-in: unknown as before
-	StandIn = func(string, string) string { return "" }
+	provider.StandIn = func(string, string) string { return "" }
 	if code, _ := post(t, "/v1/chat/completions", `{"model":"claude-haiku-4-5-20251001","messages":[{"role":"user","content":"hi"}]}`); code != 404 {
 		t.Fatalf("without a stand-in: %d", code)
 	}
@@ -43,13 +43,13 @@ func TestCodexAutoReviewStandIn(t *testing.T) {
 	setHome(t, t.TempDir())
 	f := &fake{t: t, ctype: "application/json", reply: `{"id":"c1","choices":[{"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}]}`}
 	setup(t, provider.Chat, f)
-	StandIn = func(agent, model string) string {
+	provider.StandIn = func(agent, model string) string {
 		if model == "codex-auto-review" {
 			return "fake/m1"
 		}
 		return ""
 	}
-	t.Cleanup(func() { StandIn = nil })
+	t.Cleanup(func() { provider.StandIn = nil })
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"codex-auto-review","input":"review this","stream":false}`))
 	req.Header.Set("User-Agent", "codex_cli_rs/0.160.0 (Mac OS 26.6.0; arm64) Apple_Terminal/455")
@@ -98,10 +98,10 @@ func TestCodexAutoReviewReachesItsTurnsModel(t *testing.T) {
 		s.Handler().ServeHTTP(rec, req)
 		return rec
 	}
-	t.Cleanup(func() { StandIn = nil })
+	t.Cleanup(func() { provider.StandIn = nil })
 
 	// a config owl doesn't read as Codex's on owl: no stand-in
-	StandIn = func(string, string) string { return "" }
+	provider.StandIn = func(string, string) string { return "" }
 	s := New()
 	if rec := ask(s, "codex-auto-review", true); rec.Code != 404 {
 		t.Fatalf("a review before any turn: %d %s", rec.Code, rec.Body.String())
@@ -121,7 +121,7 @@ func TestCodexAutoReviewReachesItsTurnsModel(t *testing.T) {
 	// group of fake/m2: the review goes to the group, not to the last
 	// turn's fake/m1
 	for _, name := range []string{"my-group", "Mine"} {
-		StandIn = func(agent, model string) string {
+		provider.StandIn = func(agent, model string) string {
 			if agent == "codex" {
 				return name
 			}
@@ -157,7 +157,7 @@ func TestClaudeTierStandInByFamily(t *testing.T) {
 		t.Fatal(err)
 	}
 	tiers := map[string]string{"opus": "fake/sol:high[1m]", "sonnet": "fake/grok", "haiku": "fake/flash[1m]", "fable": "fake/astra[1m]"}
-	StandIn = func(agent, model string) string {
+	provider.StandIn = func(agent, model string) string {
 		if agent != "claude" {
 			return ""
 		}
@@ -168,7 +168,7 @@ func TestClaudeTierStandInByFamily(t *testing.T) {
 		}
 		return "fake/main"
 	}
-	t.Cleanup(func() { StandIn = nil })
+	t.Cleanup(func() { provider.StandIn = nil })
 	ask := func(model, ua string) (int, string) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"`+model+`","max_tokens":5,"messages":[{"role":"user","content":"hi"}]}`))
@@ -212,7 +212,7 @@ func TestClaudeTierStandInByFamily(t *testing.T) {
 		t.Errorf("another agent: %d %s, upstream got %q", code, body, modelOf(f.got))
 	}
 	// Claude Code not routed through owl: nothing stands in
-	StandIn = func(string, string) string { return "" }
+	provider.StandIn = func(string, string) string { return "" }
 	if code, body := ask("claude-fable-5-1", cc); code != 200 || modelOf(f.got) != "claude-fable-5-1" {
 		t.Errorf("not routed: %d %s, upstream got %q", code, body, modelOf(f.got))
 	}
@@ -239,7 +239,7 @@ func TestClaudeTierForAScriptClaudeCodeStarted(t *testing.T) {
 		t.Fatal(err)
 	}
 	var askedFor []string
-	StandIn = func(agent, model string) string {
+	provider.StandIn = func(agent, model string) string {
 		askedFor = append(askedFor, agent)
 		if agent != "claude" {
 			return ""
@@ -252,7 +252,7 @@ func TestClaudeTierForAScriptClaudeCodeStarted(t *testing.T) {
 		}
 		return "fake/main"
 	}
-	t.Cleanup(func() { StandIn = nil })
+	t.Cleanup(func() { provider.StandIn = nil })
 	ask := func(path, model, ua, key string) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", path, strings.NewReader(`{"model":"`+model+`","max_tokens":5,"messages":[{"role":"user","content":"hi"}]}`))
@@ -287,7 +287,7 @@ func TestClaudeTierForAScriptClaudeCodeStarted(t *testing.T) {
 		t.Errorf("an agent's token: %d %s, stand-ins asked %v", rec.Code, rec.Body.String(), askedFor)
 	}
 	// Claude Code not routed through owl: still unknown
-	StandIn = func(string, string) string { return "" }
+	provider.StandIn = func(string, string) string { return "" }
 	if rec := ask("/v1/messages", "claude-sonnet-4-6", urllib, gwaddr.Token); rec.Code != 404 {
 		t.Errorf("not routed: %d %s", rec.Code, rec.Body.String())
 	}

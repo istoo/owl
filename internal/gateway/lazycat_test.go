@@ -64,7 +64,7 @@ func TestLazyCatOffersTheBoxAddress(t *testing.T) {
 	lazyCatNet(t, []string{"lo", "enp2s0", "lzc-br0", "veth1a2b"}, map[string][]string{
 		"lo": {"127.0.0.1"}, "enp2s0": {"192.168.0.100", "fe80::1"}, "lzc-br0": {"172.28.0.1"},
 	}, boxRoutes, "172.28.0.1")
-	if got, want := LANURLs(), []string{box, lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{box, lc}; !slices.Equal(got, want) {
 		t.Errorf("host network: %v, want %v", got, want)
 	}
 	if !LazyCatBox() {
@@ -78,30 +78,30 @@ func TestLazyCatOffersTheBoxAddress(t *testing.T) {
 	lazyCatNet(t, []string{"lo", "enp2s0", "lzc0"}, map[string][]string{
 		"enp2s0": {"192.168.0.100"}, "lzc0": {"198.18.0.1"},
 	}, boxRoutes, "198.18.0.1")
-	if got, want := LANURLs(), []string{box, lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{box, lc}; !slices.Equal(got, want) {
 		t.Errorf("host.lzcapp on this network: %v, want %v", got, want)
 	}
 	// host.lzcapp on the default route's interface is not the LAN's
 	lazyCatNet(t, []string{"lo", "enp2s0", "veth0"}, map[string][]string{
 		"enp2s0": {"192.168.0.100", "172.28.0.1"},
 	}, boxRoutes, "172.28.0.1")
-	if got, want := LANURLs(), []string{box, lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{box, lc}; !slices.Equal(got, want) {
 		t.Errorf("host.lzcapp on the LAN link: %v, want %v", got, want)
 	}
 	// the user's own address first
 	t.Setenv("OWL_PUBLIC_URL", "https://ai.example.com")
-	if got, want := LANURLs(), []string{"https://ai.example.com", box, lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{"https://ai.example.com", box, lc}; !slices.Equal(got, want) {
 		t.Errorf("OWL_PUBLIC_URL: %v, want %v", got, want)
 	}
 	// the package's OWL_PUBLIC_URL, the domain, is said once
 	t.Setenv("OWL_PUBLIC_URL", lc+"/")
-	if got, want := LANURLs(), []string{box, lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{box, lc}; !slices.Equal(got, want) {
 		t.Errorf("OWL_PUBLIC_URL the domain: %v, want %v", got, want)
 	}
 	t.Setenv("OWL_PUBLIC_URL", "")
 	// OWL_ADDR pinned to one address: that one alone is served
 	t.Setenv("OWL_ADDR", "192.168.0.100:3425")
-	if got, want := LANURLs(), []string{lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{lc}; !slices.Equal(got, want) {
 		t.Errorf("pinned: %v, want %v", got, want)
 	}
 	t.Setenv("OWL_ADDR", "0.0.0.0:3425")
@@ -110,7 +110,7 @@ func TestLazyCatOffersTheBoxAddress(t *testing.T) {
 	lazyCatNet(t, []string{"lo", "eth0"}, map[string][]string{
 		"eth0": {"172.28.3.66"},
 	}, bridgeRoutes, "172.28.3.65")
-	if got, want := LANURLs(), []string{lc}; !slices.Equal(got, want) {
+	if got, want := lanURLs(), []string{lc}; !slices.Equal(got, want) {
 		t.Errorf("bridge network: %v, want %v", got, want)
 	}
 	if LazyCatBox() {
