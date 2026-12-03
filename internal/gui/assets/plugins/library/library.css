@@ -513,8 +513,11 @@ input.lib-setname:focus { border-color: var(--accent); box-shadow: 0 0 0 3px col
 @media (max-width: 560px) {
   .lib-list .row { flex-wrap: wrap; }
   /* a row with a hand of chips keeps one line: its name gives way to an
-     ellipsis rather than taking the buttons under it */
-  .lib-list .row.with-agents { flex-wrap: nowrap; }
+     ellipsis rather than taking the buttons under it. Not one asking which
+     agents may use Owl Browser: its ask is a line of its own under the row,
+     so it must wrap even though the row has a hand of chips (at 440 and
+     360px the nowrap left it beside the chips, 206px past the list) */
+  .lib-list .row.with-agents:not(.lib-asking) { flex-wrap: nowrap; }
   .lib-list .row.with-agents > .who { min-width: 0; }
   /* and the tag naming the agents that have another server by that name,
      the longest thing in the row, goes under it, where it was pushing
