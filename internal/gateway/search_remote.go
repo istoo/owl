@@ -3,12 +3,10 @@ package gateway
 import (
 	"context"
 	"net/http"
-	"slices"
 	"strings"
 
-	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // A Remote owl searches the web for the models it serves as it would
@@ -27,63 +25,22 @@ import (
 // model, to a remote owl, which then searches only by the model itself.
 const SearchingHeader = "X-Magpie-Searching"
 
-// Web search as a Remote owl's list says it.
-const (
-	searchNative = "native"
-	searchOwl    = "owl"
-)
-
-// remoteSearch is how a Remote owl says it searches the web for model,
-// "" for another provider or a model it doesn't.
-func remoteSearch(p provider.Provider, model string) string {
-	if !p.IsRemoteOwl() {
-		return ""
-	}
-	if i := slices.IndexFunc(p.Available(), func(m catalog.Model) bool { return m.ID == model }); i >= 0 {
-		return p.Available()[i].WebSearch
-	}
-	return ""
-}
-
-// remoteSearchesAny is whether a Remote owl searches natively for any
-// of its models, which makes it one this owl may search with.
-func remoteSearchesAny(p provider.Provider) bool {
-	return p.IsRemoteOwl() && slices.ContainsFunc(p.Available(), func(m catalog.Model) bool { return m.WebSearch == searchNative })
-}
-
-// searchableModel is a model of p that owl may search with: a Gemini
-// on a Google sign-in, one a Remote owl searches natively for, one of
-// searchModels or a plugin marks that searches by itself (partSearcher),
-// any other
-// provider's.
-func searchableModel(p provider.Provider, model string) bool {
-	switch {
-	case media.GoogleAccount(p), geminiKeySearches(p):
-		return searchModel(model)
-	case p.IsRemoteOwl():
-		return remoteSearch(p, model) == searchNative
-	case partSearcher(p):
-		return searchesAlone(p, model)
-	}
-	return true
-}
-
 // webSearchOf is what this owl's list tells another owl of how it
 // searches for e (remoteSearch): owl is whether it has a searcher.
 func webSearchOf(e provider.Entry, owl bool) string {
 	p := *e.Provider
 	if e.Group == "" {
-		if p.IsRemoteOwl() && remoteSearch(p, e.Model) == searchNative || codeAssistSearches(p, provider.CodeAssist, e.Model) {
-			return searchNative
+		if p.IsRemoteOwl() && wsearch.RemoteSearch(p, e.Model) == wsearch.SearchNative || codeAssistSearches(p, provider.CodeAssist, e.Model) {
+			return wsearch.SearchNative
 		}
 		for _, proto := range p.Speaks() {
-			if searchesItself(p, proto) || modelSearches(p, proto, e.Model) {
-				return searchNative
+			if wsearch.SearchesItself(p, proto) || wsearch.ModelSearches(p, proto, e.Model) {
+				return wsearch.SearchNative
 			}
 		}
 	}
 	if owl || searchesOwn(p) {
-		return searchOwl
+		return wsearch.SearchOwl
 	}
 	return ""
 }

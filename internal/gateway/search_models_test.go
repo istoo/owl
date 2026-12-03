@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -129,7 +130,7 @@ func TestCommandCodeSearchesForOtherModels(t *testing.T) {
 	if !slices.Equal(offered, []string{"commandcode/gpt-6-luna"}) {
 		t.Fatalf("the picker offers %v, want Command Code's gpt-6-luna alone", offered)
 	}
-	if p, m, ok := searcher(); !ok || p.ID != "commandcode" || m != "gpt-6-luna" {
+	if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != "commandcode" || m != "gpt-6-luna" {
 		t.Fatalf("searcher = %s %s %v", p.ID, m, ok)
 	}
 	st := settings.Load()
@@ -137,7 +138,7 @@ func TestCommandCodeSearchesForOtherModels(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if p, m, ok := searcher(); !ok || p.ID != "commandcode" || m != "gpt-6-luna" {
+	if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != "commandcode" || m != "gpt-6-luna" {
 		t.Fatalf("named a model that doesn't search, searcher = %s %s %v", p.ID, m, ok)
 	}
 	st.Searcher = ""
@@ -170,7 +171,7 @@ func TestCommandCodeSearchesForOtherModels(t *testing.T) {
 			t.Errorf("Command Code under x-cmd-zdr offered with %v", c.Models)
 		}
 	}
-	if p, m, ok := searcher(); ok {
+	if p, m, ok := wsearch.SearcherPick(); ok {
 		t.Errorf("under x-cmd-zdr, searcher = %s %s", p.ID, m)
 	}
 }

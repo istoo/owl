@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -237,9 +238,9 @@ func TestSearcherPassesOverOneOut(t *testing.T) {
 	f := &searchFake{}
 	up := httptest.NewServer(f)
 	t.Cleanup(up.Close)
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(slices.Clone(hosts), provider.HostOf(up.URL))
-	t.Cleanup(func() { searchHosts[provider.Anthropic] = hosts })
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(slices.Clone(hosts), provider.HostOf(up.URL))
+	t.Cleanup(func() { wsearch.SearchHosts[provider.Anthropic] = hosts })
 	for _, id := range []string{"first", "second"} {
 		if err := provider.Save(provider.Provider{ID: id, Name: id, Anthropic: up.URL, Key: id + "-key", Models: []string{"claude-haiku-5-5"}}); err != nil {
 			t.Fatal(err)
@@ -250,7 +251,7 @@ func TestSearcherPassesOverOneOut(t *testing.T) {
 	}
 	windows := map[string]provider.Allowance{}
 	keyWindows(t, windows)
-	first, _, ok := autoSearcher()
+	first, _, ok := wsearch.AutoSearcherPick()
 	if !ok {
 		t.Fatal("no searcher")
 	}
@@ -259,7 +260,7 @@ func TestSearcherPassesOverOneOut(t *testing.T) {
 		other = "first"
 	}
 	windows[first.ID+"-key"] = week(100, time.Now().Add(time.Hour))
-	if p, _, ok := autoSearcher(); !ok || p.ID != other {
+	if p, _, ok := wsearch.AutoSearcherPick(); !ok || p.ID != other {
 		t.Fatalf("autoSearcher = %q with %s used up", p.ID, first.ID)
 	}
 	said, _, err := New().webSearch(context.Background(), "latest go")
@@ -272,7 +273,7 @@ func TestSearcherPassesOverOneOut(t *testing.T) {
 
 	// both out: owl still offers its search, and asks neither
 	windows[other+"-key"] = week(100, time.Now().Add(time.Hour))
-	if !canSearch() {
+	if !wsearch.CanSearch() {
 		t.Fatal("search no longer offered with its searchers out for now")
 	}
 	before := len(f.keys())

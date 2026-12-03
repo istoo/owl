@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -33,17 +34,17 @@ func TestArkSearchesOnResponses(t *testing.T) {
 		}
 		p := pre
 		p.Chat, p.Responses, p.Anthropic = r.Chat, r.Responses, r.Anthropic
-		if !searchesItself(p, provider.Responses) {
+		if !wsearch.SearchesItself(p, provider.Responses) {
 			t.Errorf("Ark's %s doesn't search by itself on its Responses API (%s)", r.ID, r.Responses)
 		}
 		for _, proto := range []provider.Protocol{provider.Chat, provider.Anthropic} {
-			if searchesItself(p, proto) {
+			if wsearch.SearchesItself(p, proto) {
 				t.Errorf("Ark's %s searches by itself on %s", r.ID, proto)
 			}
 		}
 	}
 	// BytePlus ModelArk's docs name no web_search tool
-	if searchesItself(provider.Provider{ID: "byteplus", Responses: "https://ark.ap-southeast.bytepluses.com/api/v3"}, provider.Responses) {
+	if wsearch.SearchesItself(provider.Provider{ID: "byteplus", Responses: "https://ark.ap-southeast.bytepluses.com/api/v3"}, provider.Responses) {
 		t.Error("BytePlus ModelArk searches by itself")
 	}
 }
@@ -281,7 +282,7 @@ func TestArkIncludeScope(t *testing.T) {
 	for host, want := range map[string][]string{
 		"api.openai.com": {"reasoning.encrypted_content", "message.output_text.logprobs", "web_search_call.action.sources"},
 		"relay.example":  {"reasoning.encrypted_content", "message.output_text.logprobs", "web_search_call.action.sources"},
-		arkHost:          {"reasoning.encrypted_content"},
+		wsearch.ArkHost:  {"reasoning.encrypted_content"},
 	} {
 		if got := include(body, host); !slices.Equal(got, want) {
 			t.Errorf("%s: include %q, want %q", host, got, want)

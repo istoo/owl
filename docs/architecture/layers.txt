@@ -139,6 +139,11 @@ internal/media
 # clients: alias ids, tier picks and the window and name rows are listed
 # by. It reads providers and Settings; the requests stay in the gateway.
 internal/claudedesk
+# The web search's selection: which providers and models search the web by
+# themselves, which one owl searches with and with which small model. It
+# reads providers, the catalog and Settings; the request and the routing
+# rests stay in the gateway.
+internal/search
 internal/access
 internal/sessions
 internal/routes

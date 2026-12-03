@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -49,7 +50,7 @@ type searchCallKey struct{}
 // search: one of p's own (a Kimi Code plan, a Google sign-in), or
 // canSearch.
 func canSearchFor(p provider.Provider) bool {
-	return searchesOwn(p) || canSearch()
+	return searchesOwn(p) || wsearch.CanSearch()
 }
 
 // searchesOwn is whether p searches for its own models: by its Kimi Code
@@ -58,10 +59,10 @@ func canSearchFor(p provider.Provider) bool {
 // or an AI Studio key's own Gemini (geminiKeySearches). Never with provider search Off in Settings (#1483), which
 // leaves the search APIs alone, nor with plugins/search off.
 func searchesOwn(p provider.Provider) bool {
-	if !searchServed() || settings.Shared().Searcher == "off" {
+	if !wsearch.SearchServed() || settings.Shared().Searcher == "off" {
 		return false
 	}
-	return provider.KimiCodeSearch(p) != "" || glmSearches(p) || wbSearches(p) || (media.GoogleAccount(p) || geminiKeySearches(p)) && searcherModel(p) != ""
+	return provider.KimiCodeSearch(p) != "" || glmSearches(p) || wbSearches(p) || (media.GoogleAccount(p) || wsearch.GeminiKeySearches(p)) && wsearch.SearcherModel(p) != ""
 }
 
 // searchingOn is ctx for the searches made for a model of p.
@@ -92,7 +93,7 @@ func (s *Server) ownSearch(ctx context.Context, p provider.Provider, query strin
 	}
 	ctx, cancel := context.WithTimeout(context.WithValue(ctx, searchingKey{}, true), searchTimeout)
 	defer cancel()
-	return s.searchWith(ctx, p, searcherModel(p), query, "")
+	return s.searchWith(ctx, p, wsearch.SearcherModel(p), query, "")
 }
 
 // searchBy searches with one searcher: a Kimi Code plan by its search
@@ -104,7 +105,7 @@ func (s *Server) searchBy(ctx context.Context, p provider.Provider, model, query
 	if provider.KimiCodeSearch(p) != "" {
 		return s.askOwnSearch(ctx, p, provider.KimiCodeSearch(p), query, s.kimiSearch)
 	}
-	if model == codexSearchModel && codexSearches(p) {
+	if model == wsearch.CodexSearchModel && wsearch.CodexSearches(p) {
 		return s.codexSearchBy(ctx, p, query)
 	}
 	return s.searchWith(ctx, p, model, query, effort)

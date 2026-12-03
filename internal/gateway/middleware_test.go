@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/middleware"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -278,9 +279,9 @@ func TestSearchesWithoutTheAgentsMiddleware(t *testing.T) {
 			`data: [DONE]`))
 	}))
 	defer model.Close()
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
-	defer func() { searchHosts[provider.Anthropic] = hosts }()
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
+	defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 	for _, p := range []provider.Provider{
 		{ID: "srch", Name: "Search", Key: "k", Anthropic: search.URL},
 		{ID: "deep", Name: "Deep", Key: "k", Chat: model.URL, Models: []string{"deep-chat"}},
@@ -293,7 +294,7 @@ func TestSearchesWithoutTheAgentsMiddleware(t *testing.T) {
 	if _, err := p.Fetch(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if sp, m, ok := searcher(); !ok || sp.ID != "srch" || m != "claude-haiku-4-5" {
+	if sp, m, ok := wsearch.SearcherPick(); !ok || sp.ID != "srch" || m != "claude-haiku-4-5" {
 		t.Fatalf("searcher = %s %s %v", sp.ID, m, ok)
 	}
 	mw := onMiddleware(t, `

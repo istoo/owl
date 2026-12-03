@@ -72,6 +72,7 @@ import (
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/redact"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 	"github.com/istoo/owl/internal/textcut"
@@ -7516,7 +7517,7 @@ func (s *Server) serveSubscriptionAs(w http.ResponseWriter, r *http.Request, fro
 	// its model searches the web with owl's tool, which owl answers
 	var search Tool
 	if req.WebSearch && !searching(r.Context()) {
-		if canSearch() {
+		if wsearch.CanSearch() {
 			search = searchTool(req.Tools)
 			req.Tools = append(slices.Clone(req.Tools), search)
 		}

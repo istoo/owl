@@ -11,6 +11,7 @@ import (
 	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -42,7 +43,7 @@ var toolsOn = plugin.ToolsOn
 // ownMCP are owl's own MCP servers that are on now.
 func ownMCP() []OwnMCP {
 	out := []OwnMCP{}
-	if canSearch() {
+	if wsearch.CanSearch() {
 		out = append(out, OwnMCP{"owl-web-search", "Owl Web Search", mcpwire.SearchMCPPath})
 	}
 	if _, ok := seer(); ok {
@@ -119,9 +120,9 @@ func OwnUnready(name string) string {
 	switch name {
 	case "owl-web-search":
 		switch {
-		case canSearch():
+		case wsearch.CanSearch():
 			return ""
-		case !searchServed():
+		case !wsearch.SearchServed():
 			return "Web search is off in Plugins › Built-in: its tools say so until it is turned on"
 		}
 		return "Nothing searches yet: add a search API in Settings → Models → Web search, or a provider that can search. Until then its tools say so"

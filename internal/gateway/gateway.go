@@ -46,6 +46,7 @@ import (
 	"github.com/istoo/owl/internal/pluginrt"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/redact"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -1838,7 +1839,7 @@ func (s *Server) listModels(w http.ResponseWriter, r *http.Request) {
 			labels := provider.LabelsFor(agent, shown)
 			// for another owl: how it searches the web for each model
 			owl := r.Header.Get(provider.DrawersHeader) != ""
-			searches := owl && canSearch()
+			searches := owl && wsearch.CanSearch()
 			// for another owl, what each model costs here, so its usage
 			// there is counted at the same price: told only to this computer
 			// and to one this owl is shared with by a gateway key, as the

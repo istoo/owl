@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -91,9 +92,9 @@ func TestWebSearchForAModelThatCannot(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	setHome(t, t.TempDir()) // no signed-in agent searches first
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
-	defer func() { searchHosts[provider.Anthropic] = hosts }()
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
+	defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 	for _, p := range []provider.Provider{
 		{ID: "srch", Name: "Search", Key: "k", Anthropic: search.URL},
 		{ID: "deep", Name: "Deep", Key: "k", Chat: model.URL, Models: []string{"deep-chat"}},
@@ -106,7 +107,7 @@ func TestWebSearchForAModelThatCannot(t *testing.T) {
 	if _, err := p.Fetch(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if sp, m, ok := searcher(); !ok || sp.ID != "srch" || m != "claude-haiku-4-5" {
+	if sp, m, ok := wsearch.SearcherPick(); !ok || sp.ID != "srch" || m != "claude-haiku-4-5" {
 		t.Fatalf("searcher = %s %s %v", sp.ID, m, ok)
 	}
 
@@ -337,8 +338,8 @@ func TestWebSearchAskedOfEachAPI(t *testing.T) {
 		t.Errorf("anthropic: %s", b)
 	}
 	codex := provider.Provider{ID: "codex", Responses: provider.CodexBase, Account: &provider.Account{Agent: "codex"}}
-	if !searchesItself(codex, provider.Responses) || searchesItself(provider.Provider{Chat: "https://api.deepseek.com"}, provider.Chat) ||
-		!searchesItself(provider.Provider{Chat: "https://openrouter.ai/api/v1"}, provider.Chat) {
+	if !wsearch.SearchesItself(codex, provider.Responses) || wsearch.SearchesItself(provider.Provider{Chat: "https://api.deepseek.com"}, provider.Chat) ||
+		!wsearch.SearchesItself(provider.Provider{Chat: "https://openrouter.ai/api/v1"}, provider.Chat) {
 		t.Error("searchesItself")
 	}
 }
@@ -437,11 +438,11 @@ func TestDeepSeekSearchesOnResponses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !searchesItself(p, provider.Responses) {
+	if !wsearch.SearchesItself(p, provider.Responses) {
 		t.Error("DeepSeek doesn't search by itself on its Responses API")
 	}
 	// its Anthropic API searches too (TestDeepSeekNativeSearchResults)
-	if searchesItself(p, provider.Chat) {
+	if wsearch.SearchesItself(p, provider.Chat) {
 		t.Error("DeepSeek searches by itself on its Chat API")
 	}
 }
@@ -459,11 +460,11 @@ func TestZhipuSearchesOnResponses(t *testing.T) {
 			t.Fatal(err)
 		}
 		p.Responses = responses
-		if !searchesItself(p, provider.Responses) {
+		if !wsearch.SearchesItself(p, provider.Responses) {
 			t.Errorf("%s doesn't search by itself on its Responses API", p.Name)
 		}
 		for _, proto := range []provider.Protocol{provider.Chat, provider.Anthropic} {
-			if searchesItself(p, proto) {
+			if wsearch.SearchesItself(p, proto) {
 				t.Errorf("%s searches by itself on %s", p.Name, proto)
 			}
 		}
@@ -475,14 +476,14 @@ func TestZhipuSearchesOnResponses(t *testing.T) {
 func TestMovedGrokSearchesItself(t *testing.T) {
 	for _, agent := range []string{"grok", "plugin"} {
 		p := provider.Provider{ID: "grok", Responses: "plugin://grok/v1", Account: &provider.Account{Agent: agent}}
-		if !searchesItself(p, provider.Responses) {
+		if !wsearch.SearchesItself(p, provider.Responses) {
 			t.Errorf("Grok as %q's account doesn't search by itself", agent)
 		}
-		if searchesItself(p, provider.Chat) {
+		if wsearch.SearchesItself(p, provider.Chat) {
 			t.Errorf("Grok as %q's account searches by itself on chat", agent)
 		}
 	}
-	if searchesItself(provider.Provider{ID: "fakeco", Responses: "plugin://fakeco/v1", Account: &provider.Account{Agent: "plugin"}}, provider.Responses) {
+	if wsearch.SearchesItself(provider.Provider{ID: "fakeco", Responses: "plugin://fakeco/v1", Account: &provider.Account{Agent: "plugin"}}, provider.Responses) {
 		t.Error("another plugin's provider searches by itself")
 	}
 }
@@ -560,7 +561,7 @@ func TestWebSearchOfARelayThatSearches(t *testing.T) {
 	if _, err := p.Fetch(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if sp, _, ok := searcher(); ok {
+	if sp, _, ok := wsearch.SearcherPick(); ok {
 		t.Fatalf("owl searches with %s", sp.ID)
 	}
 	if rec := ask(); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Go 1.27.1 is out.") {
@@ -591,7 +592,7 @@ func TestWebSearchOfARelayThatSearches(t *testing.T) {
 	// said to search with only a Chat address, it has no API to search on
 	chat := provider.Provider{ID: "chatrelay", Chat: relay.URL + "/v1", Searches: true}
 	for _, proto := range []provider.Protocol{provider.Anthropic, provider.Responses, provider.Chat} {
-		if searchesItself(chat, proto) {
+		if wsearch.SearchesItself(chat, proto) {
 			t.Errorf("a Chat-only relay searches by itself on %s", proto)
 		}
 	}
@@ -638,11 +639,11 @@ func TestPluginSaidToSearch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := searchesItself(*p, provider.Anthropic); got != said {
+			if got := wsearch.SearchesItself(*p, provider.Anthropic); got != said {
 				t.Fatalf("searches by itself on Anthropic: %v", got)
 			}
-			if searchesItself(*p, provider.Chat) || searchRank(*p) >= 0 {
-				t.Fatalf("searches on Chat %v, searcher rank %d", searchesItself(*p, provider.Chat), searchRank(*p))
+			if wsearch.SearchesItself(*p, provider.Chat) || wsearch.SearchRank(*p) >= 0 {
+				t.Fatalf("searches on Chat %v, searcher rank %d", wsearch.SearchesItself(*p, provider.Chat), wsearch.SearchRank(*p))
 			}
 			body := `{"model":"` + pid + `/fake-claude","max_tokens":1000,"stream":false,
 				"messages":[{"role":"user","content":"Perform a web search for the query: latest go"}],

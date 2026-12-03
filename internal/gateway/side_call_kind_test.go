@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // A call Codex makes on a hidden thread of its own — the title of a new
@@ -73,9 +74,9 @@ func TestWebSearchCallSaysWhose(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	setHome(t, t.TempDir())
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
-	defer func() { searchHosts[provider.Anthropic] = hosts }()
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
+	defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 	for _, p := range []provider.Provider{
 		{ID: "srch", Name: "Search", Key: "k", Anthropic: search.URL},
 		{ID: "deep", Name: "Deep", Key: "k", Chat: model.URL, Models: []string{"deep-chat"}},

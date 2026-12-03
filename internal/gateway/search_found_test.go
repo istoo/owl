@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -169,9 +170,9 @@ func searchSandbox(t *testing.T) {
 }
 
 func searchesOn(t *testing.T, proto provider.Protocol, url string) {
-	hosts := searchHosts[proto]
-	searchHosts[proto] = append(slices.Clone(hosts), provider.HostOf(url))
-	t.Cleanup(func() { searchHosts[proto] = hosts })
+	hosts := wsearch.SearchHosts[proto]
+	wsearch.SearchHosts[proto] = append(slices.Clone(hosts), provider.HostOf(url))
+	t.Cleanup(func() { wsearch.SearchHosts[proto] = hosts })
 }
 
 func save(t *testing.T, ps ...provider.Provider) {
@@ -198,7 +199,7 @@ func TestSearcherAskedWhereItSearches(t *testing.T) {
 	searchesOn(t, provider.Responses, ds.URL)
 	save(t, provider.Provider{ID: "ds", Name: "DeepSeek", Key: "k", Chat: ds.URL + "/v1", Responses: ds.URL + "/v1", Models: []string{"deepseek-flash"}},
 		provider.Provider{ID: "glm", Name: "GLM", Key: "k", Chat: glm.URL, Models: []string{"glm-flash"}})
-	if p, m, ok := searcher(); !ok || p.ID != "ds" || m != "deepseek-flash" {
+	if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != "ds" || m != "deepseek-flash" {
 		t.Fatalf("searcher = %s %s %v", p.ID, m, ok)
 	}
 
@@ -284,7 +285,7 @@ func TestDeepSeekNativeSearchResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, proto := range []provider.Protocol{provider.Anthropic, provider.Responses} {
-		if !searchesItself(p, proto) {
+		if !wsearch.SearchesItself(p, proto) {
 			t.Errorf("DeepSeek doesn't search by itself on %s", proto)
 		}
 	}
@@ -358,7 +359,7 @@ func TestSearcherFindingNothingGivesWay(t *testing.T) {
 	ds2 := newFakeDeepSeek(t)
 	searchesOn(t, provider.Responses, ds2.URL)
 	save(t, provider.Provider{ID: "ds2", Name: "DeepSeek 2", Key: "k", Responses: ds2.URL + "/v1", Models: []string{"deepseek-flash"}})
-	if p, _, _ := searcher(); p.ID != "ds" {
+	if p, _, _ := wsearch.SearcherPick(); p.ID != "ds" {
 		t.Fatalf("owl's searcher is %s", p.ID)
 	}
 	blocks = searchAsClaudeCode(t)

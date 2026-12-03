@@ -4,18 +4,8 @@ import (
 	"encoding/json"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
-
-// arkHost is Volcengine Ark's (火山方舟) API host. Its Responses API runs
-// the web_search tool itself, on pay-as-you-go (/api/v3) and the plans
-// (/api/coding/v3, /api/plan/v3) alike: Ark's 联网搜索工具 page
-// (docs.volcengine.com/docs/82379/1756990) asks it on
-// ark.cn-beijing.volces.com/api/v3/responses with {"type":"web_search"},
-// and its Web Search page marks the tool 支持 on the Responses API and 不支持
-// on the Chat API (axelburks on Discord: Codex's web_search was taken from
-// its body, and the model said it had no such tool). BytePlus ModelArk's
-// docs name no such tool, so its host isn't counted.
-const arkHost = "ark.cn-beijing.volces.com"
 
 // arkSearchFields are the members of a web_search tool Ark's Responses API
 // documents: type, sources (["doubao"] for 豆包搜索 Custom, else
@@ -44,7 +34,7 @@ var arkIncludes = map[string]bool{"reasoning.encrypted_content": true}
 // the include value v: Ark's only what arkIncludes names, any other host's
 // all of them.
 func includeTaken(host, v string) bool {
-	return host != arkHost || arkIncludes[v]
+	return host != wsearch.ArkHost || arkIncludes[v]
 }
 
 // forArkSearch gives Ark's Responses API the web_search tool in the shape
@@ -56,7 +46,7 @@ func includeTaken(host, v string) bool {
 // every request offering web_search. Any other provider's body, or one
 // with neither, goes as it came.
 func forArkSearch(p provider.Provider, body []byte) []byte {
-	if p.Account != nil || provider.HostOf(p.Base(provider.Responses)) != arkHost ||
+	if p.Account != nil || provider.HostOf(p.Base(provider.Responses)) != wsearch.ArkHost ||
 		!bodyHas(body, "web_search") && !bodyHas(body, `"include"`) {
 		return body
 	}

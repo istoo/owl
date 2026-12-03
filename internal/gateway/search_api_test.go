@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // searchAPIs is a fake of every search API owl asks, each on its own
@@ -164,7 +165,7 @@ func TestWebSearchBySearchAPI(t *testing.T) {
 	if err := provider.Save(provider.Provider{ID: "deep", Name: "Deep", Key: "k", Chat: model.URL, Models: []string{"deep-chat"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, ok := searcher(); ok {
+	if _, _, ok := wsearch.SearcherPick(); ok {
 		t.Fatal("a provider searches")
 	}
 	for _, a := range []provider.SearchAPI{apis.api("tavily", "tvly-k"), apis.api("searxng", "")} {
@@ -240,13 +241,13 @@ func TestNoSearchAPINoTool(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("USERPROFILE", os.Getenv("HOME"))
-	if canSearch() {
+	if wsearch.CanSearch() {
 		t.Fatal("can search with nothing set up")
 	}
 	if err := provider.SetSearchAPI(provider.SearchAPI{Vendor: "brave", Key: "k"}); err != nil {
 		t.Fatal(err)
 	}
-	if !canSearch() {
+	if !wsearch.CanSearch() {
 		t.Fatal("a search API set up, and owl can't search")
 	}
 }

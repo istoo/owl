@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	wsearch "github.com/istoo/owl/internal/search"
 	"io"
 	"net/http"
 	"slices"
@@ -51,7 +52,7 @@ func TestPluginSearchModelIsASearcher(t *testing.T) {
 	if !slices.Equal(offered, []string{pid + "/fake-search"}) {
 		t.Fatalf("the picker offers %v, want the plugin's fake-search alone", offered)
 	}
-	p, m, ok := searcher()
+	p, m, ok := wsearch.SearcherPick()
 	if !ok || p.ID != pid || m != "fake-search" {
 		t.Fatalf("searcher = %s %s %v", p.ID, m, ok)
 	}

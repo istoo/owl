@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -21,15 +22,15 @@ func TestSearchProviderOffTellsRemoteOwl(t *testing.T) {
 		t.Fatal(err)
 	}
 	e := provider.Entry{Provider: &p, Model: "kimi-for-coding"}
-	if got := webSearchOf(e, canSearch()); got != searchOwl {
-		t.Fatalf("automatic: %q, want %q", got, searchOwl)
+	if got := webSearchOf(e, wsearch.CanSearch()); got != wsearch.SearchOwl {
+		t.Fatalf("automatic: %q, want %q", got, wsearch.SearchOwl)
 	}
 	st := settings.Load()
 	st.Searcher = "off"
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if got := webSearchOf(e, canSearch()); got != "" {
+	if got := webSearchOf(e, wsearch.CanSearch()); got != "" {
 		t.Errorf("off, no search API: %q, want none", got)
 	}
 }

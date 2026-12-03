@@ -16,6 +16,7 @@ import (
 	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -179,8 +180,8 @@ func TestGrokPluginSearchesItself(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pid != "grok" || !searchesItself(*p, provider.Responses) || searchesItself(*p, provider.Chat) {
-		t.Fatalf("%s searches by itself: %v on Responses, %v on Chat", pid, searchesItself(*p, provider.Responses), searchesItself(*p, provider.Chat))
+	if pid != "grok" || !wsearch.SearchesItself(*p, provider.Responses) || wsearch.SearchesItself(*p, provider.Chat) {
+		t.Fatalf("%s searches by itself: %v on Responses, %v on Chat", pid, wsearch.SearchesItself(*p, provider.Responses), wsearch.SearchesItself(*p, provider.Chat))
 	}
 }
 

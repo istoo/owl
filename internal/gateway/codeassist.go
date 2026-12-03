@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // ---- Google Code Assist (provider side) --------------------------------------
@@ -857,7 +858,7 @@ func buildCodeAssistSent(r *Request, sent, agent string) []byte {
 // sent is given: Gemini's, not Claude's or GPT-OSS's on Antigravity nor an
 // image model's, which turn Google's tools away (searchModel).
 func googleToolsFor(r *Request, sent string) []json.RawMessage {
-	if len(r.GoogleTools) == 0 || !searchModel(sent) {
+	if len(r.GoogleTools) == 0 || !wsearch.SearchModel(sent) {
 		return nil
 	}
 	return r.GoogleTools

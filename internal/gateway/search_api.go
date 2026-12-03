@@ -22,6 +22,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -67,27 +68,10 @@ type foundPage struct {
 	Age              string // how old the search said it is, "" when it didn't
 }
 
-// canSearch is whether owl can answer its web_search tool: plugins/search
-// is on (searchServed), and a provider searches for it, or a search API
-// does.
-func canSearch() bool {
-	if !searchServed() {
-		return false
-	}
-	if _, _, ok := searcher(); ok {
-		return true
-	}
-	return len(provider.SearchAPIs()) > 0
-}
-
-// CanSearch is canSearch for the agents' rows: whether a web_search
-// server tool asked of any model here is answered.
-func CanSearch() bool { return canSearch() }
-
 // Searcher names the provider and model owl searches with for a model
 // that can't, "" when none can.
 func Searcher() string {
-	if p, m, ok := searcher(); ok {
+	if p, m, ok := wsearch.SearcherPick(); ok {
 		return searcherName(p, m)
 	}
 	return ""
@@ -97,7 +81,7 @@ func Searcher() string {
 // which searches with no model, and a ChatGPT account by the backend's
 // search, by its name.
 func searcherName(p provider.Provider, model string) string {
-	if model == "" || model == codexSearchModel {
+	if model == "" || model == wsearch.CodexSearchModel {
 		return p.Name
 	}
 	if e, ok := provider.ServedEntryOf(p.ID + "/" + model); ok && e.Name != "" {
@@ -109,30 +93,16 @@ func searcherName(p provider.Provider, model string) string {
 // AutoSearcher names the provider and model owl picks to search with
 // when Settings names none, "" when none can.
 func AutoSearcher() string {
-	if p, m, ok := autoSearcher(); ok {
+	if p, m, ok := wsearch.AutoSearcherPick(); ok {
 		return searcherName(p, m)
 	}
 	return ""
 }
 
-// NamedSearchModel is the model the searcher Settings names searches with,
-// as "<provider>/<model>": what an agent's own web search row asks, so a
-// search goes to the searcher the user picked rather than first to the
-// agent's model (dsh, 我只会玩单机 on Discord). "" when Settings names
-// none, provider search is off, the one named can't be used, or it
-// searches with no model (a Kimi Code plan's search service).
-func NamedSearchModel() string {
-	p, m, why := chosenSearcher()
-	if p == nil || why != "" || m == "" || m == codexSearchModel {
-		return ""
-	}
-	return p.ID + "/" + m
-}
-
 // SearcherUnused is why the searcher Settings names isn't used (one of
 // the Searcher* reasons), "" when it is or none is named.
 func SearcherUnused() string {
-	_, _, why := chosenSearcher()
+	_, _, why := wsearch.ChosenSearcher()
 	return why
 }
 

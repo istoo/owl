@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -191,7 +192,7 @@ func TestGLMCodingPlanSearchesForItsModels(t *testing.T) {
 		return rec.Body.String()
 	}
 
-	if canSearch() {
+	if wsearch.CanSearch() {
 		t.Fatal("something else searches")
 	}
 	out := ask()
@@ -227,9 +228,9 @@ func TestGLMCodingPlanSearchesForItsModels(t *testing.T) {
 		http.Error(w, `{"error":{"message":"not this one"}}`, 500)
 	}))
 	defer oai.Close()
-	hosts := searchHosts[provider.Responses]
-	searchHosts[provider.Responses] = append(slices.Clone(hosts), provider.HostOf(oai.URL))
-	t.Cleanup(func() { searchHosts[provider.Responses] = hosts })
+	hosts := wsearch.SearchHosts[provider.Responses]
+	wsearch.SearchHosts[provider.Responses] = append(slices.Clone(hosts), provider.HostOf(oai.URL))
+	t.Cleanup(func() { wsearch.SearchHosts[provider.Responses] = hosts })
 	o := provider.Provider{ID: "oai", Name: "OpenAI", Key: "k", Responses: oai.URL + "/v1"}
 	if err := provider.Save(o); err != nil {
 		t.Fatal(err)

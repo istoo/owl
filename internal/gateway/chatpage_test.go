@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // The page is DeepSeek's release, as published: its zip is the one
@@ -229,9 +230,9 @@ func TestChatPageSearchesAndReadsLinks(t *testing.T) {
 		}
 	}))
 	defer model.Close()
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
-	defer func() { searchHosts[provider.Anthropic] = hosts }()
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
+	defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 	for _, p := range []provider.Provider{
 		{ID: "srch", Name: "Search", Key: "k", Anthropic: search.URL},
 		{ID: "deep", Name: "Deep", Key: "k", Chat: model.URL, Models: []string{"deepseek-v4.1-flash"}},

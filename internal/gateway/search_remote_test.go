@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -48,9 +49,9 @@ func TestRemoteOwlSearches(t *testing.T) {
 		io.WriteString(w, `{"data":[{"id":"m1"}]}`)
 	}))
 	t.Cleanup(plain.Close)
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(slices.Clone(hosts), provider.HostOf(zp.URL))
-	t.Cleanup(func() { searchHosts[provider.Anthropic] = hosts })
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(slices.Clone(hosts), provider.HostOf(zp.URL))
+	t.Cleanup(func() { wsearch.SearchHosts[provider.Anthropic] = hosts })
 	for _, p := range []provider.Provider{
 		{ID: "zhipu", Name: "Zhipu", Key: "k", Anthropic: zp.URL},
 		{ID: "plain", Name: "Plain", Key: "k", Chat: plain.URL + "/v1"},
@@ -91,7 +92,7 @@ func TestRemoteOwlSearches(t *testing.T) {
 	for _, m := range live {
 		how[m.ID] = m.WebSearch
 	}
-	if how["zhipu/glm-5.3"] != searchNative || how["plain/m1"] != searchOwl {
+	if how["zhipu/glm-5.3"] != wsearch.SearchNative || how["plain/m1"] != wsearch.SearchOwl {
 		t.Fatalf("the remote's list says it searches %v", how)
 	}
 
@@ -136,7 +137,7 @@ func TestRemoteOwlSearches(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if p, m, ok := searcher(); !ok || p.ID != id || m != "zhipu/glm-5.3" {
+	if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != id || m != "zhipu/glm-5.3" {
 		t.Fatalf("searcher = %s %s %v", p.ID, m, ok)
 	}
 

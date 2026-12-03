@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -78,7 +79,7 @@ func TestPluginSearchAPI(t *testing.T) {
 	if err := provider.SetSearchAPI(provider.SearchAPI{Vendor: id, Key: "spent-key-0001,good-key-0003"}); err != nil {
 		t.Fatal(err)
 	}
-	if !canSearch() {
+	if !wsearch.CanSearch() {
 		t.Fatal("a plugin's search API alone doesn't let owl search")
 	}
 
@@ -122,7 +123,7 @@ func TestPluginSearchAPI(t *testing.T) {
 	// the plugin off: its API isn't asked, nor listed
 	plugged(t, spec, true)
 	asked = nil
-	if _, ok := provider.SearchVendorOf(id); ok || len(provider.SearchAPIs()) != 0 || canSearch() {
+	if _, ok := provider.SearchVendorOf(id); ok || len(provider.SearchAPIs()) != 0 || wsearch.CanSearch() {
 		t.Error("the plugin is off, and its search API is still there")
 	}
 	if s.apiSearch(ctx, "q"); len(asked) != 0 {

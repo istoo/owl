@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // routerUp is a router key whose vendor lists a small model that sees,
@@ -62,7 +63,7 @@ func TestSearcherModelIsAnEnabledModel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m := searcherModel(*p); m != "text" {
+	if m := wsearch.SearcherModel(*p); m != "text" {
 		t.Fatalf("searcherModel = %q, want the only enabled model", m)
 	}
 	if picked := slices.ContainsFunc(p.Exposed(), func(m catalog.Model) bool { return m.ID == "google/gemini-3-flash" }); picked {

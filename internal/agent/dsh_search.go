@@ -19,7 +19,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/search"
 )
 
 // dshSearchRow is dsh's DeepSeek web search row, and its plugin.
@@ -37,7 +37,7 @@ const (
 // search, and a model that takes one call at a time timed out (我只会玩单机
 // on Discord).
 func dshSearchModel(start string) string {
-	if m := gateway.NamedSearchModel(); m != "" {
+	if m := search.NamedSearchModel(); m != "" {
 		return m
 	}
 	return start

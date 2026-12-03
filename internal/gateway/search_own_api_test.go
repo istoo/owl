@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // A request that offers web search, at a provider that doesn't search by
@@ -102,9 +103,9 @@ func TestCodexSearchAnsweredOnResponses(t *testing.T) {
 	defer model.Close()
 
 	fresh(t)
-	hosts := searchHosts[provider.Anthropic]
-	searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
-	defer func() { searchHosts[provider.Anthropic] = hosts }()
+	hosts := wsearch.SearchHosts[provider.Anthropic]
+	wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(search.URL))
+	defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 	for _, p := range []provider.Provider{
 		{ID: "srch", Name: "Search", Key: "k", Anthropic: search.URL},
 		{ID: "xiaomi", Name: "Xiaomi MiMo", Key: "k", Preset: "xiaomi", Chat: model.URL + "/v1", Responses: model.URL + "/v1", Models: []string{"mimo-v2.6-flash"}},

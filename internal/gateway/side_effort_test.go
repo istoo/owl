@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/tidwall/gjson"
 )
@@ -209,13 +210,13 @@ func TestSearcherEffortPicked(t *testing.T) {
 		t.Cleanup(srv.Close)
 	}
 	for proto, urls := range map[provider.Protocol][]string{provider.Anthropic: {nc.URL, oc.URL}, provider.Responses: {oa.URL}} {
-		hosts := searchHosts[proto]
+		hosts := wsearch.SearchHosts[proto]
 		add := slices.Clone(hosts)
 		for _, u := range urls {
 			add = append(add, provider.HostOf(u))
 		}
-		searchHosts[proto] = add
-		t.Cleanup(func() { searchHosts[proto] = hosts })
+		wsearch.SearchHosts[proto] = add
+		t.Cleanup(func() { wsearch.SearchHosts[proto] = hosts })
 	}
 	levels := []string{"none", "low", "medium", "high", "xhigh", "max"}
 	for _, c := range []struct {
@@ -242,7 +243,7 @@ func TestSearcherEffortPicked(t *testing.T) {
 		if err := settings.Save(st); err != nil {
 			t.Fatal(err)
 		}
-		if p, m, ok := searcher(); !ok || p.ID+"/"+m != named {
+		if p, m, ok := wsearch.SearcherPick(); !ok || p.ID+"/"+m != named {
 			t.Fatalf("searcher = %s/%s, want %s", p.ID, m, named)
 		}
 		// a Responses reply is streamed, which this one isn't: only what it

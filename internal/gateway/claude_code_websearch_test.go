@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // ccRelayReply is an Anthropic stream saying one word.
@@ -80,7 +81,7 @@ func TestClaudeCodeWebSearchKeepsMetadata(t *testing.T) {
 		f := &fake{t: t, reply: ccRelayReply, refuse: ccOnly}
 		setHome(t, t.TempDir()) // no signed-in agent searches
 		setup(t, provider.Anthropic, f)
-		if _, _, ok := searcher(); ok {
+		if _, _, ok := wsearch.SearcherPick(); ok {
 			t.Fatal("a searcher is set up")
 		}
 		if code, body := ask(t, "fake/m1"); code != 200 || !strings.Contains(body, "searched") {
@@ -100,9 +101,9 @@ func TestClaudeCodeWebSearchKeepsMetadata(t *testing.T) {
 			io.WriteString(w, `{"data":[{"id":"claude-haiku-4-5"}]}`)
 		}))
 		defer srch.Close()
-		hosts := searchHosts[provider.Anthropic]
-		searchHosts[provider.Anthropic] = append(hosts, provider.HostOf(srch.URL))
-		defer func() { searchHosts[provider.Anthropic] = hosts }()
+		hosts := wsearch.SearchHosts[provider.Anthropic]
+		wsearch.SearchHosts[provider.Anthropic] = append(hosts, provider.HostOf(srch.URL))
+		defer func() { wsearch.SearchHosts[provider.Anthropic] = hosts }()
 		if err := provider.Save(provider.Provider{ID: "srch", Name: "Search", Key: "k", Anthropic: srch.URL}); err != nil {
 			t.Fatal(err)
 		}
@@ -110,7 +111,7 @@ func TestClaudeCodeWebSearchKeepsMetadata(t *testing.T) {
 		if _, err := p.Fetch(context.Background()); err != nil {
 			t.Fatal(err)
 		}
-		if sp, _, ok := searcher(); !ok || sp.ID != "srch" {
+		if sp, _, ok := wsearch.SearcherPick(); !ok || sp.ID != "srch" {
 			t.Fatalf("searcher %v %v", sp.ID, ok)
 		}
 		if code, body := ask(t, "fake/m1"); code != 200 || !strings.Contains(body, "searched") {

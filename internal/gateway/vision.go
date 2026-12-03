@@ -18,6 +18,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // A model that can't see images is given what a model that can says of
@@ -261,15 +262,15 @@ func seersRanked(skip func(string) bool) []rankedSeer {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
-		cs := keptSmallCands(p, "sees", seesAt(p.ID))
+		cs := wsearch.KeptSmallCands(p, "sees", seesAt(p.ID))
 		if skip != nil {
-			cs = slices.DeleteFunc(slices.Clone(cs), func(c smallCand) bool { return skip(p.ID + "/" + c.id) })
+			cs = slices.DeleteFunc(slices.Clone(cs), func(c wsearch.SmallCand) bool { return skip(p.ID + "/" + c.ID) })
 		}
-		c, ready := smallReadyOf(p, cs, provider.Chat)
-		if c.id == "" {
+		c, ready := wsearch.SmallReadyOf(p, cs, provider.Chat)
+		if c.ID == "" {
 			continue
 		}
-		rs = append(rs, ranked{rankedSeer{p.ID + "/" + c.id, ready}, tier(p), c.cost})
+		rs = append(rs, ranked{rankedSeer{p.ID + "/" + c.ID, ready}, tier(p), c.Cost})
 	}
 	slices.SortStableFunc(rs, func(a, b ranked) int {
 		switch {

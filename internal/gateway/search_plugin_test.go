@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/gwtool"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // The tool point's web search with plugins/search on and off, for a user
@@ -65,7 +66,7 @@ func TestSearchOnAndOff(t *testing.T) {
 	}
 
 	// on
-	if !CanSearch() || !canSearchFor(provider.Provider{}) || !searchesOwn(plan) {
+	if !wsearch.CanSearch() || !canSearchFor(provider.Provider{}) || !searchesOwn(plan) {
 		t.Fatal("on: owl's search not offered")
 	}
 	if !strings.Contains(ask(false), "web_search") {
@@ -92,7 +93,7 @@ func TestSearchOnAndOff(t *testing.T) {
 
 	// off
 	withoutSearch(t)
-	if CanSearch() || canSearchFor(provider.Provider{}) || canSearchFor(plan) || searchesOwn(plan) {
+	if wsearch.CanSearch() || canSearchFor(provider.Provider{}) || canSearchFor(plan) || searchesOwn(plan) {
 		t.Error("off: owl's search still offered")
 	}
 	if sent := ask(false); strings.Contains(sent, "web_search") {

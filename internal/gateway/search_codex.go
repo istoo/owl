@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 )
 
 // A ChatGPT account searches the web for a model that can't by the ChatGPT
@@ -27,21 +28,10 @@ import (
 // searches only when the backend's search fails, or when Settings names a
 // model of it.
 
-// codexSearchModel is the "model" a ChatGPT account searches with when it
-// searches by the backend's search: "<provider>/@search" in Settings'
-// Searcher. No model id starts with "@".
-const codexSearchModel = "@search"
-
 // codexSearchBudget is the max_output_tokens Codex sends with a search: the
 // truncation budget of its models' tool output (10,000 tokens). The backend
 // answered the same whatever it was (1,000 to 10,000 tried).
 const codexSearchBudget = 10000
-
-// codexSearches is whether p searches by the ChatGPT backend's search: a
-// ChatGPT account (Codex's sign-in).
-func codexSearches(p provider.Provider) bool {
-	return p.Account != nil && p.Account.Agent == "codex"
-}
 
 // webAccessKey holds the client's web search mode, as Codex sends it in
 // external_web_access: false for "cached", true for "live", an object for
@@ -115,7 +105,7 @@ func (s *Server) codexSearchBy(ctx context.Context, p provider.Provider, query s
 	if err == nil || ctx.Err() != nil {
 		return said, hits, err
 	}
-	m := searcherModel(p)
+	m := wsearch.SearcherModel(p)
 	if m == "" {
 		return "", nil, err
 	}
@@ -137,7 +127,7 @@ func (s *Server) codexSearch(ctx context.Context, p provider.Provider, query str
 	}
 	// the model a search names is the turn's in Codex; the backend answers
 	// the same whichever it is, so the account's own small model
-	model := searcherModel(p)
+	model := wsearch.SearcherModel(p)
 	if model == "" {
 		model = "gpt-5"
 	}

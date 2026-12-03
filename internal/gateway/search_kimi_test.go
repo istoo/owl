@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -137,7 +138,7 @@ func TestKimiCodePlanSearchesForItsModels(t *testing.T) {
 	}
 
 	// nothing else set up: the plan searches all the same
-	if canSearch() {
+	if wsearch.CanSearch() {
 		t.Fatal("something else searches")
 	}
 	out := ask()
@@ -166,9 +167,9 @@ func TestKimiCodePlanSearchesForItsModels(t *testing.T) {
 		http.Error(w, `{"error":{"message":"not this one"}}`, 500)
 	}))
 	defer oai.Close()
-	hosts := searchHosts[provider.Responses]
-	searchHosts[provider.Responses] = append(slices.Clone(hosts), provider.HostOf(oai.URL))
-	t.Cleanup(func() { searchHosts[provider.Responses] = hosts })
+	hosts := wsearch.SearchHosts[provider.Responses]
+	wsearch.SearchHosts[provider.Responses] = append(slices.Clone(hosts), provider.HostOf(oai.URL))
+	t.Cleanup(func() { wsearch.SearchHosts[provider.Responses] = hosts })
 	o := provider.Provider{ID: "oai", Name: "OpenAI", Key: "k", Responses: oai.URL + "/v1"}
 	if err := provider.Save(o); err != nil {
 		t.Fatal(err)
@@ -180,7 +181,7 @@ func TestKimiCodePlanSearchesForItsModels(t *testing.T) {
 	if err := provider.SetSearchAPI(apis.api("tavily", "tvly-k")); err != nil {
 		t.Fatal(err)
 	}
-	if p, _, ok := autoSearcher(); !ok || p.ID != "oai" {
+	if p, _, ok := wsearch.AutoSearcherPick(); !ok || p.ID != "oai" {
 		t.Fatalf("owl's pick %q %v", p.ID, ok)
 	}
 	kimi.searched, kimi.results = nil, nil
@@ -211,7 +212,7 @@ func TestKimiCodePlanNamedToSearch(t *testing.T) {
 		Chat: kimi.URL + "/coding/v1", Models: []string{"kimi-for-coding"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, ok := autoSearcher(); ok || canSearch() || Searcher() != "" {
+	if _, _, ok := wsearch.AutoSearcherPick(); ok || wsearch.CanSearch() || Searcher() != "" {
 		t.Fatal("the plan is picked by itself for other models")
 	}
 	cs := Searchers()
@@ -223,8 +224,8 @@ func TestKimiCodePlanNamedToSearch(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if !canSearch() || Searcher() != "Kimi Code" || SearcherUnused() != "" {
-		t.Fatalf("named: can %v, %q, unused %q", canSearch(), Searcher(), SearcherUnused())
+	if !wsearch.CanSearch() || Searcher() != "Kimi Code" || SearcherUnused() != "" {
+		t.Fatalf("named: can %v, %q, unused %q", wsearch.CanSearch(), Searcher(), SearcherUnused())
 	}
 	said, hits, err := New().webSearch(context.Background(), "latest go")
 	if err != nil || len(hits) != 1 || hits[0].URL != "https://go.dev/dl/" || !strings.Contains(said, "go1.27.1") {

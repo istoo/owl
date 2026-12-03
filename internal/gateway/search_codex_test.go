@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -91,7 +92,7 @@ func TestChatGPTAccountSearchesByItsWebSearch(t *testing.T) {
 	f := newFakeChatGPT(t)
 	s := New()
 
-	if p, m, ok := searcher(); !ok || p.ID != "codex" || m != codexSearchModel {
+	if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != "codex" || m != wsearch.CodexSearchModel {
 		t.Fatalf("searcher = %s/%s %v, want codex by its web search", p.ID, m, ok)
 	}
 	if got := AutoSearcher(); !strings.HasPrefix(got, "Codex") || strings.Contains(got, "@search") {

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/tidwall/gjson"
 )
 
@@ -192,7 +193,7 @@ func TestGeminiKeySearchesScope(t *testing.T) {
 	tools := &Request{WebSearch: true, Messages: plain.Messages, Tools: []Tool{{Name: "bash"}}}
 	none := &Request{WebSearch: true, Messages: plain.Messages, Tools: tools.Tools, ToolChoice: "none"}
 	studio := provider.Provider{ID: "google", Chat: provider.AIStudioChat, Gemini: provider.AIStudioGemini, Key: "k"}
-	if !geminiKeySearches(studio) {
+	if !wsearch.GeminiKeySearches(studio) {
 		t.Fatal("an AI Studio key doesn't search by its Gemini API")
 	}
 	if !searchesFor(studio, provider.Gemini, "gemini-2.5-flash", plain) || !searchesFor(studio, provider.Gemini, "gemini-2.5-flash", none) {
@@ -205,11 +206,11 @@ func TestGeminiKeySearchesScope(t *testing.T) {
 		t.Error("an image model, or AI Studio's Chat, is said to search by itself")
 	}
 	relay := provider.Provider{ID: "relay", Gemini: "https://relay.example/v1beta", Key: "k"}
-	if geminiKeySearches(relay) {
+	if wsearch.GeminiKeySearches(relay) {
 		t.Error("a relay's Gemini URL searches by googleSearch")
 	}
 	signin := provider.Provider{ID: "antigravity", Account: &provider.Account{Agent: "antigravity", User: "u"}, Gemini: provider.AIStudioGemini}
-	if geminiKeySearches(signin) {
+	if wsearch.GeminiKeySearches(signin) {
 		t.Error("a Google sign-in is taken for an AI Studio key")
 	}
 }
@@ -228,7 +229,7 @@ func TestAIStudioKeySearchesForOthers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r, manual := namedSearcherRank(*google); r != 5 || manual {
+	if r, manual := wsearch.NamedSearcherRank(*google); r != 5 || manual {
 		t.Fatalf("rank %d, by hand only %v", r, manual)
 	}
 	var found *SearcherChoice
@@ -243,7 +244,7 @@ func TestAIStudioKeySearchesForOthers(t *testing.T) {
 	if found == nil || !found.Own || found.Small != "gemini-2.5-flash" || found.ManualOnly {
 		t.Fatalf("Searchers: %+v", found)
 	}
-	if p, m, ok := autoSearcher(); !ok || p.ID != "google" || m != "gemini-2.5-flash" {
+	if p, m, ok := wsearch.AutoSearcherPick(); !ok || p.ID != "google" || m != "gemini-2.5-flash" {
 		t.Fatalf("autoSearcher: %q %q %v", p.ID, m, ok)
 	}
 	var said string

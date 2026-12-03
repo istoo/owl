@@ -3,6 +3,7 @@ package gateway
 import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -81,7 +82,7 @@ func VisionEfforts() []string {
 // asked to search at: the one picked in Settings fitted to its levels,
 // or "" to send none.
 func searchEffort(p provider.Provider, model string) string {
-	if model == "" || model == codexSearchModel {
+	if model == "" || model == wsearch.CodexSearchModel {
 		return ""
 	}
 	return sideEffort(p.ID+"/"+model, settings.Shared().SearcherEffort)
@@ -90,7 +91,7 @@ func searchEffort(p provider.Provider, model string) string {
 // SearchEffortNow is the level the searcher in use is asked at, when one
 // is picked in Settings.
 func SearchEffortNow() string {
-	if p, m, ok := searcher(); ok {
+	if p, m, ok := wsearch.SearcherPick(); ok {
 		return searchEffort(p, m)
 	}
 	return ""
@@ -99,7 +100,7 @@ func SearchEffortNow() string {
 // SearchEfforts are the levels of the model that searches now: none for
 // a Kimi Code plan's search service, which has no model.
 func SearchEfforts() []string {
-	if p, m, ok := searcher(); ok && m != "" && m != codexSearchModel {
+	if p, m, ok := wsearch.SearcherPick(); ok && m != "" && m != wsearch.CodexSearchModel {
 		return ModelEfforts(p.ID + "/" + m)
 	}
 	return nil

@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -40,9 +41,9 @@ func TestSearcherChosen(t *testing.T) {
 	}
 	ant, oai := lists("claude-haiku-4-5", "claude-opus-4-5"), lists("gpt-5-mini", "gpt-5.5")
 	for proto, url := range map[provider.Protocol]string{provider.Anthropic: ant, provider.Responses: oai} {
-		hosts := searchHosts[proto]
-		searchHosts[proto] = append(slices.Clone(hosts), provider.HostOf(url))
-		t.Cleanup(func() { searchHosts[proto] = hosts })
+		hosts := wsearch.SearchHosts[proto]
+		wsearch.SearchHosts[proto] = append(slices.Clone(hosts), provider.HostOf(url))
+		t.Cleanup(func() { wsearch.SearchHosts[proto] = hosts })
 	}
 	for _, p := range []provider.Provider{
 		{ID: "ant", Name: "Anthropic", Key: "k", Searches: true, Anthropic: ant},
@@ -67,7 +68,7 @@ func TestSearcherChosen(t *testing.T) {
 	}
 	want := func(id, model, why string) {
 		t.Helper()
-		p, m, ok := searcher()
+		p, m, ok := wsearch.SearcherPick()
 		if !ok || p.ID != id || m != model {
 			t.Errorf("searcher = %s %s %v, want %s %s", p.ID, m, ok, id, model)
 		}
@@ -79,13 +80,13 @@ func TestSearcherChosen(t *testing.T) {
 	// automatic: Anthropic's API comes before OpenAI's
 	want("ant", "claude-haiku-4-5", "")
 	choose("off")
-	if p, m, ok := searcher(); ok {
+	if p, m, ok := wsearch.SearcherPick(); ok {
 		t.Errorf("disabled searcher = %s %s", p.ID, m)
 	}
 	if got := SearcherUnused(); got != "" {
 		t.Errorf("disabled search reported as unavailable: %q", got)
 	}
-	if canSearch() {
+	if wsearch.CanSearch() {
 		t.Error("disabled providers still offer search without an API")
 	}
 	choose("")
@@ -151,16 +152,16 @@ func TestSearcherChosen(t *testing.T) {
 
 	// one that can't search, one gone: owl's pick
 	choose("plain")
-	want("ant", "claude-haiku-4-5", SearcherCant)
+	want("ant", "claude-haiku-4-5", wsearch.SearcherCant)
 	choose("nobody/x")
-	want("ant", "claude-haiku-4-5", SearcherGone)
+	want("ant", "claude-haiku-4-5", wsearch.SearcherGone)
 
 	// one turned off
 	choose("oai")
 	if err := provider.SetOff("oai", true); err != nil {
 		t.Fatal(err)
 	}
-	want("ant", "claude-haiku-4-5", SearcherOff)
+	want("ant", "claude-haiku-4-5", wsearch.SearcherOff)
 	if err := provider.SetOff("oai", false); err != nil {
 		t.Fatal(err)
 	}

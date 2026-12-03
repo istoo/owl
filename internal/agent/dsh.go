@@ -53,11 +53,11 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/search"
 )
 
 const dshMark = "# owl"
@@ -154,7 +154,7 @@ func dshAt(at place) *Agent {
 			// deepseek-harness is the desktop app's executable on Linux
 			notes = append(notes, noticeDsh2.String())
 		}
-		if dshSearchesHere(dir) && !gateway.CanSearch() {
+		if dshSearchesHere(dir) && !search.CanSearch() {
 			notes = append(notes, noticeDsh3.String())
 		}
 		// only before 0.1.5 does owl go through llm-deepseek

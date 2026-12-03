@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -159,7 +160,7 @@ func TestSearchInPlaceOfAutoSaysWhy(t *testing.T) {
 	}{{"answered without searching", false}, {"failed", true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, next, _ := pickedSearchSetup(t, tc.failing, provider.Responses)
-			if p, m, ok := searcher(); !ok || p.ID != "ds" || m != "deepseek-flash" {
+			if p, m, ok := wsearch.SearcherPick(); !ok || p.ID != "ds" || m != "deepseek-flash" {
 				t.Fatalf("owl's searcher is %s/%s", p.ID, m)
 			}
 			s := New()

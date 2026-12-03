@@ -15,6 +15,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -133,8 +134,8 @@ func searchGolden(t *testing.T) []string {
 			models("m2", price(2, 2), false),
 		}},
 		{"remote", "https://remote.example/v1", []catalog.Model{
-			{ID: "glm-5.3", WebSearch: searchNative},
-			{ID: "m1", WebSearch: searchOwl},
+			{ID: "glm-5.3", WebSearch: wsearch.SearchNative},
+			{ID: "m1", WebSearch: wsearch.SearchOwl},
 		}},
 		{"eyes", "https://eyes.example/v1", []catalog.Model{
 			models("eye", price(1, 1), true),
@@ -188,44 +189,44 @@ func searchGolden(t *testing.T) []string {
 	for _, p := range provs {
 		add("provider %s hosts=%v", p.ID, p.Speaks())
 		for _, proto := range protos {
-			add("  %s/%s searchesItself=%v", p.ID, proto, searchesItself(p, proto))
+			add("  %s/%s searchesItself=%v", p.ID, proto, wsearch.SearchesItself(p, proto))
 			for _, m := range p.Available() {
-				add("  %s/%s/%s modelSearches=%v", p.ID, proto, m.ID, modelSearches(p, proto, m.ID))
+				add("  %s/%s/%s modelSearches=%v", p.ID, proto, m.ID, wsearch.ModelSearches(p, proto, m.ID))
 			}
 		}
-		add("  %s searchRank=%d", p.ID, searchRank(p))
-		rank, manual := namedSearcherRank(p)
+		add("  %s searchRank=%d", p.ID, wsearch.SearchRank(p))
+		rank, manual := wsearch.NamedSearcherRank(p)
 		add("  %s namedSearcherRank=%d manual=%v", p.ID, rank, manual)
-		add("  %s partSearcher=%v geminiKeySearches=%v codexSearches=%v remoteSearchesAny=%v", p.ID, partSearcher(p), geminiKeySearches(p), codexSearches(p), remoteSearchesAny(p))
+		add("  %s partSearcher=%v geminiKeySearches=%v codexSearches=%v remoteSearchesAny=%v", p.ID, wsearch.PartSearcher(p), wsearch.GeminiKeySearches(p), wsearch.CodexSearches(p), wsearch.RemoteSearchesAny(p))
 		for _, m := range p.Available() {
-			add("  %s/%s pluginSearches=%v searchesAlone=%v modelSearchesAny=%v searchableModel=%v remoteSearch=%q", p.ID, m.ID, pluginSearches(p, m.ID), searchesAlone(p, m.ID), modelSearchesAny(p, m.ID), searchableModel(p, m.ID), remoteSearch(p, m.ID))
+			add("  %s/%s pluginSearches=%v searchesAlone=%v modelSearchesAny=%v searchableModel=%v remoteSearch=%q", p.ID, m.ID, wsearch.PluginSearches(p, m.ID), wsearch.SearchesAlone(p, m.ID), wsearch.ModelSearchesAny(p, m.ID), wsearch.SearchableModel(p, m.ID), wsearch.RemoteSearch(p, m.ID))
 		}
 		for _, m := range []string{"glm-5.3", "m1", "gemini-3-pro", "no-such-model"} {
-			add("  %s/%s searchModel=%v searchableModel=%v remoteSearch=%q", p.ID, m, searchModel(m), searchableModel(p, m), remoteSearch(p, m))
+			add("  %s/%s searchModel=%v searchableModel=%v remoteSearch=%q", p.ID, m, wsearch.SearchModel(m), wsearch.SearchableModel(p, m), wsearch.RemoteSearch(p, m))
 		}
 		var cs []string
-		for _, c := range smallCands(p, nil) {
-			cs = append(cs, fmt.Sprintf("%s=%.2f", c.id, c.cost))
+		for _, c := range wsearch.SmallCands(p, nil) {
+			cs = append(cs, fmt.Sprintf("%s=%.2f", c.ID, c.Cost))
 		}
 		add("  %s smallCands=%v", p.ID, cs)
 		var ranked []string
-		for _, c := range rankSmall(p.Exposed()) {
-			ranked = append(ranked, fmt.Sprintf("%s=%.2f", c.id, c.cost))
+		for _, c := range wsearch.RankSmall(p.Exposed()) {
+			ranked = append(ranked, fmt.Sprintf("%s=%.2f", c.ID, c.Cost))
 		}
 		add("  %s rankSmall=%v", p.ID, ranked)
 		var kept []string
-		for _, c := range keptSmallCands(p, "golden", nil) {
-			kept = append(kept, c.id)
+		for _, c := range wsearch.KeptSmallCands(p, "golden", nil) {
+			kept = append(kept, c.ID)
 		}
 		add("  %s keptSmallCands=%v", p.ID, kept)
-		sm, smReady := searcherModel(p), false
-		if _, ready := searcherReady(p); ready {
+		sm, smReady := wsearch.SearcherModel(p), false
+		if _, ready := wsearch.SearcherReady(p); ready {
 			smReady = true
 		}
 		add("  %s searcherModel=%q searcherReady=%v", p.ID, sm, smReady)
 		for _, proto := range []provider.Protocol{provider.Chat, provider.Anthropic} {
-			c, ready := smallReadyOf(p, smallCands(p, nil), proto)
-			add("  %s smallReadyOf(%s)=%q ready=%v", p.ID, proto, c.id, ready)
+			c, ready := wsearch.SmallReadyOf(p, wsearch.SmallCands(p, nil), proto)
+			add("  %s smallReadyOf(%s)=%q ready=%v", p.ID, proto, c.ID, ready)
 		}
 	}
 
@@ -237,15 +238,15 @@ func searchGolden(t *testing.T) []string {
 	}
 	for _, v := range []string{"", "off", "ant", "ant/claude-opus-4-5", "ant/no-such", "plain", "nobody/x", "relay", "relay/claude-haiku-4-5", "remote/glm-5.3", "codex", "codex/@search"} {
 		choose(v)
-		p, m, ok := searcher()
+		p, m, ok := wsearch.SearcherPick()
 		add("settings %q searcher=%q/%q ok=%v", v, p.ID, m, ok)
-		ap, am, aok := autoSearcher()
+		ap, am, aok := wsearch.AutoSearcherPick()
 		add("settings %q autoSearcher=%q/%q ok=%v", v, ap.ID, am, aok)
-		ap, am, aok, ready := autoSearcherReady()
+		ap, am, aok, ready := wsearch.AutoSearcherReady()
 		add("settings %q autoSearcherReady=%q/%q ok=%v ready=%v", v, ap.ID, am, aok, ready)
-		cp, cm, why := chosenSearcher()
+		cp, cm, why := wsearch.ChosenSearcher()
 		add("settings %q chosenSearcher=%q/%q why=%q", v, cpID(cp), cm, why)
-		add("settings %q canSearch=%v CanSearch=%v NamedSearchModel=%q Searcher=%q AutoSearcher=%q SearcherUnused=%q", v, canSearch(), CanSearch(), NamedSearchModel(), Searcher(), AutoSearcher(), SearcherUnused())
+		add("settings %q canSearch=%v CanSearch=%v NamedSearchModel=%q Searcher=%q AutoSearcher=%q SearcherUnused=%q", v, wsearch.CanSearch(), wsearch.CanSearch(), wsearch.NamedSearchModel(), Searcher(), AutoSearcher(), SearcherUnused())
 		var searchers []string
 		for _, c := range Searchers() {
 			searchers = append(searchers, fmt.Sprintf("%s/%s small=%s manual=%v own=%v search=%v", c.Provider.ID, searchGoldenModelIDs(c.Models), c.Small, c.ManualOnly, c.Own, c.Search))
@@ -273,21 +274,21 @@ func searchGolden(t *testing.T) []string {
 	must(err)
 	restAs(t, failQuota, "ant")
 	add("rested ant")
-	add("  rested searcher=%q ready=%v", searcherModel(*ant), func() bool { _, r := searcherReady(*ant); return r }())
-	c, ready := smallReadyOf(*ant, smallCands(*ant, nil), provider.Anthropic)
-	add("  rested ant smallReadyOf=%q ready=%v", c.id, ready)
-	p, m, ok := searcher()
+	add("  rested searcher=%q ready=%v", wsearch.SearcherModel(*ant), func() bool { _, r := wsearch.SearcherReady(*ant); return r }())
+	c, ready := wsearch.SmallReadyOf(*ant, wsearch.SmallCands(*ant, nil), provider.Anthropic)
+	add("  rested ant smallReadyOf=%q ready=%v", c.ID, ready)
+	p, m, ok := wsearch.SearcherPick()
 	add("  rested searcherPicked=%q/%q ok=%v", p.ID, m, ok)
-	oc, oready := smallReadyOf(*oauth, smallCands(*oauth, nil), provider.Anthropic)
-	add("  rested oai smallReadyOf=%q ready=%v", oc.id, oready)
+	oc, oready := wsearch.SmallReadyOf(*oauth, wsearch.SmallCands(*oauth, nil), provider.Anthropic)
+	add("  rested oai smallReadyOf=%q ready=%v", oc.ID, oready)
 	restAs(t, failQuota, "oai")
 	oauthModel := "gpt-6-luna"
 	restAs(t, failQuota, "oai/"+oauthModel)
-	c, ready = smallReadyOf(*oauth, smallCands(*oauth, nil), provider.Anthropic)
-	add("  rested both oai smallReadyOf=%q ready=%v", c.id, ready)
+	c, ready = wsearch.SmallReadyOf(*oauth, wsearch.SmallCands(*oauth, nil), provider.Anthropic)
+	add("  rested both oai smallReadyOf=%q ready=%v", c.ID, ready)
 	noRests()
-	c, ready = smallReadyOf(*ant, smallCands(*ant, nil), provider.Anthropic)
-	add("  unrested ant smallReadyOf=%q ready=%v", c.id, ready)
+	c, ready = wsearch.SmallReadyOf(*ant, wsearch.SmallCands(*ant, nil), provider.Anthropic)
+	add("  unrested ant smallReadyOf=%q ready=%v", c.ID, ready)
 
 	return out
 }

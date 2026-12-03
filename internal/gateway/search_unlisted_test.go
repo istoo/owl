@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -49,7 +50,7 @@ func TestSearcherRelayWithoutModelList(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if got, m, ok := searcher(); !ok || got.ID != "relay" || m != "gpt-5.5" {
+	if got, m, ok := wsearch.SearcherPick(); !ok || got.ID != "relay" || m != "gpt-5.5" {
 		t.Errorf("searcher = %s %s %v", got.ID, m, ok)
 	}
 	if why := SearcherUnused(); why != "" {

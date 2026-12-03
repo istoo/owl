@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -66,8 +67,8 @@ func TestAutoVisionDoesNotBuildListsAgain(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		searcherModel(*p)
-		searcher = testenv.Allocs(20, func() { searcherModel(*p) })
+		wsearch.SearcherModel(*p)
+		searcher = testenv.Allocs(20, func() { wsearch.SearcherModel(*p) })
 		return vision, searcher
 	}
 	few, fewS := allocs(4)
@@ -251,8 +252,8 @@ func TestSmallCandsLiftOnlyWhatTheUserSaidSees(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ids []string
-	for _, c := range smallCands(p, nil) {
-		ids = append(ids, c.id)
+	for _, c := range wsearch.SmallCands(p, nil) {
+		ids = append(ids, c.ID)
 	}
 	if len(ids) != 1 || ids[0] != "cn:sees" {
 		t.Fatalf("pool %v, want only cn:sees", ids)
@@ -302,9 +303,9 @@ func TestRankSmallIsPickSmall(t *testing.T) {
 			}
 			ms = append(ms, m)
 		}
-		cs := rankSmall(ms)
-		if cs[0].id != pickSmall(ms) {
-			t.Fatalf("rankSmall's first %q, pickSmall %q of %v", cs[0].id, pickSmall(ms), ms)
+		cs := wsearch.RankSmall(ms)
+		if cs[0].ID != pickSmall(ms) {
+			t.Fatalf("rankSmall's first %q, pickSmall %q of %v", cs[0].ID, pickSmall(ms), ms)
 		}
 		// a subset: those not spent
 		keep := map[string]bool{}
@@ -317,8 +318,8 @@ func TestRankSmallIsPickSmall(t *testing.T) {
 		}
 		first := ""
 		for _, c := range cs {
-			if keep[c.id] {
-				first = c.id
+			if keep[c.ID] {
+				first = c.ID
 				break
 			}
 		}

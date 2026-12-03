@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -171,7 +172,7 @@ func (s *Server) checkSearch(ctx context.Context, c *PipelineCheck) {
 	ctx = netproxy.With(context.WithValue(ctx, searchForKey{}, &CallFor{Agent: CheckAgent}), "")
 	ctx = withSearchCount(ctx, 1)
 	const query = "owl"
-	if !searchServed() {
+	if !wsearch.SearchServed() {
 		c.Unset, c.Error = true, errSearchOff.Error()
 		return
 	}
@@ -194,7 +195,7 @@ func (s *Server) checkSearch(ctx context.Context, c *PipelineCheck) {
 		}})
 	}
 	if settings.Shared().Searcher != "off" {
-		if p, model, ok := searcher(); ok {
+		if p, model, ok := wsearch.SearcherPick(); ok {
 			by := one{searcherName(p, model), func(ctx context.Context) error {
 				ctx, cancel := sideDeadline(context.WithValue(ctx, searchingKey{}, true), "search", searchTimeout, searchWaitMost)
 				defer cancel()

@@ -19,7 +19,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/search"
 )
 
 const dsbotID = "ds-bot"
@@ -120,7 +120,7 @@ func dsbot(home string) *Agent {
 			// default Bot model is set in the app (defaultBotModel)
 			notes = append(notes, noticeDsbotNewBots.String())
 		}
-		if dshSearchesHere(dir) && !gateway.CanSearch() {
+		if dshSearchesHere(dir) && !search.CanSearch() {
 			notes = append(notes, noticeDsbotSearch.String())
 		}
 		return strings.Join(notes, " ")

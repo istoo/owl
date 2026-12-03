@@ -5,6 +5,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
+	wsearch "github.com/istoo/owl/internal/search"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -25,11 +26,11 @@ func TestCodexSearchesWithItsCheapModel(t *testing.T) {
 	// owl's own pick searches by the backend's search (search_codex.go);
 	// the cheap model is what it falls back on, and what "codex" names
 	pick := func() (string, string) {
-		p, m, ok := searcher()
-		if !ok || m != codexSearchModel {
+		p, m, ok := wsearch.SearcherPick()
+		if !ok || m != wsearch.CodexSearchModel {
 			t.Fatalf("searcher = %s/%s %v, want codex by its web search", p.ID, m, ok)
 		}
-		return p.ID, searcherModel(p)
+		return p.ID, wsearch.SearcherModel(p)
 	}
 
 	// no catalog: by the name
@@ -63,7 +64,7 @@ func TestCodexSearchesWithItsCheapModel(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if p, m, _ := searcher(); p.ID != "codex" || m != "gpt-6.1-sol" {
+	if p, m, _ := wsearch.SearcherPick(); p.ID != "codex" || m != "gpt-6.1-sol" {
 		t.Fatalf("searcher = %s/%s, want the one Settings names, codex/gpt-6.1-sol", p.ID, m)
 	}
 }
