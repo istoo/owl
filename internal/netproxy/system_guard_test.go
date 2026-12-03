@@ -17,13 +17,7 @@ import (
 func resetSystemCache(t *testing.T) {
 	t.Helper()
 	clear := func() {
-		if done := underWay(); done != nil {
-			select {
-			case <-done:
-			case <-time.After(toolWait + 10*time.Second):
-				t.Fatal("the read of the system proxy left under way never ended")
-			}
-		}
+		waitReadEnds(t)
 		sysCache.Lock()
 		sysCache.at, sysCache.p, sysCache.failed = time.Time{}, Proxy{}, false
 		sysCache.reading, sysCache.since = nil, time.Time{}
@@ -31,4 +25,21 @@ func resetSystemCache(t *testing.T) {
 	}
 	clear()
 	t.Cleanup(clear)
+}
+
+// waitReadEnds waits for the read of the system proxy under way, if any,
+// to end. Its tool is ended at toolWait, so leave room past that: a read
+// whose goroutine has not started yet resolves its tool when it does, so
+// a test must not put back the read function or swap PATH before then.
+func waitReadEnds(t *testing.T) {
+	t.Helper()
+	done := underWay()
+	if done == nil {
+		return
+	}
+	select {
+	case <-done:
+	case <-time.After(toolWait + 10*time.Second):
+		t.Fatal("the read of the system proxy left under way never ended")
+	}
 }

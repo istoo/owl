@@ -23,9 +23,14 @@ func TestSystemProxySetAfterStartIsTakenSoon(t *testing.T) {
 	sysCache.at, sysCache.p = time.Time{}, Proxy{}
 	sysCache.Unlock()
 	t.Cleanup(func() {
+		// a read under way resolves its function when its goroutine
+		// starts it; restore readSystem only after it ends, or the
+		// leftover would run the next read's tool
+		waitReadEnds(t)
 		readSystem, noneKeep = oldRead, oldNone
 		sysCache.Lock()
-		sysCache.at, sysCache.p = time.Time{}, Proxy{}
+		sysCache.at, sysCache.p, sysCache.failed = time.Time{}, Proxy{}, false
+		sysCache.reading, sysCache.since = nil, time.Time{}
 		sysCache.Unlock()
 	})
 
@@ -33,15 +38,36 @@ func TestSystemProxySetAfterStartIsTakenSoon(t *testing.T) {
 		t.Fatalf("no proxy yet, read %+v", got)
 	}
 	p.Store(Proxy{URL: "http://127.0.0.1:7890"})
-	time.Sleep(200 * time.Millisecond)
+	waitNoneKeepPast(t)
 	if got := System(); got.URL != "http://127.0.0.1:7890" {
 		t.Fatalf("the proxy app set the system proxy, but owl still reads %+v", got)
 	}
-	// A proxy that is set is kept for its own while.
+	// A proxy that is set is kept for its own while: past noneKeep's bar,
+	// which made the read above happen, System returns it again.
 	p.Store(Proxy{})
-	time.Sleep(200 * time.Millisecond)
+	waitNoneKeepPast(t)
 	if got := System(); got.URL != "http://127.0.0.1:7890" {
 		t.Fatalf("a set proxy was read again within %v: %+v", systemKeep, got)
+	}
+}
+
+// waitNoneKeepPast waits until the cache's last read is older than
+// noneKeep, which is what makes System read again, and so for a read left
+// under way by the call before it to end and stamp the cache.
+func waitNoneKeepPast(t *testing.T) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		sysCache.Lock()
+		at := sysCache.at
+		sysCache.Unlock()
+		if !at.IsZero() && time.Since(at) > noneKeep {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the system proxy's read is still not older than %v", noneKeep)
+		}
+		time.Sleep(time.Millisecond)
 	}
 }
 
