@@ -242,6 +242,11 @@ func (f *firstToken) flowMs(from int64) int64 {
 // read as a pause rather than the reply's own spacing (flowMs); the window
 // already leaves room for shorter ones. pauseGaps is how many times the
 // next-longest gap it must be.
+//
+// debt: one pause only, judged against the next-longest gap; a reply with
+// two long pauses, or content in only two or three moments, keeps its whole
+// span (#63). If held replies are seen read with a speed again, judge each
+// gap against the reply's median spacing instead.
 const (
 	pauseMin  = time.Second
 	pauseGaps = 4
