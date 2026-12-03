@@ -594,6 +594,17 @@ push.**
   else's tests.
 - Seen 1× (2026-11-11).
 
+**A golden that counts its scenarios skips whole when they would skip.**
+- 12-03: TestWBImagesGolden (governance batch 79) signs each scenario in
+  through the fake plugin, which skips with no bun on PATH, then compares
+  the count. Its full suites ran with bun among the stand-ins, so it
+  passed there; CI's ubuntu test and macOS race jobs have no bun, every
+  scenario skipped, and "0 scenarios, want 9" turned main red at
+  8f4eca56f and bc3de18ec. c70b5c4c0 calls testenv.Bun at the top.
+- A test whose subtests can skip checks the same precondition first, and
+  is run once without the stand-ins the local run added.
+- Seen 1× (2026-12-03).
+
 **A test that reads a dependency's source needs the dependency on disk.**
 - 884dbdb2's TestTrayMenuOpenFrameIsWails read Wails' source through
   `go list -m` Dir. CI's fresh module cache hasn't unpacked it, so main was
