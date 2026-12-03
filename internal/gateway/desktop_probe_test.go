@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 	"github.com/tidwall/gjson"
@@ -76,7 +77,7 @@ func TestClaudeDesktopProbeToDefaultModel(t *testing.T) {
 	send := func(body string) (int, string) {
 		t.Helper()
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/140.0 Electron/38.0")
 		rec := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(rec, req)
@@ -182,7 +183,7 @@ func TestOwnCacheKey(t *testing.T) {
 	for turn := range 2 {
 		calls := f.calls
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"fake/m1","max_tokens":100,"stream":true,"messages":[{"role":"user","content":"hi"}]}`))
-		req.Header.Set("x-api-key", Token)
+		req.Header.Set("x-api-key", gwaddr.Token)
 		rec := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {
@@ -214,7 +215,7 @@ func TestClaudeDesktopProbeAsksNoClassifier(t *testing.T) {
 	send := func(body string) (int, string) {
 		t.Helper()
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/140.0 Electron/38.0")
 		rec := httptest.NewRecorder()
 		s.Handler().ServeHTTP(rec, req)
@@ -344,7 +345,7 @@ func TestClaudeDesktopProbeThinkingNeeded(t *testing.T) {
 			send := func(body string) (int, string) {
 				t.Helper()
 				req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-				req.Header.Set("x-api-key", Token+"-claude-desktop")
+				req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 				req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/140.0 Electron/38.0")
 				rec := httptest.NewRecorder()
 				srv.Handler().ServeHTTP(rec, req)
@@ -470,7 +471,7 @@ func TestClaudeDesktopProbeToChosenModel(t *testing.T) {
 		t.Helper()
 		claude.got, ds.got, kimi.got = nil, nil, nil
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(probe))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/140.0 Electron/38.0")
 		rec := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(rec, req)

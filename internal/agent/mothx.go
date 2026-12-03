@@ -18,7 +18,7 @@ package agent
 // provider's api (openai-chat: baseUrl + /chat/completions) under Bearer
 // apiKey. Its requests carry "Vibecoding Client/<version>" as their
 // User-Agent, its old name an alias here; the key owl gives it names it
-// too (gateway.TokenFor). It
+// too (gwaddr.TokenFor). It
 // reads settings.json at start-up, and its own /model and /auth dialogs
 // write the whole file back (SaveGlobalSettings), every default spelled out.
 //

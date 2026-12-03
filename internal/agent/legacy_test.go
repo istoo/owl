@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -43,7 +43,7 @@ func TestRenameLegacy(t *testing.T) {
 	write(".codex/dial-models.json", "{}")
 	write(".pi/agent/settings.json", `{"defaultProvider": "dial", "defaultModel": "deepseek/deepseek-flash", "theme": "dark"}`)
 	write(".pi/agent/models.json", `{"providers": {"dial": {"api": "openai-completions", "apiKey": "dial", "baseUrl": "http://127.0.0.1:3425/v1", "models": []}}}`)
-	write(".claude/settings.json", `{"env": {"ANTHROPIC_BASE_URL": "`+gateway.URL()+`", "ANTHROPIC_AUTH_TOKEN": "dial", "ANTHROPIC_MODEL": "deepseek/deepseek-flash"}, "theme": "dark"}`)
+	write(".claude/settings.json", `{"env": {"ANTHROPIC_BASE_URL": "`+gwaddr.URL()+`", "ANTHROPIC_AUTH_TOKEN": "dial", "ANTHROPIC_MODEL": "deepseek/deepseek-flash"}, "theme": "dark"}`)
 
 	RenameLegacy()
 

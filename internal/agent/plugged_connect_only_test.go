@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -64,7 +64,7 @@ export function connect({ gateway, model, models }) {
 		t.Fatal(err)
 	}
 	c, m := read()
-	if how.How != "owl" || m["base"] != gateway.URL()+"/v1" || m["key"] != gateway.TokenFor("launcher") || m["given"] != "undefined" || c["theme"] != "dark" {
+	if how.How != "owl" || m["base"] != gwaddr.URL()+"/v1" || m["key"] != gwaddr.TokenFor("launcher") || m["given"] != "undefined" || c["theme"] != "dark" {
 		t.Fatalf("connected %+v: %v", how, c)
 	}
 	if _, ok := c["model"]; ok {
@@ -98,7 +98,7 @@ export function connect({ gateway, model, models }) {
 
 	// the key moved by hand: Check says so
 	b, _ := os.ReadFile(path)
-	os.WriteFile(path, []byte(strings.Replace(string(b), gateway.URL(), "http://elsewhere", 1)), 0o644)
+	os.WriteFile(path, []byte(strings.Replace(string(b), gwaddr.URL(), "http://elsewhere", 1)), 0o644)
 	if a.Check() == "" {
 		t.Fatal("Check missed the base moved")
 	}
@@ -179,7 +179,7 @@ export function connect({ gateway, models }) {
 	if err := json.Unmarshal(b, &c); err != nil {
 		t.Fatal(err)
 	}
-	if m := c.Custom["custom:owl"]; m.BaseURL != gateway.URL()+"/v1" || m.APIKey != gateway.TokenFor("launcher") || c.Custom["custom:mine"].BaseURL != "x" {
+	if m := c.Custom["custom:owl"]; m.BaseURL != gwaddr.URL()+"/v1" || m.APIKey != gwaddr.TokenFor("launcher") || c.Custom["custom:mine"].BaseURL != "x" {
 		t.Fatalf("connected: %s", b)
 	}
 	if f := a.Field("provider"); f.Get() != owlID || !a.Wired() || a.Check() != "" {

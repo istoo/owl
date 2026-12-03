@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -251,7 +252,7 @@ func TestQoderFirstTitleBeforeItsFile(t *testing.T) {
 	}()
 	t.Cleanup(func() { <-done })
 	start := time.Now()
-	r := qoderSend(t, h, "title-first", TokenFor("qoder"), nil)
+	r := qoderSend(t, h, "title-first", gwaddr.TokenFor("qoder"), nil)
 	if r.NativeSession != qoderInteractiveSession {
 		t.Errorf("the first title was recorded under %q, want %q", r.NativeSession, qoderInteractiveSession)
 	}
@@ -275,15 +276,15 @@ func TestQoderSessionThroughGateway(t *testing.T) {
 		session     string
 		native      string
 	}{
-		{"interactive-turn2", TokenFor("qoder"), nil, qoderInteractiveSession, qoderInteractiveSession},
-		{"title-turn2", TokenFor("qoder"), nil, qoderInteractiveSession, qoderInteractiveSession},
-		{"suggestion", TokenFor("qoder-cn"), nil, qoderInteractiveSession, qoderInteractiveSession},
-		{"headless-subagent", TokenFor("qoder-cn"), nil, qoderHeadlessSession, qoderHeadlessSession},
+		{"interactive-turn2", gwaddr.TokenFor("qoder"), nil, qoderInteractiveSession, qoderInteractiveSession},
+		{"title-turn2", gwaddr.TokenFor("qoder"), nil, qoderInteractiveSession, qoderInteractiveSession},
+		{"suggestion", gwaddr.TokenFor("qoder-cn"), nil, qoderInteractiveSession, qoderInteractiveSession},
+		{"headless-subagent", gwaddr.TokenFor("qoder-cn"), nil, qoderHeadlessSession, qoderHeadlessSession},
 		// 1.1.81 named its session in session-id
-		{"headless-turn2", TokenFor("qoder"), map[string]string{"session-id": "older-qoder-session"}, "older-qoder-session", "older-qoder-session"},
-		{"headless-turn2", TokenFor("qoder"), map[string]string{SessionHeader: "mine"}, "mine", ""},
+		{"headless-turn2", gwaddr.TokenFor("qoder"), map[string]string{"session-id": "older-qoder-session"}, "older-qoder-session", "older-qoder-session"},
+		{"headless-turn2", gwaddr.TokenFor("qoder"), map[string]string{SessionHeader: "mine"}, "mine", ""},
 		// another agent's request holding the same prompt
-		{"headless-turn2", TokenFor("pi"), nil, "", ""},
+		{"headless-turn2", gwaddr.TokenFor("pi"), nil, "", ""},
 	} {
 		r := qoderSend(t, h, tc.name, tc.token, tc.extra)
 		if r.Session != tc.session || r.NativeSession != tc.native {

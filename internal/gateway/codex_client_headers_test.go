@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -47,7 +48,7 @@ func TestCodexHeadersReachKeyedRelay(t *testing.T) {
 		"X-Codex-Beta-Features": {"remote_compaction_v2"},
 		"X-Codex-Turn-Metadata": {`{"session_id":"ses-1","turn_id":"t1"}`},
 		"X-Openai-Subagent":     {"review"},
-		"Authorization":         {"Bearer " + Token},
+		"Authorization":         {"Bearer " + gwaddr.Token},
 		"X-Oai-Attestation":     {"att"},
 		"Chatgpt-Account-Id":    {"acct"},
 	}

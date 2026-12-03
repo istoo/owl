@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -93,5 +93,5 @@ func TestWSLCodexLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("reset:\n%s", cat(cfg))
-	t.Logf("gateway from WSL: %s (windows: %s)", d.base(), gateway.URL())
+	t.Logf("gateway from WSL: %s (windows: %s)", d.base(), gwaddr.URL())
 }

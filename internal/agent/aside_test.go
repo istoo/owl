@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func asideHome(t *testing.T) (string, string) {
@@ -92,7 +92,7 @@ func TestAsideConnectOnlyRegistersProvider(t *testing.T) {
 	if !a.Wired() || readFile(settings) != before || calls != 0 {
 		t.Fatalf("connect changed selection: wired=%v calls=%d settings=%s", a.Wired(), calls, readFile(settings))
 	}
-	if key, _ := edit.GetJSON(models, "providers.owl.apiKey"); key != gateway.TokenFor("aside") {
+	if key, _ := edit.GetJSON(models, "providers.owl.apiKey"); key != gwaddr.TokenFor("aside") {
 		t.Fatal("wrong caller credential")
 	}
 	if err := a.Disconnect(); err != nil {

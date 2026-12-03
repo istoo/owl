@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -155,7 +156,7 @@ func TestAccountProxy(t *testing.T) {
 	s.client = &http.Client{Transport: netproxy.Dispatch(transport())}
 	turn := func() (int, string) {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
+		req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		req.Header.Set("chatgpt-account-id", "acct-1")
 		s.Handler().ServeHTTP(rec, req)

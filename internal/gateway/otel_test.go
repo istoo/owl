@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/otlp"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
@@ -115,7 +116,7 @@ func TestOTelSessionDedupOnlyUnkeyedLoopback(t *testing.T) {
 	codexRequest := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(`{"model":"m1","messages":[{"role":"user","content":"hello"}]}`))
 	codexRequest.RemoteAddr = "127.0.0.1:1234"
 	codexRequest.Header.Set("User-Agent", "codex_cli_rs/1.0")
-	codexRequest.Header.Set("Authorization", "Bearer "+TokenFor("codex"))
+	codexRequest.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("codex"))
 	codexRequest.Header.Set("session_id", "codex-session")
 	codexRequest.Header.Set("traceparent", fmt.Sprintf("00-%032x-%016x-01", 998, 998))
 	codexReply := httptest.NewRecorder()
@@ -945,7 +946,7 @@ func TestOTelClaudeMainAndChildDedupRetainsHelper(t *testing.T) {
 			} {
 				req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(body))
 				req.RemoteAddr = "127.0.0.1:1234"
-				req.Header.Set("Authorization", "Bearer "+TokenFor(agent))
+				req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor(agent))
 				req.Header.Set("x-claude-code-session-id", "parent")
 				req.Header.Set("traceparent", fmt.Sprintf("00-%032x-%016x-01", i+1, i+1))
 				reply := httptest.NewRecorder()

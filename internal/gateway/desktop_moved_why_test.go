@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -35,7 +36,7 @@ func TestClaudeDesktopMoveSaysWhy(t *testing.T) {
 		t.Helper()
 		f.got = nil
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, req)
 		if rec.Code != 200 {

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -199,7 +200,7 @@ func TestSharedKeepsPinnedAddr(t *testing.T) {
 		}
 	}
 	t.Setenv("OWL_ADDR", "")
-	if got := listenAddr(); got != "0.0.0.0:"+Port() {
+	if got := listenAddr(); got != "0.0.0.0:"+gwaddr.Port() {
 		t.Fatal("shared from Settings listens on", got)
 	}
 }

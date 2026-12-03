@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
@@ -118,7 +119,7 @@ func TestDesktopSubagentMoved(t *testing.T) {
 			if alias {
 				model = aliasFor(model)
 			}
-			desktopSubagentAsk(t, s, Token+"-claude-desktop", model, "worker", "/v1/messages", true)
+			desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", model, "worker", "/v1/messages", true)
 			if got, _ := u.seen(); got != "m2" {
 				t.Fatalf("subagent sent %q, want m2", got)
 			}
@@ -162,7 +163,7 @@ func TestDesktopSubagentLeavesOtherRequests(t *testing.T) {
 			u := desktopSubagentSetup(t)
 			desktopSubagentSet(t, tc.target)
 			s := New()
-			desktopSubagentAsk(t, s, Token+"-"+tc.key, "fake/m1", tc.sub, "/v1/messages", tc.tools)
+			desktopSubagentAsk(t, s, gwaddr.Token+"-"+tc.key, "fake/m1", tc.sub, "/v1/messages", tc.tools)
 			if got, _ := u.seen(); got != "m1" {
 				t.Fatalf("sent %q, want m1", got)
 			}
@@ -182,7 +183,7 @@ func TestDesktopSubagentResolvedModel(t *testing.T) {
 	}
 	desktopSubagentSet(t, "fake/m2")
 	s := New()
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "claude-haiku-4-5-20251001", "worker", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "claude-haiku-4-5-20251001", "worker", "/v1/messages", true)
 	if got, _ := u.seen(); got != "m2" {
 		t.Fatalf("tier sent %q", got)
 	}
@@ -201,7 +202,7 @@ func TestDesktopSubagentTierMoved(t *testing.T) {
 	desktopSubagentSet(t, "fake/m2")
 	s := New()
 	const named = "claude-haiku-4-5-20251001"
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", named, "worker", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", named, "worker", "/v1/messages", true)
 	if got, _ := u.seen(); got != "m2" {
 		t.Fatalf("tier subagent sent %q, want m2", got)
 	}
@@ -218,7 +219,7 @@ func TestDesktopSubagentGroupTarget(t *testing.T) {
 	}
 	desktopSubagentSet(t, "group/workers")
 	s := New()
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
 	if got, _ := u.seen(); got != "m2" {
 		t.Fatalf("group sent %q, want m2", got)
 	}
@@ -241,7 +242,7 @@ func TestDesktopSubagentKept(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			why := tc.why
 			u := desktopSubagentSetup(t)
-			target, key := tc.target, Token+"-claude-desktop"
+			target, key := tc.target, gwaddr.Token+"-claude-desktop"
 			switch why {
 			case "owl doesn't serve it now":
 				target = "fake/missing"
@@ -303,7 +304,7 @@ func TestDesktopSubagentNextRequest(t *testing.T) {
 	s := New()
 	for _, target := range []string{"fake/m2", "fake/m3", ""} {
 		desktopSubagentSet(t, target)
-		desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
 		want := strings.TrimPrefix(target, "fake/")
 		if want == "" {
 			want = "m1"
@@ -319,13 +320,13 @@ func TestDesktopSubagentNextRequest(t *testing.T) {
 func TestDesktopSubagentKeepsLeadPick(t *testing.T) {
 	desktopSubagentSetup(t)
 	s := New()
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", "", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", "", "/v1/messages", true)
 	desktopSubagentSet(t, "fake/m2")
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages", true)
 	if b, err := os.ReadFile(desktopPickedPath()); err != nil || strings.TrimSpace(string(b)) != "fake/m1" {
 		t.Fatalf("lead picked model %q: %v", b, err)
 	}
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m3", "worker", "/v1/messages", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m3", "worker", "/v1/messages", true)
 	if b, err := os.ReadFile(desktopPickedPath()); err != nil || strings.TrimSpace(string(b)) != "fake/m1" {
 		t.Fatalf("different subagent replaced lead pick with %q: %v", b, err)
 	}
@@ -338,7 +339,7 @@ func TestDesktopSubagentCountTokens(t *testing.T) {
 	desktopSubagentSet(t, "fake/m2")
 	s := New()
 	for _, sub := range []string{"worker", ""} {
-		desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", sub, "/v1/messages/count_tokens", true)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", sub, "/v1/messages/count_tokens", true)
 		want := "m1"
 		if sub != "" {
 			want = "m2"
@@ -347,11 +348,11 @@ func TestDesktopSubagentCountTokens(t *testing.T) {
 			t.Fatalf("count sent %q to %q, want %s", got, path, want)
 		}
 	}
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", aliasFor("fake/m1"), "worker", "/v1/messages/count_tokens", true)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", aliasFor("fake/m1"), "worker", "/v1/messages/count_tokens", true)
 	if got, _ := u.seen(); got != "m2" {
 		t.Fatalf("alias count sent %q, want m2", got)
 	}
-	desktopSubagentAsk(t, s, Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages/count_tokens", false)
+	desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", "fake/m1", "worker", "/v1/messages/count_tokens", false)
 	if got, _ := u.seen(); got != "m1" {
 		t.Fatalf("helper count sent %q, want m1", got)
 	}

@@ -29,6 +29,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -242,7 +243,7 @@ func Run(args []string) error {
 	}
 	base := strings.TrimRight(os.Getenv("OWL_GATEWAY"), "/")
 	if base == "" {
-		base = gateway.URL()
+		base = gwaddr.URL()
 	}
 	s := &server{gateway: base, client: &http.Client{Timeout: callLongest()}, enc: json.NewEncoder(os.Stdout), agent: gateway.DrawAgent, pending: map[string]chan rpc{}}
 	err := s.serve(os.Stdin)
@@ -490,7 +491,7 @@ func (s *server) generate(raw json.RawMessage, used *string, c caller) (string, 
 	body, _ := json.Marshal(req)
 	r, _ := http.NewRequest(http.MethodPost, s.gateway+endpoint, bytes.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
-	r.Header.Set("Authorization", "Bearer "+gateway.Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	r.Header.Set("User-Agent", c.agent)
 	res, err := s.client.Do(r)
 	if err != nil {
@@ -916,7 +917,7 @@ func (s *server) call(c caller, method, path string, body []byte) ([]byte, int, 
 	if body != nil {
 		r.Header.Set("Content-Type", "application/json")
 	}
-	r.Header.Set("Authorization", "Bearer "+gateway.Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	r.Header.Set("User-Agent", c.agent)
 	res, err := s.client.Do(r)
 	if err != nil {
@@ -1084,7 +1085,7 @@ func (s *server) ask(method string, params any) (json.RawMessage, int, error) {
 	r, _ := http.NewRequestWithContext(ctx, http.MethodPost, s.gateway+gateway.ImageMCPPath, bytes.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", "application/json, text/event-stream")
-	r.Header.Set("Authorization", "Bearer "+gateway.Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	s.mu.Lock()
 	r.Header.Set("User-Agent", s.agent)
 	s.mu.Unlock()

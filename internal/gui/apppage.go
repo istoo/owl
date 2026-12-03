@@ -17,6 +17,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -347,7 +348,7 @@ func appPagePortOK(port int) error {
 	if port < 1024 || port > 65535 {
 		return errors.New("a port is a number from 1024 to 65535")
 	}
-	if u, err := url.Parse(gateway.URL()); err == nil && u.Port() == strconv.Itoa(port) {
+	if u, err := url.Parse(gwaddr.URL()); err == nil && u.Port() == strconv.Itoa(port) {
 		return fmt.Errorf("port %d is the gateway's: pick another one", port)
 	}
 	return nil

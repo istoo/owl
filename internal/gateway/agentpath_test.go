@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -54,7 +55,7 @@ func TestAgentInPath(t *testing.T) {
 			t.Errorf("%s: served at %q as %q", p, r.URL.Path, agentOf(r))
 		}
 	}
-	if got := AgentURL("http://127.0.0.1:3425/", "openbot"); got != "http://127.0.0.1:3425/agent/openbot" {
+	if got := gwaddr.AgentURL("http://127.0.0.1:3425/", "openbot"); got != "http://127.0.0.1:3425/agent/openbot" {
 		t.Errorf("AgentURL: %q", got)
 	}
 }

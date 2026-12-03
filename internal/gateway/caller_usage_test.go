@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -141,7 +142,7 @@ func TestManagedLANGuard(t *testing.T) {
 	}
 	h := lanGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		who := access.Caller(r.Context())
-		if who.KeyID != keys[0].ID || r.URL.Query().Get("key") != Token {
+		if who.KeyID != keys[0].ID || r.URL.Query().Get("key") != gwaddr.Token {
 			t.Fatal("query key or user not normalized", who)
 		}
 	}))

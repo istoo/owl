@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -161,7 +162,7 @@ func TestUpdateRestartsTheGatewayItFindsWithoutOwlAddr(t *testing.T) {
 	if got := restartRunning(gateway.ClientURL(), "v9.9.10"); !strings.Contains(got, "restarts into v9.9.10") {
 		t.Errorf("update found no running owl: %q", got)
 	}
-	if got := restartRunning(gateway.URL(), "v9.9.10"); !strings.Contains(got, "isn't running") {
+	if got := restartRunning(gwaddr.URL(), "v9.9.10"); !strings.Contains(got, "isn't running") {
 		t.Errorf("the address Settings has is not where the fake serves: %q", got)
 	}
 }

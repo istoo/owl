@@ -22,6 +22,7 @@ import (
 	"github.com/istoo/owl/internal/dirent"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
@@ -681,7 +682,7 @@ func ompTakesMax(v string) bool {
 // send output_config.effort, which Sonnet 4.5 and Haiku 4.5 refuse. One on
 // Gemini's API goes to the gateway's /v1beta on google-generative-ai
 // (#4277, ompGeminiMode).
-func ompProvider() ompProviderEntry { return ompProviderAt(gateway.URL(), ompVersion()) }
+func ompProvider() ompProviderEntry { return ompProviderAt(gwaddr.URL(), ompVersion()) }
 
 // ompProviderAt is ompProvider for an omp of version (as ompVersion) that
 // reaches the gateway at gw.
@@ -759,7 +760,7 @@ func ompProviderAt(gw, version string) ompProviderEntry {
 	// skips a model of a keyless provider as "credentials unavailable"
 	// (image-gen.ts, isAuthenticated turns auth: none's kNoAuth away; omp
 	// 18.15.0 run against a stand-in gateway), where chat goes without one
-	if key := keyAt(gw); key != gateway.Token || len(images) > 0 {
+	if key := keyAt(gw); key != gwaddr.Token || len(images) > 0 {
 		e.Auth, e.APIKey = "", key
 	}
 	return e

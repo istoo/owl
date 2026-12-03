@@ -7,6 +7,7 @@ import (
 
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -55,6 +56,6 @@ var updateCandidates = func() []string {
 			out = append(out, "http://"+net.JoinHostPort(h, p))
 		}
 	}
-	out = append(out, gateway.SavedURL(), "http://127.0.0.1:"+strconv.Itoa(settings.DefaultPort))
+	out = append(out, gwaddr.SavedURL(), "http://127.0.0.1:"+strconv.Itoa(settings.DefaultPort))
 	return out
 }

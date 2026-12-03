@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/codexcat"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -46,7 +47,7 @@ func TestCodexNativeModelsTakeSetWindows(t *testing.T) {
 
 	list := func() (map[string]map[string]any, string) {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		New().Handler().ServeHTTP(rec, req)
 		var got struct {

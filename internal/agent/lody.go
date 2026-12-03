@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -64,7 +64,7 @@ func LodyLink(base string) string {
 		Endpoints []endpoint        `json:"endpoints"`
 	}{
 		Kind: "custom", ID: "owl", Name: "Owl",
-		Auth: map[string]string{"method": "apiKey", "apiKey": gateway.TokenFor("lody")},
+		Auth: map[string]string{"method": "apiKey", "apiKey": gwaddr.TokenFor("lody")},
 		Endpoints: []endpoint{
 			{"anthropic-messages", base, []string{"claude-code"}, base + "/v1/models"},
 			{"openai-responses", base + "/v1", []string{"codex"}, base + "/v1/models"},
@@ -128,7 +128,7 @@ func lody(home string) *Agent {
 			}
 			return runtime.GOOS == "darwin" && lodyBundle(macAppFolders(home))
 		},
-		Import: func() string { return LodyLink(gateway.URL()) },
+		Import: func() string { return LodyLink(gwaddr.URL()) },
 		// There is no public status API. Never infer import success from a
 		// click, generated runtime files, or Lody's private document store.
 	}

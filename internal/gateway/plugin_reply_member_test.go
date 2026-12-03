@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -86,7 +87,7 @@ func TestPluginReplyNamesMember(t *testing.T) {
 		{"messages, asked", "", "/v1/messages", `{"model":"group/claude","max_tokens":100,"messages":[{"role":"user","content":"hello"}]`, "group/claude"},
 	} {
 		for _, stream := range []bool{false, true} {
-			for _, token := range []string{"", TokenFor("claude")} {
+			for _, token := range []string{"", gwaddr.TokenFor("claude")} {
 				name := fmt.Sprintf("%s/stream %v/token %q", c.name, stream, token)
 				t.Run(name, func(t *testing.T) {
 					if err := settings.Save(settings.Settings{ReplyModel: c.reply}); err != nil {

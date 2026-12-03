@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // fakeOlderGateway is the test binary run as another process holding the
@@ -69,9 +69,9 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 	port := freePort(t)
 	addr := "127.0.0.1:" + strconv.Itoa(port)
 	t.Setenv("OWL_ADDR", addr)
-	was := gateway.Version
-	gateway.Version = "0.1.630"
-	defer func() { gateway.Version = was }()
+	was := gwaddr.Version
+	gwaddr.Version = "0.1.630"
+	defer func() { gwaddr.Version = was }()
 	served.Store(nil)
 	waits := []*time.Duration{&quitWait, &killWait, &startWait}
 	olds := []time.Duration{quitWait, killWait, startWait}

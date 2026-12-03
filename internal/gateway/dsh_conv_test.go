@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 )
@@ -134,7 +135,7 @@ func TestDshRoutesCarryTheSessionConvs(t *testing.T) {
 		if strings.HasSuffix(name, "-turn.json") {
 			// package agent names dsh by its User-Agent, which this
 			// package's tests don't register: its token says the same
-			r.Header.Set("Authorization", "Bearer "+TokenFor("dsh"))
+			r.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("dsh"))
 		}
 		w := httptest.NewRecorder()
 		s.Handler().ServeHTTP(w, r)

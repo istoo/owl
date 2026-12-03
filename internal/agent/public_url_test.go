@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Codex stays on the local gateway even when its advertised URL changes.
@@ -17,8 +17,8 @@ func TestCodexPublicURL(t *testing.T) {
 	if err := cx.Fields[0].Set("fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if cfg := read(); !strings.Contains(cfg, `openai_base_url = "`+gateway.URL()+gateway.CodexPath+`"`) ||
-		!strings.Contains(cfg, `base_url = "`+gateway.URL()+`/v1"`) {
+	if cfg := read(); !strings.Contains(cfg, `openai_base_url = "`+gwaddr.URL()+gwaddr.CodexPath+`"`) ||
+		!strings.Contains(cfg, `base_url = "`+gwaddr.URL()+`/v1"`) {
 		t.Fatalf("local URL not written:\n%s", cfg)
 	}
 	t.Setenv("OWL_PUBLIC_URL", "")
@@ -46,7 +46,7 @@ func TestGeminiPublicURL(t *testing.T) {
 	if err := gm.Field("model").Set("fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := edit.GetEnvFile(path, "GOOGLE_GEMINI_BASE_URL"); got != gateway.URL() {
+	if got, _ := edit.GetEnvFile(path, "GOOGLE_GEMINI_BASE_URL"); got != gwaddr.URL() {
 		t.Fatalf("base URL: %q", got)
 	}
 	for _, public := range []string{"https://another.example.com", ""} {

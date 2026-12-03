@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -53,7 +54,7 @@ func TestLANGuard(t *testing.T) {
 	if err := settings.Save(s); err != nil {
 		t.Fatal(err)
 	}
-	if addr := listenAddr(); addr != "0.0.0.0:"+Port() {
+	if addr := listenAddr(); addr != "0.0.0.0:"+gwaddr.Port() {
 		t.Fatal(addr)
 	}
 	for _, hdr := range [][]string{nil, {"Authorization", "Bearer owl"}, {"x-api-key", "wrong"}} {
@@ -103,11 +104,11 @@ func TestLANGuard(t *testing.T) {
 // A gateway on every interface is reached here on loopback.
 func TestURLOfWildcard(t *testing.T) {
 	t.Setenv("OWL_ADDR", "0.0.0.0:3499")
-	if u := URL(); u != "http://127.0.0.1:3499" {
+	if u := gwaddr.URL(); u != "http://127.0.0.1:3499" {
 		t.Fatal(u)
 	}
 	t.Setenv("OWL_ADDR", "")
-	if u := URL(); u != "http://127.0.0.1:3425" {
+	if u := gwaddr.URL(); u != "http://127.0.0.1:3425" {
 		t.Fatal(u)
 	}
 }
@@ -116,18 +117,18 @@ func TestURLOfWildcard(t *testing.T) {
 // the token it was given; the others still by their User-Agent.
 func TestAgentOf(t *testing.T) {
 	for _, c := range []struct{ auth, key, ua, want string }{
-		{"Bearer " + TokenFor("alma"), "", "ai-sdk/openai/2.0.52 ai-sdk/provider-utils/3.0.12 runtime/node.js/v22", "alma"},
+		{"Bearer " + gwaddr.TokenFor("alma"), "", "ai-sdk/openai/2.0.52 ai-sdk/provider-utils/3.0.12 runtime/node.js/v22", "alma"},
 		// alma-server's (Alma 0.4's @ai-sdk/openai 4.0.15 under Node 22,
 		// whose navigator.userAgent the AI SDK appends): Alma's by the key
 		// owl gives its provider, the AI SDK's without it (Lutra.x)
-		{"Bearer " + TokenFor("alma"), "", "ai-sdk/openai/4.0.15 ai-sdk/provider-utils/5.0.10 runtime/node.js/22", "alma"},
-		{"Bearer " + Token, "", "ai-sdk/openai/4.0.15 ai-sdk/provider-utils/5.0.10 runtime/node.js/22", "ai-sdk"},
-		{"", TokenFor("alma"), "ai-sdk/anthropic/2.0.1", "alma"},
-		{"Bearer " + TokenFor("qoder"), "", "Bun/1.4.2", "qoder"},
-		{"Bearer " + TokenFor("hanako"), "", "OpenAI/JS 6.0.0", "hanako"},
-		{"Bearer " + Token, "", "claude-cli/2.1.0 (external, cli)", "claude-cli"},
-		{"Bearer " + Token, "", "ai-sdk/openai/2.0.52", "ai-sdk"},
-		{"Bearer " + Token + "-", "", "codex_cli_rs/0.40.0", "codex_cli_rs"},
+		{"Bearer " + gwaddr.TokenFor("alma"), "", "ai-sdk/openai/4.0.15 ai-sdk/provider-utils/5.0.10 runtime/node.js/22", "alma"},
+		{"Bearer " + gwaddr.Token, "", "ai-sdk/openai/4.0.15 ai-sdk/provider-utils/5.0.10 runtime/node.js/22", "ai-sdk"},
+		{"", gwaddr.TokenFor("alma"), "ai-sdk/anthropic/2.0.1", "alma"},
+		{"Bearer " + gwaddr.TokenFor("qoder"), "", "Bun/1.4.2", "qoder"},
+		{"Bearer " + gwaddr.TokenFor("hanako"), "", "OpenAI/JS 6.0.0", "hanako"},
+		{"Bearer " + gwaddr.Token, "", "claude-cli/2.1.0 (external, cli)", "claude-cli"},
+		{"Bearer " + gwaddr.Token, "", "ai-sdk/openai/2.0.52", "ai-sdk"},
+		{"Bearer " + gwaddr.Token + "-", "", "codex_cli_rs/0.40.0", "codex_cli_rs"},
 	} {
 		r := httptest.NewRequest("POST", "/v1/chat/completions", nil)
 		if c.auth != "" {
@@ -444,7 +445,7 @@ func TestNetworkGatewayGuardsEveryRoute(t *testing.T) {
 		{"GET", "/v1/realtime?model=m"}, {"GET", "/realtime?model=m"},
 		{"POST", "/v1/videos"}, {"GET", "/v1/videos/v1"}, {"GET", "/v1/videos/v1/content"},
 		{"POST", "/_owl/claude-mcp/tok"}, {"POST", "/mcp/neon"},
-		{"POST", CodexPath + "/responses"}, {"GET", CodexCatalogPath},
+		{"POST", gwaddr.CodexPath + "/responses"}, {"GET", CodexCatalogPath},
 		{"GET", "/v1beta/models"}, {"POST", "/v1beta/models/m:generateContent"},
 		{"GET", "/nowhere"},
 	}
@@ -524,7 +525,7 @@ func TestDefaultGateway(t *testing.T) {
 	routeTable = func() string { return docker }
 	ifaceNames = func() []string { return []string{"lo", "eth0"} }
 	inThisContainer = func() bool { return true }
-	if got, want := ContainerHostURL(), Scheme()+"://172.17.0.1:"+Port(); got != want {
+	if got, want := ContainerHostURL(), Scheme()+"://172.17.0.1:"+gwaddr.Port(); got != want {
 		t.Errorf("in a container: %q, want %q", got, want)
 	}
 	ifaceNames = func() []string { return []string{"lo", "eth0", "docker0"} }

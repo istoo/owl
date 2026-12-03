@@ -19,6 +19,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwmw"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -438,7 +439,7 @@ func (s *Server) dialRealtime(ctx context.Context, r *http.Request, p provider.P
 	}
 	stampUA(dctx, p, req.Header)
 	if p.IsRemoteOwl() {
-		req.Header.Set("User-Agent", "owl/"+Version)
+		req.Header.Set("User-Agent", "owl/"+gwaddr.Version)
 		passOnCaller(dctx, req)
 	}
 	// OpenAI's beta Realtime API asks for its header

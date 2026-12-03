@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -1605,7 +1606,7 @@ func (s *Server) remoteVideoContent(ctx context.Context, w http.ResponseWriter, 
 	stampUA(ctx, p, req.Header)
 	if p.IsRemoteOwl() {
 		// vendors are told no caller
-		req.Header.Set("User-Agent", "owl/"+Version)
+		req.Header.Set("User-Agent", "owl/"+gwaddr.Version)
 		passOnCaller(ctx, req)
 		passOnUA(req, callerUA(ctx))
 	}

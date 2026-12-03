@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -69,7 +70,7 @@ func (s *Server) visionMCPCall(r *http.Request, m mcpMessage) (any, map[string]a
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "owl-vision", "title": "Owl Image Recognition", "version": Version},
+			"serverInfo":      map[string]any{"name": "owl-vision", "title": "Owl Image Recognition", "version": gwaddr.Version},
 			"instructions":    "analyze_image looks at an image with the model owl describes images with (Settings → Models → Image recognition) and answers in text: for a model or agent that can't see images, or to read a screenshot, chart or diagram.",
 		}, nil
 	case "ping":

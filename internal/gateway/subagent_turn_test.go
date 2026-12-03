@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -39,7 +40,7 @@ func TestSubagentTurnTagged(t *testing.T) {
 				t.Fatal(err)
 			}
 			s := New()
-			desktopSubagentAsk(t, s, Token+"-"+tc.key, "fake/m1", tc.sub, "/v1/messages", tc.tools)
+			desktopSubagentAsk(t, s, gwaddr.Token+"-"+tc.key, "fake/m1", tc.sub, "/v1/messages", tc.tools)
 			r := lastRoute(s)
 			if r.SubagentID != tc.want || r.Kind != "" {
 				t.Fatalf("subagentId %q kind %q, want %q and no kind", r.SubagentID, r.Kind, tc.want)
@@ -63,7 +64,7 @@ func TestSubagentTurnKindFirst(t *testing.T) {
 	s := New()
 	req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(
 		`{"model":"fake/m1","max_tokens":200,"messages":[{"role":"user","content":"hi"}],"tools":[{"name":"Bash","input_schema":{"type":"object"}}]}`))
-	req.Header.Set("x-api-key", Token+"-claude-desktop")
+	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	req.Header.Set("User-Agent", desktopCodeUA)
 	req.Header.Set("x-claude-code-agent-id", "worker")
 	req.Header.Set("x-openai-subagent", "review")

@@ -27,20 +27,13 @@ import (
 	"github.com/istoo/owl/internal/claudeseal"
 	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/codexsummary"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/textcut"
 	"github.com/istoo/owl/internal/usage"
 )
-
-// CodexPath is where Codex's built-in OpenAI provider reaches owl, as its
-// `openai_base_url`. Codex keeps its own sign-in and sends what it would send
-// the ChatGPT backend: a request for one of its own models goes on there as
-// it came, one for a owl model (a catalog id, provider/model) is served
-// like any other, and the model list is OpenAI's with owl's added. Ending
-// in /backend-api/codex keeps Codex treating it as that backend.
-const CodexPath = "/backend-api/codex"
 
 // codexAPIBase is where a Codex signed in with an API key sends its requests;
 // its model list still comes from the ChatGPT backend. A var so tests can
@@ -72,16 +65,16 @@ func (s *Server) codexBackend(w http.ResponseWriter, r *http.Request) {
 	// turn is served as its POST is (responses_ws.go), and Codex sends
 	// only a turn's new input after the reply it follows (#4058)
 	if wantsSocket(r) {
-		if strings.TrimPrefix(r.URL.Path, CodexPath) == "/responses" && s.serveResponsesSocket(w, r) {
+		if strings.TrimPrefix(r.URL.Path, gwaddr.CodexPath) == "/responses" && s.serveResponsesSocket(w, r) {
 			return
 		}
-		http.Error(w, "owl serves a WebSocket on "+CodexPath+"/responses alone", http.StatusUpgradeRequired)
+		http.Error(w, "owl serves a WebSocket on "+gwaddr.CodexPath+"/responses alone", http.StatusUpgradeRequired)
 		return
 	}
 	// the pool's accounts and their model lists say they are this Codex, or
 	// newer: the backend serves a model only to a client that knows it
 	provider.SawCodexClient(r.Header)
-	rest := strings.TrimPrefix(r.URL.Path, CodexPath)
+	rest := strings.TrimPrefix(r.URL.Path, gwaddr.CodexPath)
 	// a turn of Codex's own is read to codexBodyLimit, one for a owl
 	// model held to the limit of every other route once it is named
 	body, ok := s.readRequestBody(w, r, provider.Responses, s.codexLimitOf())
@@ -533,7 +526,7 @@ func loggedAnswers(convs ...string) []loggedAnswer {
 		// ponytail: host " as " is provider.Where. A relay that starts
 		// writing Host that way would be counted as a lead's answerer.
 		ownRelay := r.Provider == "openai" || (r.Provider == "codex" && !strings.Contains(r.Host, " as "))
-		if ownRelay && strings.HasPrefix(r.Endpoint, CodexPath) {
+		if ownRelay && strings.HasPrefix(r.Endpoint, gwaddr.CodexPath) {
 			return // Codex's own sign-in
 		}
 		a := loggedAnswer{provider: r.Provider, at: r.Time}
@@ -2409,7 +2402,7 @@ func (s *Server) askCodexList(rctx context.Context, h http.Header, query string,
 type codexListAuth struct{}
 
 func keepCodexListAuth(r *http.Request, identified bool) *http.Request {
-	if r.Method != http.MethodGet || r.URL.Path != CodexPath+"/models" {
+	if r.Method != http.MethodGet || r.URL.Path != gwaddr.CodexPath+"/models" {
 		return r
 	}
 	auth := ""
@@ -2421,7 +2414,7 @@ func keepCodexListAuth(r *http.Request, identified bool) *http.Request {
 		auth = ""
 	} else {
 		token := strings.TrimSpace(a[7:])
-		if token == "" || token == Token || strings.HasPrefix(token, Token+"-") || access.Named(token) || access.Default(token) {
+		if token == "" || token == gwaddr.Token || strings.HasPrefix(token, gwaddr.Token+"-") || access.Named(token) || access.Default(token) {
 			auth = ""
 		}
 	}
@@ -3840,7 +3833,7 @@ func (s *Server) codexCompact(w http.ResponseWriter, r *http.Request, body []byt
 	// turn's failure. On CodexPath Codex's provider is its own "OpenAI",
 	// which asks the turn's model itself, a summary where owl's local
 	// one is only what was asked and the last reply
-	prev := !strings.HasPrefix(r.URL.Path, CodexPath+"/") && previousModelCompaction(r, body)
+	prev := !strings.HasPrefix(r.URL.Path, gwaddr.CodexPath+"/") && previousModelCompaction(r, body)
 	if msg, held := s.compactFails.held(key, model); held && !prev {
 		log.Printf("codex compaction: %s", msg)
 		writeError(w, provider.Responses, http.StatusBadRequest, msg)

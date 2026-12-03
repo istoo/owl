@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -63,7 +63,7 @@ func Rewire(as []*Agent) (moved []string, err error) {
 // turned on or off or its key made anew, that reach the gateway from beyond
 // loopback (an agent in a WSL distro under NAT): the key they send there is
 // the sharing key while sharing is on (keyAt), so it changed with it. One
-// connected while nothing was shared kept gateway.Token, which the gateway
+// connected while nothing was shared kept gwaddr.Token, which the gateway
 // turns away from beyond loopback, after sharing was turned on for it.
 func Rekey(as []*Agent) (moved []string, err error) {
 	var away []*Agent
@@ -189,7 +189,7 @@ func owlWrote(v string, addresses []string) bool {
 	if !strings.Contains(v, "://") {
 		return false
 	}
-	if sameHost(v, gateway.URL()) {
+	if sameHost(v, gwaddr.URL()) {
 		return true
 	}
 	for _, addr := range addresses {

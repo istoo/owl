@@ -9,7 +9,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -129,9 +129,9 @@ func TestWSLPiPick(t *testing.T) {
 		if m, _ := edit.GetJSON(settings, "defaultModel"); m != "relay/glm-4.6" {
 			t.Fatalf("settings:\n%s", readFile(settings))
 		}
-		gw := gateway.URL()
+		gw := gwaddr.URL()
 		if !mirrored {
-			gw = "http://172.20.0.1:" + gateway.Port()
+			gw = "http://172.20.0.1:" + gwaddr.Port()
 		}
 		var file struct {
 			Providers map[string]map[string]any `json:"providers"`
@@ -140,12 +140,12 @@ func TestWSLPiPick(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := file.Providers["owl"]
-		if got["baseUrl"] != gw+"/v1" || got["apiKey"] != gateway.Token {
+		if got["baseUrl"] != gw+"/v1" || got["apiKey"] != gwaddr.Token {
 			t.Fatalf("mirrored %v: %v", mirrored, got)
 		}
 		// the same block as native Pi's, the gateway's address aside
 		native, _ := json.Marshal(owlProviderJSON("pi"))
-		want := strings.ReplaceAll(string(native), `"`+gateway.URL(), `"`+gw)
+		want := strings.ReplaceAll(string(native), `"`+gwaddr.URL(), `"`+gw)
 		if b, _ := json.Marshal(got); string(b) != want {
 			t.Fatalf("mirrored %v:\n got %s\nwant %s", mirrored, b, want)
 		}

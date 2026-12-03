@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwmw"
 	"github.com/istoo/owl/internal/masking"
 	"github.com/istoo/owl/internal/netproxy"
@@ -321,7 +322,7 @@ func TestUnredactedAskedButSentElsewhereMasked(t *testing.T) {
 	req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
 	// Claude Code, known by its token (TestClaudeTierStandInByFamily)
 	req.Header.Set("User-Agent", "claude-cli/2.1.295 (external, cli)")
-	req.Header.Set("x-api-key", TokenFor("claude"))
+	req.Header.Set("x-api-key", gwaddr.TokenFor("claude"))
 	New().Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 || len(got) == 0 || f.calls != 0 {
 		t.Fatalf("%d %s; vendor sent %q, local asked %d times", rec.Code, rec.Body, got, f.calls)

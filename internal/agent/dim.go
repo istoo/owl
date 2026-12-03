@@ -31,7 +31,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/update"
 )
 
@@ -110,7 +110,7 @@ func dim(home string) *Agent { return dimIn(here(home)) }
 func dimIn(at place) *Agent {
 	file := dimFile()
 	model := jsonGet(file, "model")
-	gw, key := gateway.URL, func() string { return agentKey("dim") }
+	gw, key := gwaddr.URL, func() string { return agentKey("dim") }
 	on := func() bool { return usesOwl(model()) }
 	spec := func() *launchSpec { return dimLaunch(gw(), key(), model()) }
 	shell := func(set bool) {

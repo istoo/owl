@@ -43,7 +43,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // raycastApp is Raycast's macOS bundle.
@@ -58,7 +58,7 @@ func raycast(home string) *Agent {
 		if !on {
 			return raycastUnwire(path)
 		}
-		return raycastWire(path, raycastProviderYAML(gateway.URL()))
+		return raycastWire(path, raycastProviderYAML(gwaddr.URL()))
 	}
 	return &Agent{
 		ID: "raycast", Name: "Raycast", Icon: "raycast", NoLibrary: notLookedAt, Aliases: []string{"raycast-ai"},

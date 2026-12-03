@@ -14,7 +14,7 @@ import (
 	toml "github.com/pelletier/go-toml/v2"
 	"github.com/tidwall/jsonc"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // projectMCPFiles is the file, in a project, each agent reads the project's
@@ -139,7 +139,7 @@ func (l *Library) syncProjectMCP(p *Project, hubs map[string]*Server, fail func(
 				continue
 			}
 			if !slices.ContainsFunc(want[rel], func(x *Server) bool { return x.Name == s.Name }) {
-				want[rel] = append(want[rel], through(s, gateway.URL()))
+				want[rel] = append(want[rel], through(s, gwaddr.URL()))
 			}
 		}
 	}

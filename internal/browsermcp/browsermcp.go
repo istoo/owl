@@ -34,6 +34,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Run serves stdin and stdout until stdin ends.
@@ -90,7 +91,7 @@ func serveSessions(in io.Reader, out io.Writer, base string) error {
 func gatewayBase() string {
 	base := strings.TrimRight(os.Getenv("OWL_GATEWAY"), "/")
 	if base == "" {
-		base = gateway.URL()
+		base = gwaddr.URL()
 	}
 	return base
 }
@@ -294,7 +295,7 @@ func (s *bridge) pass(m message, body []byte) {
 	}
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Accept", "application/json")
-	r.Header.Set("Authorization", "Bearer "+gateway.Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	if s.session != "" {
 		r.Header.Set(gateway.BrowserSessionHeader, callerSession(body, s.session))
 	}

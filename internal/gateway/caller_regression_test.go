@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
@@ -27,7 +28,7 @@ func TestLoopbackRemainsPermissive(t *testing.T) {
 		if err := settings.Save(settings.Settings{LAN: shared}); err != nil {
 			t.Fatal(err)
 		}
-		for _, token := range []string{"", "anything", Token, TokenFor("alma"), "sk-owl-stale", secrets[0]} {
+		for _, token := range []string{"", "anything", gwaddr.Token, gwaddr.TokenFor("alma"), "sk-owl-stale", secrets[0]} {
 			for _, addr := range []string{"127.0.0.1:5000", "[::1]:5000"} {
 				r := httptest.NewRequest("GET", "/v1/models", nil)
 				r.RemoteAddr = addr
@@ -169,7 +170,7 @@ func TestLegacyCallerWithReadOnlyConfiguration(t *testing.T) {
 		if code := call(s.LANKey, header); code != http.StatusOK {
 			t.Fatal("unmigrated legacy client lost access", header, code)
 		}
-		for _, secret := range []string{"", "wrong", Token} {
+		for _, secret := range []string{"", "wrong", gwaddr.Token} {
 			if code := call(secret, header); code != http.StatusUnauthorized {
 				t.Fatal("fallback accepted another credential", header, code)
 			}
@@ -244,7 +245,7 @@ func TestCallerUsageCodexOwnModel(t *testing.T) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		io.WriteString(w, sse(`data: {"type":"response.completed","response":{"id":"r1","usage":{"input_tokens":9,"output_tokens":2}}}`))
 	})
-	r := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"hi"}`))
+	r := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"hi"}`))
 	r.Header.Set("Authorization", "Bearer chatgpt-token")
 	r = r.WithContext(access.WithIdentity(r.Context(), access.Identity{KeyID: "desk", KeyName: "Desk"}))
 	w := httptest.NewRecorder()

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func freeAddr(t *testing.T) string {
@@ -44,7 +45,7 @@ func TestTUIServesTheGatewayWhenNoneDoes(t *testing.T) {
 	if !gw.here.Load() {
 		t.Fatal("not marked as served here")
 	}
-	if s := gatewayStatus(); !strings.Contains(s, gateway.URL()) || !strings.Contains(s, "served while owl tui is open") {
+	if s := gatewayStatus(); !strings.Contains(s, gwaddr.URL()) || !strings.Contains(s, "served while owl tui is open") {
 		t.Fatalf("status %q", s)
 	}
 	stop()

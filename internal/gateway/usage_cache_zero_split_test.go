@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -103,7 +104,7 @@ func checkCacheSearch(t *testing.T, delta string, hour int) {
 			}
 			body := fmt.Sprintf(`{"model":"up/m","max_tokens":100,"stream":%t,"messages":[{"role":"user","content":"latest go"}],"tools":[{"type":"web_search_20250305","name":"web_search"}]}`, stream)
 			r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-			r.Header.Set("x-api-key", Token)
+			r.Header.Set("x-api-key", gwaddr.Token)
 			r.RemoteAddr = "127.0.0.1:12345"
 			w := httptest.NewRecorder()
 			lanGuard(New().Handler()).ServeHTTP(w, r)

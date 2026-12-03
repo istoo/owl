@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // ljlwlcz on X: the first update from a owl older than gateway.json
@@ -32,7 +33,7 @@ func TestUpdateFindsAOwlThatWroteNoRecord(t *testing.T) {
 		t.Errorf("--addr is the user's word: %q", got)
 	}
 	t.Setenv("OWL_ADDR", "127.0.0.1:9")
-	if got := updateBase(""); got != gateway.URL() {
+	if got := updateBase(""); got != gwaddr.URL() {
 		t.Errorf("OWL_ADDR is the user's word: %q", got)
 	}
 	// nothing answers anywhere: the address the command knew

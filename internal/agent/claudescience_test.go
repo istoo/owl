@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // fakeScience is claude-science's daemon as its CLI tells it: status,
@@ -103,8 +103,8 @@ func TestClaudeScienceRestartsItsDaemon(t *testing.T) {
 	if err := field.Set(owlID); err != nil {
 		t.Fatal(err)
 	}
-	if got, ok := f.base(); !ok || got != gateway.URL() {
-		t.Errorf("its daemon was started on %q (set %v), want %s", got, ok, gateway.URL())
+	if got, ok := f.base(); !ok || got != gwaddr.URL() {
+		t.Errorf("its daemon was started on %q (set %v), want %s", got, ok, gwaddr.URL())
 	}
 	if want := []string{"status", "stop", "serve --detached --no-browser --port 8123", "status"}; !slices.Equal(f.calls, want) {
 		t.Errorf("ran %q, want %q", f.calls, want)
@@ -117,7 +117,7 @@ func TestClaudeScienceRestartsItsDaemon(t *testing.T) {
 	if err := field.Set(owlID); err != nil || !slices.Equal(f.calls, []string{"status"}) {
 		t.Errorf("set again: %v, ran %q", err, f.calls)
 	}
-	if !strings.Contains(a.Launch(), scienceVar+"="+gateway.URL()) && !strings.Contains(a.Launch(), `$env:`+scienceVar+`="`+gateway.URL()) {
+	if !strings.Contains(a.Launch(), scienceVar+"="+gwaddr.URL()) && !strings.Contains(a.Launch(), `$env:`+scienceVar+`="`+gwaddr.URL()) {
 		t.Errorf("launch %q", a.Launch())
 	}
 
@@ -138,7 +138,7 @@ func TestClaudeScienceRestartsItsDaemon(t *testing.T) {
 	f.running, f.calls = false, nil
 	f.lock()
 	keepScienceOnce()
-	if got, _ := f.base(); !f.running || got != gateway.URL() || a.Check() != "" {
+	if got, _ := f.base(); !f.running || got != gwaddr.URL() || a.Check() != "" {
 		t.Errorf("not started again on the gateway: %q, %q", f.calls, got)
 	}
 	if f.port != 8123 {
@@ -168,7 +168,7 @@ func TestClaudeScienceRestartsItsDaemon(t *testing.T) {
 		t.Errorf("started while disconnected: %q", f.calls)
 	}
 	// a disconnect with none running starts none
-	writeScienceMark(scienceMark{URL: gateway.URL(), PID: 1})
+	writeScienceMark(scienceMark{URL: gwaddr.URL(), PID: 1})
 	if err := field.Set(""); err != nil || f.running {
 		t.Errorf("a disconnect started one: %v %q", err, f.calls)
 	}
@@ -278,7 +278,7 @@ func TestClaudeScienceTakesBackFromItsApp(t *testing.T) {
 	scienceKeep.lockPID = ours
 	f.calls = nil
 	keepScienceOnce()
-	if got, _ := f.base(); f.pid == 900 || got != gateway.URL() || f.port != 18481 {
+	if got, _ := f.base(); f.pid == 900 || got != gwaddr.URL() || f.port != 18481 {
 		t.Errorf("not put back on the gateway on its port: %q, pid %d, base %q, port %d", f.calls, f.pid, got, f.port)
 	}
 	if m, _ := readScienceMark(); m.PID != f.pid || scienceCheck() != "" {

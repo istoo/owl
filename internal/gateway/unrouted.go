@@ -18,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/masking"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -79,7 +80,7 @@ var unroutedUploadGrace = 8 * time.Minute
 func unroutedWatched(path string) bool {
 	switch path {
 	case "/v1/chat/completions", "/chat/completions", "/v1/responses", "/responses",
-		"/v1/messages", "/messages", CodexPath + "/responses":
+		"/v1/messages", "/messages", gwaddr.CodexPath + "/responses":
 		return true
 	}
 	return strings.HasPrefix(path, "/v1beta/models/") && (strings.HasSuffix(path, ":generateContent") || strings.HasSuffix(path, ":streamGenerateContent"))

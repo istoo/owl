@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -45,7 +46,7 @@ func TestWSLCallerServedWithSharingOff(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	fakeWSLNet(t, "172.17.32.1/20")
 	key := WSLKey()
-	if !strings.HasPrefix(key, wslKeyPrefix) || strings.HasPrefix(key, Token) {
+	if !strings.HasPrefix(key, wslKeyPrefix) || strings.HasPrefix(key, gwaddr.Token) {
 		t.Fatalf("key %q", key)
 	}
 	if fi, err := os.Stat(wslKeyPath()); err != nil || fi.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {
@@ -78,13 +79,13 @@ func TestWSLCallerServedWithSharingOff(t *testing.T) {
 	if code, body := call(distro, win, bearer(key)); code != 200 || seen == nil {
 		t.Fatalf("WSL key: %d %s", code, body)
 	}
-	if !local(seen) || seen.Header.Get("Authorization") != "Bearer "+Token {
+	if !local(seen) || seen.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
 		t.Errorf("served as %s with %q", seen.RemoteAddr, seen.Header.Get("Authorization"))
 	}
 	if code, _ := call(distro, win, bearer(key+"-codex")); code != 200 || agentOf(seen) != "codex" {
 		t.Errorf("WSL key for codex: %d, agent %q", code, agentOf(seen))
 	}
-	if code, _ := call(distro, win, func(r *http.Request) { r.Header.Set("x-api-key", key) }); code != 200 || seen.Header.Get("x-api-key") != Token {
+	if code, _ := call(distro, win, func(r *http.Request) { r.Header.Set("x-api-key", key) }); code != 200 || seen.Header.Get("x-api-key") != gwaddr.Token {
 		t.Errorf("x-api-key: %d", code)
 	}
 	for name, c := range map[string]struct {
@@ -92,7 +93,7 @@ func TestWSLCallerServedWithSharingOff(t *testing.T) {
 		set      func(*http.Request)
 	}{
 		"no key":            {distro, win, nil},
-		"the token":         {distro, win, bearer(Token)},
+		"the token":         {distro, win, bearer(gwaddr.Token)},
 		"a wrong key":       {distro, win, bearer(key[:len(key)-1] + "x")},
 		"the key, extended": {distro, win, bearer(key + "x")},
 		"another network":   {"192.168.1.20:5000", win, bearer(key)},
@@ -185,7 +186,7 @@ func TestServeWSLListensBesideLoopback(t *testing.T) {
 	go func() { s.serveWSL(ctx, srv); close(done) }()
 	t.Cleanup(func() { cancel(); <-done; srv.Close() })
 
-	at := "http://" + net.JoinHostPort("::1", Port()) + "/"
+	at := "http://" + net.JoinHostPort("::1", gwaddr.Port()) + "/"
 	answers := func() bool {
 		c := &http.Client{Timeout: time.Second}
 		res, err := c.Get(at)
@@ -338,7 +339,7 @@ func TestServeWSLListensAtVia(t *testing.T) {
 	go func() { s.serveWSL(ctx, srv); close(done) }()
 	t.Cleanup(func() { cancel(); <-done; srv.Close() })
 
-	at := "http://" + net.JoinHostPort("::1", Port()) + "/"
+	at := "http://" + net.JoinHostPort("::1", gwaddr.Port()) + "/"
 	answers := func() bool {
 		res, err := (&http.Client{Timeout: time.Second}).Get(at)
 		if err != nil {

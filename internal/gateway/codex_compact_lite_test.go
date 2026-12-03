@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -70,7 +71,7 @@ func TestCodexLiteCompactionOffersNoTools(t *testing.T) {
 		t.Fatalf("fixture: %s", body)
 	}
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	req.Header.Set("X-OpenAI-Internal-Codex-Responses-Lite", "true")

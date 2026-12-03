@@ -14,7 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -127,7 +127,7 @@ func TestOpenMausBotEngine(t *testing.T) {
 	}
 	insts := ombRead(t, path)
 	e := ombFormat(t, insts[owlID])
-	if e.Environment["ANTHROPIC_BASE_URL"] != gateway.URL() || e.Environment["ANTHROPIC_AUTH_TOKEN"] != gateway.Token || e.Environment["ANTHROPIC_API_KEY"] != gateway.Token {
+	if e.Environment["ANTHROPIC_BASE_URL"] != gwaddr.URL() || e.Environment["ANTHROPIC_AUTH_TOKEN"] != gwaddr.Token || e.Environment["ANTHROPIC_API_KEY"] != gwaddr.Token {
 		t.Errorf("environment: %v", e.Environment)
 	}
 	if e.Config.ConfigDir != filepath.Join(dir, "providers", owlID) {
@@ -257,7 +257,7 @@ func TestOpenMausBotKeepsTheUsers(t *testing.T) {
 	if got.Environment["HTTPS_PROXY"] != "http://proxy:8080" {
 		t.Errorf("the user's environment not kept: %v", got.Environment)
 	}
-	if _, ok := got.Environment["CLAUDE_CODE_USE_BEDROCK"]; ok || got.Environment["ANTHROPIC_AUTH_TOKEN"] != gateway.Token {
+	if _, ok := got.Environment["CLAUDE_CODE_USE_BEDROCK"]; ok || got.Environment["ANTHROPIC_AUTH_TOKEN"] != gwaddr.Token {
 		t.Errorf("the routing is the user's: %v", got.Environment)
 	}
 	if slices.Contains(got.Config.EndpointModels, "gone/old") || got.Environment["ANTHROPIC_MODEL"] != got.Config.EndpointModels[0] {

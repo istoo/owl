@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"sync/atomic"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -94,7 +95,7 @@ func (s *Server) restartToUpdate(w http.ResponseWriter, r *http.Request) {
 		Force   bool   `json:"force"`
 	}
 	json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
-	reply := RestartReply{State: "unsupported", Version: Version}
+	reply := RestartReply{State: "unsupported", Version: gwaddr.Version}
 	f := restarter.Load()
 	if in.Force {
 		if ff := forceRestarter.Load(); ff != nil {
@@ -103,7 +104,7 @@ func (s *Server) restartToUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	if f != nil {
 		reply = (*f)(in.Version)
-		reply.Version = Version
+		reply.Version = gwaddr.Version
 	}
 	log.Printf("restart to update to %q asked from %s: %s", in.Version, r.RemoteAddr, reply.State)
 	writeJSON(w, http.StatusOK, reply)

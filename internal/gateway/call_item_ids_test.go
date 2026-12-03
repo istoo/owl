@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -117,7 +118,7 @@ func TestOwlModelOpenAICallIDs(t *testing.T) {
 	s := New()
 	for _, model := range []string{"openai/gpt-5.5", "group/g"} {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"`+model+`","stream":true,"store":false,"input":`+otherVendorsCalls+`}`))
+		req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"`+model+`","stream":true,"store":false,"input":`+otherVendorsCalls+`}`))
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		req.Header.Set("chatgpt-account-id", "acct-1")
 		s.Handler().ServeHTTP(rec, req)
@@ -151,8 +152,8 @@ func TestResponsesRelayCallIDs(t *testing.T) {
 			compact bool
 		}{
 			{"responses", "/v1/responses", false},
-			{"codex", CodexPath + "/responses", false},
-			{"compact", CodexPath + "/responses", true},
+			{"codex", gwaddr.CodexPath + "/responses", false},
+			{"compact", gwaddr.CodexPath + "/responses", true},
 		} {
 			t.Run(model+"/"+tc.name, func(t *testing.T) {
 				input := otherVendorsCalls
@@ -202,7 +203,7 @@ func TestCodexOwnModelCustomCallIDs(t *testing.T) {
 	chatgpt(t, openaiIDs(&got))
 	for _, path := range []string{"/responses", "/responses/compact"} {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("POST", CodexPath+path, strings.NewReader(`{"model":"gpt-5.5","stream":true,"store":false,"input":`+otherVendorsCalls+`}`))
+		req := httptest.NewRequest("POST", gwaddr.CodexPath+path, strings.NewReader(`{"model":"gpt-5.5","stream":true,"store":false,"input":`+otherVendorsCalls+`}`))
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		req.Header.Set("chatgpt-account-id", "acct-1")
 		New().Handler().ServeHTTP(rec, req)

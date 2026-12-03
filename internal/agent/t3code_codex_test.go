@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -90,9 +90,9 @@ func TestT3CodeCodexInstance(t *testing.T) {
 	want := map[string]string{
 		"model_provider":                                str(owlID),
 		"model_providers.owl.name":                      str("owl"),
-		"model_providers.owl.base_url":                  str(gateway.URL() + "/v1"),
+		"model_providers.owl.base_url":                  str(gwaddr.URL() + "/v1"),
 		"model_providers.owl.wire_api":                  str("responses"),
-		"model_providers.owl.experimental_bearer_token": str(gateway.Token),
+		"model_providers.owl.experimental_bearer_token": str(gwaddr.Token),
 		"model_providers.owl.http_headers":              `{"x-openai-actor-authorization"="owl"}`,
 		"model_catalog_json":                            str(cat),
 	}
@@ -135,7 +135,7 @@ func TestT3CodeCodexInstance(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if e, _ := t3CodexRead(t, path); !strings.Contains(e.Config.LaunchArgs, t3CodexBase(gateway.URL())) || a.Check() != "" {
+	if e, _ := t3CodexRead(t, path); !strings.Contains(e.Config.LaunchArgs, t3CodexBase(gwaddr.URL())) || a.Check() != "" {
 		t.Errorf("not repaired: %s / %q", e.Config.LaunchArgs, a.Check())
 	}
 
@@ -164,7 +164,7 @@ func TestT3CodeCodexInstanceAddedOnce(t *testing.T) {
 	path := filepath.Join(home, ".t3", "userdata", "settings.json")
 	a := t3code(home)
 	os.MkdirAll(filepath.Dir(path), 0o755)
-	if err := edit.SetJSON(path, edit.KV{Path: t3Instance, Value: t3Merged(path, gateway.URL())}); err != nil {
+	if err := edit.SetJSON(path, edit.KV{Path: t3Instance, Value: t3Merged(path, gwaddr.URL())}); err != nil {
 		t.Fatal(err)
 	}
 	if err := a.Sync(); err != nil {

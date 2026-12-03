@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -382,13 +382,13 @@ func TestDshRouteAgainLeavesTheRouteWithNoCatalog(t *testing.T) {
 	web := filepath.Join(home, ".dsh", "profiles", "web", "cordis.patch.yml")
 	os.MkdirAll(filepath.Dir(web), 0o755)
 	os.WriteFile(web, []byte(stale), 0o644)
-	if _, err := dshRouteAgain(web, owlModels("dsh"), gateway.URL()); err != nil {
+	if _, err := dshRouteAgain(web, owlModels("dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(web); string(b) != stale {
 		t.Fatalf("a route written with no catalog:\n%s", b)
 	}
-	if err := dshSync(filepath.Join(home, ".dsh"), gateway.URL()); err != nil {
+	if err := dshSync(filepath.Join(home, ".dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(web); string(b) != stale {
@@ -451,7 +451,7 @@ func TestDshFillNewProfilesLeavesABareProfileWithNoCatalog(t *testing.T) {
 		"- id: agent-default-model\n  config:\n    provider: owl\n    model: deepseek/pro\n"), 0o644)
 	bare := "# A new profile.\n[]\n"
 	os.WriteFile(desktop, []byte(bare), 0o644)
-	if err := dshSync(dir, gateway.URL()); err != nil {
+	if err := dshSync(dir, gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(desktop); string(b) != bare {
@@ -468,7 +468,7 @@ func TestDshFillNewProfilesFillsABareProfile(t *testing.T) {
 		dshRouteFixture("deepseek/pro", "deepseek/flash")+
 		"- id: agent-default-model\n  config:\n    provider: owl\n    model: deepseek/flash\n"), 0o644)
 	os.WriteFile(desktop, []byte("# A new profile.\n[]\n"), 0o644)
-	if err := dshSync(dir, gateway.URL()); err != nil {
+	if err := dshSync(dir, gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(desktop)
@@ -495,7 +495,7 @@ func TestDshFillNewProfilesWhenTheStartIsTheUsers(t *testing.T) {
 		dshRouteFixture("deepseek/pro", "deepseek/flash")+
 		"- id: agent-default-model\n  config:\n    provider: deepseek-account\n    model: deepseek-v4-pro\n"), 0o644)
 	os.WriteFile(desktop, []byte(dshProfileTemplate), 0o644)
-	if err := dshSync(dir, gateway.URL()); err != nil {
+	if err := dshSync(dir, gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(desktop)
@@ -523,7 +523,7 @@ func TestDshFillNewProfilesWhenTheStartIsTheUsers(t *testing.T) {
 	// no profile wired, dsh not set up through owl: none is filled
 	os.WriteFile(web, []byte(dshProfileTemplate), 0o644)
 	os.WriteFile(desktop, []byte(dshProfileTemplate), 0o644)
-	if err := dshSync(dir, gateway.URL()); err != nil {
+	if err := dshSync(dir, gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{web, desktop} {
@@ -583,7 +583,7 @@ func TestDshRouteKeepsTheAPIPickedInDsh(t *testing.T) {
 		{"openai-responses", gatewayV1(), "openai-responses", gatewayV1()},
 		// dsh's Models page keeps the base as it was; Anthropic's SDK adds
 		// /v1/messages to it
-		{"anthropic-messages", gatewayV1(), "anthropic-messages", gateway.URL()},
+		{"anthropic-messages", gatewayV1(), "anthropic-messages", gwaddr.URL()},
 		{"google-generative-ai", gatewayV1(), "openai-completions", gatewayV1()},
 		{`""`, gatewayV1(), "openai-completions", gatewayV1()},
 	} {

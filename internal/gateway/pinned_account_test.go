@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -50,7 +51,7 @@ func pinnedPost(t *testing.T, s *Server, path, model, account string) (int, stri
 	return rec.Code, rec.Body.String()
 }
 
-var pinPaths = map[string]string{"/v1/responses": "codex/gpt-5.5", CodexPath + "/responses": "gpt-5.5"}
+var pinPaths = map[string]string{"/v1/responses": "codex/gpt-5.5", gwaddr.CodexPath + "/responses": "gpt-5.5"}
 
 // X-Magpie-Account names the account that answers, over the one routing
 // would pick first (acct-1, Codex's own), on owl's endpoint and on

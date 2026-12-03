@@ -22,7 +22,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 	_ "github.com/istoo/owl/internal/sqlitedb"
 )
@@ -182,7 +182,7 @@ func cherryStudio(home string) *Agent {
 			}
 			return false
 		},
-		Import: func() string { return CherryStudioLink(gateway.URL()) },
-		Added:  func() (bool, bool) { return st.read(home, gateway.URL()) },
+		Import: func() string { return CherryStudioLink(gwaddr.URL()) },
+		Added:  func() (bool, bool) { return st.read(home, gwaddr.URL()) },
 	}
 }

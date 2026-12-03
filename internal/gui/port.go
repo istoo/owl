@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -85,7 +86,7 @@ func setPort(p int) (portJSON, error) {
 	}
 	cur := settings.Load()
 	was := cur.Port
-	if strconv.Itoa(want) == gateway.Port() {
+	if strconv.Itoa(want) == gwaddr.Port() {
 		if was != p {
 			// the write re-reads under the settings lock (M41)
 			if _, err := settings.Update(func(s *settings.Settings) error {
@@ -98,8 +99,8 @@ func setPort(p int) (portJSON, error) {
 		return portJSON{Port: want}, nil
 	}
 	gw := served.Load()
-	if gw == nil && gateway.Running() && owlOnPort(gateway.Port()) {
-		return portJSON{}, fmt.Errorf("another owl serves the gateway at %s: set its port there, or quit it first", gateway.URL())
+	if gw == nil && gateway.Running() && owlOnPort(gwaddr.Port()) {
+		return portJSON{}, fmt.Errorf("another owl serves the gateway at %s: set its port there, or quit it first", gwaddr.URL())
 	}
 	host := "127.0.0.1"
 	if cur.LAN {

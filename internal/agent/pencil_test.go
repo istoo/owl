@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -158,7 +158,7 @@ func TestPencilModels(t *testing.T) {
 	}
 
 	p := pencilFormat(t, provs[owlID])
-	if p.API != "openai-completions" || p.BaseURL != gatewayV1() || p.APIKey != gateway.TokenFor("pencil") {
+	if p.API != "openai-completions" || p.BaseURL != gatewayV1() || p.APIKey != gwaddr.TokenFor("pencil") {
 		t.Errorf("provider: %s", provs[owlID])
 	}
 	ids := []string{}

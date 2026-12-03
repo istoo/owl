@@ -43,7 +43,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -242,7 +242,7 @@ func buddyWriteAt(path, agent string, on bool, where place) error {
 	}
 	// the keys owl's models are asked with: the gateway's, or that of a
 	// owl on another machine the user pointed them at
-	keys := map[string]bool{gateway.TokenFor(agent): true, agentKey(agent): true}
+	keys := map[string]bool{gwaddr.TokenFor(agent): true, agentKey(agent): true}
 	if away {
 		keys[agentKeyAt(agent, where.gw())] = true
 	}

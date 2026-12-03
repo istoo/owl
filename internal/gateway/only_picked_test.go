@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -37,7 +38,7 @@ func TestOnlyPickedModelsList(t *testing.T) {
 	if err := provider.SetOnlyPicked("opencode", true); err != nil {
 		t.Fatal(err)
 	}
-	if got := list(TokenFor("opencode")); !got["fake/m1"] {
+	if got := list(gwaddr.TokenFor("opencode")); !got["fake/m1"] {
 		t.Fatalf("switched on, what was shown went: %v", got)
 	}
 	// a new model of the provider it had, and a new provider
@@ -51,16 +52,16 @@ func TestOnlyPickedModelsList(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got := list(TokenFor("opencode")); !got["fake/m1"] || got["fake/m2"] || got["fresh/x1"] {
+	if got := list(gwaddr.TokenFor("opencode")); !got["fake/m1"] || got["fake/m2"] || got["fresh/x1"] {
 		t.Errorf("only picked: %v", got)
 	}
-	if got := list(TokenFor("cursor")); !got["fake/m2"] || !got["fresh/x1"] {
+	if got := list(gwaddr.TokenFor("cursor")); !got["fake/m2"] || !got["fresh/x1"] {
 		t.Errorf("another agent's list: %v", got)
 	}
 	// asked for by name, one it isn't shown still answers
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(`{"model":"fresh/x1","stream":true,"messages":[{"role":"user","content":"hi"}]}`))
-	req.Header.Set("Authorization", "Bearer "+TokenFor("opencode"))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("opencode"))
 	New().Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 || !strings.Contains(string(f.got), `"x1"`) {
 		t.Errorf("a model not picked, by name: %d %s; upstream got %s", rec.Code, rec.Body, f.got)
@@ -69,7 +70,7 @@ func TestOnlyPickedModelsList(t *testing.T) {
 	if err := provider.SetPickedModels("opencode", []string{"fake/m1", "fresh/x1"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := list(TokenFor("opencode")); !got["fresh/x1"] || got["fake/m2"] {
+	if got := list(gwaddr.TokenFor("opencode")); !got["fresh/x1"] || got["fake/m2"] {
 		t.Errorf("fresh/x1 ticked: %v", got)
 	}
 }
@@ -93,7 +94,7 @@ func TestCodexModelListOnlyPicked(t *testing.T) {
 	defer func() { provider.CodexBase = was }()
 	list := func() []string {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		New().Handler().ServeHTTP(rec, req)
 		var got struct {

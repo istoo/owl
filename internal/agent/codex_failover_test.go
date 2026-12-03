@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -128,7 +129,7 @@ func TestCodexFailoverFromBeforeTakenOut(t *testing.T) {
 // wrote is taken away, and only that (#856: it was gone again after every
 // owl update).
 func TestCodexHandWrittenBaseURLStays(t *testing.T) {
-	base := gateway.URL() + gateway.CodexPath
+	base := gwaddr.URL() + gwaddr.CodexPath
 	home, read := codexHome(t, `{"tokens":{"access_token":"x","id_token":"x.e30.x"}}`,
 		"model = \"gpt-5.5\"\nopenai_base_url = \""+base+"\"\n")
 	cx := codex(home)
@@ -185,7 +186,7 @@ func TestCodexFailoverOnlyKeepsOwnModels(t *testing.T) {
 	defer func() { provider.CodexBase, gateway.CodexOwnOnly = wasBase, wasHook }()
 	models := func() []string {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", gateway.CodexPath+"/models", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		gateway.New().Handler().ServeHTTP(rec, req)
 		var got struct {

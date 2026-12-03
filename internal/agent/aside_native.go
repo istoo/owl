@@ -16,6 +16,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -313,7 +314,7 @@ func (c *asideConnection) provider() (string, string) {
 	if p.Key == "" || p.URL == "" {
 		return "foreign", "Aside's owl provider has no ownership credential; it will not be overwritten"
 	}
-	if p.Key != gateway.TokenFor("aside") && p.Key != agentKeyAt("aside", c.at.gw()) {
+	if p.Key != gwaddr.TokenFor("aside") && p.Key != agentKeyAt("aside", c.at.gw()) {
 		return "foreign", "Aside's owl provider belongs to another configuration; it will not be overwritten"
 	}
 	if !sameGateway(p.URL, c.at.v1()) {

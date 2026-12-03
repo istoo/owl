@@ -41,6 +41,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -556,13 +557,13 @@ func almaMade(p *almaProvider) bool { return p.Name == owlID }
 func almaKey() string { return agentKey("alma") }
 
 // almaKeyed gives owl's provider the key almaKey in place of one owl
-// gave it before: gateway.Token, from before there was one, or the key
+// gave it before: gwaddr.Token, from before there was one, or the key
 // named for Alma while the gateway's address beyond loopback wants the LAN
 // key, or the other way round (#1647); a key Alma gives back some other way
 // (encrypted) is left be. The key alone is sent: a baseURL, even the same
 // one, would have Alma drop its models.
 func almaKeyed(p *almaProvider) error {
-	if p.APIKey == almaKey() || !ourKey(p.APIKey) && p.APIKey != gateway.TokenFor("alma") {
+	if p.APIKey == almaKey() || !ourKey(p.APIKey) && p.APIKey != gwaddr.TokenFor("alma") {
 		return nil
 	}
 	return almaDo("PUT", "/api/providers/"+p.ID, map[string]any{"apiKey": almaKey()}, nil)

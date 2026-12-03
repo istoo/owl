@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -14,7 +15,7 @@ func postFrom(t *testing.T, s *Server, agent, path, body string) Route {
 	t.Helper()
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", path, strings.NewReader(body))
-	req.Header.Set("Authorization", "Bearer "+TokenFor(agent))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor(agent))
 	if strings.HasSuffix(path, "/messages") {
 		req.Header.Set("anthropic-version", "2023-06-01")
 	}

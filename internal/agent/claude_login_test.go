@@ -8,7 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -44,7 +44,7 @@ func TestClaudeKeepsItsClaudeAISignIn(t *testing.T) {
 	if err := a.Apply("model", "deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if tok, _ := env("ANTHROPIC_AUTH_TOKEN"); tok != gateway.Token {
+	if tok, _ := env("ANTHROPIC_AUTH_TOKEN"); tok != gwaddr.Token {
 		t.Fatalf("owl's key by default, got %q", tok)
 	}
 	if o := login.Options(a.Values()); len(o) != 2 {
@@ -61,7 +61,7 @@ func TestClaudeKeepsItsClaudeAISignIn(t *testing.T) {
 		if tok, has := env("ANTHROPIC_AUTH_TOKEN"); !has || tok != "" {
 			t.Fatalf("%s: ANTHROPIC_AUTH_TOKEN %q (set %v), want empty", when, tok, has)
 		}
-		if u, _ := env("ANTHROPIC_BASE_URL"); u != gateway.URL() {
+		if u, _ := env("ANTHROPIC_BASE_URL"); u != gwaddr.URL() {
 			t.Fatalf("%s: base URL %q", when, u)
 		}
 		if v := a.Values()["login"]; v != "claudeai" {
@@ -110,7 +110,7 @@ func TestClaudeKeepsItsClaudeAISignIn(t *testing.T) {
 	if err := a.Apply("login", ""); err != nil {
 		t.Fatal(err)
 	}
-	if tok, _ := env("ANTHROPIC_AUTH_TOKEN"); tok != gateway.Token || a.Values()["login"] != "" || a.Drift() != nil {
+	if tok, _ := env("ANTHROPIC_AUTH_TOKEN"); tok != gwaddr.Token || a.Values()["login"] != "" || a.Drift() != nil {
 		t.Fatalf("owl's key again: token %q, values %v, drift %+v", tok, a.Values(), a.Drift())
 	}
 	// owl's key emptied or taken out by hand: said, with the way to keep it so
@@ -157,7 +157,7 @@ func TestClaudeSignInThroughDisconnect(t *testing.T) {
 	if err := a.Connect(); err != nil {
 		t.Fatal(err)
 	}
-	if tok, has := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); !has || tok != "" || env("ANTHROPIC_BASE_URL") != gateway.URL() || a.Values()["login"] != "claudeai" {
+	if tok, has := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); !has || tok != "" || env("ANTHROPIC_BASE_URL") != gwaddr.URL() || a.Values()["login"] != "claudeai" {
 		t.Fatalf("switched on again:\n%s\nvalues %v", readFile(path), a.Values())
 	}
 }

@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/imagemcp"
 	"github.com/istoo/owl/internal/lazyre"
 )
@@ -105,7 +106,7 @@ func (g *toolGateway) do(method, path string, body []byte) (*http.Response, erro
 		r.Header.Set("Content-Type", "application/json")
 		r.Header.Set("Accept", "application/json, text/event-stream")
 	}
-	r.Header.Set("Authorization", "Bearer "+gateway.Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	r.Header.Set("User-Agent", toolAgent)
 	if body != nil {
 		// the folder it runs in, as `owl mcp memory` names it: the

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
 )
@@ -29,7 +30,7 @@ func TestOpenCodeCamelCacheKey(t *testing.T) {
 		body := `{"model":"fake/m1","stream":true,` + c.keys + `,"messages":[{"role":"user","content":"a <b> & c"}]}`
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(body))
-		req.Header.Set("Authorization", "Bearer "+Token)
+		req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		req.Header.Set("User-Agent", "opencode/1.19.5 ai-sdk/provider-utils/3.0.20 runtime/bun/1.3.5")
 		New().Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {

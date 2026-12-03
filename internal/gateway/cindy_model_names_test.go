@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -43,7 +44,7 @@ func TestCindyDiscoveryNamesModelsApart(t *testing.T) {
 		req := httptest.NewRequest("GET", "/v1/models", nil)
 		if cindy {
 			// Cindy's import link gives it the cindy key (CindyLink)
-			req.Header.Set("Authorization", "Bearer "+TokenFor("cindy"))
+			req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("cindy"))
 		}
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)

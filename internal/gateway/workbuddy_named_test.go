@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
 )
@@ -79,7 +80,7 @@ func TestWorkBuddyAsksByName(t *testing.T) {
 		handler.ServeHTTP(rec, req)
 		return rec
 	}
-	rec := send(TokenFor("workbuddy"))
+	rec := send(gwaddr.TokenFor("workbuddy"))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
 	}
@@ -89,7 +90,7 @@ func TestWorkBuddyAsksByName(t *testing.T) {
 	}
 	mu.Unlock()
 	// another agent's key: the name is no id of its list's
-	send(TokenFor("opencode"))
+	send(gwaddr.TokenFor("opencode"))
 	mu.Lock()
 	defer mu.Unlock()
 	if len(got["second"]) != 1 || len(got["first"]) != 1 {

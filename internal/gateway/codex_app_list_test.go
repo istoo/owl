@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/codexcat"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -43,7 +44,7 @@ func TestCodexModelListKeepsUsedModelsInTheAppsHundred(t *testing.T) {
 	defer func() { provider.CodexBase = was }()
 	list := func() ([]string, string) {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		New().Handler().ServeHTTP(rec, req)
 		var got struct {
@@ -151,7 +152,7 @@ func TestCodexModelListKeepsOwnModelsInTheAppsHundred(t *testing.T) {
 	provider.CodexBase = up.URL + "/backend-api/codex"
 	defer func() { provider.CodexBase = was }()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+	req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	New().Handler().ServeHTTP(rec, req)
 	var got struct {

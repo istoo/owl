@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
 )
 
@@ -78,7 +79,7 @@ func TestMCPProxyRejectsOversizedBody(t *testing.T) {
 		// no Content-Length: the body goes chunked
 		req, _ := http.NewRequest("POST", gw.URL+"/mcp/neon", struct{ *strings.Reader }{strings.NewReader(body)})
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Authorization", "Bearer "+Token)
+		req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			t.Fatal(err)

@@ -24,7 +24,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // billion-context's own settings file (billion-context.json): the few of
@@ -65,17 +65,17 @@ func biliCredFile() string { return BiliConfigFile() + ".summary-credentials.jso
 const biliRecipe = "owl"
 
 // biliRecipeAgent is the agent owl's gateway counts those requests
-// under (gateway.TokenFor).
+// under (gwaddr.TokenFor).
 const biliRecipeAgent = "billion-context"
 
 // biliCarriedURL is the gateway address a carried billion-context.json
 // names in owl's recipe: each computer's own gateway goes in when it is
 // written there (biliLocal), so two computers on different ports carry the
 // same bytes and don't sync it back and forth.
-const biliCarriedURL = "http://" + gateway.DefaultAddr + "/v1"
+const biliCarriedURL = "http://" + gwaddr.DefaultAddr + "/v1"
 
 // biliGatewayURL is this computer's gateway, as owl's recipe names it.
-var biliGatewayURL = func() string { return gateway.URL() + "/v1" }
+var biliGatewayURL = func() string { return gwaddr.URL() + "/v1" }
 
 // maxBiliCarried is the largest billion-context.json a sync carries; a
 // bigger one isn't a settings file anyone typed.
@@ -207,7 +207,7 @@ func putBili(text string, kept *backups) (bool, error) {
 // from this computer, so the key only says who is asking.
 func biliKey() error {
 	p := biliCredFile()
-	want := gateway.TokenFor(biliRecipeAgent)
+	want := gwaddr.TokenFor(biliRecipeAgent)
 	have, err := readBiliCreds(p)
 	if err != nil {
 		return err

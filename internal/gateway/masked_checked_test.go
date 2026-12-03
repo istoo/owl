@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/maskrec"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -62,7 +63,7 @@ func TestPiTurnsCountedAsChecked(t *testing.T) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", path, strings.NewReader(body))
 		// as Pi sends it: owl's token, its own name, session affinity
-		req.Header.Set("Authorization", "Bearer "+Token)
+		req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		req.Header.Set("User-Agent", "pi/0.70.2")
 		req.Header.Set("X-Session-Affinity", "pi-session-1")
 		s.Handler().ServeHTTP(rec, req)

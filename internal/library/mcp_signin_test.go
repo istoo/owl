@@ -3,7 +3,7 @@ package library
 import (
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
 )
@@ -40,7 +40,7 @@ func TestSignedInServerGoesThroughOwl(t *testing.T) {
 	}
 
 	f.SignIn(t, "neon") // the agents are given owl's address as it ends
-	local := gateway.URL() + "/mcp/neon"
+	local := gwaddr.URL() + "/mcp/neon"
 	for id, s := range given("neon") {
 		if s == nil || s.URL != local || s.Transport != "http" || s.Headers["Authorization"] != "" || s.Headers["X-Team"] != "acme" {
 			t.Fatalf("%s signed in: %+v", id, s)
@@ -74,7 +74,7 @@ func TestSignedInServerGoesThroughOwl(t *testing.T) {
 	renamed.Name = "neon2"
 	ok(t)(SaveServer("neon", renamed))
 	for id, s := range given("neon2") {
-		if s == nil || s.URL != gateway.URL()+"/mcp/neon2" {
+		if s == nil || s.URL != gwaddr.URL()+"/mcp/neon2" {
 			t.Fatalf("%s renamed: %+v", id, s)
 		}
 	}

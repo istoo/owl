@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // ServersConfig is what an agent's project file would hold with the
@@ -58,7 +58,7 @@ func ConfigOfServers(agent string, names []string) (*ServersConfig, error) {
 			out.Skipped = append(out.Skipped, name)
 			continue
 		}
-		if err := f.put(through(s, gateway.URL()), nil); err != nil {
+		if err := f.put(through(s, gwaddr.URL()), nil); err != nil {
 			return nil, err
 		}
 		put++

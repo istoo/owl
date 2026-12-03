@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -47,7 +48,7 @@ func (s *Server) remoteUpdate(w http.ResponseWriter, r *http.Request) {
 	if f := selfUpdater.Load(); f != nil {
 		out = (*f)(want)
 	}
-	out.Version = Version
+	out.Version = gwaddr.Version
 	log.Printf("update to follow %q asked by gateway key %q from %s: %s %s", want, who.KeyName, r.RemoteAddr, out.State, out.Why)
 	writeJSON(w, http.StatusOK, out)
 }

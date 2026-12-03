@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwbudget"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -143,7 +144,7 @@ func keyLimited(next http.Handler) http.Handler {
 // requestBody reads, defaultBodyLimit.
 func keyBodyLimit(path string) int64 {
 	switch {
-	case strings.HasPrefix(path, CodexPath+"/"):
+	case strings.HasPrefix(path, gwaddr.CodexPath+"/"):
 		// a turn on Codex's own path reads to its own limit (codexBackend)
 		return codexBodyLimit()
 	case path == "/v1/owl/usage/requests":

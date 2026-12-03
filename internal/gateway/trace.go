@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -1008,7 +1009,7 @@ func (s *Server) gatewayTrace(w http.ResponseWriter, r *http.Request) {
 // An address on another interface, or another host, gives "": the trace is
 // read from this computer alone, never from wherever OWL_ADDR points.
 func ownerURL() string {
-	h, p, err := net.SplitHostPort(Addr())
+	h, p, err := net.SplitHostPort(gwaddr.Addr())
 	if err != nil {
 		return ""
 	}

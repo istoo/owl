@@ -35,7 +35,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func qoder(home string) *Agent {
@@ -323,12 +323,12 @@ func qoderProviderAt(agent, model, v1 string) map[string]any {
 }
 
 // qoderKeyed: key is one owl gives Qoder's provider — its own,
-// gateway.TokenFor, since Qoder's requests carry Bun's User-Agent and
-// nothing of Qoder's, gateway.Token, which it was given before, or the LAN
+// gwaddr.TokenFor, since Qoder's requests carry Bun's User-Agent and
+// nothing of Qoder's, gwaddr.Token, which it was given before, or the LAN
 // sharing key one in a WSL distro is given (agentKeyAt); a sync gives it
 // the new one.
 func qoderKeyed(key, agent string) bool {
-	return key == gateway.TokenFor(agent) || ourKey(key)
+	return key == gwaddr.TokenFor(agent) || ourKey(key)
 }
 
 // what Qoder's builds say after a change (notice.go)

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -50,7 +50,7 @@ func TestMorph(t *testing.T) {
 	llm, raw := read()
 	h, _ := llm["headers"].(map[string]any)
 	if llm["inference_provider"] != "openai_response_compatible" || llm["provider"] != "openai_resp" || llm["model"] != "deepseek/pro" ||
-		llm["endpoint"] != gateway.URL()+"/v1" || llm["api_key"] != gateway.Token || llm["context_window_tokens"] != nil ||
+		llm["endpoint"] != gwaddr.URL()+"/v1" || llm["api_key"] != gwaddr.Token || llm["context_window_tokens"] != nil ||
 		h["User-Agent"] != morphUA || h["X-Team"] != "core" || llm["reasoning_effort"] != "high" ||
 		!strings.Contains(raw, "# mine") || !strings.Contains(raw, "enabled: true") {
 		t.Fatalf("config:\n%s", raw)
@@ -104,7 +104,7 @@ func TestMorph(t *testing.T) {
 	// the gateway's address changed under it: said so
 	f.Set("owl/deepseek/pro")
 	b, _ := os.ReadFile(path)
-	os.WriteFile(path, []byte(strings.Replace(string(b), gateway.URL(), "http://127.0.0.1:1", 1)), 0o644)
+	os.WriteFile(path, []byte(strings.Replace(string(b), gwaddr.URL(), "http://127.0.0.1:1", 1)), 0o644)
 	if c := a.Check(); !strings.Contains(c, "endpoint") {
 		t.Fatalf("check: %q", c)
 	}

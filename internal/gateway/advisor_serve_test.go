@@ -11,6 +11,7 @@ import (
 
 	"github.com/tidwall/gjson"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -86,7 +87,7 @@ func sendAdvised(t *testing.T, s *Server, body string, stream bool) []map[string
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/messages?beta=true", strings.NewReader(body))
 	req.Header.Set("User-Agent", "claude-cli/2.1.316 (external, cli)")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	s.Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body)

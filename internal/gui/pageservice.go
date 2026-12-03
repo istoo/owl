@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/dialguard"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // A plugin's page can be the way into a local service its host part runs
@@ -113,7 +113,7 @@ func (p *pluginPage) servicePortOn(r *http.Request) int {
 	if port < 1024 { // privileged
 		return 0
 	}
-	if strconv.Itoa(port) == gateway.Port() || port == requestPort(r) || port == listenPort(r) {
+	if strconv.Itoa(port) == gwaddr.Port() || port == requestPort(r) || port == listenPort(r) {
 		return 0
 	}
 	return port

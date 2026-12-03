@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -264,7 +265,7 @@ func TestDisabledCodexModelsListed(t *testing.T) {
 	list := func() []string {
 		t.Helper()
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", CodexPath+"/models?client_version=0.159.2", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models?client_version=0.159.2", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		New().Handler().ServeHTTP(rec, req)
 		var l struct {

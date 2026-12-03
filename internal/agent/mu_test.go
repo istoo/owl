@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -66,7 +66,7 @@ func TestMu(t *testing.T) {
 	}
 	got := file.Providers["owl"]
 	want := owlProviderJSON("pi").(map[string]any)
-	want["apiKey"] = gateway.TokenFor("mu")
+	want["apiKey"] = gwaddr.TokenFor("mu")
 	wb, _ := json.Marshal(want)
 	if b, _ := json.Marshal(got); string(b) != string(wb) || got["apiKey"] != "owl-mu" {
 		t.Fatalf("not Pi's block with mu's key:\n got %s\nwant %s", b, wb)
@@ -74,7 +74,7 @@ func TestMu(t *testing.T) {
 	if c := a.Check(); c != "" {
 		t.Fatal(c)
 	}
-	edit.SetJSON(models, edit.KV{Path: "providers.owl.apiKey", Value: gateway.Token})
+	edit.SetJSON(models, edit.KV{Path: "providers.owl.apiKey", Value: gwaddr.Token})
 	if a.Check() == "" {
 		t.Fatal("the shared key reads as mu's")
 	}

@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func TestLodyLink(t *testing.T) {
@@ -182,9 +182,9 @@ func TestLodyLinkCarriesNoSecret(t *testing.T) {
 	if !strings.HasPrefix(lan, access.Prefix) {
 		t.Fatalf("LAN key %q", lan)
 	}
-	link := LodyLink(gateway.URL())
+	link := LodyLink(gwaddr.URL())
 	if link == "" {
-		t.Fatalf("no link for the loopback gateway %s", gateway.URL())
+		t.Fatalf("no link for the loopback gateway %s", gwaddr.URL())
 	}
 	u, err := url.Parse(link)
 	if err != nil {
@@ -209,7 +209,7 @@ func TestLodyLinkCarriesNoSecret(t *testing.T) {
 	if err := json.Unmarshal(data, &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Auth.APIKey != gateway.TokenFor("lody") || got.Auth.APIKey != "owl-lody" {
+	if got.Auth.APIKey != gwaddr.TokenFor("lody") || got.Auth.APIKey != "owl-lody" {
 		t.Fatalf("key %q, want owl-lody", got.Auth.APIKey)
 	}
 	if len(got.Endpoints) == 0 {
@@ -225,7 +225,7 @@ func TestLodyLinkCarriesNoSecret(t *testing.T) {
 	}
 	for addr, want := range map[string]bool{"172.23.80.1:3425": false, "192.168.1.2:3425": false, "0.0.0.0:3425": true, "127.0.0.1:4567": true, "[::1]:4567": true} {
 		t.Setenv("OWL_ADDR", addr)
-		gw := gateway.URL()
+		gw := gwaddr.URL()
 		if got := LodyLink(gw) != ""; got != want {
 			t.Errorf("OWL_ADDR %s (%s): link %v, want %v", addr, gw, got, want)
 		}

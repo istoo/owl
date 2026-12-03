@@ -10,10 +10,11 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
-const codexAuthList = CodexPath + "/models?client_version=0.166.0&auth_test=kept"
+const codexAuthList = gwaddr.CodexPath + "/models?client_version=0.166.0&auth_test=kept"
 
 // Codex sends its ChatGPT OAuth token beside the gateway key. Both guards
 // must keep their identities apart, including when the key came in a URL.
@@ -31,7 +32,7 @@ func TestCodexModelsKeepOAuthBesideGatewayKey(t *testing.T) {
 			chatgpt(t, func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Query().Get("auth_test") == "kept" {
 					asks.Add(1)
-					if r.URL.Path != CodexPath+"/models" || r.URL.Query().Get("client_version") != "0.166.0" {
+					if r.URL.Path != gwaddr.CodexPath+"/models" || r.URL.Query().Get("client_version") != "0.166.0" {
 						t.Errorf("model-list route changed: %s", r.URL)
 					}
 					if r.Header.Get("Authorization") != "Bearer client-oauth" || r.Header.Get("chatgpt-account-id") != "client-account" {
@@ -98,7 +99,7 @@ func TestCodexModelsKeepOAuthBesideGatewayKey(t *testing.T) {
 // A gateway key authorizes access to owl, never to the ChatGPT account
 // stored on this computer. Missing OAuth stays a refusal, without a fetch.
 func TestCodexModelsGatewayKeyIsNotOAuth(t *testing.T) {
-	for _, bearer := range []string{"", "managed", Token, TokenFor("codex")} {
+	for _, bearer := range []string{"", "managed", gwaddr.Token, gwaddr.TokenFor("codex")} {
 		t.Run(bearer, func(t *testing.T) {
 			fresh(t)
 			var asks atomic.Int32

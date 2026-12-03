@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -36,8 +36,8 @@ func TestCodexWSLAppAddressKept(t *testing.T) {
 	}
 
 	// the user's edit: Windows as WSL reaches it, the catalog by its name
-	wsl := "http://172.28.96.1:" + gateway.Port()
-	if err := edit.SetTOMLTop(cx.Path, edit.KV{Path: "model_catalog_json", Value: "owl-models.json"}, edit.KV{Path: "openai_base_url", Value: wsl + gateway.CodexPath}); err != nil {
+	wsl := "http://172.28.96.1:" + gwaddr.Port()
+	if err := edit.SetTOMLTop(cx.Path, edit.KV{Path: "model_catalog_json", Value: "owl-models.json"}, edit.KV{Path: "openai_base_url", Value: wsl + gwaddr.CodexPath}); err != nil {
 		t.Fatal(err)
 	}
 	if err := edit.SetTOMLKey(cx.Path, "model_providers."+owlID, "base_url", wsl+"/v1"); err != nil {
@@ -53,8 +53,8 @@ func TestCodexWSLAppAddressKept(t *testing.T) {
 	keep := func(when string) {
 		t.Helper()
 		cfg := read()
-		if !strings.Contains(cfg, `openai_base_url = "`+wsl+gateway.CodexPath+`"`) || !strings.Contains(cfg, `base_url = "`+wsl+`/v1"`) ||
-			strings.Contains(cfg, "127.0.0.1:"+gateway.Port()) {
+		if !strings.Contains(cfg, `openai_base_url = "`+wsl+gwaddr.CodexPath+`"`) || !strings.Contains(cfg, `base_url = "`+wsl+`/v1"`) ||
+			strings.Contains(cfg, "127.0.0.1:"+gwaddr.Port()) {
 			t.Fatalf("%s: the address was not kept\n%s", when, cfg)
 		}
 		if c := codex(home).Check(); c != "" {
@@ -86,7 +86,7 @@ func TestCodexWSLAppAddressKept(t *testing.T) {
 // is not the Codex path, and owl's own address stays 127.0.0.1.
 func TestCodexKeptGatewayOnlyOwls(t *testing.T) {
 	home, _ := codexHome(t, "", "openai_base_url = \"https://relay.example/v1\"\n")
-	if got := codexKeptGateway(home + "/.codex/config.toml"); got != gateway.URL() {
+	if got := codexKeptGateway(home + "/.codex/config.toml"); got != gwaddr.URL() {
 		t.Fatalf("kept %q", got)
 	}
 }

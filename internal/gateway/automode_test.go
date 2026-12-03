@@ -20,6 +20,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/wslrun"
@@ -1053,7 +1054,7 @@ func TestAutoModeClassifierFollowsTheSwitchedModel(t *testing.T) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
 		req.Header.Set("User-Agent", "claude-cli/2.1.310 (external, cli)")
-		req.Header.Set("x-api-key", Token+"-claude")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude")
 		New().Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {
 			t.Fatalf("%d %s", rec.Code, rec.Body.String())

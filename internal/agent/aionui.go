@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 	_ "github.com/istoo/owl/internal/sqlitedb"
 )
@@ -112,7 +112,7 @@ func aionui() *Agent {
 		ID: "aionui", Name: "AionUi", Icon: "aionui", NoLibrary: notLookedAt,
 		Dir: dir, Path: dir,
 		detect: func() bool { return dir != "" && isDir(filepath.Join(dir, "aionui")) },
-		Import: func() string { return AionUiLink(gateway.URL()) },
-		Added:  func() (bool, bool) { return st.read(db, gateway.URL()) },
+		Import: func() string { return AionUiLink(gwaddr.URL()) },
+		Added:  func() (bool, bool) { return st.read(db, gwaddr.URL()) },
 	}
 }

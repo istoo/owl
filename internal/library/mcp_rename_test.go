@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
 	"github.com/istoo/owl/internal/settings"
@@ -152,7 +152,7 @@ func TestSaveServerRenameKeepsOAuth(t *testing.T) {
 					t.Errorf("%s kept the old MCP entry after rename", target.Agent.ID)
 				}
 				for _, name := range []string{tc.newName, "beta"} {
-					if s := given[name]; s == nil || s.Transport != "http" || s.URL != gateway.URL()+"/mcp/"+name {
+					if s := given[name]; s == nil || s.Transport != "http" || s.URL != gwaddr.URL()+"/mcp/"+name {
 						t.Errorf("%s MCP entry %s did not use its gateway URL: %+v", target.Agent.ID, name, s)
 					}
 				}

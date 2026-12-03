@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -345,7 +346,7 @@ func TestRouteEventsLiveFallback(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		go func() {
 			req, _ := http.NewRequest("POST", srv.URL+"/v1/chat/completions", strings.NewReader(`{"model":"group/g","stream":true,"messages":[{"role":"user","content":"private-prompt"}]}`))
-			req.Header.Set("Authorization", "Bearer "+Token)
+			req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 			req.Header.Set(SessionHeader, "private-session")
 			res, err := (&http.Client{Timeout: 20 * time.Second}).Do(req)
 			if err == nil {

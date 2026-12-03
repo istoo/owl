@@ -22,7 +22,7 @@ package agent
 // (opencode-config.ts, providerEntry), and the gateway takes a request with
 // no key from this computer. OpenCode sends it, with OpenCode's
 // User-Agent, so the address names OpenBot instead: the gateway reads
-// /agent/openbot off it (gateway.AgentPath) and counts the request as
+// /agent/openbot off it (gwaddr.AgentPath) and counts the request as
 // OpenBot's. A secret the user gave owl's entry in OpenBot stays.
 //
 // OpenBot's list decoders fail closed: one entry or model it wouldn't accept
@@ -55,7 +55,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 )
 
@@ -87,7 +87,7 @@ func openBot(home, cfg string) *Agent {
 		if !on {
 			return openBotUnwire(path)
 		}
-		return openBotWire(path, openBotEntry(gateway.URL()))
+		return openBotWire(path, openBotEntry(gwaddr.URL()))
 	}
 	return atomic(&Agent{
 		ID: "openbot", Name: "OpenBot", Icon: "openbot", Aliases: []string{"open-bot"},
@@ -212,7 +212,7 @@ func openBotEntry(gw string) openBotProvider {
 			break
 		}
 	}
-	return openBotProvider{ID: owlID, Name: "owl", BaseURL: gateway.AgentURL(gw, "openbot") + "/v1", Models: ms, Secret: json.RawMessage("null")}
+	return openBotProvider{ID: owlID, Name: "owl", BaseURL: gwaddr.AgentURL(gw, "openbot") + "/v1", Models: ms, Secret: json.RawMessage("null")}
 }
 
 // openBotWired says the file has owl's entry.

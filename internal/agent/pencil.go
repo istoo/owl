@@ -28,7 +28,7 @@ import (
 	"runtime"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func pencil(home string) *Agent {
@@ -51,7 +51,7 @@ func pencil(home string) *Agent {
 		},
 		ListOnly: true,
 		Sync: func() error {
-			return syncJSON(path, key, theirsKept(path, key, func() any { return pencilProviderJSON(gateway.URL()) }, "models"))
+			return syncJSON(path, key, theirsKept(path, key, func() any { return pencilProviderJSON(gwaddr.URL()) }, "models"))
 		},
 		// its picker lists the models picked for it (#1508)
 		ListsModels: true,
@@ -67,7 +67,7 @@ func pencil(home string) *Agent {
 				if v == "" {
 					return edit.DelJSON(path, key)
 				}
-				return edit.SetJSON(path, edit.KV{Path: key, Value: theirsKept(path, key, func() any { return pencilProviderJSON(gateway.URL()) }, "models")()})
+				return edit.SetJSON(path, edit.KV{Path: key, Value: theirsKept(path, key, func() any { return pencilProviderJSON(gwaddr.URL()) }, "models")()})
 			},
 			Options: func(map[string]string) []Option {
 				return []Option{{Value: owlID, Label: "owl", Icon: "owl", Note: "every owl model in Pencil's model picker"}}

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -103,8 +103,8 @@ func TestPiModelsAskedOnTheirNativeAPI(t *testing.T) {
 	// that refuses a thinking budget is told to think adaptively
 	for id, adaptive := range map[string]bool{"anth/claude-sonnet-5": true, "anth/kimi-k3": false} {
 		e := entries[id]
-		if e["baseUrl"] != gateway.URL() {
-			t.Errorf("%s: baseUrl %v, want %s", id, e["baseUrl"], gateway.URL())
+		if e["baseUrl"] != gwaddr.URL() {
+			t.Errorf("%s: baseUrl %v, want %s", id, e["baseUrl"], gwaddr.URL())
 		}
 		c, _ := e["compat"].(map[string]any)
 		if got := c["forceAdaptiveThinking"] == true; got != adaptive {
@@ -140,7 +140,7 @@ func TestPiModelsAskedOnTheirNativeAPI(t *testing.T) {
 		if e["api"] != want {
 			t.Errorf("OmO: %s: api %v, want %v", id, e["api"], want)
 		}
-		if want != nil && e["baseUrl"] != gateway.URL()+"/v1beta" {
+		if want != nil && e["baseUrl"] != gwaddr.URL()+"/v1beta" {
 			t.Errorf("OmO: %s baseUrl: %v", id, e)
 		}
 	}

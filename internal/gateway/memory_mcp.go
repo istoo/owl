@@ -14,6 +14,7 @@ import (
 	"time"
 
 	// search by meaning, when switched on (memory.Semantic)
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/localzone"
 	_ "github.com/istoo/owl/internal/memembed"
 	"github.com/istoo/owl/internal/memory"
@@ -141,7 +142,7 @@ func (s *Server) memoryMCPCall(r *http.Request, m mcpMessage) (any, map[string]a
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": memoryServerName, "title": "Owl Memory", "version": Version},
+			"serverInfo":      map[string]any{"name": memoryServerName, "title": "Owl Memory", "version": gwaddr.Version},
 			"instructions":    "Memory shared by every agent the user works with. Search it before asking the user something they may have said before; save what they ask to be remembered, and preferences, rules and corrections they state; forget what they say no longer holds.",
 		}, nil
 	case "ping":
@@ -420,7 +421,7 @@ func (c memoryCaller) inProject(arg string) (memoryCaller, error) {
 // look: as text, and as an object for a script to check.
 func memoryContext(c memoryCaller) (string, map[string]any) {
 	scopes, _ := c.scopes("")
-	ctx := map[string]any{"server": map[string]any{"name": memoryServerName, "version": Version}, "scopes": scopes}
+	ctx := map[string]any{"server": map[string]any{"name": memoryServerName, "version": gwaddr.Version}, "scopes": scopes}
 	var b strings.Builder
 	if c.agent != "" {
 		ctx["agent"] = map[string]any{"id": c.agent, "from": c.agentFrom}
@@ -444,7 +445,7 @@ func memoryContext(c memoryCaller) (string, map[string]any) {
 		ctx["project"] = nil
 		b.WriteString("Project: none. None of your folders is known here: give memory_search and memory_save a project (a folder, or a key), or run owl mcp memory in the project's folder.\n")
 	}
-	fmt.Fprintf(&b, "A search with scope all looks in: %s.\nowl-memory %s", strings.Join(scopes, ", "), Version)
+	fmt.Fprintf(&b, "A search with scope all looks in: %s.\nowl-memory %s", strings.Join(scopes, ", "), gwaddr.Version)
 	return b.String(), ctx
 }
 

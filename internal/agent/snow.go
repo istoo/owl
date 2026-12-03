@@ -24,7 +24,7 @@ package agent
 // config" button copies these profiles, owl's among them, into it.
 //
 // Snow's requests carry no User-Agent of its own (an x-snow: <version>
-// header), so the key is what tells them apart: gateway.TokenFor("snow").
+// header), so the key is what tells them apart: gwaddr.TokenFor("snow").
 
 import (
 	"encoding/json"
@@ -40,7 +40,7 @@ import (
 	"github.com/tidwall/jsonc"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // snowProfile is the name of the profile owl writes.
@@ -444,7 +444,7 @@ func snowIn(at place) *Agent {
 
 // snowOurKey says k is a key owl gives Snow CLI.
 func snowOurKey(k string) bool {
-	return k != "" && (ourKey(k) || strings.HasPrefix(k, gateway.Token+"-"))
+	return k != "" && (ourKey(k) || strings.HasPrefix(k, gwaddr.Token+"-"))
 }
 
 // snowIsOurs says a profile (or config.json) is owl's: its key is one

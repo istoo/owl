@@ -7,6 +7,7 @@ import (
 
 	"github.com/istoo/owl/internal/codexrelay"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // gatewayFreeEvery is how often owl serve, waiting for the gateway's
@@ -71,9 +72,9 @@ func awaitGatewayFree(every time.Duration) {
 
 // standbyLine says, once, why owl serve waits: who has the port.
 func standbyLine(o gateway.Served) string {
-	who := "another program has " + gateway.URL()
+	who := "another program has " + gwaddr.URL()
 	if o.Running {
-		who = "another owl serves the gateway on " + gateway.URL()
+		who = "another owl serves the gateway on " + gwaddr.URL()
 		var about []string
 		if o.Serves != "" {
 			about = append(about, o.Serves)

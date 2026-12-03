@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 )
 
@@ -92,7 +93,7 @@ func (s *Server) sessionsMCPCall(r *http.Request, m mcpMessage) (any, map[string
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": sessionsServerName, "title": "Owl Sessions", "version": Version},
+			"serverInfo":      map[string]any{"name": sessionsServerName, "title": "Owl Sessions", "version": gwaddr.Version},
 			"instructions":    "What was said in every coding agent's sessions on this computer. Search it for an earlier conversation, decision or fix, in this agent or another, and read the session it is in.",
 		}, nil
 	case "ping":

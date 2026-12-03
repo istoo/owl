@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -53,7 +54,7 @@ func TestPayloadTooLargeIsNotContextOverflow(t *testing.T) {
 // request. Neither account retry nor resting helps a member with a byte cap.
 func TestPayloadTooLargeTriesAnotherMember(t *testing.T) {
 	const answer = `{"id":"ok","type":"message","role":"assistant","model":"m","content":[{"type":"text","text":"hello"}],"stop_reason":"end_turn","usage":{"input_tokens":1,"output_tokens":1}}`
-	for _, path := range []string{"/v1/messages", CodexPath + "/responses"} {
+	for _, path := range []string{"/v1/messages", gwaddr.CodexPath + "/responses"} {
 		for _, refusal := range []struct{ name, body string }{
 			{"plain", "Request Entity Too Large"},
 			{"typed", `{"error":{"type":"request_too_large","message":"Request exceeds the maximum size"}}`},
@@ -276,7 +277,7 @@ func TestMovedFactoryPayloadTooLarge(t *testing.T) {
 			t.Logf("synthetic Responses body: %d bytes; input items: 5; tool schemas: 1; images: 1", len(body))
 			rec := httptest.NewRecorder()
 			s := New()
-			s.Handler().ServeHTTP(rec, httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(string(body))))
+			s.Handler().ServeHTTP(rec, httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(string(body))))
 			if rec.Code != 200 || !strings.Contains(rec.Body.String(), "hello") || strings.Contains(rec.Body.String(), "byte limit") || calls.Load() != 1 || fallbackCalls.Load() != 1 {
 				t.Fatalf("size fallback: status %d, Factory calls %d, fallback calls %d, tries %+v", rec.Code, calls.Load(), fallbackCalls.Load(), lastRoute(s).Tries)
 			}

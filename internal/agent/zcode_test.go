@@ -11,7 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -354,7 +354,7 @@ func TestZCodeKeepsRemoteAddress(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if b, k, rb, rk := addr(); b != gateway.URL() || k != gateway.Token || rb != b || rk != k {
+	if b, k, rb, rk := addr(); b != gwaddr.URL() || k != gwaddr.Token || rb != b || rk != k {
 		t.Fatalf("a loopback address didn't follow the gateway: config %s %s, rules %s %s", b, k, rb, rk)
 	}
 
@@ -362,7 +362,7 @@ func TestZCodeKeepsRemoteAddress(t *testing.T) {
 	if err := a.Fields[0].Set(owlID); err != nil {
 		t.Fatal(err)
 	}
-	if b, k, rb, rk := addr(); b != gateway.URL() || k != gateway.Token || rb != b || rk != k {
+	if b, k, rb, rk := addr(); b != gwaddr.URL() || k != gwaddr.Token || rb != b || rk != k {
 		t.Fatalf("connecting in owl kept the NAS address: config %s %s, rules %s %s", b, k, rb, rk)
 	}
 

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/wslrun"
 )
 
@@ -33,12 +34,12 @@ func fakeWSLNet(t *testing.T, cidr string) {
 func TestWSLAgentsGetTheWSLKey(t *testing.T) {
 	home, read := codexHome(t, `{"OPENAI_API_KEY":"sk-x"}`, "model = \"gpt-5.5\"\n")
 	fakeWSLNet(t, "172.20.0.1/20")
-	nat := "http://172.20.0.1:" + gateway.Port()
+	nat := "http://172.20.0.1:" + gwaddr.Port()
 	k := keyAt(nat)
-	if k == gateway.Token || k != gateway.WSLKey() || !strings.HasPrefix(k, "wsl-") {
+	if k == gwaddr.Token || k != gateway.WSLKey() || !strings.HasPrefix(k, "wsl-") {
 		t.Fatalf("key at the WSL network: %q", k)
 	}
-	if keyAt(gateway.URL()) != gateway.Token || keyAt("http://192.168.1.5:3425") != gateway.Token {
+	if keyAt(gwaddr.URL()) != gwaddr.Token || keyAt("http://192.168.1.5:3425") != gwaddr.Token {
 		t.Error("the WSL key given beyond the WSL network")
 	}
 	if !ourKey(k) || !gatewayKey(k) || !gatewayKey(agentKeyAt("qoder", nat)) || agentKeyAt("qoder", nat) != k+"-qoder" {
@@ -69,9 +70,9 @@ func TestWSLAgentsGetTheWSLKey(t *testing.T) {
 func TestWSLReachAskedInsideTheDistro(t *testing.T) {
 	home, _ := codexHome(t, `{"OPENAI_API_KEY":"sk-x"}`, "model = \"gpt-5.5\"\n")
 	fakeWSLNet(t, "172.20.0.1/20")
-	nat := "http://172.20.0.1:" + gateway.Port()
+	nat := "http://172.20.0.1:" + gwaddr.Port()
 	// from Windows both answer: only the distro's answer can tell
-	fakeReach(t, map[string]bool{gateway.URL(): true, nat: true})
+	fakeReach(t, map[string]bool{gwaddr.URL(): true, nat: true})
 	var mu sync.Mutex
 	inside, runs := "no", 0
 	was := wslRun
@@ -137,8 +138,8 @@ func TestWSLReachAskedInsideTheDistro(t *testing.T) {
 func TestWSLFirewalledFindsAnotherWay(t *testing.T) {
 	home, read := codexHome(t, `{"OPENAI_API_KEY":"sk-x"}`, "model = \"gpt-5.5\"\n")
 	fakeWSLNet(t, "172.20.0.1/20")
-	nat, lan := "http://172.20.0.1:"+gateway.Port(), "http://10.0.0.132:"+gateway.Port()
-	fakeReach(t, map[string]bool{gateway.URL(): true, nat: true, lan: true})
+	nat, lan := "http://172.20.0.1:"+gwaddr.Port(), "http://10.0.0.132:"+gwaddr.Port()
+	fakeReach(t, map[string]bool{gwaddr.URL(): true, nat: true, lan: true})
 	oldVia := gateway.WSLVia
 	gateway.WSLVia = func() []net.IP { v, _ := wslrun.Via(); return v }
 	t.Cleanup(func() { gateway.WSLVia = oldVia; gateway.SetWSLVia(nil, nil) })
@@ -155,7 +156,7 @@ func TestWSLFirewalledFindsAnotherWay(t *testing.T) {
 	}
 	t.Cleanup(func() { wslViaCandidates, wslViaListening = oldC, oldL })
 	// inside the distro: only the LAN address answers
-	answers := map[string]string{nat: "no", lan: "ok", "http://10.0.0.99:" + gateway.Port(): "no"}
+	answers := map[string]string{nat: "no", lan: "ok", "http://10.0.0.99:" + gwaddr.Port(): "no"}
 	wslSettle() // a listing an earlier test started may still be in wslRun
 	was := wslRun
 	wslRun = func(_ time.Duration, args ...string) ([]byte, error) {

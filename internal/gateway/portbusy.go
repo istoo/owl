@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -92,7 +93,7 @@ func ClearHeld() { lastHeld.Store(nil) }
 func NoteHeld() (PortHeld, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
-	b, ok := whoHolds(ctx, Port(), readHolder, readServes)
+	b, ok := whoHolds(ctx, gwaddr.Port(), readHolder, readServes)
 	if !ok {
 		ClearHeld()
 		return b, false

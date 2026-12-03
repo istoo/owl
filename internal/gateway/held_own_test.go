@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -51,7 +52,7 @@ func TestHeldReportSaysWhereItStood(t *testing.T) {
 	unlock := func() { once.Do(sticks.Unlock) }
 	t.Cleanup(unlock)
 
-	req, _ := http.NewRequest(http.MethodPost, srv.URL+CodexPath+"/responses", strings.NewReader(
+	req, _ := http.NewRequest(http.MethodPost, srv.URL+gwaddr.CodexPath+"/responses", strings.NewReader(
 		`{"model":"cloud/auto/gpt-6.1-sol","stream":true,"instructions":"be","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hi"}]}]}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("originator", "codex_cli_rs")

@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -122,7 +122,7 @@ func TestSnow(t *testing.T) {
 	ours := filepath.Join(dir, "profiles", "owl.json")
 	sc := snowCfg(t, ours)
 	for k, want := range map[string]any{
-		"baseUrl": gatewayV1(), "baseUrlMode": "base", "apiKey": gateway.TokenFor("snow"), "requestMethod": "chat",
+		"baseUrl": gatewayV1(), "baseUrlMode": "base", "apiKey": gwaddr.TokenFor("snow"), "requestMethod": "chat",
 		"advancedModel": "deepseek/pro", "basicModel": "deepseek/pro",
 		// the user's own settings come along
 		"streamingDisplay": false, "systemPromptId": "terse",
@@ -299,7 +299,7 @@ func TestSnowUsersOwlProfile(t *testing.T) {
 	if err := a.Apply("model", "owl/deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if sc := snowCfg(t, mine); sc["apiKey"] != gateway.TokenFor("snow") {
+	if sc := snowCfg(t, mine); sc["apiKey"] != gwaddr.TokenFor("snow") {
 		t.Fatalf("%v", sc)
 	}
 	if err := a.Apply("model", ""); err != nil {

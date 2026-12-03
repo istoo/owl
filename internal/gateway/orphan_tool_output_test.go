@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -15,7 +16,7 @@ import (
 // A search-capable provider relays; offering web_search to one that cannot
 // search makes the gateway translate even when its upstream is Responses.
 func TestStandaloneToolOutputResponsesRoutes(t *testing.T) {
-	for _, endpoint := range []string{"/v1/responses", CodexPath + "/responses"} {
+	for _, endpoint := range []string{"/v1/responses", gwaddr.CodexPath + "/responses"} {
 		for _, relay := range []bool{true, false} {
 			route := "translated"
 			if relay {
@@ -61,7 +62,7 @@ func TestStandaloneToolOutputResponsesRoutes(t *testing.T) {
 					body := `{"model":"fake/m1","stream":true,"tools":[{"type":"web_search"}],"input":` + tc.input + `}`
 					var code int
 					var response string
-					if endpoint == CodexPath+"/responses" {
+					if endpoint == gwaddr.CodexPath+"/responses" {
 						code, response = codexPost(t, body)
 					} else {
 						code, response = post(t, endpoint, body)

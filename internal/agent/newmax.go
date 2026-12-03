@@ -53,7 +53,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 	_ "github.com/istoo/owl/internal/sqlitedb"
 )
@@ -89,7 +89,7 @@ func newMax(home string) *Agent {
 		if !on {
 			return newMaxEdit(path, newMaxUnwire)
 		}
-		e := newMaxEntryFor(gateway.URL())
+		e := newMaxEntryFor(gwaddr.URL())
 		return newMaxEdit(path, func(app []byte, had bool) ([]byte, error) { return newMaxWire(app, had, e) })
 	}
 	return &Agent{

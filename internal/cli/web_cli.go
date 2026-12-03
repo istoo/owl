@@ -14,6 +14,7 @@ import (
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gui"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/stats"
 )
@@ -101,7 +102,7 @@ func webCmd(args []string) error {
 		if o.Version != "" {
 			who += " (" + o.Version + ")"
 		}
-		fmt.Println(muted.Render("  the gateway on " + gateway.URL() + " is served by " + who + "; this page shows the same settings and accounts, and serves the gateway once that one stops"))
+		fmt.Println(muted.Render("  the gateway on " + gwaddr.URL() + " is served by " + who + "; this page shows the same settings and accounts, and serves the gateway once that one stops"))
 		if st, err := daemon.Get(); err == nil && st.Running {
 			fmt.Println(muted.Render("  to have the service serve this page itself: owl daemon web on"))
 		}
@@ -253,7 +254,7 @@ func serveCmd(args []string) error {
 		return err
 	}
 	public := advertisedURL()
-	fmt.Println(green.Render("●"), "owl gateway on", bold.Render(gateway.URL()))
+	fmt.Println(green.Render("●"), "owl gateway on", bold.Render(gwaddr.URL()))
 	fmt.Println(muted.Render("  OpenAI  "), public+"/v1/chat/completions", muted.Render("·"), public+"/v1/responses")
 	fmt.Println(muted.Render("  Anthropic"), public+"/v1/messages")
 	if l := tlsLine(); l != "" {

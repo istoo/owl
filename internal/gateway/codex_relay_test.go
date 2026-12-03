@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -70,7 +71,7 @@ func TestCodexRelayPassesOwnTurnOn(t *testing.T) {
 	fresh(t)
 	up := newRelayUp(t)
 	h := CodexRelay()
-	rec := relayDo(h, "POST", "127.0.0.1:3425", CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi","stream":true}`,
+	rec := relayDo(h, "POST", "127.0.0.1:3425", gwaddr.CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi","stream":true}`,
 		map[string]string{"Authorization": "Bearer chatgpt-token", "Content-Type": "application/json"})
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "response.completed") {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
@@ -80,7 +81,7 @@ func TestCodexRelayPassesOwnTurnOn(t *testing.T) {
 		t.Fatalf("upstream was sent %+v", got)
 	}
 	// the model list Codex asks for, and localhost by name, go on too
-	rec = relayDo(h, "GET", "localhost:3425", CodexPath+"/models?client_version=0.162.1", "", map[string]string{"Authorization": "Bearer chatgpt-token"})
+	rec = relayDo(h, "GET", "localhost:3425", gwaddr.CodexPath+"/models?client_version=0.162.1", "", map[string]string{"Authorization": "Bearer chatgpt-token"})
 	if rec.Code != 200 || len(up.sent()) != 2 || up.sent()[1].path != "/backend-api/codex/models" {
 		t.Fatalf("%d %+v", rec.Code, up.sent())
 	}
@@ -109,7 +110,7 @@ func TestCodexRelayRefusesWhatNeedsOwl(t *testing.T) {
 		if err := settings.Save(settings.Settings{Redact: c.mask}); err != nil {
 			t.Fatal(err)
 		}
-		rec := relayDo(h, "POST", "127.0.0.1:3425", CodexPath+"/responses", c.body, c.hdr)
+		rec := relayDo(h, "POST", "127.0.0.1:3425", gwaddr.CodexPath+"/responses", c.body, c.hdr)
 		var e struct {
 			Error struct{ Message string } `json:"error"`
 		}
@@ -142,14 +143,14 @@ func TestCodexRelayOnlyThisComputer(t *testing.T) {
 		if c.origin != "" {
 			hdr["Origin"] = c.origin
 		}
-		if rec := relayDo(h, "POST", c.host, CodexPath+"/responses", body, hdr); rec.Code != 403 || !strings.Contains(rec.Body.String(), "Open owl") {
+		if rec := relayDo(h, "POST", c.host, gwaddr.CodexPath+"/responses", body, hdr); rec.Code != 403 || !strings.Contains(rec.Body.String(), "Open owl") {
 			t.Errorf("%+v: %d %s", c, rec.Code, rec.Body.String())
 		}
 	}
 	if got := up.sent(); len(got) != 0 {
 		t.Fatalf("OpenAI was sent %+v", got)
 	}
-	if rec := relayDo(h, "POST", "[::1]:3425", CodexPath+"/responses", body, map[string]string{"Authorization": "Bearer t"}); rec.Code != 200 {
+	if rec := relayDo(h, "POST", "[::1]:3425", gwaddr.CodexPath+"/responses", body, map[string]string{"Authorization": "Bearer t"}); rec.Code != 200 {
 		t.Fatalf("::1: %d %s", rec.Code, rec.Body.String())
 	}
 }
@@ -175,12 +176,12 @@ func TestCodexRelayIsNotOwl(t *testing.T) {
 		}
 	}
 	provider.CodexBase = "http://127.0.0.1:1/backend-api/codex"
-	rec := relayDo(h, "POST", "127.0.0.1:3425", CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi"}`, map[string]string{"Authorization": "Bearer t"})
+	rec := relayDo(h, "POST", "127.0.0.1:3425", gwaddr.CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi"}`, map[string]string{"Authorization": "Bearer t"})
 	if rec.Code != 502 || !strings.Contains(rec.Body.String(), "OpenAI can't be reached") {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	// a WebSocket is sent to plain HTTP, as the gateway does
-	if rec := relayDo(h, "GET", "127.0.0.1:3425", CodexPath+"/responses", "", map[string]string{"Upgrade": "websocket"}); rec.Code != http.StatusUpgradeRequired {
+	if rec := relayDo(h, "GET", "127.0.0.1:3425", gwaddr.CodexPath+"/responses", "", map[string]string{"Upgrade": "websocket"}); rec.Code != http.StatusUpgradeRequired {
 		t.Fatalf("websocket: %d", rec.Code)
 	}
 }

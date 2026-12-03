@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/codexsummary"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
 )
@@ -48,7 +49,7 @@ func TestCodexLeavingModelCompactsLocally(t *testing.T) {
 		t.Helper()
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", path, strings.NewReader(body(meta(reason))))
-		if path == CodexPath+"/responses" {
+		if path == gwaddr.CodexPath+"/responses" {
 			req.Header.Set("Authorization", "Bearer chatgpt-token")
 			req.Header.Set("chatgpt-account-id", "acct-1")
 		}
@@ -103,7 +104,7 @@ func TestCodexLeavingModelCompactsLocally(t *testing.T) {
 		t.Fatalf("context_limit: %d %s", code, out)
 	}
 	// Codex's own provider asks the turn's model by itself
-	if code, out := post(CodexPath+"/responses", "model_downshift", true); code != 429 || !strings.Contains(out, "usage limit") {
+	if code, out := post(gwaddr.CodexPath+"/responses", "model_downshift", true); code != 429 || !strings.Contains(out, "usage limit") {
 		t.Fatalf("CodexPath model_downshift: %d %s", code, out)
 	}
 }

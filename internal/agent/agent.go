@@ -317,7 +317,7 @@ type Agent struct {
 	// would start it.
 	Home string
 	// Gateway is the gateway's address as the agent reaches it, a WSL
-	// distro's own way to it; nil is gateway.URL.
+	// distro's own way to it; nil is gwaddr.URL.
 	Gateway func() string
 	// Import, for an app that takes owl only through an import link of
 	// its own, which the user confirms there (Cindy), is that link; the app

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // a value Claude Desktop sealed with a keystore owl can't open (another
@@ -68,7 +68,7 @@ func TestClaudeDesktopImportedSealedKeyStays(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := filepath.Join(p.library, imported+".json")
-	prof := `{"inferenceProvider":"gateway","inferenceGatewayBaseUrl":"` + gateway.URL() +
+	prof := `{"inferenceProvider":"gateway","inferenceGatewayBaseUrl":"` + gwaddr.URL() +
 		`","inferenceGatewayApiKey":"` + desktopForeignSeal + `","inferenceGatewayAuthScheme":"bearer"}`
 	desktopWrite(t, f, prof)
 	desktopWrite(t, p.meta, `{"appliedId":"`+imported+`","entries":[{"id":"`+desktopProfileID+`","name":"owl"},{"id":"`+imported+`","name":"owl"}]}`)

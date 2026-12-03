@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -48,7 +48,7 @@ func TestCursorLocal(t *testing.T) {
 
 	// the command: the gateway's /v1 and the agent's key, the app quoted
 	cmd := CursorLocalLaunch("/Applications/It's.app/Contents/MacOS/Cursor", "http://127.0.0.1:3425")
-	for _, s := range []string{"CURSOR_LOCAL_AGENT_BASE_URL", "http://127.0.0.1:3425/v1", "CURSOR_LOCAL_AGENT_API_KEY", gateway.TokenFor("cursor-local")} {
+	for _, s := range []string{"CURSOR_LOCAL_AGENT_BASE_URL", "http://127.0.0.1:3425/v1", "CURSOR_LOCAL_AGENT_API_KEY", gwaddr.TokenFor("cursor-local")} {
 		if !strings.Contains(cmd, s) {
 			t.Errorf("%q lacks %q", cmd, s)
 		}
@@ -107,7 +107,7 @@ func TestCursorLocalConnects(t *testing.T) {
 	if err != nil || how.How != "owl" || !a.Wired() {
 		t.Fatalf("connect: %+v %v, wired %v", how, err, a.Wired())
 	}
-	want := map[string]string{"CURSOR_LOCAL_AGENT_BASE_URL": gateway.URL() + "/v1", "CURSOR_LOCAL_AGENT_API_KEY": gateway.TokenFor(CursorLocalID)}
+	want := map[string]string{"CURSOR_LOCAL_AGENT_BASE_URL": gwaddr.URL() + "/v1", "CURSOR_LOCAL_AGENT_API_KEY": gwaddr.TokenFor(CursorLocalID)}
 	if len(set) != 1 || set[0]["CURSOR_LOCAL_AGENT_BASE_URL"] != want["CURSOR_LOCAL_AGENT_BASE_URL"] || set[0]["CURSOR_LOCAL_AGENT_API_KEY"] != want["CURSOR_LOCAL_AGENT_API_KEY"] {
 		t.Fatalf("set %v, want %v", set, want)
 	}

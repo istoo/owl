@@ -11,7 +11,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -208,7 +208,7 @@ func TestDshModelLimits(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := yaml.Marshal(dshRouteConfig(owlModels("dsh"), "", gateway.URL()))
+	b, _ := yaml.Marshal(dshRouteConfig(owlModels("dsh"), "", gwaddr.URL()))
 	s := string(b)
 	want := `    - id: v/see
       name: see · V
@@ -290,7 +290,7 @@ func TestDshSetEffortLeavesALegacyEntryWithNoCatalogAlone(t *testing.T) {
 	if err := os.WriteFile(path, []byte(own), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := dshSetEffort(dir, "high", gateway.URL(), ""); err == nil {
+	if err := dshSetEffort(dir, "high", gwaddr.URL(), ""); err == nil {
 		t.Fatal("an empty catalog should refuse the write")
 	}
 	if b, _ := os.ReadFile(path); string(b) != own {
@@ -312,7 +312,7 @@ func TestDshSetEffortWritesALegacyEntryWithTheCatalog(t *testing.T) {
 	if err := os.WriteFile(path, []byte("# mine\n- id: llm-deepseek # owl\n  config:\n    models:\n      - id: \"deepseek/pro\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := dshSetEffort(dir, "high", gateway.URL(), ""); err != nil {
+	if err := dshSetEffort(dir, "high", gwaddr.URL(), ""); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(path)
@@ -355,14 +355,14 @@ func TestDshToldTheWindowSetForACustomProvider(t *testing.T) {
 			Models: []string{"deepseek-v4.1-flash-free"}, Contexts: c.cx}); err != nil {
 			t.Fatal(err)
 		}
-		r := dshRouteConfig(owlModels("dsh"), "", gateway.URL())
+		r := dshRouteConfig(owlModels("dsh"), "", gwaddr.URL())
 		if len(r.Models) != 1 || r.Models[0].ID != "relay/deepseek-v4.1-flash-free" {
 			t.Fatalf("%v: models %+v", c.cx, r.Models)
 		}
 		if m := r.Models[0]; m.ContextWindow != c.window || m.MaxTokens != c.limit {
 			t.Errorf("%v: dsh told contextWindow %d, maxTokens %d; want %d, %d", c.cx, m.ContextWindow, m.MaxTokens, c.window, c.limit)
 		}
-		lines := strings.Join(dshProviderLines("high", owlModels("dsh"), gateway.URL()), "\n") + "\n"
+		lines := strings.Join(dshProviderLines("high", owlModels("dsh"), gwaddr.URL()), "\n") + "\n"
 		if !strings.Contains(lines, "contextWindow: "+strconv.Itoa(c.window)+"\n") {
 			t.Errorf("%v: llm-deepseek entry, want contextWindow: %d:\n%s", c.cx, c.window, lines)
 		}

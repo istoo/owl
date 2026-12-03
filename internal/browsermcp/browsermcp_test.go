@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Each line goes to the gateway's browser server with this process's
@@ -23,7 +24,7 @@ func TestBridgePassesLinesWithItsSession(t *testing.T) {
 	var mu sync.Mutex
 	var sessions []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != gateway.BrowserMCPPath || r.Header.Get("Authorization") != "Bearer "+gateway.Token {
+		if r.URL.Path != gateway.BrowserMCPPath || r.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
 			http.Error(w, "wrong", 400)
 			return
 		}
@@ -75,7 +76,7 @@ func TestSearchBridgePassesLines(t *testing.T) {
 	var mu sync.Mutex
 	var paths, sessions []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer "+gateway.Token {
+		if r.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
 			http.Error(w, "wrong", 400)
 			return
 		}
@@ -128,7 +129,7 @@ func TestVisionBridgePassesLines(t *testing.T) {
 	var mu sync.Mutex
 	var paths, images []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer "+gateway.Token {
+		if r.Header.Get("Authorization") != "Bearer "+gwaddr.Token {
 			http.Error(w, "wrong", 400)
 			return
 		}

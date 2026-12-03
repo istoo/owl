@@ -16,6 +16,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -160,7 +161,7 @@ func zcodeProviderJSON(path string, keep bool) any {
 	if v, ok := edit.GetJSON(path, "provider."+owlID+".enabled"); ok && v == "false" {
 		on = false
 	}
-	base, token := gateway.URL(), hereKey()
+	base, token := gwaddr.URL(), hereKey()
 	if keep {
 		base, token = zcodeKept(filepath.Dir(path))
 	}
@@ -259,11 +260,11 @@ func zcodeDefaultLevels(path string) map[string]string {
 // keeps with its key. An address on this machine's loopback is owl's own
 // and follows the gateway.
 func zcodeAddress(was, wasKey string) (string, string) {
-	if !onAnotherMachine(was) || sameGateway(was, gateway.URL()) {
-		return gateway.URL(), hereKey()
+	if !onAnotherMachine(was) || sameGateway(was, gwaddr.URL()) {
+		return gwaddr.URL(), hereKey()
 	}
 	if wasKey == "" {
-		wasKey = gateway.Token
+		wasKey = gwaddr.Token
 	}
 	return was, wasKey
 }
@@ -713,7 +714,7 @@ func zcodeRules(path string, on, keep bool) error {
 		if known {
 			zcodeSearchedPut(searched, ids)
 		}
-		base, token := gateway.URL(), hereKey()
+		base, token := gwaddr.URL(), hereKey()
 		if keep {
 			base, token = zcodeKept(filepath.Dir(path))
 		}

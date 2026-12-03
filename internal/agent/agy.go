@@ -55,7 +55,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/update"
 )
@@ -69,7 +69,7 @@ const agyModels = "customModelsConfig.customModels"
 // (x-goog-api-key) alone. A command copied before, with the plain token,
 // still reaches owl.
 func AgyLaunch(model string) string {
-	return agyLaunchAt(gateway.URL(), agentKey("agy"), agySettingsFile(), model, runtime.GOOS == "windows")
+	return agyLaunchAt(gwaddr.URL(), agentKey("agy"), agySettingsFile(), model, runtime.GOOS == "windows")
 }
 
 // agyOverride is the name of owl's settings file in agy's folder.

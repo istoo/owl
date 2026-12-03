@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // resetSkew forgets what the tests' fakes left of another owl seen
@@ -34,8 +35,8 @@ func skewHome(t *testing.T, mine string) string {
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(h, ".cache"))
 	addr := "127.0.0.1:" + strconv.Itoa(freePort(t))
 	t.Setenv("OWL_ADDR", addr)
-	was, wasHost := gateway.Version, handoverHost.Load()
-	gateway.Version = mine
+	was, wasHost := gwaddr.Version, handoverHost.Load()
+	gwaddr.Version = mine
 	handoverHost.Store(true)
 	served.Store(nil)
 	resetSkew()
@@ -50,7 +51,7 @@ func skewHome(t *testing.T, mine string) string {
 		}
 		served.Store(nil)
 		gatewayMu.Unlock()
-		gateway.Version = was
+		gwaddr.Version = was
 		handoverHost.Store(wasHost)
 		for i, w := range waits {
 			*w = olds[i]

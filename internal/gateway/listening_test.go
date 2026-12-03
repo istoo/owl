@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"github.com/istoo/owl/internal/gwaddr"
 	"net"
 	"os"
 	"strings"
@@ -83,8 +84,8 @@ func TestUnreadableNoteIsUnknown(t *testing.T) {
 		if _, ok := ReadListening(); ok {
 			t.Errorf("%q was read as a note", body)
 		}
-		if got := ClientURL(); got != URL() {
-			t.Errorf("%q: ClientURL %s, want %s", body, got, URL())
+		if got := ClientURL(); got != gwaddr.URL() {
+			t.Errorf("%q: ClientURL %s, want %s", body, got, gwaddr.URL())
 		}
 	}
 }

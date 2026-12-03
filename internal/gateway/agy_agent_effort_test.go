@@ -15,6 +15,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -58,7 +59,7 @@ func TestAgyAgentEffort(t *testing.T) {
 		t.Helper()
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1beta/models/relay/"+model+":streamGenerateContent?alt=sse", strings.NewReader(body))
-		req.Header.Set("x-goog-api-key", TokenFor(agent))
+		req.Header.Set("x-goog-api-key", gwaddr.TokenFor(agent))
 		s.Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "ok") {
 			t.Fatalf("%s asking %s: %d %s", agent, model, rec.Code, rec.Body)
@@ -217,7 +218,7 @@ func TestAgyProviderLevelsAboveHigh(t *testing.T) {
 				}
 				rec := httptest.NewRecorder()
 				req := httptest.NewRequest("POST", "/v1beta/models/relay/"+tc.model+":streamGenerateContent?alt=sse", strings.NewReader(body))
-				req.Header.Set("x-goog-api-key", TokenFor("agy"))
+				req.Header.Set("x-goog-api-key", gwaddr.TokenFor("agy"))
 				s.Handler().ServeHTTP(rec, req)
 				if rec.Code != 200 || !strings.Contains(rec.Body.String(), "ok") {
 					t.Fatalf("%s pick=%s: %d %s", tc.model, tc.pick, rec.Code, rec.Body)

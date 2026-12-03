@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -111,7 +112,7 @@ func TestModelTestAsClient(t *testing.T) {
 		"Anthropic-Beta":           {"claude-code-20250219,context-1m-2025-08-07"},
 		"X-Stainless-Lang":         {"js"},
 		"X-Claude-Code-Session-Id": {"ses-1"},
-		"Authorization":            {"Bearer " + Token},
+		"Authorization":            {"Bearer " + gwaddr.Token},
 	}
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"relay/claude-opus-4-8","max_tokens":5,"messages":[{"role":"user","content":"hi"}]}`))
@@ -194,7 +195,7 @@ func TestClaudeCodeSeenOnAnyRoute(t *testing.T) {
 	req.Header.Set("User-Agent", "claude-cli/2.1.200 (external, cli)")
 	req.Header.Set("X-App", "cli")
 	req.Header.Set("Anthropic-Version", "2023-06-01")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	New().Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 {
 		t.Fatalf("Claude Code on a Chat provider: %d %s", rec.Code, rec.Body.String())

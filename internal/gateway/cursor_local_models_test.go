@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -58,7 +59,7 @@ func TestCursorLocalModels(t *testing.T) {
 		return out
 	}
 
-	got := list(TokenFor("cursor-local"))
+	got := list(gwaddr.TokenFor("cursor-local"))
 	f, ds := got["fake/m1"], got["ds/flash"]
 	if f == nil || ds == nil {
 		t.Fatalf("models: %v", got)
@@ -99,7 +100,7 @@ func TestCursorLocalModels(t *testing.T) {
 		t.Errorf("a Claude on Chat alone: api_types = %v", ts)
 	}
 
-	for _, key := range []string{Token, TokenFor("cursor"), TokenFor("opencode")} {
+	for _, key := range []string{gwaddr.Token, gwaddr.TokenFor("cursor"), gwaddr.TokenFor("opencode")} {
 		for id, m := range list(key) {
 			if m["api_types"] != nil || m["capabilities"] != nil {
 				t.Errorf("%s: %s has %v %v", key, id, m["api_types"], m["capabilities"])
@@ -112,10 +113,10 @@ func TestCursorLocalModels(t *testing.T) {
 	if err := provider.SetHiddenModels("cursor-local", []string{"ds/flash"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := list(TokenFor("cursor-local")); got["ds/flash"] != nil || got["fake/m1"] == nil {
+	if got := list(gwaddr.TokenFor("cursor-local")); got["ds/flash"] != nil || got["fake/m1"] == nil {
 		t.Errorf("with ds/flash taken out: %v", got)
 	}
-	if got := list(TokenFor("opencode")); got["ds/flash"] == nil {
+	if got := list(gwaddr.TokenFor("opencode")); got["ds/flash"] == nil {
 		t.Errorf("taken out of another agent's list: %v", got)
 	}
 
@@ -123,12 +124,12 @@ func TestCursorLocalModels(t *testing.T) {
 	// it still says who it is in its User-Agent and is shown its own list,
 	// with the fields its Reasoning control needs (mamba on Discord)
 	for _, ua := range []string{"Cursor-CLI/unknown", "Cursor/3.23.12"} {
-		got := list(Token, ua)
+		got := list(gwaddr.Token, ua)
 		if got["ds/flash"] != nil || got["fake/m1"] == nil {
-			t.Errorf("%s with key %s: %v", ua, Token, got)
+			t.Errorf("%s with key %s: %v", ua, gwaddr.Token, got)
 		}
 		if c, _ := got["or/claude-opus-4-7"]["capabilities"].(map[string]any); c["supports_reasoning"] != true {
-			t.Errorf("%s with key %s: capabilities = %v", ua, Token, c)
+			t.Errorf("%s with key %s: capabilities = %v", ua, gwaddr.Token, c)
 		}
 	}
 }

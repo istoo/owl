@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -42,7 +42,7 @@ func TestAtomcodeWiring(t *testing.T) {
 		`[provider_accounts."owl"]`,
 		`provider = "openai-compatible"`,
 		`base_url = "` + gatewayV1() + `"`,
-		`api_key = "` + gateway.TokenFor("atomcode") + `"`,
+		`api_key = "` + gwaddr.TokenFor("atomcode") + `"`,
 		`[models."owl/fake/m1"]`,
 		`account = "owl"`,
 		`model = "fake/m1"`,
@@ -212,7 +212,7 @@ func TestAtomcodeSync(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg, _ = os.ReadFile(path)
-	if strings.Contains(string(cfg), "[provider_accounts.owl]") || strings.Contains(string(cfg), gateway.TokenFor("atomcode")) {
+	if strings.Contains(string(cfg), "[provider_accounts.owl]") || strings.Contains(string(cfg), gwaddr.TokenFor("atomcode")) {
 		t.Fatalf("clearing left the unquoted owl account or key behind:\n%s", cfg)
 	}
 }

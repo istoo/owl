@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"github.com/istoo/owl/internal/gwaddr"
 	"net"
 	"slices"
 	"testing"
@@ -30,7 +31,7 @@ func TestLANHostsKeepAPublicAddress(t *testing.T) {
 	}
 	var urls []string
 	for _, h := range want {
-		urls = append(urls, Scheme()+"://"+net.JoinHostPort(h, Port()))
+		urls = append(urls, Scheme()+"://"+net.JoinHostPort(h, gwaddr.Port()))
 	}
 	if got := LANURLs(); !slices.Equal(got, urls) {
 		t.Errorf("LANURLs: %v, want %v", got, urls)
@@ -62,7 +63,7 @@ func TestLANHostsLeaveOutAProxysTUN(t *testing.T) {
 	if got := LANHosts(); !slices.Equal(got, want) {
 		t.Fatalf("LANHosts: %v, want %v", got, want)
 	}
-	if got := LANURLs(); len(got) == 0 || got[0] != Scheme()+"://192.168.110.23:"+Port() {
+	if got := LANURLs(); len(got) == 0 || got[0] != Scheme()+"://192.168.110.23:"+gwaddr.Port() {
 		t.Errorf("LANURLs: %v, want 192.168.110.23 first", got)
 	}
 	// it isn't on the internet either

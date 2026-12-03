@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // ecalpal_ on Discord (owl 0.1.2689, WSL 3.0.3.0, Ubuntu 22.04.5,
@@ -31,9 +32,9 @@ func TestWSLBridgedReachesWindowsOnTheBridge(t *testing.T) {
 			t.Fatalf("%s: %+v", c.net, d)
 		}
 		d.mirror("")
-		want := gateway.URL()
+		want := gwaddr.URL()
 		if c.want != "" {
-			want = "http://" + c.want + ":" + gateway.Port()
+			want = "http://" + c.want + ":" + gwaddr.Port()
 		}
 		if d.base() != want {
 			t.Errorf("%s: %s, want %s", c.net, d.base(), want)
@@ -62,7 +63,7 @@ func TestWSLBridgedOldRouterWrittenOver(t *testing.T) {
 		}
 		return f.Providers["owl"]
 	}
-	if p := pi(); p["baseUrl"] != "http://192.168.9.1:"+gateway.Port()+"/v1" {
+	if p := pi(); p["baseUrl"] != "http://192.168.9.1:"+gwaddr.Port()+"/v1" {
 		t.Fatalf("old config: %v", p)
 	}
 
@@ -92,7 +93,7 @@ func TestWSLBridgedOldRouterWrittenOver(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := pi()
-	if p["baseUrl"] != "http://192.168.9.147:"+gateway.Port()+"/v1" || p["apiKey"] != gateway.WSLKey() || gateway.WSLKey() == "" {
+	if p["baseUrl"] != "http://192.168.9.147:"+gwaddr.Port()+"/v1" || p["apiKey"] != gateway.WSLKey() || gateway.WSLKey() == "" {
 		t.Fatalf("after a sync: %v (WSL key %q)", p, gateway.WSLKey())
 	}
 }

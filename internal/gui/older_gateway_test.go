@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // An older owl keeping the gateway's port sends every agent's request
@@ -32,9 +32,9 @@ func TestGatewayServedByAnOlderOwl(t *testing.T) {
 	})}
 	go other.Serve(ln)
 	defer other.Close()
-	was := gateway.Version
-	gateway.Version = "0.1.630"
-	defer func() { gateway.Version = was }()
+	was := gwaddr.Version
+	gwaddr.Version = "0.1.630"
+	defer func() { gwaddr.Version = was }()
 	served.Store(nil)
 
 	for _, c := range []struct {

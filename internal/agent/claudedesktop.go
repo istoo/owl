@@ -47,6 +47,7 @@ import (
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -349,7 +350,7 @@ func desktop3p(p desktopPaths, prof string) bool {
 }
 
 // desktopKeyTaken: the gateway takes v where owl gives Desktop want,
-// as keyHolds says, or v is a key of owl's own (gateway.Token, or one
+// as keyHolds says, or v is a key of owl's own (gwaddr.Token, or one
 // naming an agent) where want is one too: the gateway takes those alike.
 func desktopKeyTaken(v, want string) bool {
 	return keyHolds(v, want) || gatewayKey(want) && v != "" && gatewayKey(v)
@@ -734,7 +735,7 @@ func desktopOn(p desktopPaths) error {
 	}
 	// pointed at an address of this computer's for SSH remote sessions,
 	// which 3p mode allows no host for until the profile says so
-	if gw != gateway.URL() {
+	if gw != gwaddr.URL() {
 		if err := desktopSeedSSH(p); err != nil {
 			return err
 		}
@@ -1180,7 +1181,7 @@ func desktopIsOurGateway(u string) bool {
 	if a.Port() == "" {
 		return false
 	}
-	ours, err := url.Parse(gateway.URL())
+	ours, err := url.Parse(gwaddr.URL())
 	if err != nil || a.Port() != ours.Port() {
 		return false
 	}

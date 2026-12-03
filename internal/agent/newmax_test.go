@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -113,7 +113,7 @@ func TestNewMaxProvider(t *testing.T) {
 		t.Fatalf("get after set: %q", f.Get())
 	}
 
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	app, _ := newMaxRow(t, a.Path)
 	e, _ := newMaxOwl(t, app)
 	key := agentKeyAt("newmax", gw)
@@ -342,7 +342,7 @@ func TestNewMaxModelCap(t *testing.T) {
 	if n := len(owlModels("newmax")); n <= newMaxMaxModels {
 		t.Fatalf("fixture: %d models", n)
 	}
-	e := newMaxEntryFor(gateway.URL())
+	e := newMaxEntryFor(gwaddr.URL())
 	if len(e.Models) != newMaxMaxModels || !slices.Equal(e.EnabledModels, e.Models) {
 		t.Errorf("%d models, %d enabled", len(e.Models), len(e.EnabledModels))
 	}

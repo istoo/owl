@@ -14,7 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -353,7 +353,7 @@ func TestReasonixGatewayAndRestore(t *testing.T) {
 		t.Fatalf("wiring: %v", p)
 	}
 	key, _ := p["api_key_env"].(string)
-	if value, ok := edit.GetEnvFile(env, key); !ok || value != gateway.TokenFor("reasonix") {
+	if value, ok := edit.GetEnvFile(env, key); !ok || value != gwaddr.TokenFor("reasonix") {
 		t.Fatalf("gateway credential: %s %q", key, value)
 	}
 	if len(cfg["desktop"].(map[string]any)["provider_access"].([]any)) != 2 {

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -36,7 +37,7 @@ func TestCodexModelListInUsersOrder(t *testing.T) {
 	// the slugs as Codex lists them, by priority, and the list's ETag
 	list := func() ([]string, string) {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+		req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		New().Handler().ServeHTTP(rec, req)
 		var got struct {

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -42,7 +43,7 @@ func TestDshDiscoveryNamesModelsApart(t *testing.T) {
 		if ua == dshUA {
 			// the gateway's tests set no agent list, so its User-Agent
 			// alone names no agent here (dshAsk)
-			req.Header.Set("Authorization", "Bearer "+TokenFor("dsh"))
+			req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("dsh"))
 		}
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
@@ -101,7 +102,7 @@ func TestModelsListFollowsAgentSuffix(t *testing.T) {
 	name := func() string {
 		req := httptest.NewRequest("GET", "/v1/models", nil)
 		req.Header.Set("User-Agent", dshUA)
-		req.Header.Set("Authorization", "Bearer "+TokenFor("dsh"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("dsh"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var out struct {

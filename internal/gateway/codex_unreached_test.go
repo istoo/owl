@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -19,7 +20,7 @@ func TestCodexOwnModelUnreached(t *testing.T) {
 	codexAPIBase = "http://127.0.0.1:1"
 	t.Cleanup(func() { codexAPIBase = was })
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","input":"hi","stream":true}`))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","input":"hi","stream":true}`))
 	req.Header.Set("Authorization", "Bearer sk-relay-key")
 	New().Handler().ServeHTTP(rec, req)
 	body := rec.Body.String()

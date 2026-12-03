@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // commentable says whether an agent reads path as TOML, YAML or dotenv,
@@ -54,7 +54,7 @@ func TestMarkedLinesEveryAgent(t *testing.T) {
 	t.Cleanup(func() { claudeManaged = managed })
 	startAlma(t)
 	startShelley(t)
-	host := strings.TrimPrefix(gateway.URL(), "http://")
+	host := strings.TrimPrefix(gwaddr.URL(), "http://")
 	var marked []string
 	for _, a := range All() {
 		if a.Launch != nil || a.Native != nil || a.WSL != "" || len(a.Fields) == 0 {
@@ -138,7 +138,7 @@ func TestCodexMarkedLines(t *testing.T) {
 	for _, want := range []string{
 		"# owl: Codex on owl's local gateway; Disconnect in owl or `owl uninstall` undoes it, or delete this line and the model line\nmodel_provider = \"owl\"\n",
 		"# owl: owl's model list for Codex; " + undo + ", or delete this line\nmodel_catalog_json = ",
-		"# owl: for Codex threads started on owl; unused while model_provider doesn't name owl\nbase_url = \"" + gateway.URL() + "/v1\"\n",
+		"# owl: for Codex threads started on owl; unused while model_provider doesn't name owl\nbase_url = \"" + gwaddr.URL() + "/v1\"\n",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)

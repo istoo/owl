@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -96,7 +97,7 @@ func TestPassthroughDropsProxyIdentity(t *testing.T) {
 	for i := 0; i+1 < len(on); i += 2 {
 		hdr[on[i]] = on[i+1]
 	}
-	rec := relayDo(CodexRelay(), "POST", "127.0.0.1:3425", CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi","stream":true}`, hdr)
+	rec := relayDo(CodexRelay(), "POST", "127.0.0.1:3425", gwaddr.CodexPath+"/responses", `{"model":"gpt-5.5","input":"hi","stream":true}`, hdr)
 	if rec.Code != 200 {
 		t.Fatalf("relay: %d %s", rec.Code, rec.Body)
 	}
@@ -116,7 +117,7 @@ func TestPassthroughDropsProxyIdentity(t *testing.T) {
 	req, _ := http.NewRequest("POST", gw.URL+"/mcp/neon", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize"}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	for i := 0; i+1 < len(on); i += 2 {
 		req.Header.Set(on[i], on[i+1])
 	}
@@ -150,7 +151,7 @@ func TestTranslatedRoutesDropProxyIdentity(t *testing.T) {
 		{"/v1/chat/completions", `{"model":"vendor/m","messages":[{"role":"user","content":"hi"}]}`},
 		{"/v1/messages", `{"model":"vendor/m","max_tokens":8,"messages":[{"role":"user","content":"hi"}]}`},
 	} {
-		hdr := append(identityHeadersOn(), "Authorization", "Bearer "+Token)
+		hdr := append(identityHeadersOn(), "Authorization", "Bearer "+gwaddr.Token)
 		nativeDo(h, "POST", "http://127.0.0.1:3425"+c.path, "127.0.0.1:50000", c.body, hdr...)
 	}
 	seen := up.asked()

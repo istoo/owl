@@ -33,7 +33,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
@@ -253,7 +253,7 @@ func cursorLocalOn(on bool) error {
 		}
 		return nil
 	}
-	env := cursorLocalEnv(gateway.URL())
+	env := cursorLocalEnv(gwaddr.URL())
 	if err := cursorLocalUserEnv(env); err != nil {
 		return err
 	}
@@ -289,7 +289,7 @@ func cursorLocal() *Agent {
 		detect:      func() bool { return cursorLocalApp() != "" },
 		Launch: func() string {
 			if app := cursorLocalApp(); app != "" {
-				return CursorLocalLaunch(app, gateway.URL())
+				return CursorLocalLaunch(app, gwaddr.URL())
 			}
 			return ""
 		},
@@ -321,7 +321,7 @@ func cursorLocal() *Agent {
 			},
 		}},
 		Notice: func() string {
-			return noticeCursorLocal.say("agent", cursorLocalName, "url", gateway.URL()+"/v1", "key", agentKey(CursorLocalID))
+			return noticeCursorLocal.say("agent", cursorLocalName, "url", gwaddr.URL()+"/v1", "key", agentKey(CursorLocalID))
 		},
 	}
 }

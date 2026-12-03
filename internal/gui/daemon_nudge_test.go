@@ -5,15 +5,16 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Norethcy on X: the app updated and the background service stayed on the
 // version before, until `owl daemon restart` by hand. The app now asks
 // its own service, once, to restart into the version on disk.
 func TestNudgeAsksOwnOlderDaemonOnce(t *testing.T) {
-	was := gateway.Version
-	gateway.Version = "0.1.2000"
-	defer func() { gateway.Version = was }()
+	was := gwaddr.Version
+	gwaddr.Version = "0.1.2000"
+	defer func() { gwaddr.Version = was }()
 	wasOwn, wasAsk := ownDaemon, askRestart
 	defer func() { ownDaemon, askRestart = wasOwn, wasAsk }()
 	nudgedMu.Lock()

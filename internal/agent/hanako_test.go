@@ -19,7 +19,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"gopkg.in/yaml.v3"
 )
 
@@ -467,7 +467,7 @@ func TestHanakoStale(t *testing.T) {
 
 // The key owl gives OpenHanako is the one the gateway knows it by.
 func TestHanakoKey(t *testing.T) {
-	if k := hanakoProvider().APIKey; k != gateway.TokenFor("hanako") {
+	if k := hanakoProvider().APIKey; k != gwaddr.TokenFor("hanako") {
 		t.Fatal(k)
 	}
 }

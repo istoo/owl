@@ -19,6 +19,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netguard"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -36,9 +37,9 @@ import (
 // never widens the listener past the address the user chose (#1112).
 func listenAddr() string {
 	if s := settings.Load(); s.LAN && pinnedHost() == "" {
-		return "0.0.0.0:" + Port()
+		return "0.0.0.0:" + gwaddr.Port()
 	}
-	return Addr()
+	return gwaddr.Addr()
 }
 
 // pinnedHost is the host OWL_ADDR names, "" when it isn't set or names
@@ -56,15 +57,6 @@ func pinnedHost() string {
 		return ""
 	}
 	return h
-}
-
-// Port is the gateway's port.
-func Port() string {
-	_, p, err := net.SplitHostPort(Addr())
-	if err != nil {
-		return strconv.Itoa(settings.DefaultPort)
-	}
-	return p
 }
 
 func migrateLANKey() error { return access.MigrateLegacyLANKey() }
@@ -162,7 +154,7 @@ func PublicURL() string { return publicURL() }
 // do while it is shared: nothing that reaches it from elsewhere is let in
 // on any key.
 func OnNetwork() bool {
-	h, _, err := net.SplitHostPort(Addr())
+	h, _, err := net.SplitHostPort(gwaddr.Addr())
 	return err == nil && h != "localhost" && !net.ParseIP(h).IsLoopback()
 }
 
@@ -236,7 +228,7 @@ func ContainerHostURL() string {
 	if gw == "" {
 		return ""
 	}
-	return Scheme() + "://" + net.JoinHostPort(gw, Port())
+	return Scheme() + "://" + net.JoinHostPort(gw, gwaddr.Port())
 }
 
 // inThisContainer is inContainer("/"); a variable for the tests.
@@ -350,7 +342,7 @@ func LANURLs() []string {
 		}
 		var box []string
 		for _, h := range lazyCatBoxHosts() {
-			box = append(box, Scheme()+"://"+net.JoinHostPort(h, Port()))
+			box = append(box, Scheme()+"://"+net.JoinHostPort(h, gwaddr.Port()))
 		}
 		if len(box) == 0 {
 			return []string{u}
@@ -366,11 +358,11 @@ func LANURLs() []string {
 		if ip := net.ParseIP(h); h == "localhost" || ip != nil && ip.IsLoopback() {
 			return nil
 		}
-		return []string{Scheme() + "://" + net.JoinHostPort(h, Port())}
+		return []string{Scheme() + "://" + net.JoinHostPort(h, gwaddr.Port())}
 	}
 	var out []string
 	for _, h := range LANHosts() {
-		out = append(out, Scheme()+"://"+net.JoinHostPort(h, Port()))
+		out = append(out, Scheme()+"://"+net.JoinHostPort(h, gwaddr.Port()))
 	}
 	return out
 }
@@ -525,7 +517,7 @@ func (s *Server) Relisten() error {
 	// another port (Settings' port changed): the new one is taken up before
 	// the old one lets go, so one the gateway can't have leaves it serving
 	// where it was
-	if _, p, _ := net.SplitHostPort(was); p != Port() {
+	if _, p, _ := net.SplitHostPort(was); p != gwaddr.Port() {
 		ln, err := s.listen(to)
 		if err != nil {
 			return err
@@ -610,7 +602,7 @@ func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 		if remote && !remoteKeyed() {
 			if viaPagePort(r) {
 				logRefused(r, refusalSource(r), "owl isn't shared (the request came to owl web's page port)")
-				http.Error(w, "this request came to owl web's page port, which answers the gateway's routes as from another machine (the port may sit behind a proxy or a forward): only while Settings → Network and sharing → Share on local network is on, with an enabled gateway key (Gateway → Gateway keys) sent as Authorization: Bearer <key> or x-api-key. An agent on this computer calls the gateway's own address ("+URL()+") instead, which needs no key", http.StatusForbidden)
+				http.Error(w, "this request came to owl web's page port, which answers the gateway's routes as from another machine (the port may sit behind a proxy or a forward): only while Settings → Network and sharing → Share on local network is on, with an enabled gateway key (Gateway → Gateway keys) sent as Authorization: Bearer <key> or x-api-key. An agent on this computer calls the gateway's own address ("+gwaddr.URL()+") instead, which needs no key", http.StatusForbidden)
 				return
 			}
 			if proxied(r) {
@@ -802,14 +794,14 @@ func identifyCaller(w http.ResponseWriter, r *http.Request) (*http.Request, bool
 	}
 	r = keepCodexListAuth(r, ok)
 	r.Header = r.Header.Clone()
-	r.Header.Set("Authorization", "Bearer "+Token)
+	r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	for _, h := range []string{"x-api-key", "x-goog-api-key"} {
 		if r.Header.Get(h) != "" {
-			r.Header.Set(h, Token)
+			r.Header.Set(h, gwaddr.Token)
 		}
 	}
 	if q := r.URL.Query(); q.Get("key") != "" {
-		q.Set("key", Token)
+		q.Set("key", gwaddr.Token)
 		u := *r.URL
 		u.RawQuery = q.Encode()
 		r.URL = &u

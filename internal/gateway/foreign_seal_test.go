@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -678,7 +679,7 @@ func askThread(s *Server, path, model, signedIn string, items ...string) (int, s
 // of Codex's own models signed in, the codex provider's model, and a
 // routing group of it.
 var codexAccountRoutes = []struct{ name, path, model string }{
-	{"signed in", CodexPath + "/responses", "gpt-5.5"},
+	{"signed in", gwaddr.CodexPath + "/responses", "gpt-5.5"},
 	{"owl model", "/v1/responses", "codex/gpt-5.5"},
 	{"group", "/v1/responses", "group/g"},
 }
@@ -824,7 +825,7 @@ func TestForeignSealedItemsRelayedToAnotherSignIn(t *testing.T) {
 	up := &accountSealer{}
 	up.on(t)
 	turn := []string{codexUser("上海天气怎么样"), replayedTurn("acct-1", "1"), codexUser("明天呢")}
-	code, body := askThread(New(), CodexPath+"/responses", "gpt-5.5", "acct-2", turn...)
+	code, body := askThread(New(), gwaddr.CodexPath+"/responses", "gpt-5.5", "acct-2", turn...)
 	if code != 200 || !strings.Contains(body, "from acct-2") {
 		t.Fatalf("%d %s", code, body)
 	}

@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -86,7 +87,7 @@ func TestCodexWebRunSearchesOnChatGPTAccount(t *testing.T) {
 	t.Cleanup(func() { provider.CodexBase = was })
 
 	h := New().Handler()
-	for _, path := range []string{"/v1/alpha/search", CodexPath + "/alpha/search"} {
+	for _, path := range []string{"/v1/alpha/search", gwaddr.CodexPath + "/alpha/search"} {
 		mu.Lock()
 		paths, tried, heads, bodies = nil, nil, nil, nil
 		mu.Unlock()
@@ -175,9 +176,9 @@ func TestCodexWebRunOnOtherModelSearchedByOwl(t *testing.T) {
 		t.Fatalf("asked %q", apis.asked)
 	}
 	// a owl model through Codex's ChatGPT path is searched the same
-	got = readSearchReply(t, codexSearchPost(h, CodexPath+"/alpha/search", codexSearchBody("deepseek/deepseek-v4")))
+	got = readSearchReply(t, codexSearchPost(h, gwaddr.CodexPath+"/alpha/search", codexSearchBody("deepseek/deepseek-v4")))
 	if !strings.Contains(got.Output, "go1.27.1") {
-		t.Fatalf("on %s: %+v", CodexPath, got)
+		t.Fatalf("on %s: %+v", gwaddr.CodexPath, got)
 	}
 	got = readSearchReply(t, codexSearchPost(h, "/v1/alpha/search", `{"id":"s","model":"deepseek/deepseek-v4","commands":{"open":[{"ref_id":"https://openai.com"}]}}`))
 	if !strings.Contains(got.Output, "search_query") {

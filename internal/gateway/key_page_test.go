@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -94,7 +95,7 @@ func TestKeyPageTellsAKeyItsOwn(t *testing.T) {
 		}
 		body := w.Body.String()
 		other := 1 - i
-		for _, leak := range []string{keys[other].Name, keys[other].ID, secrets[other], secret, "upstream-secret", Token} {
+		for _, leak := range []string{keys[other].Name, keys[other].ID, secrets[other], secret, "upstream-secret", gwaddr.Token} {
 			if strings.Contains(body, leak) {
 				t.Errorf("key %s is told %q: %s", keys[i].Name, leak, body)
 			}
@@ -155,7 +156,7 @@ func TestKeyPageRefusesWithoutItsKey(t *testing.T) {
 		{"here, no key", keyPageReq{from: here}, 401},
 		{"here, wrong key", keyPageReq{from: here, header: bearer("sk-owl-not-a-key")}, 401},
 		{"here, turned off", keyPageReq{from: here, header: bearer(secrets[1])}, 401},
-		{"here, owl's token", keyPageReq{from: here, header: bearer(Token)}, 401},
+		{"here, owl's token", keyPageReq{from: here, header: bearer(gwaddr.Token)}, 401},
 		{"here, key in the address", keyPageReq{from: here, path: keyPageData + "?key=" + secrets[0]}, 400},
 		{"Origin null", keyPageReq{from: here, header: map[string]string{"Origin": "null"}}, 403},
 		{"a localhost subdomain", keyPageReq{from: here, header: map[string]string{"Origin": "http://evil.localhost"}}, 403},

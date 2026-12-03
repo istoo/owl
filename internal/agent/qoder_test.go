@@ -11,7 +11,7 @@ import (
 	"github.com/tidwall/jsonc"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -70,7 +70,7 @@ func testQoder(t *testing.T, mk func(string) *Agent, rel string) {
 	}
 	c, raw := read()
 	p := c.Providers[owlID]
-	if !strings.Contains(raw, "// the user's") || c.Model["name"] != "owl/deepseek/pro" || p["baseUrl"] != gatewayV1() || p["apiKey"] != gateway.TokenFor(a.ID) ||
+	if !strings.Contains(raw, "// the user's") || c.Model["name"] != "owl/deepseek/pro" || p["baseUrl"] != gatewayV1() || p["apiKey"] != gwaddr.TokenFor(a.ID) ||
 		p["protocol"] != "openai" || p["model"] != "deepseek/pro" || c.Providers["mine"]["apiKey"] != "sk-m" || c.Theme != "dark" {
 		t.Fatalf("owl:\n%s", raw)
 	}
@@ -153,14 +153,14 @@ func testQoder(t *testing.T, mk func(string) *Agent, rel string) {
 	// wired before Qoder had a key of its own: still owl's, and a sync
 	// gives it Qoder's key, which the gateway knows it by (not Bun's UA)
 	f.Set("owl/deepseek/pro")
-	edit.SetJSON(path, edit.KV{Path: "providers." + owlID + ".apiKey", Value: gateway.Token})
+	edit.SetJSON(path, edit.KV{Path: "providers." + owlID + ".apiKey", Value: gwaddr.Token})
 	if a.Check() != "" {
 		t.Fatalf("old key: %q", a.Check())
 	}
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if c, raw = read(); c.Providers[owlID]["apiKey"] != gateway.TokenFor(a.ID) || usage.AgentOf(a.ID) != a.ID {
+	if c, raw = read(); c.Providers[owlID]["apiKey"] != gwaddr.TokenFor(a.ID) || usage.AgentOf(a.ID) != a.ID {
 		t.Fatalf("synced key:\n%s", raw)
 	}
 

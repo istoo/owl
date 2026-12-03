@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -37,9 +37,9 @@ func TestGatewayHeldByAContainer(t *testing.T) {
 	if err := settings.Save(s); err != nil {
 		t.Fatal(err)
 	}
-	was := gateway.Version
-	gateway.Version = "0.1.630"
-	defer func() { gateway.Version = was }()
+	was := gwaddr.Version
+	gwaddr.Version = "0.1.630"
+	defer func() { gwaddr.Version = was }()
 	served.Store(nil)
 	t.Cleanup(func() {
 		gatewayMu.Lock()

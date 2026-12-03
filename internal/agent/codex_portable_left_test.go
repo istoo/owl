@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // hentulong (X): Codex routed to WorkBuddy through owl and back on its
@@ -18,7 +18,7 @@ import (
 // Codex still going through owl (codexLeft false) keeps them for the
 // models it gets their reasoning back.
 func TestCodexDisconnectRetiresOwlReasoning(t *testing.T) {
-	base := gateway.URL() + gateway.CodexPath
+	base := gwaddr.URL() + gwaddr.CodexPath
 	home, read := codexHome(t, `{"tokens":{"access_token":"x","id_token":"x.e30.x"}}`,
 		"model = \"gpt-5.5\"\nopenai_base_url = \""+base+"\"\n")
 	if codexLeft(home) {

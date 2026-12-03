@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // sameGroup compares two values of a field, one of them read back from the
@@ -256,14 +256,14 @@ func TestDriftUnwiredEveryAgent(t *testing.T) {
 					return nil
 				}
 				b, _ := os.ReadFile(p)
-				if s := strings.ReplaceAll(string(b), gateway.URL(), "http://127.0.0.1:9"); s != string(b) {
+				if s := strings.ReplaceAll(string(b), gwaddr.URL(), "http://127.0.0.1:9"); s != string(b) {
 					os.WriteFile(p, []byte(s), 0o644)
 					n++
 				}
 				return nil
 			})
-			n += almaApp.repoint(gateway.URL(), "http://127.0.0.1:9")
-			n += shelleyApp.repoint(gateway.URL(), "http://127.0.0.1:9")
+			n += almaApp.repoint(gwaddr.URL(), "http://127.0.0.1:9")
+			n += shelleyApp.repoint(gwaddr.URL(), "http://127.0.0.1:9")
 			if n == 0 {
 				t.Fatal("no file holds the gateway's URL")
 			}
@@ -316,7 +316,7 @@ func TestCodexDriftReached(t *testing.T) {
 		level TEXT NOT NULL, target TEXT NOT NULL, feedback_log_body TEXT)`); err != nil {
 		t.Fatal(err)
 	}
-	ws := "ws://" + strings.TrimPrefix(gateway.URL(), "http://") + "/backend-api/codex/responses"
+	ws := "ws://" + strings.TrimPrefix(gwaddr.URL(), "http://") + "/backend-api/codex/responses"
 	at := time.Now().Add(2 * time.Second).Unix()
 	log := func(level, body string) {
 		at++
@@ -350,11 +350,11 @@ func TestDriftInstalledOwl(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := filepath.Join(home, ".codex", "config.toml")
-	os.WriteFile(cfg, []byte("openai_base_url = \"http://"+gateway.DefaultAddr+gateway.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
+	os.WriteFile(cfg, []byte("openai_base_url = \"http://"+gwaddr.DefaultAddr+gwaddr.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
 	if d := cx.Drift(); d != nil {
 		t.Fatalf("the installed owl's wiring taken for drift: %+v", d)
 	}
-	os.WriteFile(cfg, []byte("openai_base_url = \"http://127.0.0.1:9999"+gateway.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
+	os.WriteFile(cfg, []byte("openai_base_url = \"http://127.0.0.1:9999"+gwaddr.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
 	if d := cx.Drift(); d == nil || d.Kind != "unwired" {
 		t.Fatalf("wired to neither: %+v", d)
 	}
@@ -368,7 +368,7 @@ func TestInstalledWiringReadsNoCopy(t *testing.T) {
 	home, _ := codexHome(t, "", "")
 	cx := codex(home)
 	var cfg strings.Builder
-	cfg.WriteString("openai_base_url = \"http://" + gateway.DefaultAddr + gateway.CodexPath + "\"\nmodel = \"fake/m1\"\n")
+	cfg.WriteString("openai_base_url = \"http://" + gwaddr.DefaultAddr + gwaddr.CodexPath + "\"\nmodel = \"fake/m1\"\n")
 	for i := range 20000 {
 		fmt.Fprintf(&cfg, "[projects.\"/Users/someone/work/project-%05d\"]\ntrust_level = \"trusted\"\n", i)
 	}

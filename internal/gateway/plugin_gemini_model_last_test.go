@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -74,19 +75,19 @@ func TestPluginGeminiNeverAskedEndingWithModel(t *testing.T) {
 	for i, c := range []struct {
 		name, path, body, want string
 	}{
-		{"codex compaction after the model's reply", CodexPath + "/responses",
+		{"codex compaction after the model's reply", gwaddr.CodexPath + "/responses",
 			`{` + model + `,"instructions":"You are Codex.","stream":true,"tools":[{"type":"function","name":"shell","parameters":{"type":"object","properties":{}}}],"input":[` + history + `,{"type":"compaction_trigger"}]}`,
 			codexCompactPrompt},
-		{"codex turn ending with the assistant's message", CodexPath + "/responses",
+		{"codex turn ending with the assistant's message", gwaddr.CodexPath + "/responses",
 			`{` + model + `,"instructions":"You are Codex.","stream":true,"input":[` + history + `]}`,
 			continueText},
-		{"codex compaction after a tool's output", CodexPath + "/responses",
+		{"codex compaction after a tool's output", gwaddr.CodexPath + "/responses",
 			strings.Replace(issue1533, `"model": "google-vertex/gemini-3.8-flash"`, model, 1), codexCompactPrompt},
 		{"compaction after a tool's output on /v1/responses", "/v1/responses",
 			strings.Replace(issue1533, `"model": "google-vertex/gemini-3.8-flash"`, model, 1), codexCompactPrompt},
 	} {
 		var rec *httptest.ResponseRecorder
-		if c.path == CodexPath+"/responses" {
+		if c.path == gwaddr.CodexPath+"/responses" {
 			rec = codexPostTo(s, c.body)
 		} else {
 			rec = vertexPost(s, c.path, c.body)

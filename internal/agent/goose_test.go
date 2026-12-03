@@ -14,7 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -137,7 +137,7 @@ func TestGooseRunsOnOwl(t *testing.T) {
 		t.Fatalf("%v: %s", err, readFile(file))
 	}
 	if p.Name != "owl" || p.Engine != "openai" || p.BaseURL != gatewayV1() ||
-		p.Headers["Authorization"] != "Bearer "+gateway.TokenFor("goose") || p.APIKeyEnv == nil || *p.APIKeyEnv != "" ||
+		p.Headers["Authorization"] != "Bearer "+gwaddr.TokenFor("goose") || p.APIKeyEnv == nil || *p.APIKeyEnv != "" ||
 		p.RequiresAuth == nil || *p.RequiresAuth || p.DynamicModels == nil || *p.DynamicModels || !p.Skip {
 		t.Fatalf("provider: %s", readFile(file))
 	}
@@ -195,7 +195,7 @@ func TestGooseKeyNamesGoose(t *testing.T) {
 		t.Fatal(err)
 	}
 	file := gooseProviderPath(a.Path)
-	want := "Bearer " + gateway.TokenFor("goose")
+	want := "Bearer " + gwaddr.TokenFor("goose")
 	if got, _ := edit.GetJSON(file, "headers.Authorization"); got != want {
 		t.Fatalf("Authorization = %q, want %q", got, want)
 	}
@@ -210,7 +210,7 @@ func TestGooseKeyNamesGoose(t *testing.T) {
 	}
 
 	// the file an older owl wrote
-	if err := edit.SetJSON(file, edit.KV{Path: "headers.Authorization", Value: "Bearer " + gateway.Token}); err != nil {
+	if err := edit.SetJSON(file, edit.KV{Path: "headers.Authorization", Value: "Bearer " + gwaddr.Token}); err != nil {
 		t.Fatal(err)
 	}
 	if a.Check() == "" {
@@ -452,7 +452,7 @@ func TestGooseKeepsTheUsersSettings(t *testing.T) {
 		for _, m := range got.Models {
 			ids = append(ids, m.Name)
 		}
-		if got.BaseURL != gatewayV1() || got.Engine != "openai" || got.Headers["Authorization"] != "Bearer "+gateway.TokenFor("goose") ||
+		if got.BaseURL != gatewayV1() || got.Engine != "openai" || got.Headers["Authorization"] != "Bearer "+gwaddr.TokenFor("goose") ||
 			slices.Contains(ids, "gone/old") || !slices.Contains(ids, "deepseek/pro") {
 			t.Errorf("%s: owl's own parts not written:\n%s", when, raw)
 		}

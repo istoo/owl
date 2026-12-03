@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -352,12 +353,12 @@ func TestCodexBusy(t *testing.T) {
 	if n, last := s.CodexBusy(); n != 0 || !last.IsZero() {
 		t.Fatalf("before any request: %d %v", n, last)
 	}
-	send(Token + "-opencode")
+	send(gwaddr.Token + "-opencode")
 	<-started
 	if n, last := s.CodexBusy(); n != 0 || !last.IsZero() {
 		t.Fatalf("another agent's request: %d %v", n, last)
 	}
-	send(Token + "-codex")
+	send(gwaddr.Token + "-codex")
 	<-started
 	if n, _ := s.CodexBusy(); n != 1 {
 		t.Fatalf("Codex's request in flight: %d, want 1 (%+v)", n, s.Active())

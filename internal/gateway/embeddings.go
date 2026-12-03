@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -446,7 +447,7 @@ func (s *Server) retrieveOpen(ctx context.Context, p provider.Provider, proto pr
 	// owl's, or the agent's own where the provider passes it on (#1851)
 	stampUA(ctx, p, req.Header)
 	if p.IsRemoteOwl() {
-		req.Header.Set("User-Agent", "owl/"+Version)
+		req.Header.Set("User-Agent", "owl/"+gwaddr.Version)
 		passOnCaller(ctx, req)
 		passOnUA(req, callerUA(ctx))
 	}

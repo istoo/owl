@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -88,7 +89,7 @@ func TestCodexEOFOnTwoAccountsAskedAgain(t *testing.T) {
 		body := `{"model":"codex/gpt-6.2-astra","instructions":"You are Codex, a coding agent based on GPT-5.","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"ping"}]}],"tools":[],"tool_choice":"auto","parallel_tool_calls":true,"reasoning":{"effort":"medium","summary":"auto"},"store":false,"stream":true,"include":["reasoning.encrypted_content"],"prompt_cache_key":"019ac9c4-cindy"}`
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(body))
-		req.Header.Set("Authorization", "Bearer "+TokenFor("cindy"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("cindy"))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("x-openai-subagent", "collab_spawn")
 		s.Handler().ServeHTTP(rec, req)

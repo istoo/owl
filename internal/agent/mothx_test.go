@@ -12,7 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -195,7 +195,7 @@ func TestMothX(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := file.Providers["owl"]
-	if got["baseUrl"] != gateway.URL()+"/v1" || got["api"] != "openai-chat" || got["apiKey"] != "owl-mothx" || got["thinkingFormat"] != "openai" {
+	if got["baseUrl"] != gwaddr.URL()+"/v1" || got["api"] != "openai-chat" || got["apiKey"] != "owl-mothx" || got["thinkingFormat"] != "openai" {
 		t.Fatalf("provider:\n%s", readFile(path))
 	}
 	// one entry per model of owl's, in the fields MothX's ModelConfig has
@@ -222,7 +222,7 @@ func TestMothX(t *testing.T) {
 	// a key owl no longer gives it is off, and a sync mends it, keeping
 	// what the user put in owl's block: a header, and a thinkingFormat
 	// of their own
-	edit.SetJSON(path, edit.KV{Path: "providers.owl.apiKey", Value: gateway.Token},
+	edit.SetJSON(path, edit.KV{Path: "providers.owl.apiKey", Value: gwaddr.Token},
 		edit.KV{Path: "providers.owl.headers", Value: map[string]string{"X-Mine": "1"}},
 		edit.KV{Path: "providers.owl.thinkingFormat", Value: "qwen"})
 	if a.Check() == "" {

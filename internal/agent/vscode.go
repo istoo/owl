@@ -103,7 +103,7 @@ type vscodeKind struct {
 	aliases               []string
 	// ua is what its chat's User-Agent begins with: Stable is told by it.
 	// Insiders' chat names itself the same, so it is told by its token
-	// instead (gateway.TokenFor), which its models send.
+	// instead (gwaddr.TokenFor), which its models send.
 	ua []string
 	// exts, for a build without a Copilot Chat of its own, is the folder
 	// in home its extensions are installed in; extDir is where that is

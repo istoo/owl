@@ -8,7 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -45,11 +45,11 @@ func TestClaudeLaunchFileIsWiredAndTheUsersIsNot(t *testing.T) {
 		t.Fatalf("launch file at %s, want %s", path, launch)
 	}
 	env := func(k string) (string, bool) { return edit.GetJSON(launch, "env."+k) }
-	if v, _ := env("ANTHROPIC_BASE_URL"); v != gateway.URL() {
-		t.Fatalf("launch file's base URL %q, want %q:\n%s", v, gateway.URL(), readFile(launch))
+	if v, _ := env("ANTHROPIC_BASE_URL"); v != gwaddr.URL() {
+		t.Fatalf("launch file's base URL %q, want %q:\n%s", v, gwaddr.URL(), readFile(launch))
 	}
-	if v, _ := env("ANTHROPIC_AUTH_TOKEN"); v != gateway.Token {
-		t.Fatalf("launch file's key %q, want %q", v, gateway.Token)
+	if v, _ := env("ANTHROPIC_AUTH_TOKEN"); v != gwaddr.Token {
+		t.Fatalf("launch file's key %q, want %q", v, gwaddr.Token)
 	}
 	m, _ := edit.GetJSON(launch, "model")
 	if !isOwl(strings.TrimSuffix(m, "[1m]")) {

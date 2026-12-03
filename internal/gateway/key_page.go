@@ -6,6 +6,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -100,7 +101,7 @@ func (s *Server) keyInfo(w http.ResponseWriter, r *http.Request) {
 		"topModels": top,
 		"models":    models,
 		"tiers":     tiers,
-		"version":   Version,
+		"version":   gwaddr.Version,
 	})
 }
 

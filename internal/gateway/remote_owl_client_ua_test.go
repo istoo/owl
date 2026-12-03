@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -88,7 +89,7 @@ func TestRemoteOwlTakesClientsHeaders(t *testing.T) {
 				req.Header.Set("originator", tc.originator)
 			}
 			req.Header.Set("x-app", "cli")
-			req.Header.Set("Authorization", "Bearer "+TokenFor(tc.agent))
+			req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor(tc.agent))
 			req.Header.Set(SessionHeader, "ses-ua")
 			rec := httptest.NewRecorder()
 			New().Handler().ServeHTTP(rec, req)

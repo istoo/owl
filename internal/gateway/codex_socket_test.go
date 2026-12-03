@@ -15,6 +15,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/tidwall/gjson"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -172,7 +173,7 @@ func TestCodexTurnGoesOverWebSocket(t *testing.T) {
 	chatgpt(t, f.ServeHTTP)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(
 		`{"model":"gpt-5.5","stream":true,"input":"ping","client_metadata":{"session_id":"s1"}}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")

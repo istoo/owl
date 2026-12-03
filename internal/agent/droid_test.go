@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -122,14 +122,14 @@ func TestDroid(t *testing.T) {
 		"custom:owl/deepseek/pro":         {"generic-chat-completion-api", gatewayV1()},
 		"custom:owl/deepseek/flash":       {"generic-chat-completion-api", gatewayV1()},
 		"custom:owl/resp/grok-5":          {"openai", gatewayV1()},
-		"custom:owl/anth/claude-sonnet-5": {"anthropic", gateway.URL()},
+		"custom:owl/anth/claude-sonnet-5": {"anthropic", gwaddr.URL()},
 	} {
 		e := ms[id]
 		if e == nil {
 			t.Errorf("%s missing: %v", id, order)
 			continue
 		}
-		if e["provider"] != want[0] || e["baseUrl"] != want[1] || e["apiKey"] != gateway.Token {
+		if e["provider"] != want[0] || e["baseUrl"] != want[1] || e["apiKey"] != gwaddr.Token {
 			t.Errorf("%s: %v", id, e)
 		}
 		if _, ok := e["noImageSupport"]; !ok {
@@ -327,10 +327,10 @@ func TestDroidProviderByName(t *testing.T) {
 	want := map[string][2]string{
 		"custom:owl/ultrafast/gpt-6.1-sol":     {"openai", gatewayV1()},
 		"custom:owl/ultrafast/o3":              {"openai", gatewayV1()},
-		"custom:owl/ultrafast/claude-opus-4-7": {"anthropic", gateway.URL()},
+		"custom:owl/ultrafast/claude-opus-4-7": {"anthropic", gwaddr.URL()},
 		"custom:owl/ultrafast/kimi-k2.5":       {"generic-chat-completion-api", gatewayV1()},
 		"custom:owl/deepseek/pro":              {"generic-chat-completion-api", gatewayV1()},
-		"custom:owl/anth/claude-sonnet-5":      {"anthropic", gateway.URL()},
+		"custom:owl/anth/claude-sonnet-5":      {"anthropic", gwaddr.URL()},
 		"custom:owl/resp/grok-5":               {"openai", gatewayV1()},
 	}
 	check := func(when string) {
@@ -396,11 +396,11 @@ func TestDroidKeepsAnEntryEditedByHand(t *testing.T) {
 		ms, _, _ := droidFile(t, path)
 		g := ms["custom:owl/ultrafast/gpt-6.1-sol"]
 		if g["provider"] != "generic-chat-completion-api" || g["baseUrl"] != gatewayV1() || g["maxContextLimit"] != float64(300000) ||
-			g["extraArgs"] == nil || g["index"] != nil || g["apiKey"] != gateway.Token || g["displayName"] == nil {
+			g["extraArgs"] == nil || g["index"] != nil || g["apiKey"] != gwaddr.Token || g["displayName"] == nil {
 			t.Errorf("gpt: %v", g)
 		}
 		k := ms["custom:owl/ultrafast/kimi-k2.5"]
-		if _, ok := k["noImageSupport"]; ok || k["provider"] != "anthropic" || k["baseUrl"] != gateway.URL() || k["displayName"] != "Kimi (mine)" {
+		if _, ok := k["noImageSupport"]; ok || k["provider"] != "anthropic" || k["baseUrl"] != gwaddr.URL() || k["displayName"] != "Kimi (mine)" {
 			t.Errorf("kimi: %v", k)
 		}
 		if p := ms["custom:owl/deepseek/pro"]; p["provider"] != "generic-chat-completion-api" || p["displayName"] != "pro · DeepSeek" {

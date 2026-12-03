@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -125,7 +126,7 @@ func askAs(t *testing.T, s *Server, path, body, ua string) {
 // over both.
 func TestUserAgentPassedOn(t *testing.T) {
 	const pi = "pi-coding-agent/0.9.1 (darwin; arm64)"
-	owl := "owl/" + Version
+	owl := "owl/" + gwaddr.Version
 	for _, tt := range []struct {
 		name    string
 		pass    bool
@@ -180,7 +181,7 @@ func TestUserAgentClaudeCodeAsBefore(t *testing.T) {
 // signs as.
 func TestUserAgentFor(t *testing.T) {
 	const pi = "pi/1"
-	owl := "owl/" + Version
+	owl := "owl/" + gwaddr.Version
 	for _, tt := range []struct {
 		name string
 		p    provider.Provider

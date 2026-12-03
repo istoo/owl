@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -37,7 +38,7 @@ func TestCodexModelListBackendSlow(t *testing.T) {
 	t.Cleanup(func() { codexModelsWait = was })
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", CodexPath+"/models?client_version=0.159.2", nil)
+	req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models?client_version=0.159.2", nil)
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	done := make(chan struct{})
 	go func() { New().Handler().ServeHTTP(rec, req); close(done) }()
@@ -77,7 +78,7 @@ func TestCodexModelListBuildsProvidersOnce(t *testing.T) {
 	h := New().Handler()
 	n := provider.AllBuilt.Load()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", CodexPath+"/models?client_version=0.159.2", nil)
+	req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models?client_version=0.159.2", nil)
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	h.ServeHTTP(rec, req)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"fake/m1"`) || !strings.Contains(rec.Body.String(), `"gpt-5.5"`) {

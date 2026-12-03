@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -250,7 +251,7 @@ func TestAccountCapLetsAutoReviewThrough(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 	for _, c := range []struct{ path, model string }{
-		{CodexPath + "/responses", "codex-auto-review"},
+		{gwaddr.CodexPath + "/responses", "codex-auto-review"},
 		{"/v1/responses", "codex/codex-auto-review"},
 	} {
 		code, body := post(c.path, c.model)
@@ -259,7 +260,7 @@ func TestAccountCapLetsAutoReviewThrough(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ path, model string }{
-		{CodexPath + "/responses", "gpt-5.5"},
+		{gwaddr.CodexPath + "/responses", "gpt-5.5"},
 		{"/v1/responses", "codex/gpt-5.5"},
 	} {
 		code, body := post(c.path, c.model)
@@ -290,7 +291,7 @@ func TestAccountCapHoldsAutoReviewOnAFreePlan(t *testing.T) {
 	}
 	srv := New()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"codex-auto-review","stream":true,"input":"review this"}`))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"codex-auto-review","stream":true,"input":"review this"}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	srv.Handler().ServeHTTP(rec, req)

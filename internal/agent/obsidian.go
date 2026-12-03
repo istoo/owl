@@ -69,7 +69,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // obsidianApp is Obsidian's macOS bundle.
@@ -118,7 +118,7 @@ func obsidian(home, cfg string) *Agent {
 			p := obsCopilotData(v)
 			var err error
 			if on {
-				err = obsCopilotWire(p, gateway.URL())
+				err = obsCopilotWire(p, gwaddr.URL())
 			} else {
 				err = obsCopilotUnwire(p)
 			}
@@ -157,7 +157,7 @@ func obsidian(home, cfg string) *Agent {
 			var errs []error
 			for _, v := range vaults {
 				if p := obsCopilotData(v); obsCopilotWired(p) {
-					errs = append(errs, obsCopilotWire(p, gateway.URL()))
+					errs = append(errs, obsCopilotWire(p, gwaddr.URL()))
 				}
 			}
 			return errors.Join(errs...)
@@ -401,7 +401,7 @@ func obsCopilotWire(path, gw string) error {
 	}
 	want := obsCopilotProvider{
 		ProviderID: obsCopilotOwl, ProviderType: "openai-compatible", DisplayName: "owl",
-		BaseURL: gateway.AgentURL(gw, "obsidian") + "/v1", RequiresAPIKey: false,
+		BaseURL: gwaddr.AgentURL(gw, "obsidian") + "/v1", RequiresAPIKey: false,
 		Origin: json.RawMessage(`{"kind":"byok"}`), AddedAt: now,
 	}
 	if !first {

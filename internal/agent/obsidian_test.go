@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -218,7 +218,7 @@ func TestObsidianCopilot(t *testing.T) {
 	if err := json.Unmarshal(d.Providers[owlID], &p); err != nil {
 		t.Fatalf("owl's provider: %v %s", err, d.Providers[owlID])
 	}
-	if p.ProviderID != owlID || p.ProviderType != "openai-compatible" || p.BaseURL != gateway.URL()+"/agent/obsidian/v1" ||
+	if p.ProviderID != owlID || p.ProviderType != "openai-compatible" || p.BaseURL != gwaddr.URL()+"/agent/obsidian/v1" ||
 		p.RequiresAPIKey || p.APIKeyKeychainID != nil || p.EnableCors || p.AddedAt == 0 || !sameJSON(string(p.Origin), map[string]string{"kind": "byok"}) {
 		t.Errorf("provider: %+v", p)
 	}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -217,7 +218,7 @@ var claudeCode = struct {
 	downloaded: claudecode.Downloaded,
 	latest:     claudecode.Latest,
 	install:    claudecode.Install,
-	gateway:    gateway.URL,
+	gateway:    gwaddr.URL,
 }
 
 func claudeCodeStatus() error {

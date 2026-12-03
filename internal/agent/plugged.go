@@ -24,7 +24,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -255,7 +255,7 @@ func (f pluggedFile) wired(id string, st pluggedStash) bool {
 		return true
 	}
 	v, _ := f.get(st.Mark)
-	return v == st.Value || ourKey(v) || v == gateway.TokenFor(id)
+	return v == st.Value || ourKey(v) || v == gwaddr.TokenFor(id)
 }
 
 // restore puts back what the user had under every key owl wrote, as st

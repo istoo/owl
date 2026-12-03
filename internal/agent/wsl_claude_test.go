@@ -13,7 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -145,12 +145,12 @@ func TestWSLClaudePick(t *testing.T) {
 			t.Fatal(err)
 		}
 		path := filepath.Join(home, ".claude", "settings.json")
-		gw := gateway.URL()
+		gw := gwaddr.URL()
 		if !mirrored {
-			gw = "http://172.20.0.1:" + gateway.Port()
+			gw = "http://172.20.0.1:" + gwaddr.Port()
 		}
 		env := func(k string) string { v, _ := edit.GetJSON(path, "env."+k); return v }
-		if env("ANTHROPIC_BASE_URL") != gw || env("ANTHROPIC_AUTH_TOKEN") != gateway.Token || env("ANTHROPIC_MODEL") != "" ||
+		if env("ANTHROPIC_BASE_URL") != gw || env("ANTHROPIC_AUTH_TOKEN") != gwaddr.Token || env("ANTHROPIC_MODEL") != "" ||
 			env("ANTHROPIC_DEFAULT_HAIKU_MODEL") != "relay/glm-4.6" || env(claudeEffortEnv) != "max" {
 			t.Fatalf("mirrored %v:\n%s", mirrored, readFile(path))
 		}
@@ -172,7 +172,7 @@ func TestWSLClaudePick(t *testing.T) {
 		n := claude(nat)
 		n.Field("model").Set("relay/glm-4.6")
 		n.Field("effort").Set("max")
-		want := strings.ReplaceAll(readFile(filepath.Join(nat, ".claude", "settings.json")), `"`+gateway.URL()+`"`, `"`+gw+`"`)
+		want := strings.ReplaceAll(readFile(filepath.Join(nat, ".claude", "settings.json")), `"`+gwaddr.URL()+`"`, `"`+gw+`"`)
 		// native Claude Code's main model is a tier alias for the id the
 		// distro's file keeps (writeTiers' mainWord)
 		got := regexp.MustCompile(`"model":\s*"[^"]*"`).ReplaceAllString(readFile(path), `"model": "relay/glm-4.6"`)
@@ -200,7 +200,7 @@ func TestWSLClaudePick(t *testing.T) {
 		// the check is the distro's: a URL it can't reach under NAT, and a
 		// managed setting in its /etc
 		if !mirrored {
-			edit.SetJSON(path, edit.KV{Path: "env.ANTHROPIC_BASE_URL", Value: gateway.URL()})
+			edit.SetJSON(path, edit.KV{Path: "env.ANTHROPIC_BASE_URL", Value: gwaddr.URL()})
 			if c := a.Check(); !strings.Contains(c, gw) {
 				t.Fatalf("nat, 127.0.0.1: %q", c)
 			}
@@ -295,7 +295,7 @@ func TestWSLClaudeStopped(t *testing.T) {
 	if strings.Join(*asked, ",") != "Stopped" {
 		t.Fatalf("not started first: %v", *asked)
 	}
-	if u, _ := edit.GetJSON(settings, "env.ANTHROPIC_BASE_URL"); u != gateway.URL() {
+	if u, _ := edit.GetJSON(settings, "env.ANTHROPIC_BASE_URL"); u != gwaddr.URL() {
 		t.Fatalf("set:\n%s", readFile(settings))
 	}
 	if v := a.Field("model").Get(); v != "relay/glm-4.6" {
@@ -317,7 +317,7 @@ func TestWSLClaudeStandIn(t *testing.T) {
 	if len(ds) != 1 {
 		t.Fatalf("%+v", ds)
 	}
-	nat := "http://172.20.0.1:" + gateway.Port()
+	nat := "http://172.20.0.1:" + gwaddr.Port()
 	os.WriteFile(path, []byte(`{"env":{"ANTHROPIC_BASE_URL":"`+nat+`","ANTHROPIC_MODEL":"a/main","ANTHROPIC_DEFAULT_HAIKU_MODEL":"a/small"}}`), 0o644)
 	if got := wslClaudeStandIn("claude-haiku-4-5-20251001"); got != "a/small" {
 		t.Fatalf("haiku: %q", got)

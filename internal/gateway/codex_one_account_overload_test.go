@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -71,7 +72,7 @@ func oneCodexAccount(t *testing.T, o *overloadedBackend) {
 	pause := retryPause
 	retryPause = time.Millisecond
 	t.Cleanup(func() { retryPause = pause })
-	if id, routed := codexAccounts(httptest.NewRequest("POST", CodexPath+"/responses", nil), "gpt-5.5"); routed {
+	if id, routed := codexAccounts(httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", nil), "gpt-5.5"); routed {
 		t.Fatalf("one account goes through routing as %s", id)
 	}
 }

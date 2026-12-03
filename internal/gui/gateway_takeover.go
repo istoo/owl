@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -106,7 +107,7 @@ func restartGateway() gatewayFixJSON {
 		}
 		served.CompareAndSwap(gw, nil)
 	} else if o := gateway.ServedBy(); o.Running {
-		return gatewayFixJSON{Reason: "other", Version: o.Version, Port: gateway.Port()}
+		return gatewayFixJSON{Reason: "other", Version: o.Version, Port: gwaddr.Port()}
 	}
 	return startHere()
 }
@@ -124,7 +125,7 @@ func startHere() gatewayFixJSON {
 		}
 	}
 	// it didn't take the port: who has it
-	out := gatewayFixJSON{Reason: "taken", Port: gateway.Port()}
+	out := gatewayFixJSON{Reason: "taken", Port: gwaddr.Port()}
 	if o := gateway.ServedBy(); o.Running {
 		out.Version = o.Version
 	}
@@ -169,7 +170,7 @@ func startHere() gatewayFixJSON {
 // the gateway's port, once its program is checked to be owl's, and
 // waits until the port is let go.
 func quitOwlOnPort(version string) gatewayFixJSON {
-	port := gateway.Port()
+	port := gwaddr.Port()
 	n, _ := strconv.Atoi(port)
 	out := gatewayFixJSON{Port: port, Version: version}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

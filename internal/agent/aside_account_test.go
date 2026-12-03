@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // asideAccountsJSON is ~/.aside/accounts.json as fjrtdk pasted it on #1499
@@ -105,7 +105,7 @@ func TestAsideFollowsTheActiveAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	onlyAccount(t, *calls, "u1")
-	if key, _ := edit.GetJSON(asideFile(home, 1, "models.json"), "providers.owl.apiKey"); key != gateway.TokenFor("aside") {
+	if key, _ := edit.GetJSON(asideFile(home, 1, "models.json"), "providers.owl.apiKey"); key != gwaddr.TokenFor("aside") {
 		t.Fatal("u1 has no owl provider")
 	}
 	if got := mustFindAside(t).Field("model").Get(); got != "owl/relay/glm-4.6" {

@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/coder/websocket"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/tidwall/gjson"
 )
 
@@ -225,7 +226,7 @@ func (s *Server) serveResponsesSocket(w http.ResponseWriter, r *http.Request) bo
 	}
 	// a turn on a new socket is the conversation whole (codexBodyLimit)
 	most := int64(defaultBodyLimit)
-	if strings.HasPrefix(r.URL.Path, CodexPath+"/") {
+	if strings.HasPrefix(r.URL.Path, gwaddr.CodexPath+"/") {
 		most = s.codexLimitOf()
 	}
 	c.SetReadLimit(most)

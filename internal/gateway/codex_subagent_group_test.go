@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -30,7 +31,7 @@ func TestCodexSubagentGroupTargetAllowed(t *testing.T) {
 		t.Fatal(err)
 	}
 	who := access.Identity{KeyID: keys[0].ID, KeyName: "Held", Models: []string{"group/workers"}}
-	r := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{}`))
+	r := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{}`))
 	r = r.WithContext(access.WithIdentity(r.Context(), who))
 	r.Header.Set("User-Agent", "codex_cli_rs/0.159.0 (Mac OS 26.2.0; arm64)")
 	pick := New().codexSubagentPick(r, "codex", "collab_spawn", "fake/m1", []byte(`{}`), true)

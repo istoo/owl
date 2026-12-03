@@ -44,7 +44,7 @@ func (s WiringSite) String() string { return fmt.Sprintf("%s:%d:%d %s", s.File, 
 // The key is "file var"; an entry with no live assignment fails the guard.
 var wiringAllowed = map[string]string{
 	"internal/agent/mark.go edit.Mark":                    "MarkWritten sets it only when a run writes config; tests of an agent's exact bytes run without the comment",
-	"internal/cli/main.go gateway.Version":                "the version comes from the build flag (main.version)",
+	"internal/cli/main.go gwaddr.Version":                 "the version comes from the build flag (main.version)",
 	"internal/cli/main.go update.GUI":                     "whether the build has a GUI is a build tag",
 	"internal/cli/main.go gateway.WhileServing":           "the ordered list of work only the serving process does, assembled where the process starts",
 	"internal/cli/main.go gateway.ArchiveBucket":          "the bucket is read from sync's config when the archive is written, not at launch",

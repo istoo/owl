@@ -37,6 +37,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -119,14 +120,14 @@ func (l *Library) adoptPlugins() bool {
 			continue
 		}
 		l.MCP = append(l.MCP, &Server{Name: l.freeName(gateway.ToolPrefix(e.Spec)), Transport: "http",
-			URL: pluginURL(gateway.URL(), e.Spec), Plugin: name, Local: true, Agents: l.hubAgents()})
+			URL: pluginURL(gwaddr.URL(), e.Spec), Plugin: name, Local: true, Agents: l.hubAgents()})
 	}
 	// the gateway's address, which the check and the page use, as it is now
 	for _, s := range l.MCP {
 		if s.Plugin == "" {
 			continue
 		}
-		if u := pluginURL(gateway.URL(), s.Plugin); s.URL != u {
+		if u := pluginURL(gwaddr.URL(), s.Plugin); s.URL != u {
 			s.URL, changed = u, true
 		}
 	}

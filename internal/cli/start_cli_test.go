@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // `owl agy run`, what the function agy in the user's shells runs
@@ -60,12 +60,12 @@ func TestAgyRun(t *testing.T) {
 		if bin != real || name != "agy" || !slices.Equal(args, c.want) {
 			t.Fatalf("agy run %v: %s %v, want %v", c.in, bin, args, c.want)
 		}
-		if k, u := envOf("GEMINI_API_KEY"), envOf("GOOGLE_GEMINI_BASE_URL"); !slices.Equal(k, []string{gateway.TokenFor("agy")}) || !slices.Equal(u, []string{gateway.URL()}) {
+		if k, u := envOf("GEMINI_API_KEY"), envOf("GOOGLE_GEMINI_BASE_URL"); !slices.Equal(k, []string{gwaddr.TokenFor("agy")}) || !slices.Equal(u, []string{gwaddr.URL()}) {
 			t.Fatalf("env: key %v, url %v", k, u)
 		}
 	}
 	out, err := runOut(t, "agy", "env")
-	if want := "GEMINI_API_KEY=" + gateway.TokenFor("agy") + "\nGOOGLE_GEMINI_BASE_URL=" + gateway.URL() + "\nsettings=" + settings + "\nmodel=owl/deepseek/pro\n"; err != nil || out != want {
+	if want := "GEMINI_API_KEY=" + gwaddr.TokenFor("agy") + "\nGOOGLE_GEMINI_BASE_URL=" + gwaddr.URL() + "\nsettings=" + settings + "\nmodel=owl/deepseek/pro\n"; err != nil || out != want {
 		t.Fatalf("agy env: %q %v", out, err)
 	}
 
@@ -148,8 +148,8 @@ func TestDimRun(t *testing.T) {
 			t.Fatalf("dim run %v: %s %s %v", in, bin, name, args)
 		}
 		for k, want := range map[string]string{
-			"DIM_BASE_URL": gateway.URL() + "/v1", "DIM_API_FORMAT": "openai-compatible",
-			"DIM_API_KEY": gateway.TokenFor("dim"), "DIM_MODEL": "deepseek/pro",
+			"DIM_BASE_URL": gwaddr.URL() + "/v1", "DIM_API_FORMAT": "openai-compatible",
+			"DIM_API_KEY": gwaddr.TokenFor("dim"), "DIM_MODEL": "deepseek/pro",
 		} {
 			if got := envOf(k); !slices.Equal(got, []string{want}) {
 				t.Fatalf("%s = %v, want %s", k, got, want)

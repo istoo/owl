@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // The terminal serves the gateway while it is open, as the app does, when
@@ -82,7 +83,7 @@ func serveGateway(ctx context.Context) (wait func()) {
 // nothing else to say: served here, or why agents can't reach it.
 func gatewayStatus() string {
 	if gw.here.Load() {
-		return sMuted.Render("● " + trf("gateway %s · served while owl tui is open", gateway.URL()))
+		return sMuted.Render("● " + trf("gateway %s · served while owl tui is open", gwaddr.URL()))
 	}
 	if e := gw.err.Load(); e != nil && *e != "" {
 		return sBad.Render("✗ ") + sText.Render(trf("gateway not running: %s", *e))

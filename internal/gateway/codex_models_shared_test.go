@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -31,7 +32,7 @@ func forgetCodexLists(t *testing.T) {
 // codexListAsk is one /models request as a Codex app-server sends it.
 func codexListAsk(h http.Handler) (int, map[string]bool) {
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", CodexPath+"/models?client_version=0.164.0", nil)
+	req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models?client_version=0.164.0", nil)
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	h.ServeHTTP(rec, req)

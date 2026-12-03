@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/update"
 )
@@ -62,9 +62,9 @@ func TestDim(t *testing.T) {
 		env[k] = v
 	}
 	for k, want := range map[string]string{
-		"DIM_BASE_URL":   gateway.URL() + "/v1",
+		"DIM_BASE_URL":   gwaddr.URL() + "/v1",
 		"DIM_API_FORMAT": "openai-compatible",
-		"DIM_API_KEY":    gateway.TokenFor("dim"),
+		"DIM_API_KEY":    gwaddr.TokenFor("dim"),
 		"DIM_MODEL":      "deepseek/pro",
 	} {
 		if env[k] != want {

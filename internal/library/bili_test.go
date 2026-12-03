@@ -14,7 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
@@ -483,7 +483,7 @@ func TestBiliZedThroughPrefix(t *testing.T) {
 	dir := filepath.Join(h, "zed-config")
 	t.Setenv("OWL_ZED_CONFIG_DIR", dir)
 	zs := filepath.Join(dir, "settings.json")
-	gw := gateway.URL() + "/v1"
+	gw := gwaddr.URL() + "/v1"
 	write(t, zs, `{"theme":"One Dark","language_models":{"openai_compatible":{"owl":{"api_url":"`+gw+`","available_models":[]}}}}`)
 
 	serving, served, stopped := false, 0, 0
@@ -561,7 +561,7 @@ func TestBiliHermesThroughPrefix(t *testing.T) {
 	t.Setenv("HERMES_HOME", "")
 	holdCLI(t, h, "hermes")
 	cfg := filepath.Join(appdir.HermesHome(), "config.yaml")
-	gw := gateway.URL() + "/v1"
+	gw := gwaddr.URL() + "/v1"
 	write(t, cfg, "# mine\nmodel:\n  default: deepseek/pro\n  provider: owl\nproviders:\n  owl:\n    name: owl\n    base_url: "+gw+"\n    api_key: owl\n    api_mode: chat_completions\n")
 
 	serving, served, stopped := false, 0, 0
@@ -622,7 +622,7 @@ func TestBiliDshThroughPrefix(t *testing.T) {
 		t.Fatal(err)
 	}
 	web := filepath.Join(h, ".dsh/profiles/web/cordis.patch.yml")
-	gw := gateway.URL() + "/v1"
+	gw := gwaddr.URL() + "/v1"
 	write(t, web, "# mine\n- id: llm-pi-ai\n  name: \"@deepseek-ai/dsh-llm-pi-ai\"\n  config:\n    providers:\n      owl:\n        displayName: Owl\n        apiKeyEnv: OWL_API_KEY\n        api: openai-completions\n        baseURL: "+gw+"\n        models:\n          - id: deepseek/pro\n            name: pro\n- id: agent-default-model\n  config:\n    provider: owl\n    model: deepseek/pro\n")
 
 	serving, served, stopped := false, 0, 0

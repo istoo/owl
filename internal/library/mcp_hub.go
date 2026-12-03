@@ -49,6 +49,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 )
 
@@ -109,7 +110,7 @@ func ServerHub(name string, direct bool) (*Result, error) {
 func (l *Library) hubServerFor(t *Target) *Server {
 	base := strings.TrimRight(gatewayOf(t), "/")
 	s := &Server{Name: HubEntry, Transport: "http", URL: base + gateway.HubMCPPath + url.PathEscape(t.Agent.ID)}
-	if k := agent.KeyAt(base); k != gateway.Token {
+	if k := agent.KeyAt(base); k != gwaddr.Token {
 		s.Headers = map[string]string{"Authorization": "Bearer " + k}
 	}
 	// Pi connects to a server it doesn't wait for (the hub's, reached by
@@ -130,7 +131,7 @@ func (l *Library) hubServerFor(t *Target) *Server {
 // (code.visualstudio.com, "Add an MCP server": URL handler). Each app asks
 // its user before it adds the server.
 func HubLink(app string) (string, error) {
-	u := strings.TrimRight(gateway.URL(), "/") + gateway.HubMCPAll
+	u := strings.TrimRight(gwaddr.URL(), "/") + gateway.HubMCPAll
 	switch app {
 	case "cursor":
 		cfg, _ := json.Marshal(map[string]string{"url": u})

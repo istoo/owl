@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/fx"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -43,12 +43,12 @@ func TestPublicURLInConsole(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "https://owl.example.com/owl"
-	if got := settingsState().Gateway; got != gateway.URL() {
-		t.Errorf("Settings: %q, want %q", got, gateway.URL())
+	if got := settingsState().Gateway; got != gwaddr.URL() {
+		t.Errorf("Settings: %q, want %q", got, gwaddr.URL())
 	}
 	g := providersState().Gateway
-	if g.URL != gateway.URL() {
-		t.Errorf("Gateway address: %q, want the local %q", g.URL, gateway.URL())
+	if g.URL != gwaddr.URL() {
+		t.Errorf("Gateway address: %q, want the local %q", g.URL, gwaddr.URL())
 	}
 	if len(g.LANURLs) != 1 || g.LANURLs[0] != want {
 		t.Errorf("LAN addresses: %v, want [%s]", g.LANURLs, want)

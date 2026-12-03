@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -48,7 +49,7 @@ func desktopLANURLs() []string {
 func desktopGateway() string {
 	pick := settings.Shared().DesktopGateway
 	if pick == "" {
-		return gateway.URL()
+		return gwaddr.URL()
 	}
 	urls := desktopLANURLs()
 	switch {
@@ -57,7 +58,7 @@ func desktopGateway() string {
 	case len(urls) > 0:
 		return urls[0]
 	}
-	return gateway.URL()
+	return gwaddr.URL()
 }
 
 // desktopKey is the key Desktop's profile gets at gw.
@@ -79,7 +80,7 @@ func desktopGatewayField(ps []desktopPaths, apply func() error) Field {
 	return Field{
 		Key: "gateway", Label: "gateway",
 		Get: func() string {
-			if g := desktopGateway(); g != gateway.URL() {
+			if g := desktopGateway(); g != gwaddr.URL() {
 				return g
 			}
 			return ""
@@ -102,7 +103,7 @@ func desktopGatewayField(ps []desktopPaths, apply func() error) Field {
 			if !desktopWiredAny(ps) || len(urls) == 0 {
 				return nil
 			}
-			out := []Option{{Value: "", Label: "This computer", Note: gateway.URL()}}
+			out := []Option{{Value: "", Label: "This computer", Note: gwaddr.URL()}}
 			for _, u := range urls {
 				out = append(out, Option{Value: u, Label: u})
 			}

@@ -2139,7 +2139,7 @@ func netLine(env []string) string {
 // model list was empty and every message failed, "Unable to connect"
 // (yuesh1_ on X, Magiczerowxy/owl-chat#1). A gateway listening on
 // every interface (OWL_ADDR=0.0.0.0:…) is reached on loopback, as
-// gateway.URL does.
+// gwaddr.URL does.
 func hostAddr(env []string) string {
 	a := ""
 	for _, e := range env {

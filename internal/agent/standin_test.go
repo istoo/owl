@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -16,7 +16,7 @@ func TestClaudeStandIn(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(`{"env":{"ANTHROPIC_BASE_URL":"` + gateway.URL() + `","ANTHROPIC_MODEL":"a/main","ANTHROPIC_DEFAULT_HAIKU_MODEL":"a/small","ANTHROPIC_DEFAULT_OPUS_MODEL":"a/big"}}`)
+	write(`{"env":{"ANTHROPIC_BASE_URL":"` + gwaddr.URL() + `","ANTHROPIC_MODEL":"a/main","ANTHROPIC_DEFAULT_HAIKU_MODEL":"a/small","ANTHROPIC_DEFAULT_OPUS_MODEL":"a/big"}}`)
 	for asked, want := range map[string]string{
 		"claude-haiku-4-5-20251001": "a/small",
 		"claude-opus-5-5":           "a/big",
@@ -29,7 +29,7 @@ func TestClaudeStandIn(t *testing.T) {
 	}
 	// every version of a family is its tier's; the main model, named by
 	// its own id, is the main model's
-	write(`{"env":{"ANTHROPIC_BASE_URL":"` + gateway.URL() + `","ANTHROPIC_MODEL":"claude-opus-5[1m]","ANTHROPIC_DEFAULT_OPUS_MODEL":"a/big:high[1m]","ANTHROPIC_DEFAULT_SONNET_MODEL":"a/mid","ANTHROPIC_DEFAULT_FABLE_MODEL":"a/fab[1m]"}}`)
+	write(`{"env":{"ANTHROPIC_BASE_URL":"` + gwaddr.URL() + `","ANTHROPIC_MODEL":"claude-opus-5[1m]","ANTHROPIC_DEFAULT_OPUS_MODEL":"a/big:high[1m]","ANTHROPIC_DEFAULT_SONNET_MODEL":"a/mid","ANTHROPIC_DEFAULT_FABLE_MODEL":"a/fab[1m]"}}`)
 	for asked, want := range map[string]string{
 		"claude-opus-5":              "claude-opus-5[1m]",
 		"claude-opus-5-5":            "a/big:high[1m]",
@@ -81,7 +81,7 @@ func TestCodexStandIn(t *testing.T) {
 			t.Errorf("%s: agent %q", ua, got)
 		}
 	}
-	write("model = \"gpt-5.5\"\nopenai_base_url = \"" + gateway.URL() + gateway.CodexPath + "\"\n")
+	write("model = \"gpt-5.5\"\nopenai_base_url = \"" + gwaddr.URL() + gwaddr.CodexPath + "\"\n")
 	if got := StandIn("codex", "codex-auto-review"); got != "" {
 		t.Errorf("signed in: %q", got)
 	}

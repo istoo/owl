@@ -18,6 +18,7 @@ import (
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -754,7 +755,7 @@ func claudeIn(at place) *Agent {
 	// owl shared, it takes its sharing key alone. Kept in the stash,
 	// where set("") and Unwire leave it for the next time it is routed.
 	loginKey := at.key("claude.login")
-	signInHere := func() bool { return at.gwKey() == gateway.Token }
+	signInHere := func() bool { return at.gwKey() == gwaddr.Token }
 	keepSignIn := func() bool { return stashShared()[loginKey] == "claudeai" && signInHere() }
 	wiredKey := func() string {
 		if keepSignIn() {
@@ -2011,7 +2012,7 @@ func claudeIn(at place) *Agent {
 		// (mergeKept, keyHolds); only a value the gateway would refuse is
 		// wired over (#2545). The sharing key owl made is owl's own,
 		// however much Authenticate takes it, so it never counts as theirs
-		// (Default): sharing going off brings gateway.Token back
+		// (Default): sharing going off brings gwaddr.Token back
 		if v, _ := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); v != tok && keyHolds(v, tok) && !access.Default(v) {
 			tok = v
 		}
@@ -3287,7 +3288,7 @@ func claudeKeyed(at place, path string) bool {
 		return keyHolds(tok, at.gwKey())
 	}
 	st := stashLoad()
-	return at.gwKey() == gateway.Token && st[at.key("claude.login")] == "claudeai" && st[at.key("claude"+wiredAt)] != ""
+	return at.gwKey() == gwaddr.Token && st[at.key("claude.login")] == "claudeai" && st[at.key("claude"+wiredAt)] != ""
 }
 
 // claudeProxied says u, the base URL the Claude Code at a place (its

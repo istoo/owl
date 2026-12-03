@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -164,7 +165,7 @@ func TestCodexRelayedImageWindowHeard(t *testing.T) {
 	t.Cleanup(func() { provider.CodexBase = was })
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/images/generations", strings.NewReader(`{"model":"gpt-image-2","prompt":"a owl"}`))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/images/generations", strings.NewReader(`{"model":"gpt-image-2","prompt":"a owl"}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("chatgpt-account-id", "acct-1")

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -76,7 +77,7 @@ func TestCodexOwnModelSearchCallIDs(t *testing.T) {
 	  {"type":"tool_search_output","call_id":"s2","status":"completed","execution":"client","tools":[]}`
 	for _, path := range []string{"/responses", "/responses/compact"} {
 		rec := httptest.NewRecorder()
-		req := httptest.NewRequest("POST", CodexPath+path, strings.NewReader(`{"model":"gpt-5.5","stream":true,"store":false,"input":`+input+`]}`))
+		req := httptest.NewRequest("POST", gwaddr.CodexPath+path, strings.NewReader(`{"model":"gpt-5.5","stream":true,"store":false,"input":`+input+`]}`))
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		req.Header.Set("chatgpt-account-id", "acct-1")
 		New().Handler().ServeHTTP(rec, req)

@@ -48,7 +48,7 @@ func TestAgentOf(t *testing.T) {
 	}
 }
 
-// Every agent's own gateway key (gateway.TokenFor) names it in usage: the
+// Every agent's own gateway key (gwaddr.TokenFor) names it in usage: the
 // ones that send no User-Agent of their own (StepCode, jcode, Prime Agent,
 // Snow…) are told by that key alone (#1605's check of the class).
 func TestEveryAgentNamedByItsKey(t *testing.T) {

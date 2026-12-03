@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
@@ -87,7 +88,7 @@ func desktopEffortAsk(t *testing.T, s *Server, agent, model, sub, path string, t
 	}
 	body += `}`
 	req := httptest.NewRequest("POST", path, strings.NewReader(body))
-	req.Header.Set("x-api-key", Token+"-"+agent)
+	req.Header.Set("x-api-key", gwaddr.Token+"-"+agent)
 	req.Header.Set("User-Agent", desktopCodeUA)
 	req.Header.Set("x-claude-code-session-id", "lead-session")
 	if sub != "" {
@@ -180,7 +181,7 @@ func TestDesktopSubagentEffortDoesNotTrustCodexPick(t *testing.T) {
 	s := New()
 	req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(
 		`{"model":"fake/m1","max_tokens":64000,"messages":[{"role":"user","content":"task"}],`+desktopAdaptive+`}`))
-	req.Header.Set("x-api-key", Token+"-claude-desktop")
+	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	req.Header.Set("User-Agent", "codex_cli_rs/0.159.0")
 	req.Header.Set("x-openai-subagent", "collab_spawn")
 	rec := httptest.NewRecorder()

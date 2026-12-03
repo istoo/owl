@@ -23,6 +23,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -1695,7 +1696,7 @@ const containerNote = "these are the container's own addresses: other machines u
 // on X).
 func containerLine() string {
 	if gateway.LazyCatURL() != "" && !gateway.LazyCatBox() {
-		port := gateway.Port()
+		port := gwaddr.Port()
 		return muted.Render("  only devices with the LazyCat client reach " + gateway.LazyCatURL() + "; for the box's LAN IP on port " + port + ", forward port " + port + " to Owl in LazyCat's LAN port forwarding app")
 	}
 	if u := gateway.ContainerHostURL(); u != "" {
@@ -1730,7 +1731,7 @@ func advertisedURL() string {
 	if u := gateway.PublicURL(); u != "" {
 		return u
 	}
-	return gateway.URL()
+	return gwaddr.URL()
 }
 
 // serve: `owl serve` — the gateway alone, in the foreground.
@@ -1802,14 +1803,14 @@ func serve() (err error) {
 	// a launch agent an older owl wrote, brought up to date (#2961)
 	daemon.Mend()
 	public := advertisedURL()
-	fmt.Println(green.Render("●"), "owl gateway on", bold.Render(gateway.URL()))
+	fmt.Println(green.Render("●"), "owl gateway on", bold.Render(gwaddr.URL()))
 	fmt.Println(muted.Render("  OpenAI  "), public+"/v1/chat/completions", muted.Render("·"), public+"/v1/responses")
 	fmt.Println(muted.Render("  Anthropic"), public+"/v1/messages")
-	fmt.Println(muted.Render("  key     "), gateway.Token, muted.Render(keyNote()))
+	fmt.Println(muted.Render("  key     "), gwaddr.Token, muted.Render(keyNote()))
 	if !toPeople {
 		// a service's or a background serve's banner is the null device;
 		// keep what helps a report, never the key above
-		log.Printf("serve: gateway on %s", gateway.URL())
+		log.Printf("serve: gateway on %s", gwaddr.URL())
 		log.Printf("serve: openai %s/v1/chat/completions and %s/v1/responses; anthropic %s/v1/messages", public, public, public)
 	}
 	if l := tlsLine(); l != "" {

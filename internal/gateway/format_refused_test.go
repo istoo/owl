@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -114,7 +115,7 @@ func TestPassthroughSchemaRefusedAskedAsObject(t *testing.T) {
 			h := New().Handler()
 			// the first turn as the reporter's probe, the second where Codex
 			// sends its memory_consolidation
-			for turn, path := range []string{"/v1/responses", CodexPath + "/responses"} {
+			for turn, path := range []string{"/v1/responses", gwaddr.CodexPath + "/responses"} {
 				rec := httptest.NewRecorder()
 				h.ServeHTTP(rec, httptest.NewRequest("POST", path, strings.NewReader(mimoProbe)))
 				if rec.Code != 200 || !strings.Contains(rec.Body.String(), `ok`) {

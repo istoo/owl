@@ -376,7 +376,7 @@ func LANSecret() string {
 // never one the user brought, so a write that keeps "a caller key of the
 // gateway's own the user put there" must not keep it (#2545: with sharing
 // off the key stays enabled in the store, Authenticate still took it, and
-// Rekey could no longer bring gateway.Token back). An older owl kept it
+// Rekey could no longer bring gwaddr.Token back). An older owl kept it
 // in the settings alone; that value answers too, short of its revoked
 // mirror.
 func Default(secret string) bool {

@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -469,7 +470,7 @@ func TestClaudeClientCacheServerValidationBeforeStreaming(t *testing.T) {
 	body := `{"model":"claude/claude-sonnet-5","max_tokens":10,"stream":true,"system":[{"type":"text","text":"short","cache_control":{"type":"ephemeral"}}],"cache_control":{"type":"ephemeral","ttl":"1h"},"messages":[{"role":"user","content":"hi"}]}`
 	r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
 	r.Header.Set("X-Magpie-Cache-Marks", "client")
-	r.Header.Set("x-api-key", Token)
+	r.Header.Set("x-api-key", gwaddr.Token)
 	r.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
 	lanGuard(s.Handler()).ServeHTTP(w, r)
@@ -578,7 +579,7 @@ data: {"type":"message_stop"}
 				body := fmt.Sprintf(`{"model":"group/two","max_tokens":100,"stream":%t,"tools":[{"name":"read","input_schema":{"type":"object"},"cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":"hello"}]}`, stream)
 				r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
 				r.Header.Set("X-Magpie-Cache-Marks", "client")
-				r.Header.Set("x-api-key", Token)
+				r.Header.Set("x-api-key", gwaddr.Token)
 				r.RemoteAddr = "127.0.0.1:12345"
 				w := httptest.NewRecorder()
 				lanGuard(s.Handler()).ServeHTTP(w, r)

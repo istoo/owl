@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -17,7 +18,7 @@ func codexCall(t *testing.T, s *Server, model, source string) *httptest.Response
 	t.Helper()
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"`+model+`","stream":true,"input":"hi"}`))
-	req.Header.Set("Authorization", "Bearer "+TokenFor("codex"))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("codex"))
 	if source != "" {
 		req.Header.Set("x-codex-turn-metadata", `{"thread_source":"`+source+`"}`)
 	}

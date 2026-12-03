@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -28,7 +28,7 @@ func TestDshSearchThroughGateway(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := read()
-	want := strings.Join(dshSearchLines("deepseek/pro", gateway.URL()), "\n")
+	want := strings.Join(dshSearchLines("deepseek/pro", gwaddr.URL()), "\n")
 	if !strings.Contains(s, want) || strings.Count(s, "id: "+dshSearchRow) != 1 {
 		t.Fatalf("search row:\n%s", s)
 	}
@@ -151,7 +151,7 @@ func TestDshSearchAsksNamedSearcher(t *testing.T) {
 
 	// cleared in Settings: the next round asks dsh's start again
 	name("")
-	if _, err := dshRouteAgain(web, owlModels("dsh"), gateway.URL()); err != nil {
+	if _, err := dshRouteAgain(web, owlModels("dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if s = read(); !strings.Contains(s, `model: "deepseek/pro"`) || strings.Contains(s, `model: "oai/gpt-6-luna"`) {
@@ -159,7 +159,7 @@ func TestDshSearchAsksNamedSearcher(t *testing.T) {
 	}
 	// named again, while dsh already runs through owl
 	name("oai/gpt-6-luna")
-	if _, err := dshRouteAgain(web, owlModels("dsh"), gateway.URL()); err != nil {
+	if _, err := dshRouteAgain(web, owlModels("dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if s = read(); !strings.Contains(s, `model: "oai/gpt-6-luna"`) {
@@ -167,7 +167,7 @@ func TestDshSearchAsksNamedSearcher(t *testing.T) {
 	}
 	// provider search off: the start model, as before
 	name("off")
-	if _, err := dshRouteAgain(web, owlModels("dsh"), gateway.URL()); err != nil {
+	if _, err := dshRouteAgain(web, owlModels("dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if s = read(); !strings.Contains(s, `model: "deepseek/pro"`) {
@@ -187,7 +187,7 @@ func TestDshSearchAsksNamedSearcher(t *testing.T) {
 	if err := f.Set("owl/deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := dshRouteAgain(web, owlModels("dsh"), gateway.URL()); err != nil {
+	if _, err := dshRouteAgain(web, owlModels("dsh"), gwaddr.URL()); err != nil {
 		t.Fatal(err)
 	}
 	if s = read(); !strings.HasPrefix(s, own) || strings.Count(s, dshSearchRow) != 1 || strings.Contains(s, `model: "oai/gpt-6-luna"`) {

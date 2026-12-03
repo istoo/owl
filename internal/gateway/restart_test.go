@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -64,7 +65,7 @@ func TestRestartAskedOnlyFromThisComputer(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); w.Code != http.StatusOK || err != nil {
 		t.Fatalf("owl update's ask: %d %q", w.Code, w.Body.String())
 	}
-	if got.State != "restarting" || !got.Handover || got.Version != Version || len(asked) != 1 || asked[0] != "v0.1.9999" {
+	if got.State != "restarting" || !got.Handover || got.Version != gwaddr.Version || len(asked) != 1 || asked[0] != "v0.1.9999" {
 		t.Fatalf("answered %+v, restarter asked %v", got, asked)
 	}
 

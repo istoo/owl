@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Claude Science in a WSL distro (shuitunlulu_ on Discord): its daemon
@@ -124,16 +125,16 @@ func scienceInWSL(d distro) *scienceHost {
 			if k == "" {
 				return ""
 			}
-			return "http://127.0.0.1:" + gateway.Port() + "/" + k
+			return "http://127.0.0.1:" + gwaddr.Port() + "/" + k
 		},
 		mark: func() string { return scienceWSLMark(d.Name) },
 		keep: k,
 		mu:   mu,
 	}
 	if relay {
-		to := net.JoinHostPort(d.host(), gateway.Port())
-		h.ready = func() error { return scienceRelay(d.Name, gateway.Port(), to) }
-		h.unready = func() error { return scienceRelay(d.Name, gateway.Port(), "") }
+		to := net.JoinHostPort(d.host(), gwaddr.Port())
+		h.ready = func() error { return scienceRelay(d.Name, gwaddr.Port(), to) }
+		h.unready = func() error { return scienceRelay(d.Name, gwaddr.Port(), "") }
 	}
 	return h
 }

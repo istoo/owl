@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -40,7 +40,7 @@ func TestClaudeConfigDirTakesThePick(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(cd, "settings.json")
-	if v, _ := edit.GetJSON(path, "env.ANTHROPIC_BASE_URL"); v != gateway.URL() {
+	if v, _ := edit.GetJSON(path, "env.ANTHROPIC_BASE_URL"); v != gwaddr.URL() {
 		b, _ := os.ReadFile(path)
 		t.Fatalf("$CLAUDE_CONFIG_DIR/settings.json doesn't point at owl:\n%s", b)
 	}

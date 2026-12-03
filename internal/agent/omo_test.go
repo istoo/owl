@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -58,7 +58,7 @@ func TestOmo(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := file.Providers["owl"]
-	if got["baseUrl"] != gateway.URL()+"/v1" || got["apiKey"] != gateway.Token {
+	if got["baseUrl"] != gwaddr.URL()+"/v1" || got["apiKey"] != gwaddr.Token {
 		t.Fatalf("models:\n%s", readFile(models))
 	}
 	want, _ := json.Marshal(owlProviderJSON("pi"))

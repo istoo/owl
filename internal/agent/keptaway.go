@@ -11,7 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -44,17 +44,17 @@ func synced(sync func() error) error {
 }
 
 // kept is what kept.away knows of this owl, read before a sync's writes:
-// the gateway's address (gateway.URL) and the LAN sharing key.
+// the gateway's address (gwaddr.URL) and the LAN sharing key.
 type kept struct{ gateway, lan string }
 
-func keeping() kept { return kept{gateway.URL(), access.LANSecret()} }
+func keeping() kept { return kept{gwaddr.URL(), access.LANSecret()} }
 
 // ours says v, with any "Bearer " before it, is a key owl gives an
-// agent: gateway.Token, one that names the agent (gateway.TokenFor), or the
+// agent: gwaddr.Token, one that names the agent (gwaddr.TokenFor), or the
 // LAN sharing key (ourKey's, as read before).
 func (k kept) ours(v string) bool {
 	v = strings.TrimPrefix(v, "Bearer ")
-	return v == gateway.Token || v != "" && v == k.lan || strings.HasPrefix(v, gateway.Token+"-")
+	return v == gwaddr.Token || v != "" && v == k.lan || strings.HasPrefix(v, gwaddr.Token+"-")
 }
 
 // owlFile says path, a file edit is about to write (a link's target,
@@ -136,7 +136,7 @@ func keyValues(b []byte) []keyValue {
 
 // away is data, a sync's write of the file at path, with owl kept
 // where the file had it on another machine. That is a file without the
-// gateway's own address (gateway.URL), with an address on another machine
+// gateway's own address (gwaddr.URL), with an address on another machine
 // and none a WSL distro was seen at (a distro's way to Windows is owl's
 // to move, wslMovedFrom). Where the write brings the gateway's address in
 // place of one on another machine, that one stays; where it brings owl's

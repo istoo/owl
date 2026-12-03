@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -180,7 +180,7 @@ func TestT3CodeInstance(t *testing.T) {
 	for _, v := range e.Environment {
 		env[v.Name] = v.Value
 	}
-	if env["ANTHROPIC_BASE_URL"] != gateway.URL() || env["ANTHROPIC_AUTH_TOKEN"] != gateway.Token {
+	if env["ANTHROPIC_BASE_URL"] != gwaddr.URL() || env["ANTHROPIC_AUTH_TOKEN"] != gwaddr.Token {
 		t.Errorf("environment: %v", env)
 	}
 	if e.Config.BinaryPath != "/opt/claude/bin/claude" || e.Config.HomePath != "" {
@@ -422,7 +422,7 @@ func TestT3CodeKeepsTheUsersSettings(t *testing.T) {
 	for _, v := range got.Environment {
 		envs[v.Name] = v.Value
 	}
-	if envs["HTTPS_PROXY"] != "http://proxy:8080" || envs["ANTHROPIC_BASE_URL"] != gateway.URL() || len(got.Environment) != len(env)+1 {
+	if envs["HTTPS_PROXY"] != "http://proxy:8080" || envs["ANTHROPIC_BASE_URL"] != gwaddr.URL() || len(got.Environment) != len(env)+1 {
 		t.Errorf("environment: %v", got.Environment)
 	}
 	if slices.ContainsFunc(got.Config.CustomModels, func(m struct {

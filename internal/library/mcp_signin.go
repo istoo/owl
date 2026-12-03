@@ -10,7 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agent"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 )
 
@@ -53,7 +53,7 @@ func through(s *Server, base string) *Server {
 		// a plugin's tools, which the gateway serves itself
 		c := *s
 		c.URL = pluginURL(base, s.Plugin)
-		if k := agent.KeyAt(base); k != gateway.Token {
+		if k := agent.KeyAt(base); k != gwaddr.Token {
 			c.Headers = map[string]string{"Authorization": "Bearer " + k}
 		}
 		return &c
@@ -74,7 +74,7 @@ func through(s *Server, base string) *Server {
 		}
 		c.Headers[k] = v
 	}
-	if k := agent.KeyAt(base); k != gateway.Token {
+	if k := agent.KeyAt(base); k != gwaddr.Token {
 		// from another machine (a WSL distro under NAT) the gateway refuses
 		// a call without an enabled key, with a 401 the agent would take
 		// for the server asking it to sign in; the relay drops this
@@ -92,7 +92,7 @@ func gatewayOf(t *Target) string {
 	if t.Agent != nil && t.Agent.Gateway != nil {
 		return t.Agent.Gateway()
 	}
-	return gateway.URL()
+	return gwaddr.URL()
 }
 
 var errNotHTTP = errors.New("owl signs in only to a server reached over streamable HTTP")

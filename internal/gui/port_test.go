@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -54,8 +55,8 @@ func TestSetPortMovesTheGateway(t *testing.T) {
 	if err := settings.Save(s); err != nil {
 		t.Fatal(err)
 	}
-	if gateway.URL() != fmt.Sprintf("http://127.0.0.1:%d", from) {
-		t.Fatalf("Settings' port isn't the gateway's: %s", gateway.URL())
+	if gwaddr.URL() != fmt.Sprintf("http://127.0.0.1:%d", from) {
+		t.Fatalf("Settings' port isn't the gateway's: %s", gwaddr.URL())
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	gw := gateway.New()

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // liby233 on Discord: deepseek-acp (dsh in an editor over ACP, CodeG)
@@ -186,7 +186,7 @@ func TestWSLDshStoreOwnerOnly(t *testing.T) {
 	if !strings.Contains(strings.Join(ran, "\n"), want) {
 		t.Fatalf("wsl.exe ran %q, not %q", ran, want)
 	}
-	gw := "http://172.20.0.1:" + gateway.Port() + "/v1"
+	gw := "http://172.20.0.1:" + gwaddr.Port() + "/v1"
 	if s := readFile(filepath.Join(dir, "settings.yaml")); !strings.Contains(s, "baseURL: "+gw) || !strings.Contains(s, "- id: relay/glm-4.6") {
 		t.Fatalf("settings.yaml lacks the route at %s:\n%s", gw, s)
 	}

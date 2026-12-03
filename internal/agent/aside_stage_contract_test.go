@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func TestAsideStageWritesSelectionObjectAndConfirmsPending(t *testing.T) {
@@ -92,7 +92,7 @@ func TestAsideRewireWithoutDaemonOnlyMovesProvider(t *testing.T) {
 	if len(moved) != 1 || moved[0] != "Aside" {
 		t.Fatalf("moved %v", moved)
 	}
-	if url, _ := edit.GetJSON(models, "providers.owl.baseUrl"); url != gateway.URL()+"/v1" {
+	if url, _ := edit.GetJSON(models, "providers.owl.baseUrl"); url != gwaddr.URL()+"/v1" {
 		t.Fatalf("provider stayed at %s", url)
 	}
 	if readFile(settings) != before {

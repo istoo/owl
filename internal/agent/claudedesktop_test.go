@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/desktopdir"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -145,7 +146,7 @@ func TestClaudeDesktopFresh(t *testing.T) {
 		}
 	}
 	want := map[string]any{
-		"inferenceProvider": "gateway", "inferenceGatewayBaseUrl": gateway.URL(),
+		"inferenceProvider": "gateway", "inferenceGatewayBaseUrl": gwaddr.URL(),
 		"inferenceGatewayApiKey": "owl-claude-desktop", "inferenceGatewayAuthScheme": "bearer",
 		"disableDeploymentModeChooser": true, "coworkEgressAllowedHosts": []any{"*"},
 		"claudeAiImport":    map[string]any{"enabled": true, "bannerBehavior": "detect"},
@@ -329,7 +330,7 @@ func TestClaudeDesktopChangedSince(t *testing.T) {
 	}
 	prof := desktopJSON(t, p.prof)
 	if prof["userAutoMode"] != true || !reflect.DeepEqual(prof["coworkEgressAllowedHosts"], []any{"corp.example"}) ||
-		prof["inferenceGatewayBaseUrl"] != gateway.URL() || prof["disableDeploymentModeChooser"] != true {
+		prof["inferenceGatewayBaseUrl"] != gwaddr.URL() || prof["disableDeploymentModeChooser"] != true {
 		t.Errorf("profile: %v", prof)
 	}
 	if c := a.Check(); c != "" {
@@ -391,7 +392,7 @@ func TestClaudeDesktopOffOnKeepsTheUsersSettings(t *testing.T) {
 	}
 	prof := desktopJSON(t, p.prof)
 	want := map[string]any{
-		"inferenceProvider": "gateway", "inferenceGatewayBaseUrl": gateway.URL(),
+		"inferenceProvider": "gateway", "inferenceGatewayBaseUrl": gwaddr.URL(),
 		"inferenceGatewayApiKey": "owl-claude-desktop", "inferenceGatewayAuthScheme": "bearer",
 		"disableDeploymentModeChooser": false, "coworkEgressAllowedHosts": []any{"corp.example"},
 		"inferenceModels": []any{"claude-opus-4-7"}, "isClaudeCodeForDesktopEnabled": true,
@@ -430,7 +431,7 @@ func TestClaudeDesktopOnKeepsTheUsersOwnGatewayProfile(t *testing.T) {
   "inferenceCredentialKind": "static"
 }`
 	own := filepath.Join(p.library, "5b0d0c6e-1f2a-4c3b-9d4e-0a1b2c3d4e5f.json")
-	body := fmt.Sprintf(theirs, gateway.URL())
+	body := fmt.Sprintf(theirs, gwaddr.URL())
 	desktopWrite(t, own, body)
 	desktopWrite(t, p.meta, `{"appliedId":"5b0d0c6e-1f2a-4c3b-9d4e-0a1b2c3d4e5f","entries":[{"id":"5b0d0c6e-1f2a-4c3b-9d4e-0a1b2c3d4e5f","name":"mine"}]}`)
 	a := claudeDesktop(home)
@@ -593,7 +594,7 @@ func TestClaudeDesktopMSIX(t *testing.T) {
 				t.Errorf("%s: %v", f, m)
 			}
 		}
-		if m := desktopJSON(t, q.prof); m["inferenceGatewayBaseUrl"] != gateway.URL() || m["inferenceGatewayAuthScheme"] != "bearer" {
+		if m := desktopJSON(t, q.prof); m["inferenceGatewayBaseUrl"] != gwaddr.URL() || m["inferenceGatewayAuthScheme"] != "bearer" {
 			t.Errorf("%s: %v", q.prof, m)
 		}
 		if m := desktopJSON(t, q.meta); m["appliedId"] != desktopProfileID {
@@ -1176,7 +1177,7 @@ func TestClaudeDesktopImportedProfileIsOnOwl(t *testing.T) {
 	theirs := func(key string) string {
 		return `{
   "inferenceProvider": "gateway",
-  "inferenceGatewayBaseUrl": "` + gateway.URL() + `",
+  "inferenceGatewayBaseUrl": "` + gwaddr.URL() + `",
   "inferenceGatewayApiKey": "` + key + `",
   "inferenceGatewayAuthScheme": "bearer",
   "disableDeploymentModeChooser": true,

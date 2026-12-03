@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
@@ -438,7 +439,7 @@ export async function onResponse(reply,ctx){await fetch(ctx.options.url,{method:
 	defer gw.Close()
 	ctx, hangUp := context.WithCancel(t.Context())
 	defer hangUp()
-	req, _ := http.NewRequestWithContext(ctx, "POST", gw.URL+CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
+	req, _ := http.NewRequestWithContext(ctx, "POST", gw.URL+gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	res, err := gw.Client().Do(req)
 	if err != nil {

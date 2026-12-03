@@ -24,7 +24,7 @@ package agent
 // network or reached from WSL needs to send a key (#1103, theirsKept).
 //
 // No auth of owl's own: the gateway listens on loopback and lets any token
-// in from this machine (gateway.Token's comment, lan.go's identifyCaller), and
+// in from this machine (gwaddr.Token's comment, lan.go's identifyCaller), and
 // Ante counts a provider with no auth block as authenticated ("Providers with
 // no `auth` block are always authenticated", catalog-reference). Writing a
 // bearer env_key instead would mean owl putting a key into Ante's

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -116,7 +116,7 @@ func TestQwen(t *testing.T) {
 		t.Fatalf("model: %v", m)
 	}
 	env := f["env"].(map[string]any)
-	if env["IDEALAB_API_KEY"] != "team-key" || env["OWL_QWEN_API_KEY"] != gateway.Token {
+	if env["IDEALAB_API_KEY"] != "team-key" || env["OWL_QWEN_API_KEY"] != gwaddr.Token {
 		t.Fatalf("env: %v", env)
 	}
 	if auth := f["security"].(map[string]any)["auth"].(map[string]any)["selectedType"]; auth != "openai" {
@@ -231,7 +231,7 @@ func TestQwenFresh(t *testing.T) {
 	}
 	if _, order, f := qwenFile(t, path); len(order) != 4 {
 		t.Fatalf("models: %v", order)
-	} else if env := f["env"].(map[string]any); env["OWL_QWEN_API_KEY"] != gateway.Token {
+	} else if env := f["env"].(map[string]any); env["OWL_QWEN_API_KEY"] != gwaddr.Token {
 		t.Fatalf("env: %v", env)
 	}
 	if err := a.Apply("model", ""); err != nil {
@@ -281,7 +281,7 @@ func TestQwenBareModelAndOwnEnvKey(t *testing.T) {
 	if err := a.Apply("model", "owl/deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, f := qwenFile(t, path); f["env"].(map[string]any)["OWL_QWEN_API_KEY"] != gateway.Token {
+	if _, _, f := qwenFile(t, path); f["env"].(map[string]any)["OWL_QWEN_API_KEY"] != gwaddr.Token {
 		t.Fatalf("key not owl's: %v", f["env"])
 	}
 	if err := a.Apply("model", ""); err != nil {

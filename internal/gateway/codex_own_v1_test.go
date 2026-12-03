@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -57,7 +58,7 @@ func codexOnOwlRequest(from string) *http.Request {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "codex_cli_rs/0.164.0 (Mac OS 26.2.0; arm64) Terminal")
 	req.Header.Set("Originator", "codex_cli_rs")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	req.Header.Set("X-Openai-Actor-Authorization", "owl")
 	return req
 }
@@ -79,7 +80,7 @@ func TestCodexOwnModelOnOwlThreadGoesOnSignIn(t *testing.T) {
 		t.Fatalf("backend asked for %v", *models)
 	}
 	auth := got.Get("Authorization")
-	if auth == "" || strings.Contains(auth, Token) {
+	if auth == "" || strings.Contains(auth, gwaddr.Token) {
 		t.Fatalf("Authorization %q: want Codex's sign-in, not owl's key", auth)
 	}
 	if got.Get("Chatgpt-Account-Id") != "acct-1" {
@@ -167,7 +168,7 @@ func codexOwnSideCall(t *testing.T, kind, model string) *httptest.ResponseRecord
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "codex_cli_rs/0.164.0 (Mac OS 26.2.0; arm64) Terminal")
 	req.Header.Set("Originator", "codex_cli_rs")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	req.Header.Set("session_id", kind+"-thread")
 	req.Header.Set("x-codex-turn-metadata", `{"thread_source":"`+kind+`","parent_thread_id":"main-chat"}`)
 	New().Handler().ServeHTTP(rec, req)

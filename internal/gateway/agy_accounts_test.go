@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"io"
 	"net/http"
@@ -17,7 +18,7 @@ func agyCLITurn(t *testing.T, s *Server, model string) (int, string) {
 	req := httptest.NewRequest("POST", "/v1beta/models/"+model+":streamGenerateContent?alt=sse",
 		strings.NewReader(`{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}`))
 	req.Header.Set("User-Agent", "google-genai-sdk/1.71.0 gl-go/go1.28")
-	req.Header.Set("x-goog-api-key", TokenFor("agy"))
+	req.Header.Set("x-goog-api-key", gwaddr.TokenFor("agy"))
 	s.Handler().ServeHTTP(rec, req)
 	return rec.Code, rec.Body.String()
 }

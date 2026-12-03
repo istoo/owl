@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // fakeWSLScience is a distro's claude-science and its relay, as owl
@@ -97,7 +98,7 @@ func TestClaudeScienceInWSLUnderNAT(t *testing.T) {
 	if err := field.Set(owlID); err != nil {
 		t.Fatal(err)
 	}
-	port := gateway.Port()
+	port := gwaddr.Port()
 	key := gateway.WSLKey()
 	if !strings.HasPrefix(key, "wsl-") {
 		t.Fatalf("WSL key %q", key)
@@ -183,7 +184,7 @@ func TestClaudeScienceInWSLMirrored(t *testing.T) {
 	if err := a.Field("provider").Set(owlID); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := f.base(); got != gateway.URL() || len(f.relay) != 0 {
+	if got, _ := f.base(); got != gwaddr.URL() || len(f.relay) != 0 {
 		t.Errorf("mirrored: started on %q, relay %q", got, f.relay)
 	}
 	if n := a.Notice(); !strings.Contains(n, "Claude account") {
@@ -214,8 +215,8 @@ func TestClaudeScienceInWSLFirewall(t *testing.T) {
 	d := scienceDistro(t)
 	fakeScienceIn(t, d)
 	fakeWSLNet(t, "172.17.32.1/20")
-	nat := "http://172.17.32.1:" + gateway.Port()
-	fakeReach(t, map[string]bool{gateway.URL(): true, nat: true})
+	nat := "http://172.17.32.1:" + gwaddr.Port()
+	fakeReach(t, map[string]bool{gwaddr.URL(): true, nat: true})
 	var mu sync.Mutex
 	inside := "no"
 	was := wslRun

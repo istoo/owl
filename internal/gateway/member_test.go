@@ -14,6 +14,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/tidwall/gjson"
@@ -65,16 +66,16 @@ func TestReplyNamesMember(t *testing.T) {
 				// ZoeCats on Discord (after v0.1.2760): member picked in
 				// Settings names the member to Claude Code and Codex too,
 				// as vendor does; they got the name asked for
-				{"on, codex", "member", "", TokenFor("codex"), "b/glm-5.3-flash"},
-				{"on, claude code", "member", "", TokenFor("claude"), "b/glm-5.3-flash"},
-				{"on, claude desktop", "member", "", TokenFor("claude-desktop"), "b/glm-5.3-flash"},
-				{"old file on, codex", "old", "", TokenFor("codex"), "b/glm-5.3-flash"},
-				{"on, codex, name asked", "member", "asked", TokenFor("codex"), "group/auto"},
+				{"on, codex", "member", "", gwaddr.TokenFor("codex"), "b/glm-5.3-flash"},
+				{"on, claude code", "member", "", gwaddr.TokenFor("claude"), "b/glm-5.3-flash"},
+				{"on, claude desktop", "member", "", gwaddr.TokenFor("claude-desktop"), "b/glm-5.3-flash"},
+				{"old file on, codex", "old", "", gwaddr.TokenFor("codex"), "b/glm-5.3-flash"},
+				{"on, codex, name asked", "member", "asked", gwaddr.TokenFor("codex"), "group/auto"},
 				// ZoeCats on Discord: the vendor's own name, as before the
 				// asked-for name, for every agent and every request
 				{"vendor", "vendor", "", "", served},
-				{"vendor, codex", "vendor", "", TokenFor("codex"), served},
-				{"vendor, claude code", "vendor", "", TokenFor("claude"), served},
+				{"vendor, codex", "vendor", "", gwaddr.TokenFor("codex"), served},
+				{"vendor, claude code", "vendor", "", gwaddr.TokenFor("claude"), served},
 				{"vendor, member asked", "vendor", "member", "", "b/glm-5.3-flash"},
 				{"vendor, name asked", "vendor", "asked", "", "group/auto"},
 				{"on, name asked", "member", "asked", "", "group/auto"},

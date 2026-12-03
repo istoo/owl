@@ -43,6 +43,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -195,7 +196,7 @@ func scienceHere() *scienceHost {
 		},
 		dir:  func() string { return scienceDir() },
 		stat: os.Stat,
-		gw:   gateway.URL,
+		gw:   gwaddr.URL,
 		mark: scienceMarkPath,
 		keep: &scienceKeep,
 		mu:   &scienceMu,
@@ -623,7 +624,7 @@ func scienceAgent(h *scienceHost) *Agent {
 		detect:      func() bool { return h.bin() != "" },
 		Launch: func() string {
 			if bin := h.bin(); bin != "" && h.wired() && h.id == ScienceID {
-				return ScienceLaunch(bin, gateway.URL())
+				return ScienceLaunch(bin, gwaddr.URL())
 			}
 			return ""
 		},

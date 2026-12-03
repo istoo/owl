@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // MarkWritten has every TOML, YAML and dotenv line owl writes that
@@ -47,7 +47,7 @@ func onGateway(v string) bool {
 	if err != nil || u.Port() == "" {
 		return false
 	}
-	for _, base := range []string{gateway.URL(), gateway.SavedURL()} {
+	for _, base := range []string{gwaddr.URL(), gwaddr.SavedURL()} {
 		if b, err := url.Parse(base); err == nil && b.Port() == u.Port() {
 			return true
 		}

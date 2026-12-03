@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // A start's first dsh round read every profile through the yaml emitter,
@@ -13,9 +13,9 @@ import (
 // record now, and does the round when a file, the models or owl's
 // version is not what that record went by.
 func TestDshFirstRoundGoesByTheLastOwls(t *testing.T) {
-	was := gateway.Version
-	t.Cleanup(func() { gateway.Version = was })
-	gateway.Version = "0.1.9999-test"
+	was := gwaddr.Version
+	t.Cleanup(func() { gwaddr.Version = was })
+	gwaddr.Version = "0.1.9999-test"
 	_, web := dshSettled(t)
 
 	start := func() *dshRounds {
@@ -47,11 +47,11 @@ func TestDshFirstRoundGoesByTheLastOwls(t *testing.T) {
 		t.Fatalf("the round after a change is not what the next start goes by (%d rounds)", n)
 	}
 
-	gateway.Version = "0.1.10000-test"
+	gwaddr.Version = "0.1.10000-test"
 	if n := worked(func() { start() }); n != 1 {
 		t.Fatalf("another owl version went by this one's record (%d rounds)", n)
 	}
-	gateway.Version = "dev"
+	gwaddr.Version = "dev"
 	if n := worked(func() { start() }); n != 1 {
 		t.Fatalf("a dev build went by a record (%d rounds)", n)
 	}

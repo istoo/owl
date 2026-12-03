@@ -12,7 +12,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -416,7 +416,7 @@ func TestHermesWithAGatewayKeyOfTheUsers(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := edit.GetYAML(path, "providers.owl.api_key"); v != gateway.Token {
+	if v, _ := edit.GetYAML(path, "providers.owl.api_key"); v != gwaddr.Token {
 		t.Fatalf("a key the gateway doesn't take is kept: %q", v)
 	}
 }
@@ -465,7 +465,7 @@ func TestHermesWithAKeyInItsEnvFile(t *testing.T) {
 	}
 	for _, c := range []struct{ name, line string }{
 		{"a gateway key", "OWL_API_KEY=" + secret},
-		{"owl's own key, quoted", "export OWL_API_KEY=\"" + gateway.Token + "\""},
+		{"owl's own key, quoted", "export OWL_API_KEY=\"" + gwaddr.Token + "\""},
 	} {
 		os.WriteFile(env, []byte("OPENROUTER_API_KEY=sk-or\n"+c.line+"\n"), 0o600)
 		if d := a.Check(); d != "" {
@@ -514,7 +514,7 @@ func TestHermesWithAKeyInItsEnvFile(t *testing.T) {
 	}
 	ref("a key the gateway doesn't take")
 	b, _ := os.ReadFile(env)
-	if want := "# keys\nOWL_API_KEY=" + gateway.Token + "\nOTHER=1\n"; string(b) != want {
+	if want := "# keys\nOWL_API_KEY=" + gwaddr.Token + "\nOTHER=1\n"; string(b) != want {
 		t.Fatalf(".env after a sync:\n%s\nwant:\n%s", b, want)
 	}
 	if d := a.Check(); d != "" {
@@ -527,7 +527,7 @@ func TestHermesWithAKeyInItsEnvFile(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := edit.GetYAML(path, "providers.owl.api_key"); v != gateway.Token {
+	if v, _ := edit.GetYAML(path, "providers.owl.api_key"); v != gwaddr.Token {
 		t.Fatalf("a value that doesn't reach owl is kept: %q", v)
 	}
 }
@@ -548,11 +548,11 @@ func TestKeyHoldsTakesAGatewayKey(t *testing.T) {
 		v, want string
 		ok      bool
 	}{
-		{gateway.Token, gateway.Token, true},
-		{secret, gateway.Token, true},
-		{secret, gateway.TokenFor("alma"), true},
-		{"sk-other", gateway.Token, false},
-		{"", gateway.Token, false},
+		{gwaddr.Token, gwaddr.Token, true},
+		{secret, gwaddr.Token, true},
+		{secret, gwaddr.TokenFor("alma"), true},
+		{"sk-other", gwaddr.Token, false},
+		{"", gwaddr.Token, false},
 		{secret, "http://127.0.0.1:3425/v1", false},
 		{secret, "chat_completions", false},
 	} {
@@ -560,7 +560,7 @@ func TestKeyHoldsTakesAGatewayKey(t *testing.T) {
 			t.Errorf("keyHolds(%q, %q) = %v", c.v, c.want, got)
 		}
 	}
-	if d := wiringOff("X", "x.yaml", func(string) (string, bool) { return secret, true }, "api_key", gateway.Token); d != "" {
+	if d := wiringOff("X", "x.yaml", func(string) (string, bool) { return secret, true }, "api_key", gwaddr.Token); d != "" {
 		t.Fatalf("wiringOff: %s", d)
 	}
 }

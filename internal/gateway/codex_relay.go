@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/masking"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -34,7 +35,7 @@ func CodexRelay() http.Handler {
 		// "serves Codex on this computer only", which said nothing of
 		// opening owl (jipairamen on X, a translation extension). The
 		// answer passes nothing on, so it is the same for every caller.
-		if !strings.HasPrefix(r.URL.Path, CodexPath+"/") {
+		if !strings.HasPrefix(r.URL.Path, gwaddr.CodexPath+"/") {
 			relayError(w, http.StatusServiceUnavailable, relayGone)
 			return
 		}
@@ -49,7 +50,7 @@ func CodexRelay() http.Handler {
 			http.Error(w, "owl speaks HTTP", http.StatusUpgradeRequired)
 			return
 		}
-		rest := strings.TrimPrefix(r.URL.Path, CodexPath)
+		rest := strings.TrimPrefix(r.URL.Path, gwaddr.CodexPath)
 		body, status, err := readBoundedRequestBody(w, r, requestLimits{body: codexBodyLimit()})
 		if err != nil {
 			relayError(w, status, err.Error())

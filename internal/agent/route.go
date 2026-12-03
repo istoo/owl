@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -456,7 +456,7 @@ func group(name string, opts []Option) []Option {
 	return opts
 }
 
-func gatewayV1() string { return gateway.URL() + "/v1" }
+func gatewayV1() string { return gwaddr.URL() + "/v1" }
 
 // unknownWindow is the window an agent is told of a model whose own owl
 // doesn't know: the agent's default n, held to the longest context the user

@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -168,7 +168,7 @@ func TestOpenPencilProvider(t *testing.T) {
 		t.Fatalf("get after set: %q", f.Get())
 	}
 
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	e, others := openPencilRead(t, path)
 	if *e.Kind != "openai-compat" || *e.BaseURL != gw+"/v1" || e.APIKey != agentKeyAt("openpencil", gw) || *e.Preset != "custom" || !*e.Enabled || *e.DisplayName != "owl" {
 		t.Errorf("entry: %+v", e)
@@ -386,7 +386,7 @@ func TestOpenPencilModelCap(t *testing.T) {
 	if n := len(owlModels("openpencil")); n <= openPencilMaxModels {
 		t.Fatalf("fixture: %d models", n)
 	}
-	e := openPencilEntry(gateway.URL())
+	e := openPencilEntry(gwaddr.URL())
 	if len(e.Models) != openPencilMaxModels || e.Model != e.Models[0] {
 		t.Errorf("%d models, model %q", len(e.Models), e.Model)
 	}

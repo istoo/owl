@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -169,7 +170,7 @@ func forwarded(t *testing.T, gw func(string, int, string, string, string, string
 		gw("forwarded to "+host+": Gemini", want, "GET", "/v1beta/models", peer, host, "")
 		gw("forwarded to "+host+": an MCP server", want, "POST", "/mcp/github", peer, host, "")
 		gw("forwarded to "+host+": owl's web search MCP", want, "POST", "/mcp/owl/web-search", peer, host, "")
-		gw("forwarded to "+host+": the Codex backend", want, "POST", gateway.CodexPath+"/responses", peer, host, "")
+		gw("forwarded to "+host+": the Codex backend", want, "POST", gwaddr.CodexPath+"/responses", peer, host, "")
 	}
 	gw("forwarded, a browser's marks", want, "POST", "/v1/chat/completions", peer, "127.0.0.1:3430", "", chromeMarks...)
 	gw("forwarded, a CLI's user agent", want, "POST", "/v1/chat/completions", peer, "127.0.0.1:3430", "", "User-Agent", "claude-cli/2.0.0 (external, cli)")
@@ -239,7 +240,7 @@ func TestWebOnePortAgentsHereUseTheGatewayPort(t *testing.T) {
 		t.Fatalf("an agent here on the gateway's port: %d: %s", w.Code, w.Body.String())
 	}
 	w := onePortCall(t, page, "GET", "/v1/models", "127.0.0.1:50001", "127.0.0.1:3430", "")
-	if w.Code != 403 || !strings.Contains(w.Body.String(), "page port") || !strings.Contains(w.Body.String(), gateway.URL()) {
+	if w.Code != 403 || !strings.Contains(w.Body.String(), "page port") || !strings.Contains(w.Body.String(), gwaddr.URL()) {
 		t.Fatalf("an agent here on the page's port, not shared: %d: %s", w.Code, w.Body.String())
 	}
 	t.Setenv("OWL_TRUST_PROXY", "1")

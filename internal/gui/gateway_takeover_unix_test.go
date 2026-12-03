@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // acezan on Discord: the service's `owl serve` ran on from
@@ -28,9 +28,9 @@ func TestGatewayFixQuitsAReplacedOwlReal(t *testing.T) {
 	port := freePort(t)
 	addr := "127.0.0.1:" + strconv.Itoa(port)
 	t.Setenv("OWL_ADDR", addr)
-	was := gateway.Version
-	gateway.Version = "0.1.630"
-	defer func() { gateway.Version = was }()
+	was := gwaddr.Version
+	gwaddr.Version = "0.1.630"
+	defer func() { gwaddr.Version = was }()
 	served.Store(nil)
 	oldQuit, oldKill, oldStart := quitWait, killWait, startWait
 	quitWait, killWait, startWait = 3*time.Second, 2*time.Second, 5*time.Second

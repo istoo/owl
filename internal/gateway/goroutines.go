@@ -24,6 +24,7 @@ import (
 	"runtime/pprof"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -89,7 +90,7 @@ func (s *Server) goroutineDump(w http.ResponseWriter, r *http.Request) {
 	stats, _ := json.Marshal(GoroutineStats{
 		PID:        os.Getpid(),
 		Program:    filepath.Base(exe),
-		Version:    Version,
+		Version:    gwaddr.Version,
 		Window:     Window,
 		Uptime:     time.Since(processStarted).Round(time.Second).String(),
 		Goroutines: goroutines,

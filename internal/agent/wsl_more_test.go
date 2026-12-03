@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // wslMore is each CLI #515 brings into WSL distros: the file under the
@@ -170,9 +170,9 @@ func TestWSLMoreAgentsPick(t *testing.T) {
 				t.Fatalf("%s: %v", c.id, err)
 			}
 			path := filepath.Join(dhome, filepath.FromSlash(c.file))
-			gw := gateway.URL()
+			gw := gwaddr.URL()
 			if !mirrored {
-				gw = "http://172.20.0.1:" + gateway.Port()
+				gw = "http://172.20.0.1:" + gwaddr.Port()
 			}
 			body := readFile(path)
 			if !strings.Contains(body, gw+c.suffix) || !strings.Contains(body, "glm-4.6") {
@@ -341,7 +341,7 @@ func TestWSLDshProfiles(t *testing.T) {
 	if err := a.Field("model").Set("owl/relay/glm-4.6"); err != nil {
 		t.Fatal(err)
 	}
-	gw := "http://172.20.0.1:" + gateway.Port() + "/v1"
+	gw := "http://172.20.0.1:" + gwaddr.Port() + "/v1"
 	body := readFile(web)
 	if !strings.Contains(body, "baseURL: "+gw) || !strings.Contains(body, `model: "relay/glm-4.6"`) || strings.Contains(body, "127.0.0.1") {
 		t.Fatalf("lacks %s:\n%s", gw, body)
@@ -396,7 +396,7 @@ func TestWSLGemini(t *testing.T) {
 	if err := a.Field("model").Set("relay/glm-4.6"); err != nil {
 		t.Fatal(err)
 	}
-	gw := "http://172.20.0.1:" + gateway.Port()
+	gw := "http://172.20.0.1:" + gwaddr.Port()
 	if v, _ := edit.GetEnvFile(env, "GOOGLE_GEMINI_BASE_URL"); v != gw {
 		t.Fatalf(".env:\n%s", readFile(env))
 	}
@@ -448,7 +448,7 @@ func TestWSLMoreAgentsFollowTheAddress(t *testing.T) {
 			t.Fatalf("%s: %v", c.id, err)
 		}
 		body := readFile(filepath.Join(root, "home", "me", filepath.FromSlash(c.file)))
-		if !strings.Contains(body, "http://172.29.0.1:"+gateway.Port()+c.suffix) || strings.Contains(body, "172.20.0.1") {
+		if !strings.Contains(body, "http://172.29.0.1:"+gwaddr.Port()+c.suffix) || strings.Contains(body, "172.20.0.1") {
 			t.Errorf("%s: %s after the address moved:\n%s", c.id, c.file, body)
 		}
 	}
@@ -479,7 +479,7 @@ func TestWSLGeminiAddressMoved(t *testing.T) {
 	if err := a.Field("model").Set("relay/glm-4.6"); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := edit.GetEnvFile(env, "GOOGLE_GEMINI_BASE_URL"); v != "http://172.29.0.1:"+gateway.Port() {
+	if v, _ := edit.GetEnvFile(env, "GOOGLE_GEMINI_BASE_URL"); v != "http://172.29.0.1:"+gwaddr.Port() {
 		t.Fatalf(".env:\n%s", readFile(env))
 	}
 	if msg := a.Check(); msg != "" {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/browserext"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // The sheet says to reload the extension when the connected one is older
@@ -27,8 +28,8 @@ func TestBrowserStateOutdated(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("OWL_ADDR", strings.TrimPrefix(srv.URL, "http://"))
-	if gateway.URL() != srv.URL {
-		t.Fatalf("the gateway is at %s, not %s", gateway.URL(), srv.URL)
+	if gwaddr.URL() != srv.URL {
+		t.Fatalf("the gateway is at %s, not %s", gwaddr.URL(), srv.URL)
 	}
 	v := browserext.Version()
 	for _, c := range []struct {

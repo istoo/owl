@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // L1: a body whose length nobody declared takes bodyRoom's room as it is
@@ -122,7 +123,7 @@ func TestKeyBodyLimitFollowsTheRoute(t *testing.T) {
 		{ChatPagePath + "/anthropic/v1/messages", 256 << 20},
 		{ChatPagePath + "/anthropic/v1/files", chatFileMax + (1 << 20)},
 		{ChatPagePath + "/v1/tools/asr", 30 << 20},
-		{CodexPath + "/responses", codexBodyLimit()},
+		{gwaddr.CodexPath + "/responses", codexBodyLimit()},
 		{"/v1/chat/completions", defaultBodyLimit},
 		{"/v1/owl/quotas", defaultBodyLimit},
 	} {

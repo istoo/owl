@@ -23,6 +23,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
@@ -52,7 +53,7 @@ type place struct {
 	id    string              // the agent's id when not its own: its stash keys go under it
 	spell func(string) string // a path under home as the agent names it; nil: as is
 	sys   func(string) string // a path of the agent's system (/etc/…) as owl opens it; nil: as is
-	base  func() string       // the gateway's URL from the agent; nil: gateway.URL
+	base  func() string       // the gateway's URL from the agent; nil: gwaddr.URL
 	// cold: a stopped distro's, whose files can't be looked at without
 	// starting it — an agent built there takes its files at their defaults
 	cold bool
@@ -170,11 +171,11 @@ func (p place) gw() string {
 	if p.base != nil {
 		return p.base()
 	}
-	return gateway.URL()
+	return gwaddr.URL()
 }
 
 func (p place) v1() string       { return p.gw() + "/v1" }
-func (p place) codexURL() string { return p.gw() + gateway.CodexPath }
+func (p place) codexURL() string { return p.gw() + gwaddr.CodexPath }
 
 // host is the gateway's host as the agent reaches it.
 func (p place) host() string {
@@ -390,9 +391,9 @@ func (d distro) notMirrored(agent string) string {
 // base is the gateway's URL from inside the distro.
 func (d distro) base() string {
 	if d.Mirrored || d.Gateway == "" {
-		return gateway.URL()
+		return gwaddr.URL()
 	}
-	return "http://" + net.JoinHostPort(d.host(), gateway.Port())
+	return "http://" + net.JoinHostPort(d.host(), gwaddr.Port())
 }
 
 // host is Windows as the distro reaches it: Gateway, or under NAT the WSL
@@ -1004,7 +1005,7 @@ func wslAgent(k wslKind, d distro) *Agent {
 			}
 			at, to, refused := reached(since)
 			if sameHost(to, d.base()) {
-				to = gateway.URL() // the gateway, however WSL reaches it
+				to = gwaddr.URL() // the gateway, however WSL reaches it
 			}
 			return at, to, refused
 		}
@@ -1236,7 +1237,7 @@ func asleep(live *Agent, k wslKind, d distro) *Agent {
 		}
 		// Claude Code's claude.ai sign-in is kept only where the gateway
 		// takes any key, which the distro's address says without its files
-		if k.id == "claude" && key == "login" && d.place(live.ID).gwKey() != gateway.Token {
+		if k.id == "claude" && key == "login" && d.place(live.ID).gwKey() != gwaddr.Token {
 			f.Options = func(map[string]string) []Option { return nil }
 		}
 		a.Fields = append(a.Fields, f)
@@ -2406,7 +2407,7 @@ var wslViaCandidates = func() []string {
 // (a connection from Windows itself is let in there); the gateway in
 // another process looks for new vias every 10s. A var for the tests.
 var wslViaListening = func(ip string) bool {
-	addr := net.JoinHostPort(ip, gateway.Port())
+	addr := net.JoinHostPort(ip, gwaddr.Port())
 	for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(250 * time.Millisecond) {
 		if c, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
 			c.Close()
@@ -2427,7 +2428,7 @@ var wslViaMu sync.Mutex
 func wslFindVia(d distro, shut string) {
 	wslViaMu.Lock()
 	defer wslViaMu.Unlock()
-	port := gateway.Port()
+	port := gwaddr.Port()
 	url := func(ip string) string { return "http://" + net.JoinHostPort(ip, port) }
 	var old []string
 	for _, ip := range gateway.WSLVia() {

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -79,7 +80,7 @@ func TestRemoteOwlKeepsTheSession(t *testing.T) {
 	} {
 		req := httptest.NewRequest("POST", tc.path, strings.NewReader(tc.body))
 		req.Header.Set("User-Agent", tc.ua)
-		req.Header.Set("Authorization", "Bearer "+TokenFor(tc.agent))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor(tc.agent))
 		req.Header.Set(SessionHeader, "trace-A")
 		req.Header.Set(tc.header, tc.native)
 		rec := httptest.NewRecorder()

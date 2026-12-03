@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -45,7 +46,7 @@ func TestCodexPluginForClaudeCodeIsCodex(t *testing.T) {
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"fake/m1","stream":true,"input":"hi"}`))
-		req.Header.Set("Authorization", "Bearer "+Token)
+		req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		req.Header.Set("User-Agent", c.ua)
 		if c.originator != "" {
 			req.Header.Set("Originator", c.originator)

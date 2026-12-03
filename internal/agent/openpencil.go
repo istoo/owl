@@ -57,7 +57,7 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // openPencilApp is OpenPencil's macOS bundle, as its release builds it
@@ -84,7 +84,7 @@ func openPencil(home, cfg string) *Agent {
 		if !on {
 			return openPencilUnwire(path)
 		}
-		return openPencilWire(path, openPencilEntry(gateway.URL()))
+		return openPencilWire(path, openPencilEntry(gwaddr.URL()))
 	}
 	return atomic(&Agent{
 		ID: "openpencil", Name: "OpenPencil", Icon: "generic", GenericIcon: true, NoLibrary: notLookedAt, Aliases: []string{"open-pencil", "openpencil-desktop"},

@@ -66,6 +66,7 @@ import (
 	"github.com/istoo/owl/internal/claudecode"
 	"github.com/istoo/owl/internal/claudetui"
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -912,7 +913,7 @@ func (c claudeCLI) exe() (string, error) {
 }
 
 func callbackBaseURL() string {
-	a := Addr()
+	a := gwaddr.Addr()
 	host, port, ok := strings.Cut(a, ":")
 	if !ok {
 		return "http://" + a

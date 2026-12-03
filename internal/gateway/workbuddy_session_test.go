@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/usage"
@@ -95,7 +96,7 @@ func TestWorkBuddySessionThroughGateway(t *testing.T) {
 		req.RemoteAddr = "127.0.0.1:5000"
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("User-Agent", "CLI/2.161.0 WorkBuddy/2.161.0")
-		req.Header.Set("Authorization", "Bearer "+TokenFor("workbuddy"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("workbuddy"))
 		req.Header.Set("X-Conversation-ID", session)
 		req.Header.Set("X-Conversation-Request-ID", turn)
 		req.Header.Set("X-Conversation-Message-ID", message)

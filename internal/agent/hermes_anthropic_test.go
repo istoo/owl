@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/appdir"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -80,7 +80,7 @@ func TestHermesClaudeGoesOnMessages(t *testing.T) {
 	if err := f.Set("owl/relay/claude-opus-5-5"); err != nil {
 		t.Fatal(err)
 	}
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	for _, p := range []string{path, bot} {
 		c, raw := readHermes(t, p)
 		chat, anth := c.Providers[owlID], c.Providers[hermesAnthropicID]
@@ -140,7 +140,7 @@ func TestHermesClaudeGoesOnMessages(t *testing.T) {
 // served on Messages.
 func TestHermesSyncMovesClaudeOntoMessages(t *testing.T) {
 	home, path := hermesAnthropicHome(t)
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	os.WriteFile(path, []byte("model:\n  default: relay/claude-opus-5-5\n  provider: owl\nproviders:\n  owl:\n    name: owl\n    api_key: "+keyAt(gw)+"\n    api_mode: chat_completions\n    base_url: "+gw+"/v1\n    extra_headers:\n      User-Agent: hermes-agent\n    models:\n      - relay/claude-opus-5-5\n      - deepseek/pro\n"), 0o644)
 	setUpInOwl("hermes")
 	a := hermes(home)
@@ -171,7 +171,7 @@ func TestHermesSyncMovesClaudeOntoMessages(t *testing.T) {
 // entries is theirs: it stays through sync and a pick, its address
 // follows it, and that entry then serves every model, as they set it.
 func TestHermesKeepsTheUsersAPIMode(t *testing.T) {
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	for _, c := range []struct{ name, entry, mode string }{
 		{"api_mode", "    api_mode: anthropic_messages\n    base_url: " + gw + "\n", "anthropic_messages"},
 		{"transport, an alias", "    transport: anthropic\n    base_url: " + gw + "/v1\n", "anthropic_messages"},
@@ -240,7 +240,7 @@ func TestHermesThroughBili(t *testing.T) {
 	os.MkdirAll(filepath.Dir(bot), 0o755)
 	os.WriteFile(bot, []byte("model:\n  default: kimi-k3\n  provider: moonshot\n"), 0o644)
 	const prefix = "http://127.0.0.1:8787/bili/"
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	fakeOwlAt(t, map[string]bool{prefix + gw: true})
 	a := hermes(home)
 	if err := HermesThrough(a, prefix); err == nil {

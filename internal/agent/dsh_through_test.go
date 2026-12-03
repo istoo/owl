@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // TestDshThroughBili (VantH_off on X): DeepSeek Harness had no row on
@@ -18,7 +18,7 @@ func TestDshThroughBili(t *testing.T) {
 	home, dir, web := dshRouteHome(t)
 	dshKeyFixture(dir)
 	const prefix = "http://127.0.0.1:8787/bili/"
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	a := dsh(home)
 	if err := DshThrough(a, prefix); err == nil {
 		t.Fatal("put a dsh not on owl through bili")

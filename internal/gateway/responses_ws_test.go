@@ -19,6 +19,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
 	"github.com/istoo/owl/internal/codexcat"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -268,7 +269,7 @@ func TestCodexSocketStreamsWithoutStreamField(t *testing.T) {
 	_, ts := sockServer(t)
 	h := http.Header{"Authorization": {"Bearer chatgpt-token"}, "Chatgpt-Account-Id": {"acct-1"},
 		"Openai-Beta": {"responses_websockets=2026-02-06"}, "User-Agent": {"codex_cli_rs/0.166.0"}}
-	c, _, err := dialSock(t, ts, CodexPath+"/responses", h)
+	c, _, err := dialSock(t, ts, gwaddr.CodexPath+"/responses", h)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -697,7 +698,7 @@ func TestCodexSocketKeepsTurnState(t *testing.T) {
 	_, ts := sockServer(t)
 	h := http.Header{"Authorization": {"Bearer chatgpt-token"}, "Chatgpt-Account-Id": {"acct-1"},
 		"Openai-Beta": {"responses_websockets=2026-02-06"}, "User-Agent": {"codex_cli_rs/0.165.0"}}
-	c, _, err := dialSock(t, ts, CodexPath+"/responses", h)
+	c, _, err := dialSock(t, ts, gwaddr.CodexPath+"/responses", h)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -767,7 +768,7 @@ func TestCodexSocketServed(t *testing.T) {
 	_, ts := sockServer(t)
 	h := http.Header{"Authorization": {"Bearer chatgpt-token"}, "Chatgpt-Account-Id": {"acct-1"},
 		"Openai-Beta": {"responses_websockets=2026-02-06"}, "User-Agent": {"codex_cli_rs/0.166.0"}}
-	c, resp, err := dialSock(t, ts, CodexPath+"/responses", h)
+	c, resp, err := dialSock(t, ts, gwaddr.CodexPath+"/responses", h)
 	if err != nil {
 		code := 0
 		if resp != nil {
@@ -836,7 +837,7 @@ func TestCodexSocketServed(t *testing.T) {
 func TestCodexSocketOtherPaths(t *testing.T) {
 	chatgpt(t, func(w http.ResponseWriter, r *http.Request) { t.Error("sent to ChatGPT") })
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", CodexPath+"/models", nil)
+	req := httptest.NewRequest("GET", gwaddr.CodexPath+"/models", nil)
 	req.Header.Set("Upgrade", "websocket")
 	req.Header.Set("Connection", "Upgrade")
 	New().Handler().ServeHTTP(rec, req)

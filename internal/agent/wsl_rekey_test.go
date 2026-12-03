@@ -7,15 +7,15 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Codex in a WSL distro under NAT connected while the gateway wasn't shared
-// was written gateway.Token, which the gateway turns away from beyond
+// was written gwaddr.Token, which the gateway turns away from beyond
 // loopback; turning sharing on afterwards left it there, and every request
 // was 401 "not an enabled owl gateway key" (tried on Windows with
 // owl-desktop). Rekey, run as sharing changes, gives it the sharing key,
-// and gateway.Token again once sharing is off.
+// and gwaddr.Token again once sharing is off.
 func TestRekeyGivesWSLAgentTheSharingKey(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	home, _ := codexHome(t, "", "model = \"gpt-5.5\"\n")
@@ -42,7 +42,7 @@ func TestRekeyGivesWSLAgentTheSharingKey(t *testing.T) {
 		}
 		return tb["experimental_bearer_token"]
 	}
-	if k := token(); k != gateway.Token {
+	if k := token(); k != gwaddr.Token {
 		t.Fatalf("connected unshared: key %q", k)
 	}
 
@@ -84,7 +84,7 @@ func TestRekeyGivesWSLAgentTheSharingKey(t *testing.T) {
 	if _, err := Rekey(on); err != nil {
 		t.Fatal(err)
 	}
-	if k := token(); k != gateway.Token {
+	if k := token(); k != gwaddr.Token {
 		t.Fatalf("sharing off: key %q", k)
 	}
 }

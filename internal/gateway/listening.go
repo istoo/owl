@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/appdir"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/steady"
 )
 
@@ -44,7 +45,7 @@ func recordListening(addr net.Addr) {
 	if addr == nil {
 		return
 	}
-	b, err := json.Marshal(Listening{Addr: addr.String(), Pid: os.Getpid(), Serves: Serves, Version: Version, Started: processStart.UTC().Format(time.RFC3339)})
+	b, err := json.Marshal(Listening{Addr: addr.String(), Pid: os.Getpid(), Serves: Serves, Version: gwaddr.Version, Started: processStart.UTC().Format(time.RFC3339)})
 	if err != nil {
 		return
 	}
@@ -93,14 +94,14 @@ func loopbackURL(addr string) string {
 // Settings. Only the gateway itself listens by URL; every client asks here.
 func ClientURL() string {
 	if os.Getenv("OWL_ADDR") != "" {
-		return URL()
+		return gwaddr.URL()
 	}
 	if l, ok := ReadListening(); ok {
 		u := loopbackURL(l.Addr)
 		// the same place: nothing to ask (the statusline runs on every message)
-		if u == URL() || ServedAt(u).Pid == l.Pid {
+		if u == gwaddr.URL() || ServedAt(u).Pid == l.Pid {
 			return u
 		}
 	}
-	return URL()
+	return gwaddr.URL()
 }

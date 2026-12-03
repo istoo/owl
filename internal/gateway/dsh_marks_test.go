@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -78,7 +79,7 @@ func TestDshMarksSessionAndCompaction(t *testing.T) {
 	} {
 		req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(`{"model":"`+tc.model+`",`+summarize))
 		req.Header.Set("User-Agent", "dsh/0.1.9")
-		req.Header.Set("Authorization", "Bearer "+TokenFor("dsh"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("dsh"))
 		req.Header.Set("x-deepseek-harness-session-id", "dsh-session-A")
 		if tc.compact != "" {
 			req.Header.Set("x-deepseek-harness-compact", tc.compact)
@@ -179,7 +180,7 @@ func TestDshMarksOnEveryRoute(t *testing.T) {
 	} {
 		req := httptest.NewRequest("POST", tc.path, strings.NewReader(tc.body))
 		req.Header.Set("User-Agent", "dsh/0.2.1")
-		req.Header.Set("x-api-key", TokenFor("dsh"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("dsh"))
 		req.Header.Set("anthropic-version", "2023-06-01")
 		req.Header.Set("x-deepseek-harness-user-id", "dsh-user")
 		req.Header.Set("x-deepseek-harness-session-id", "dsh-session-B")

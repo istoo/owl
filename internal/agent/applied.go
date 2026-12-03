@@ -16,7 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
@@ -278,7 +278,7 @@ func (a *Agent) drift(memo *valueMemo) *Drift {
 			// a request the gateway saw since, or one to where the config
 			// keeps owl (Codex's kept address, a reverse proxy, #1985),
 			// came through
-			case !sameHost(to, gateway.URL()) && !sameHost(to, a.pointedAt()) && lastSeen(a.ID).Before(at.Add(-2*time.Second)):
+			case !sameHost(to, gwaddr.URL()) && !sameHost(to, a.pointedAt()) && lastSeen(a.ID).Before(at.Add(-2*time.Second)):
 				return &Drift{Kind: "bypassed", Field: on.Key, Now: vals[on.Key], Want: vals[on.Key],
 					Detail: a.Name + "'s last request (" + at.Format("15:04") + ") went to " + hostOf(to) + ", not owl — it was started before owl set it up and still runs on its old config: quit and reopen it"}
 			case refused:
@@ -299,10 +299,10 @@ func (a *Agent) drift(memo *valueMemo) *Drift {
 // installedURL is the gateway of the owl people install, on its own
 // port, the one its Settings have; a owl OWL_ADDR puts on another
 // (owl-dev, a sandbox) is run beside it.
-var installedURL = gateway.SavedURL
+var installedURL = gwaddr.SavedURL
 
 // elsewhere: this owl is not on the installed one's port.
-func elsewhere() bool { return !sameHost(gateway.URL(), installedURL()) }
+func elsewhere() bool { return !sameHost(gwaddr.URL(), installedURL()) }
 
 // theInstalled: this owl runs beside the installed one, and the agent is
 // wired to that one's gateway, not this one's — the installed owl set it
@@ -320,7 +320,7 @@ func (a *Agent) theInstalled() bool {
 	if err != nil {
 		return false
 	}
-	return bytes.Contains(b, []byte(hostOf(installedURL()))) && !bytes.Contains(b, []byte(hostOf(gateway.URL())))
+	return bytes.Contains(b, []byte(hostOf(installedURL()))) && !bytes.Contains(b, []byte(hostOf(gwaddr.URL())))
 }
 
 // bypassed: the agent was used — while this gateway was up and after owl

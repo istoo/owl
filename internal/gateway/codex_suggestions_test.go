@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -19,7 +20,7 @@ func codexSuggests(t *testing.T, s *Server, key, model, source string) *httptest
 	req.RemoteAddr = "127.0.0.1:51000"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key)
-	if key == TokenFor("codex") {
+	if key == gwaddr.TokenFor("codex") {
 		// another agent's call says nothing of Codex
 		req.Header.Set("User-Agent", "Codex Desktop/26.1106.0 (Mac OS 26.2.0; arm64)")
 		req.Header.Set("Originator", "Codex Desktop")
@@ -47,7 +48,7 @@ func TestCodexSuggestionsMoved(t *testing.T) {
 				t.Fatal(err)
 			}
 			s := New()
-			if rec := codexSuggests(t, s, TokenFor("codex"), tc.model, tc.source); rec.Code != 200 {
+			if rec := codexSuggests(t, s, gwaddr.TokenFor("codex"), tc.model, tc.source); rec.Code != 200 {
 				t.Fatalf("%d %s", rec.Code, rec.Body.String())
 			}
 			if got, _ := u.seen(); got != "m2" {
@@ -72,11 +73,11 @@ func TestCodexSuggestionsMoved(t *testing.T) {
 // disabled: the call goes on as asked.
 func TestCodexSuggestionsLeft(t *testing.T) {
 	for _, tc := range []struct{ name, target, key string }{
-		{"unset", "", TokenFor("codex")},
-		{"other agent", "fake/m2", TokenFor("opencode")},
-		{"same", "fake/m1", TokenFor("codex")},
-		{"unserved", "fake/missing", TokenFor("codex")},
-		{"disabled", "fake/m2", TokenFor("codex")},
+		{"unset", "", gwaddr.TokenFor("codex")},
+		{"other agent", "fake/m2", gwaddr.TokenFor("opencode")},
+		{"same", "fake/m1", gwaddr.TokenFor("codex")},
+		{"unserved", "fake/missing", gwaddr.TokenFor("codex")},
+		{"disabled", "fake/m2", gwaddr.TokenFor("codex")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			u := dshSetup(t)
@@ -113,7 +114,7 @@ func TestCodexSuggestionsMovedOffChatGPT(t *testing.T) {
 	}
 	s := New()
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-6-luna","stream":true,"input":"suggest prompts"}`))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-6-luna","stream":true,"input":"suggest prompts"}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	req.Header.Set("User-Agent", "Codex Desktop/26.1106.0 (Mac OS 26.2.0; arm64)")

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwmw"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/masking"
@@ -334,7 +335,7 @@ func ownMaskedAs(ctx context.Context) string {
 	if fp == "" {
 		return ""
 	}
-	return Version + "/" + fp
+	return gwaddr.Version + "/" + fp
 }
 
 // redactionWanted: the settings ask for something to be masked. The

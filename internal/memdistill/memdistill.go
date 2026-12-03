@@ -69,7 +69,7 @@ const (
 	keepMarks = 30 * 24 * time.Hour
 )
 
-// Agent is the agent id the model requests are made as (gateway.TokenFor),
+// Agent is the agent id the model requests are made as (gwaddr.TokenFor),
 // so Usage counts them apart, and whose sessions are never read.
 const Agent = "memory"
 

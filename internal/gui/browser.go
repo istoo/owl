@@ -13,6 +13,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/browserext"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Owl Browser's extension, as the Library page sets it up: written to a
@@ -94,7 +95,7 @@ func browserAt(at string) (string, error) {
 		if u := gateway.PublicURL(); u != "" {
 			return u, nil
 		}
-		return gateway.URL(), nil
+		return gwaddr.URL(), nil
 	}
 	u, err := url.Parse(at)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" {
@@ -110,12 +111,12 @@ func browserState(ctx context.Context) browserJSON {
 			out.Written = out.Written || dir == out.Dir
 			// kept as this owl has it, and pointed at its gateway: the
 			// browser reads the folder again when it starts
-			browserext.Write(dir, gateway.URL())
+			browserext.Write(dir, gwaddr.URL())
 		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, gateway.URL()+gateway.BrowserStatusPath, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, gwaddr.URL()+gateway.BrowserStatusPath, nil)
 	if err != nil {
 		return out
 	}
@@ -176,7 +177,7 @@ func browserRoutes(mux *http.ServeMux, w Windows) {
 	// drag onto the browser's extensions page or choose with Load unpacked
 	mux.HandleFunc("POST /api/library/browser/setup", func(rw http.ResponseWriter, r *http.Request) {
 		dir := browserExtDir()
-		if err := browserext.Write(dir, gateway.URL()); err != nil {
+		if err := browserext.Write(dir, gwaddr.URL()); err != nil {
 			fail(rw, err)
 			return
 		}
@@ -193,7 +194,7 @@ func browserRoutes(mux *http.ServeMux, w Windows) {
 	// the folder dragged out of the window, as the page's mouse drags it
 	mux.HandleFunc("POST /api/library/browser/drag", func(rw http.ResponseWriter, r *http.Request) {
 		dir := browserExtDir()
-		if err := browserext.Write(dir, gateway.URL()); err != nil {
+		if err := browserext.Write(dir, gwaddr.URL()); err != nil {
 			fail(rw, err)
 			return
 		}

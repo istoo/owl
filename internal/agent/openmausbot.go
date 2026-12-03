@@ -54,7 +54,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/beat"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -153,7 +153,7 @@ func openMausBot(home string) *Agent {
 			if !wired() {
 				return nil
 			}
-			want := ombMerged(path, dir, gateway.URL())
+			want := ombMerged(path, dir, gwaddr.URL())
 			if want == nil {
 				return nil
 			}
@@ -164,7 +164,7 @@ func openMausBot(home string) *Agent {
 			if !wired() {
 				return ""
 			}
-			return wiringOff("OpenMausBot", path, func(k string) (string, bool) { return edit.GetJSON(path, ombInstance+".environment."+k) }, "ANTHROPIC_BASE_URL", gateway.URL())
+			return wiringOff("OpenMausBot", path, func(k string) (string, bool) { return edit.GetJSON(path, ombInstance+".environment."+k) }, "ANTHROPIC_BASE_URL", gwaddr.URL())
 		},
 		Fields: []Field{{
 			Key: "provider", Label: "provider",
@@ -181,7 +181,7 @@ func openMausBot(home string) *Agent {
 				if v == "" {
 					return ombUnwire(path)
 				}
-				return ombWire(path, dir, gateway.URL())
+				return ombWire(path, dir, gwaddr.URL())
 			},
 			Options: func(map[string]string) []Option {
 				return []Option{{Value: owlID, Label: "owl", Icon: "owl", Note: "every owl model under OpenMausBot's owl engine; pick it for a bot"}}

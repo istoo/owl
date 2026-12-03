@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 	"github.com/istoo/owl/internal/netproxy"
 )
@@ -123,7 +124,7 @@ func (s *Server) mcpProxy(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			// the gateway's own key, which the caller check put there
-			if strings.EqualFold(k, "x-api-key") && len(v) == 1 && v[0] == Token {
+			if strings.EqualFold(k, "x-api-key") && len(v) == 1 && v[0] == gwaddr.Token {
 				continue
 			}
 			req.Header[k] = v

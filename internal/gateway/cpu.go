@@ -20,6 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -117,7 +118,7 @@ func (s *Server) cpuProfile(w http.ResponseWriter, r *http.Request) {
 	after, known2 := processCPU()
 	st := CPUStats{
 		PID:        os.Getpid(),
-		Version:    Version,
+		Version:    gwaddr.Version,
 		Window:     Window,
 		Uptime:     time.Since(processStarted).Round(time.Second).String(),
 		Seconds:    took.Round(time.Millisecond).Seconds(),

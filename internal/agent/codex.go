@@ -28,7 +28,7 @@ import (
 	"github.com/istoo/owl/internal/codexrelay"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
@@ -628,7 +628,7 @@ func codexIn(at place) *Agent {
 	// stays, as a sync keeps one (keyHolds); only a value the gateway would
 	// refuse is wired over (#2545). The sharing key owl made is owl's
 	// own, however much Authenticate takes it, so it never counts as theirs
-	// (Default): sharing going off brings gateway.Token back
+	// (Default): sharing going off brings gwaddr.Token back
 	keptBearerToken := func(table string) string { return codexKeptToken(path, table, at.gwKey()) }
 	// openaiAuth: whether owl's provider table says
 	// requires_openai_auth, and whether that is known. Without it Codex's
@@ -2897,13 +2897,13 @@ func codexOwnOf(id string) string {
 
 // codexGatewayURL is where Codex's built-in OpenAI provider is pointed to
 // reach owl.
-func codexGatewayURL() string { return gateway.URL() + gateway.CodexPath }
+func codexGatewayURL() string { return gwaddr.URL() + gwaddr.CodexPath }
 
 // codexKeptGateway is the gateway's URL for this machine's Codex: the
 // address its config names when that is owl's gateway on a host other
 // than this one's loopback (openai_base_url at the Codex path, or
 // [model_providers.owl]'s base_url with owl's key, that one first
-// while owl is Codex's provider), else gateway.URL(). It is http or
+// while owl is Codex's provider), else gwaddr.URL(). It is http or
 // https, on any port or the scheme's own, and may have a path before
 // owl's: a company's reverse proxy at https://ai.corp.example/owl,
 // or one on this machine at http://127.0.0.1:8788/<route> (#1985).
@@ -2927,7 +2927,7 @@ func codexKeptGateway(path string) string {
 	if p, _ := edit.GetTOMLTop(path, "model_provider"); p == owlID && table != "" {
 		return table
 	}
-	return cmp.Or(kept(base, gateway.CodexPath), table, gateway.URL())
+	return cmp.Or(kept(base, gwaddr.CodexPath), table, gwaddr.URL())
 }
 
 // codexMoveGateway points Codex's config at to where it names owl's
@@ -2949,7 +2949,7 @@ func codexMoveGateway(path, from, to string) error {
 // isCodexGatewayOn reports whether an openai_base_url is owl's gateway
 // reached at host, on whichever port it listened on then.
 func isCodexGatewayOn(u, host string) bool {
-	return strings.HasPrefix(u, "http://"+host+":") && strings.HasSuffix(strings.TrimSuffix(u, "/"), gateway.CodexPath)
+	return strings.HasPrefix(u, "http://"+host+":") && strings.HasSuffix(strings.TrimSuffix(u, "/"), gwaddr.CodexPath)
 }
 
 // codexStaleCache ages Codex's cached model list if it isn't the one owl
@@ -3168,7 +3168,7 @@ func TakeCodexLeftovers() (bool, error) {
 // processes running as owl quits (codexrelay.Start), when the address
 // is this computer's own and Codex is running at all.
 func RelayOpenCodex() error {
-	u, err := url.Parse(gateway.URL())
+	u, err := url.Parse(gwaddr.URL())
 	if err != nil {
 		return err
 	}

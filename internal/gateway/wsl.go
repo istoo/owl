@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -241,10 +242,10 @@ func wslToken(v, k string) string {
 		return ""
 	}
 	if rest == "" {
-		return Token
+		return gwaddr.Token
 	}
 	if id, ok := strings.CutPrefix(rest, "-"); ok && id != "" {
-		return Token + "-" + id
+		return gwaddr.Token + "-" + id
 	}
 	return ""
 }
@@ -356,10 +357,10 @@ func (s *Server) serveWSL(ctx context.Context, srv *http.Server) {
 		via := map[string]bool{}
 		if s.onLoopback() {
 			for _, n := range WSLNets() {
-				want[net.JoinHostPort(n.IP.String(), Port())] = true
+				want[net.JoinHostPort(n.IP.String(), gwaddr.Port())] = true
 			}
 			for _, ip := range wslViaAll() {
-				if a := net.JoinHostPort(ip.String(), Port()); !want[a] && ownIP(ip) {
+				if a := net.JoinHostPort(ip.String(), gwaddr.Port()); !want[a] && ownIP(ip) {
 					want[a], via[a] = true, true
 				}
 			}

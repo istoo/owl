@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -37,7 +38,7 @@ func TestDesktopInferenceModels(t *testing.T) {
 	served := func() []map[string]any {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", "Mozilla/5.0 Claude/4.4212.0 Chrome/140")
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
@@ -193,7 +194,7 @@ func TestDesktopInferenceModelsNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 	req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-	req.Header.Set("x-api-key", Token+"-claude-desktop")
+	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	req.Header.Set("User-Agent", "Mozilla/5.0 Claude/4.4212.0 Chrome/140")
 	rec := httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/memdistill"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/textcut"
@@ -98,14 +99,14 @@ func distillComplete(ctx context.Context, model, effort, system, user string) (s
 		return "", err
 	}
 	body = gateway.WithSideEffort(body, model, effort)
-	req, err := http.NewRequestWithContext(ctx, "POST", gateway.URL()+"/v1/messages", strings.NewReader(string(body)))
+	req, err := http.NewRequestWithContext(ctx, "POST", gwaddr.URL()+"/v1/messages", strings.NewReader(string(body)))
 	if err != nil {
 		return "", err
 	}
 	req.RemoteAddr = "127.0.0.1:0"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("anthropic-version", "2023-06-01")
-	req.Header.Set("x-api-key", gateway.TokenFor(memdistill.Agent))
+	req.Header.Set("x-api-key", gwaddr.TokenFor(memdistill.Agent))
 	rec := httptest.NewRecorder()
 	gw.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {

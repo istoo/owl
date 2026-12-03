@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -45,7 +46,7 @@ func ownFirstHome(t *testing.T) (codexTried func() []string, relayHits func() in
 func postCodex(s *Server, model string) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"`+model+`","stream":true,"input":"ping"}`))
-	req.Header.Set("Authorization", "Bearer "+TokenFor("codex"))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("codex"))
 	s.Handler().ServeHTTP(rec, req)
 	return rec
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/browserext"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/steady"
 )
@@ -557,7 +558,7 @@ func (s *Server) browserExtension(w http.ResponseWriter, r *http.Request) {
 				// to reload itself: an unpacked one that calls
 				// chrome.runtime.reload() doesn't come back (Chrome for
 				// Testing 1234, headless and not, loaded either way).
-				browserext.Refresh(URL())
+				browserext.Refresh(gwaddr.URL())
 			}
 		case m.Type == "ping":
 			c.send(ctx, map[string]string{"type": "pong"})
@@ -600,7 +601,7 @@ func (s *Server) browserMCPCall(r *http.Request, m mcpMessage) (any, map[string]
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "owl-browser", "title": "Owl Browser", "version": Version},
+			"serverInfo":      map[string]any{"name": "owl-browser", "title": "Owl Browser", "version": gwaddr.Version},
 			"instructions":    browserInstructions,
 		}, nil
 	case "ping":

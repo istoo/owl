@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -270,7 +271,7 @@ func TestCodexBehindReverseProxy(t *testing.T) {
 	if err := cx.Apply("model", "fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if u, _ := edit.GetTOMLTop(cfg, "openai_base_url"); u != corpProxy+gateway.CodexPath {
+	if u, _ := edit.GetTOMLTop(cfg, "openai_base_url"); u != corpProxy+gwaddr.CodexPath {
 		t.Fatalf("written back to %s", u)
 	}
 	db, err := sql.Open("sqlite", filepath.Join(home, ".codex", "logs_2.sqlite"))
@@ -337,11 +338,11 @@ func TestCodexSignedInBehindReverseProxy(t *testing.T) {
 		t.Fatal("signed in, yet owl is Codex's provider")
 	}
 	b, _ := os.ReadFile(cx.Path)
-	if !strings.Contains(string(b), gateway.URL()) {
+	if !strings.Contains(string(b), gwaddr.URL()) {
 		t.Fatalf("no gateway address:\n%s", b)
 	}
-	os.WriteFile(cx.Path, []byte(strings.ReplaceAll(string(b), gateway.URL(), corpProxy)), 0o644)
-	if u, _ := edit.GetTOMLTop(cx.Path, "openai_base_url"); u != corpProxy+gateway.CodexPath {
+	os.WriteFile(cx.Path, []byte(strings.ReplaceAll(string(b), gwaddr.URL(), corpProxy)), 0o644)
+	if u, _ := edit.GetTOMLTop(cx.Path, "openai_base_url"); u != corpProxy+gwaddr.CodexPath {
 		t.Fatalf("openai_base_url %q", u)
 	}
 	if c := codex(home).Check(); c != "" {
@@ -406,7 +407,7 @@ func TestClaudeBehindLocalProxyKeepsIt(t *testing.T) {
 	if err := cl.Apply("model", "deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if u := url(); u != gateway.URL() {
+	if u := url(); u != gwaddr.URL() {
 		t.Fatalf("a pick at a relay left %s", u)
 	}
 }
@@ -489,7 +490,7 @@ func claudeOwnEndpointNeverAsked(t *testing.T, proxy, ownKey string) {
 		t.Fatal(err)
 	}
 	never("a pick")
-	if env("ANTHROPIC_BASE_URL") != gateway.URL() || env("ANTHROPIC_AUTH_TOKEN") != gateway.Token {
+	if env("ANTHROPIC_BASE_URL") != gwaddr.URL() || env("ANTHROPIC_AUTH_TOKEN") != gwaddr.Token {
 		t.Fatalf("after a pick:\n%s", readFile(path))
 	}
 

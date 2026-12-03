@@ -16,6 +16,7 @@ import (
 	"runtime/pprof"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -114,7 +115,7 @@ func (s *Server) heapProfile(w http.ResponseWriter, r *http.Request) {
 	stats, _ := json.Marshal(HeapStats{
 		PID:          os.Getpid(),
 		Program:      filepath.Base(exe),
-		Version:      Version,
+		Version:      gwaddr.Version,
 		Window:       Window,
 		Uptime:       time.Since(processStarted).Round(time.Second).String(),
 		HeapAlloc:    before.HeapAlloc,

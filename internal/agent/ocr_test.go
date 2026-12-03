@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -63,7 +63,7 @@ func TestOCRWiring(t *testing.T) {
 		"provider":                      "owl",
 		"custom_providers.owl.protocol": "openai",
 		"custom_providers.owl.url":      gatewayV1(),
-		"custom_providers.owl.api_key":  gateway.TokenFor(ocrID),
+		"custom_providers.owl.api_key":  gwaddr.TokenFor(ocrID),
 		"custom_providers.owl.model":    "fake/m1",
 		"language":                      "zh",
 		"providers.anthropic.api_key":   "sk-ant-own",

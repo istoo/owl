@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // craftUser is a config.json as Craft Agents saves one: a workspace, a
@@ -116,7 +116,7 @@ func TestCraftAgents(t *testing.T) {
 		t.Fatalf("connections: %v", cs)
 	}
 	o := craftOurs(m)
-	base := gateway.AgentURL(gateway.URL(), "craft-agents") + "/v1"
+	base := gwaddr.AgentURL(gwaddr.URL(), "craft-agents") + "/v1"
 	if o["providerType"] != "pi_compat" || o["authType"] != "none" || o["baseUrl"] != base ||
 		o["defaultModel"] != "deepseek/pro" || o["name"] != "owl" {
 		t.Fatalf("owl's: %v", o)

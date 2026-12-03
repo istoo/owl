@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -28,9 +29,9 @@ func TestAgyAgent(t *testing.T) {
 	const ua = "google-genai-sdk/1.71.0 gl-go/go1.28-20260721-RC03 cl/951519500"
 	body := `{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}`
 	for i, c := range []struct{ header, query, want string }{
-		{TokenFor("agy"), "", "agy"},
-		{"", TokenFor("agy"), "agy"},
-		{Token, "", "google-genai-sdk"},
+		{gwaddr.TokenFor("agy"), "", "agy"},
+		{"", gwaddr.TokenFor("agy"), "agy"},
+		{gwaddr.Token, "", "google-genai-sdk"},
 	} {
 		path := "/v1beta/models/fake/m1:streamGenerateContent?alt=sse"
 		if c.query != "" {
@@ -142,7 +143,7 @@ func TestGooseAgentByKey(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(`{"model":"fake/m1","stream":true,"messages":[{"role":"user","content":"hi"}]}`))
 	req.Header.Del("User-Agent")
-	req.Header.Set("Authorization", "Bearer "+TokenFor("goose"))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("goose"))
 	New().Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())

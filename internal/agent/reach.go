@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -267,7 +268,7 @@ func offLoopback(base string) bool {
 		return false
 	}
 	h := u.Hostname()
-	if h == "localhost" || sameHost(base, gateway.URL()) {
+	if h == "localhost" || sameHost(base, gwaddr.URL()) {
 		return false
 	}
 	ip := net.ParseIP(h)
@@ -275,7 +276,7 @@ func offLoopback(base string) bool {
 }
 
 // pointedAt is the gateway's address in the agent's config: where it is
-// kept apart from gateway.URL (this machine's Codex), a WSL distro's way to
+// kept apart from gwaddr.URL (this machine's Codex), a WSL distro's way to
 // it, else "".
 func (a *Agent) pointedAt() string {
 	switch {
@@ -304,7 +305,7 @@ func (a *Agent) unreachable(on Field, now string) *Drift {
 	} else {
 		ok, known = reachable(addr)
 	}
-	up, upKnown := reachable(gateway.URL())
+	up, upKnown := reachable(gwaddr.URL())
 	if ok || !known || !up || !upKnown {
 		return nil
 	}
@@ -323,14 +324,14 @@ func (a *Agent) unreachable(on Field, now string) *Drift {
 		}
 		return d
 	}
-	d.Detail = a.Name + " is pointed at owl at " + addr + ", where nothing answers from this computer, though owl answers at " + gateway.URL() + ". "
+	d.Detail = a.Name + " is pointed at owl at " + addr + ", where nothing answers from this computer, though owl answers at " + gwaddr.URL() + ". "
 	if a.WSL != "" || runtime.GOOS == "windows" {
 		d.Detail += "Under WSL's NAT networking, Windows as WSL sees it reaches owl only while something listens on " + host +
 			": owl itself with Settings › Network and sharing › Share on local network on (it then listens on every address, and asks other computers for a gateway key), or a forward of your own (netsh interface portproxy, which may need setting up again after Windows restarts). " +
-			"Once it answers here and WSL still can't connect, Windows' firewall may be keeping WSL out: allow the port " + gateway.Port() + " for the WSL network. " +
+			"Once it answers here and WSL still can't connect, Windows' firewall may be keeping WSL out: allow the port " + gwaddr.Port() + " for the WSL network. " +
 			"On Windows 11, networkingMode=mirrored under [wsl2] in %UserProfile%\\.wslconfig lets WSL reach owl at 127.0.0.1 instead."
 	} else {
-		d.Detail += "Whatever forwarded " + host + " to owl isn't listening now; start it again, or point " + a.Name + " at " + gateway.URL() + "."
+		d.Detail += "Whatever forwarded " + host + " to owl isn't listening now; start it again, or point " + a.Name + " at " + gwaddr.URL() + "."
 	}
 	if to, distro := wslMovedFrom(addr); to != "" {
 		d.Move = to
@@ -379,10 +380,10 @@ func wslMovedFrom(base string) (to, name string) {
 			continue
 		}
 		if loopback {
-			return gateway.URL(), n
+			return gwaddr.URL(), n
 		}
 		if port == "" {
-			port = gateway.Port()
+			port = gwaddr.Port()
 		}
 		return "http://" + net.JoinHostPort(host, port), n
 	}
@@ -402,10 +403,10 @@ func (a *Agent) proxied(on Field, now string) *Drift {
 	if proxy == "" {
 		return nil
 	}
-	up, upKnown := reachable(gateway.URL())
+	up, upKnown := reachable(gwaddr.URL())
 	if ok || !known || !up || !upKnown {
 		return nil
 	}
-	base := cmp.Or(a.pointedAt(), gateway.URL())
+	base := cmp.Or(a.pointedAt(), gwaddr.URL())
 	return &Drift{Kind: "proxied", Field: on.Key, Now: now, Want: now, Addr: netproxy.Redact(proxy), Detail: codexProxiedDetail(base, proxy, from)}
 }

@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func utf16le(s string, bom bool) []byte {
@@ -69,11 +69,11 @@ func TestWSLPaths(t *testing.T) {
 		t.Error(got)
 	}
 	d.Gateway = "172.20.0.1"
-	if got, want := d.base(), "http://172.20.0.1:"+gateway.Port(); got != want {
+	if got, want := d.base(), "http://172.20.0.1:"+gwaddr.Port(); got != want {
 		t.Errorf("nat: %s", got)
 	}
 	d.Mirrored = true
-	if got := d.base(); got != gateway.URL() {
+	if got := d.base(); got != gwaddr.URL() {
 		t.Errorf("mirrored: %s", got)
 	}
 	if p := d.place("codex@wsl:U"); p.key("codex.model") != "codex@wsl:U.model" || here("").key("codex.model") != "codex.model" {
@@ -101,7 +101,7 @@ func TestWSLCodexProvider(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := read()
-	nat := "http://172.20.0.1:" + gateway.Port()
+	nat := "http://172.20.0.1:" + gwaddr.Port()
 	if !strings.Contains(cfg, `model_catalog_json = "`+d.Home+`/.codex/owl-models.json"`) ||
 		!strings.Contains(cfg, `base_url = "`+nat+`/v1"`) || !strings.Contains(cfg, `model_provider = "owl"`) {
 		t.Fatalf("config:\n%s", cfg)
@@ -135,11 +135,11 @@ func TestWSLCodexBaseURL(t *testing.T) {
 		if err := a.Fields[0].Set("fake/m1"); err != nil {
 			t.Fatal(err)
 		}
-		want := gateway.URL()
+		want := gwaddr.URL()
 		if !mirrored {
-			want = "http://172.20.0.1:" + gateway.Port()
+			want = "http://172.20.0.1:" + gwaddr.Port()
 		}
-		if cfg := read(); !strings.Contains(cfg, `openai_base_url = "`+want+gateway.CodexPath+`"`) {
+		if cfg := read(); !strings.Contains(cfg, `openai_base_url = "`+want+gwaddr.CodexPath+`"`) {
 			t.Fatalf("mirrored %v:\n%s", mirrored, cfg)
 		}
 		if c := a.Check(); c != "" {

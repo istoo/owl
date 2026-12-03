@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -37,7 +38,7 @@ func TestClaudeDesktopAuxiliaryModel(t *testing.T) {
 		}
 		return modelOf(f.got)
 	}
-	desktop, other := Token+"-claude-desktop", Token+"-claude"
+	desktop, other := gwaddr.Token+"-claude-desktop", gwaddr.Token+"-claude"
 
 	// nothing picked yet: the title of a new session's first message goes to
 	// the model a new session starts on, the first one listed (ARNO)
@@ -176,7 +177,7 @@ func TestClaudeDesktopClassifierKeepsItsModel(t *testing.T) {
 		t.Helper()
 		f.got = nil
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", ua)
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
@@ -281,7 +282,7 @@ func TestDesktopSubagentTurnLeavesTitleOnLead(t *testing.T) {
 		}
 		f.got = nil
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		if tools {
 			req.Header.Set("User-Agent", "claude-cli/2.1.295 (external, claude-desktop-3p, agent-sdk/0.3.295)")
 		}

@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 	"github.com/istoo/owl/internal/usage"
@@ -50,7 +51,7 @@ func chatgptRefusing(t *testing.T, tried *[]string, refuse func(w http.ResponseW
 // codexAskOn is codexPost, on the given server.
 func codexAskOn(s *Server, body string) (int, string) {
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	s.Handler().ServeHTTP(rec, req)

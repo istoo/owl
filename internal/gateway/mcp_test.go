@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 	"github.com/istoo/owl/internal/mcpauth/mcpauthtest"
 )
@@ -30,7 +31,7 @@ func TestMCPProxy(t *testing.T) {
 		req, _ := http.NewRequest(method, gw.URL+"/mcp/neon", strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json, text/event-stream")
-		req.Header.Set("Authorization", "Bearer "+Token)
+		req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		for i := 0; i+1 < len(hdr); i += 2 {
 			req.Header.Set(hdr[i], hdr[i+1])
 		}
@@ -246,7 +247,7 @@ func TestMCPProxyKeepsQueryAndHeaders(t *testing.T) {
 	}
 
 	// the gateway's own key isn't the server's
-	call(`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`, "X-Api-Key", Token)
+	call(`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`, "X-Api-Key", gwaddr.Token)
 	if f.Seen.Get("X-Api-Key") != "" {
 		t.Fatalf("the server got the gateway's key %q", f.Seen.Get("X-Api-Key"))
 	}
@@ -265,7 +266,7 @@ func TestMCPProxyRefusedAfterRenewalRunsOut(t *testing.T) {
 	f.RefuseTokens()
 	req, _ := http.NewRequest("POST", gw.URL+"/mcp/neon", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/mcpauth"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/proc"
@@ -360,7 +361,7 @@ func initParams() map[string]any {
 	return map[string]any{
 		"protocolVersion": mcpProtocol,
 		"capabilities":    map[string]any{},
-		"clientInfo":      map[string]any{"name": "owl", "version": gateway.Version},
+		"clientInfo":      map[string]any{"name": "owl", "version": gwaddr.Version},
 	}
 }
 

@@ -5,11 +5,12 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
 // owlUA is the User-Agent owl's requests go to a vendor with.
-func owlUA() string { return "owl/" + Version }
+func owlUA() string { return "owl/" + gwaddr.Version }
 
 // userAgentFor is the User-Agent a request to p goes with, ua being the
 // one the request came to owl with: the agent's own, as it sent it,

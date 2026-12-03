@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -92,7 +92,7 @@ func TestDshRoutesAModelOnItsNativeAPI(t *testing.T) {
 	}{
 		"owl":           {"openai-completions", gatewayV1(), "Owl", []string{"deepseek/pro", "deepseek/flash"}},
 		"owl-responses": {"openai-responses", gatewayV1(), "Owl · Responses", []string{"resp/gpt-5.5"}},
-		"owl-anthropic": {"anthropic-messages", gateway.URL(), "Owl · Anthropic", []string{"anth/claude-sonnet-5"}},
+		"owl-anthropic": {"anthropic-messages", gwaddr.URL(), "Owl · Anthropic", []string{"anth/claude-sonnet-5"}},
 	} {
 		r, ok := ps[key]
 		if !ok {

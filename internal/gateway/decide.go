@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -533,7 +534,7 @@ func (s *Server) postDecideSent(ctx context.Context, p provider.Provider, model 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", RouterAgent)
 	if p.IsRemoteOwl() {
-		req.Header.Set("User-Agent", "owl/"+Version)
+		req.Header.Set("User-Agent", "owl/"+gwaddr.Version)
 		passOnCaller(ctx, req)
 	}
 	p.DecideHeaders(req.Header)

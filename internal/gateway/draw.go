@@ -24,6 +24,7 @@ import (
 
 	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/textcut"
@@ -1505,7 +1506,7 @@ func (s *Server) sendWith(ctx context.Context, p provider.Provider, method, url,
 	// owl's, or the agent's own where the provider passes it on (#1851)
 	stampUA(ctx, p, req.Header)
 	if p.IsRemoteOwl() {
-		req.Header.Set("User-Agent", "owl/"+Version)
+		req.Header.Set("User-Agent", "owl/"+gwaddr.Version)
 		passOnCaller(ctx, req)
 		passOnUA(req, callerUA(ctx))
 	}

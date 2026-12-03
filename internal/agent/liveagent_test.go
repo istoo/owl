@@ -13,7 +13,7 @@ import (
 	"github.com/tidwall/jsonc"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -152,7 +152,7 @@ func TestLiveAgentProvider(t *testing.T) {
 		t.Fatalf("get after set: %q", f.Get())
 	}
 
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	got := liveAgentFile(t, a.Path)
 	if !strings.HasPrefix(got, liveAgentDefault[:strings.Index(liveAgentDefault, "{")]) {
 		t.Errorf("K-brain's header comments lost:\n%s", got)
@@ -524,7 +524,7 @@ func liveAgentProtocolSetup(t *testing.T) (a *Agent, want []string, gpt, claude 
 // format they pick stays through a sync.
 func TestLiveAgentRequestFormat(t *testing.T) {
 	a, want, gpt, claude := liveAgentProtocolSetup(t)
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	liveAgentWrite(t, a.Path, liveAgentDefault)
 	f := a.Field("provider")
 	if err := f.Set(owlID); err != nil {
@@ -605,7 +605,7 @@ func TestLiveAgentRequestFormat(t *testing.T) {
 // model goes is taken out.
 func TestLiveAgentFormatMove(t *testing.T) {
 	a, want, gpt, claude := liveAgentProtocolSetup(t)
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	var models []map[string]any
 	sorted := slices.Clone(want)
 	slices.Sort(sorted)

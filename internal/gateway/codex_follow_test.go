@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"github.com/istoo/owl/internal/gwaddr"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -111,7 +112,7 @@ func TestCodexSideCallsStayOnChatGPT(t *testing.T) {
 func codexAppSide(t *testing.T, s *Server, source, session string) {
 	t.Helper()
 	body := `{"model":"gpt-6-luna","stream":true,"input":[` + leadAsk + `]}`
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	req.Header.Set("session_id", session)
@@ -231,7 +232,7 @@ func TestCodexFirstTitleFollowsThePickNotTheConfig(t *testing.T) {
 func codexOwnCall(t *testing.T, s *Server, model, session, source string) {
 	t.Helper()
 	req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"`+model+`","stream":true,"input":[`+leadAsk+`]}`))
-	req.Header.Set("Authorization", "Bearer "+TokenFor("codex"))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("codex"))
 	req.Header.Set("session_id", session)
 	if source != "" {
 		req.Header.Set("x-codex-turn-metadata", `{"thread_source":"`+source+`"}`)
@@ -282,7 +283,7 @@ func TestCodexPredictionFollowsTheThreadItForks(t *testing.T) {
 		t.Fatalf("other conversation: %d %s", rec.Code, rec.Body.String())
 	}
 	body := `{"model":"gpt-6-luna","stream":true,"input":[` + leadAsk + `]}`
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	req.Header.Set("session_id", "fork-of-lead-1")
@@ -358,7 +359,7 @@ func TestCodexMemoriesBeforeAnyTurnFollowTheConfig(t *testing.T) {
 // the headers Codex sends for it.
 func codexSideAsk(s *Server, model string, h map[string]string) {
 	body := `{"model":"` + model + `","stream":true,"input":[` + leadAsk + `]}`
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1")
 	req.Header.Set("User-Agent", "codex_cli_rs/0.159.0 (Mac OS 26.2.0; arm64)")

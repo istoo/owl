@@ -22,6 +22,7 @@ import (
 	"github.com/istoo/owl/internal/autostart"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/library"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
@@ -1567,7 +1568,7 @@ func providersState() providersJSON {
 		s.Presets = append(s.Presets, presetJSON{PresetDef: pr, Added: have[pr.ID], ZhipuTeam: team, AccessKey: vendor != "", AccessKeyVendor: vendor, AccessKeyRegions: keyRegions, Vertex: pr.ID == provider.VertexPreset, OwnClient: presetOwnClient(pr)})
 	}
 	cat, models := provider.CatalogGroups()
-	s.Gateway = gatewayJSON{URL: gateway.URL(), OnNetwork: gateway.OnNetwork(), Models: models, Calls: []gateway.Call{}, Groups: []gwGroupJSON{}}
+	s.Gateway = gatewayJSON{URL: gwaddr.URL(), OnNetwork: gateway.OnNetwork(), Models: models, Calls: []gateway.Call{}, Groups: []gwGroupJSON{}}
 	s.Gateway.LAN = settings.Shared().LAN || s.Gateway.OnNetwork
 	if s.Gateway.LAN {
 		s.Gateway.LANURLs = gateway.LANURLs()
@@ -1607,7 +1608,7 @@ func providersState() providersJSON {
 	} else {
 		o := gateway.ServedBy()
 		s.Gateway.Running, s.Gateway.Window, s.Gateway.Version = o.Running, o.Window, o.Version
-		s.Gateway.Older = o.Running && update.Newer(gateway.Version, o.Version)
+		s.Gateway.Older = o.Running && update.Newer(gwaddr.Version, o.Version)
 		// the process that is routing, for the Routing page to name it
 		// (#2606): another owl on this computer, whose routing this
 		// console shows through OwnerTrace, and its lanes for the rows

@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -133,7 +134,7 @@ func TestTurnDoneCodexBackendUnfinished(t *testing.T) {
 		if kind == "canceled" {
 			w = &cancelOnWrite{ResponseRecorder: rec, cancel: cancel}
 		}
-		req := httptest.NewRequestWithContext(ctx, "POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":[
+		req := httptest.NewRequestWithContext(ctx, "POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":[
 		  {"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>\n  <cwd>/home/u/proj</cwd>\n</environment_context>"}]}]}`))
 		req.Header.Set("Authorization", "Bearer chatgpt-token")
 		req.Header.Set("chatgpt-account-id", "acct-1")
@@ -190,7 +191,7 @@ func TestTurnDoneCodexSocketInterrupt(t *testing.T) {
 	_, ts := sockServer(t)
 	h := http.Header{"Authorization": {"Bearer chatgpt-token"}, "Chatgpt-Account-Id": {"acct-1"},
 		"Openai-Beta": {"responses_websockets=2026-02-06"}, "Session_id": {"codex-socket"}}
-	c, _, err := dialSock(t, ts, CodexPath+"/responses", h)
+	c, _, err := dialSock(t, ts, gwaddr.CodexPath+"/responses", h)
 	if err != nil {
 		t.Fatal(err)
 	}

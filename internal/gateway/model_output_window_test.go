@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -96,7 +97,7 @@ func TestModelListsKeepOutputWithinTheWindow(t *testing.T) {
 	}
 
 	// Cursor Private Inference's capabilities
-	c, _ := list("/v1/models", TokenFor("cursor-local"), "")["gx/grok-4.7"]["capabilities"].(map[string]any)
+	c, _ := list("/v1/models", gwaddr.TokenFor("cursor-local"), "")["gx/grok-4.7"]["capabilities"].(map[string]any)
 	if num(c["context_length"]) != 256000 || num(c["max_output_tokens"]) != 256000 {
 		t.Errorf("Cursor's capabilities: %v", c)
 	}

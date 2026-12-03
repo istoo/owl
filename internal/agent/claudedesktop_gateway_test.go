@@ -7,6 +7,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // Desktop's SSH remote sessions are handed the profile's address and key
@@ -35,7 +36,7 @@ func TestDesktopPointedAtLANHTTPS(t *testing.T) {
 		t.Fatal(err)
 	}
 	prof := p.prof
-	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gateway.URL() {
+	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gwaddr.URL() {
 		t.Fatalf("default address %q, want loopback", v)
 	}
 	if strings.Contains(readFile(prof), "sshHostAllowlist") {
@@ -67,7 +68,7 @@ func TestDesktopPointedAtLANHTTPS(t *testing.T) {
 	if err := f.Set(""); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gateway.URL() {
+	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gwaddr.URL() {
 		t.Fatalf("address %q after taking it back", v)
 	}
 	// sharing off: the pick can't hold, and Rekey puts loopback back
@@ -81,7 +82,7 @@ func TestDesktopPointedAtLANHTTPS(t *testing.T) {
 	if _, err := Rekey(on); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gateway.URL() {
+	if v, _ := edit.GetJSON(prof, "inferenceGatewayBaseUrl"); v != gwaddr.URL() {
 		t.Fatalf("address %q with sharing off", v)
 	}
 }

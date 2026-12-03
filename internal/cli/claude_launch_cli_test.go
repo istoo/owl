@@ -10,7 +10,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -70,7 +70,7 @@ func TestClaudeRun(t *testing.T) {
 	if started == 0 {
 		t.Fatal("claude run started before owl's start-up")
 	}
-	if v, _ := edit.GetJSON(launch, "env.ANTHROPIC_BASE_URL"); v != gateway.URL() {
+	if v, _ := edit.GetJSON(launch, "env.ANTHROPIC_BASE_URL"); v != gwaddr.URL() {
 		t.Fatalf("launch file's base URL %q", v)
 	}
 	if b, _ := os.ReadFile(user); string(b) != own {

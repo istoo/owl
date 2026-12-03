@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // DevEco Code (#1885) keeps OpenCode's config shape in ~/.config/deveco:
@@ -50,10 +50,10 @@ func TestDevEcoKeyNamesIt(t *testing.T) {
 	key := func(id string) any {
 		return owlProviderJSONFor("opencode", id).(map[string]any)["options"].(map[string]any)["apiKey"]
 	}
-	if got := key("deveco"); got != gateway.TokenFor("deveco") {
+	if got := key("deveco"); got != gwaddr.TokenFor("deveco") {
 		t.Errorf("deveco's key %v", got)
 	}
-	if got := key("opencode"); got != gateway.Token {
+	if got := key("opencode"); got != gwaddr.Token {
 		t.Errorf("opencode's key %v", got)
 	}
 }
@@ -89,10 +89,10 @@ func TestDevEcoConnectKeepsTheUsersOwn(t *testing.T) {
 	if m := get("model"); !strings.HasPrefix(m, owlID+"/") {
 		t.Fatalf("model %q after connecting", m)
 	}
-	if k := get("provider.owl.options.apiKey"); k != gateway.TokenFor("deveco") {
+	if k := get("provider.owl.options.apiKey"); k != gwaddr.TokenFor("deveco") {
 		t.Fatalf("apiKey %q", k)
 	}
-	if u := get("provider.owl.options.baseURL"); u != gateway.URL()+"/v1" {
+	if u := get("provider.owl.options.baseURL"); u != gwaddr.URL()+"/v1" {
 		t.Fatalf("baseURL %q", u)
 	}
 	if k := get("provider.mine.options.apiKey"); k != "sk-own" {
@@ -111,7 +111,7 @@ func TestDevEcoConnectKeepsTheUsersOwn(t *testing.T) {
 		t.Fatalf("check after connecting: %s", c)
 	}
 	// a key that isn't DevEco Code's is told as off
-	if err := edit.SetJSON(cfg, edit.KV{Path: "provider.owl.options.apiKey", Value: gateway.Token}); err != nil {
+	if err := edit.SetJSON(cfg, edit.KV{Path: "provider.owl.options.apiKey", Value: gwaddr.Token}); err != nil {
 		t.Fatal(err)
 	}
 	if a.Check() == "" {
@@ -121,7 +121,7 @@ func TestDevEcoConnectKeepsTheUsersOwn(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if k := get("provider.owl.options.apiKey"); k != gateway.TokenFor("deveco") {
+	if k := get("provider.owl.options.apiKey"); k != gwaddr.TokenFor("deveco") {
 		t.Fatalf("apiKey %q after a sync", k)
 	}
 

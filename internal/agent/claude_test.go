@@ -7,7 +7,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -238,10 +238,10 @@ func TestClaudePickKeepsAGatewayKeyOfTheUsers(t *testing.T) {
 
 // #2545's review: the sharing key owl itself made is never the user's.
 // Claude Code is wired to an address beyond loopback (OWL_ADDR), where
-// owl writes the sharing key while sharing is on and gateway.Token when
+// owl writes the sharing key while sharing is on and gwaddr.Token when
 // it is off; a pick kept the sharing key, which still authenticates (it
 // stays enabled in caller-keys.json with sharing off), so sharing off
-// never brought gateway.Token back. Claude has no WSL twin: the address is
+// never brought gwaddr.Token back. Claude has no WSL twin: the address is
 // how its writeTiers reaches the sharing key, as a distro is Codex's.
 func TestClaudeSharingOffWiresGatewayTokenBack(t *testing.T) {
 	t.Setenv("OWL_ADDR", "192.0.2.10:3425")
@@ -264,7 +264,7 @@ func TestClaudeSharingOffWiresGatewayTokenBack(t *testing.T) {
 	if err := a.Field("model").Set("deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if tok, _ := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); tok != gateway.Token {
+	if tok, _ := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); tok != gwaddr.Token {
 		b, _ := os.ReadFile(path)
 		t.Fatalf("wired with sharing off: key %q, want owl's own\n%s", tok, b)
 	}
@@ -287,7 +287,7 @@ func TestClaudeSharingOffWiresGatewayTokenBack(t *testing.T) {
 	if err := a.Field("model").Set("deepseek/pro"); err != nil {
 		t.Fatal(err)
 	}
-	if tok, _ := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); tok != gateway.Token {
-		t.Fatalf("sharing off: key %q, want gateway.Token back", tok)
+	if tok, _ := edit.GetJSON(path, "env.ANTHROPIC_AUTH_TOKEN"); tok != gwaddr.Token {
+		t.Fatalf("sharing off: key %q, want gwaddr.Token back", tok)
 	}
 }

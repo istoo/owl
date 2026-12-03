@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -33,11 +34,11 @@ func TestCodexOverloadedAccountFailsOverToOther(t *testing.T) {
 	post := func(s *Server, path, body string) (int, string) {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", path, strings.NewReader(body))
-		if path == CodexPath+"/responses" {
+		if path == gwaddr.CodexPath+"/responses" {
 			req.Header.Set("Authorization", "Bearer chatgpt-token")
 			req.Header.Set("chatgpt-account-id", "acct-1")
 		} else {
-			req.Header.Set("Authorization", "Bearer "+TokenFor("opencode"))
+			req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("opencode"))
 			if strings.HasSuffix(path, "/messages") {
 				req.Header.Set("anthropic-version", "2023-06-01")
 			}
@@ -46,7 +47,7 @@ func TestCodexOverloadedAccountFailsOverToOther(t *testing.T) {
 		return rec.Code, rec.Body.String()
 	}
 	doors := map[string][2]string{
-		"codex":       {CodexPath + "/responses", oneAccountTurn},
+		"codex":       {gwaddr.CodexPath + "/responses", oneAccountTurn},
 		"chat stream": {"/v1/chat/completions", `{"model":"codex/gpt-5.5","stream":true,` + turn + `}`},
 		"chat whole":  {"/v1/chat/completions", `{"model":"codex/gpt-5.5",` + turn + `}`},
 		"messages":    {"/v1/messages", `{"model":"codex/gpt-5.5","max_tokens":50,` + turn + `}`},
@@ -107,7 +108,7 @@ func TestCodexOverloadedAccountFailsOverToOther(t *testing.T) {
 func TestCodexKeptConversationMovesOffOverloadedAccount(t *testing.T) {
 	const turn = `"messages":[{"role":"user","content":"ping"}]`
 	for dn, door := range map[string][2]string{
-		"codex":       {CodexPath + "/responses", oneAccountTurn},
+		"codex":       {gwaddr.CodexPath + "/responses", oneAccountTurn},
 		"chat stream": {"/v1/chat/completions", `{"model":"codex/gpt-5.5","stream":true,` + turn + `}`},
 		"messages":    {"/v1/messages", `{"model":"codex/gpt-5.5","max_tokens":50,` + turn + `}`},
 	} {
@@ -148,11 +149,11 @@ func TestCodexKeptConversationMovesOffOverloadedAccount(t *testing.T) {
 			post := func() (int, string) {
 				rec := httptest.NewRecorder()
 				req := httptest.NewRequest("POST", door[0], strings.NewReader(door[1]))
-				if door[0] == CodexPath+"/responses" {
+				if door[0] == gwaddr.CodexPath+"/responses" {
 					req.Header.Set("Authorization", "Bearer chatgpt-token")
 					req.Header.Set("chatgpt-account-id", "acct-1")
 				} else {
-					req.Header.Set("Authorization", "Bearer "+TokenFor("opencode"))
+					req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("opencode"))
 					req.Header.Set("anthropic-version", "2023-06-01")
 				}
 				s.Handler().ServeHTTP(rec, req)
@@ -214,7 +215,7 @@ func TestCodexSocketOverloadedAccountFailsOver(t *testing.T) {
 			_, ts := sockServer(t)
 			h := http.Header{"Authorization": {"Bearer chatgpt-token"}, "Chatgpt-Account-Id": {"acct-1"},
 				"Openai-Beta": {"responses_websockets=2026-02-06"}, "User-Agent": {"codex_cli_rs/0.166.0"}}
-			c, _, err := dialSock(t, ts, CodexPath+"/responses", h)
+			c, _, err := dialSock(t, ts, gwaddr.CodexPath+"/responses", h)
 			if err != nil {
 				t.Fatal(err)
 			}

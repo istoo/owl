@@ -23,7 +23,7 @@ package agent
 // (resolveCustomEndpointApiKey), which the gateway takes from this
 // computer. Craft's Pi sends no User-Agent of Craft's own either, so the
 // address names it: the gateway reads /agent/craft-agents off it
-// (gateway.AgentPath). Craft resets a defaultModel that isn't in models to
+// (gwaddr.AgentPath). Craft resets a defaultModel that isn't in models to
 // the first one there (backfillAllConnectionModels), so the model picked
 // is always in the list.
 //
@@ -46,7 +46,7 @@ import (
 	"github.com/tidwall/gjson"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 const (
@@ -112,7 +112,7 @@ func craftAgentsAt(at place) *Agent {
 	// keyDefault is the defaultLlmConnection the user had, as JSON ("" where
 	// there was none)
 	keyDefault := "craft-agents:" + path + ":" + craftDefault
-	base := func() string { return gateway.AgentURL(at.gw(), "craft-agents") + "/v1" }
+	base := func() string { return gwaddr.AgentURL(at.gw(), "craft-agents") + "/v1" }
 	read := func() gjson.Result {
 		raw, err := edit.Read(path)
 		if err != nil {

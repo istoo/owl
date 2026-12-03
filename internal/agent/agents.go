@@ -21,6 +21,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/sessions"
@@ -662,7 +663,7 @@ func owlProviderJSON(shape string) any {
 // narrowed under a different id than its config shape (mimocode shares
 // OpenCode's shape but is seen as itself by owl visible).
 func owlProviderJSONFor(shape, catalog string) any {
-	return owlProviderJSONAt(shape, catalog, gateway.URL())
+	return owlProviderJSONAt(shape, catalog, gwaddr.URL())
 }
 
 // owlProviderJSONAt is owlProviderJSONFor for an agent that reaches
@@ -1998,15 +1999,15 @@ func copilot(home, cfg string) *Agent {
 			}
 			p := copilotProvider(provs)
 			return wiringOff("Copilot CLI", provs, func(k string) (string, bool) { v, ok := p[k].(string); return v, ok },
-				"baseUrl", gateway.URL()+"/v1", "apiKey", agentKey("copilot"))
+				"baseUrl", gwaddr.URL()+"/v1", "apiKey", agentKey("copilot"))
 		},
-		Sync: func() error { return copilotSync(provs, gateway.URL()+"/v1", agentKey("copilot")) },
+		Sync: func() error { return copilotSync(provs, gwaddr.URL()+"/v1", agentKey("copilot")) },
 		Fields: []Field{{
 			Key: "model", Label: "model",
 			Get: jsonGet(path, "model"),
 			Set: func(v string) error {
 				if ref, ok := strings.CutPrefix(v, owlID+"/"); ok && isOwl(ref) {
-					if err := copilotWrite(provs, gateway.URL()+"/v1", agentKey("copilot")); err != nil {
+					if err := copilotWrite(provs, gwaddr.URL()+"/v1", agentKey("copilot")); err != nil {
 						return err
 					}
 				}

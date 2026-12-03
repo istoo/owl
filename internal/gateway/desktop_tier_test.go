@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -26,7 +27,7 @@ func TestClaudeDesktopTiers(t *testing.T) {
 		Models: []string{"m1", "claude-sonnet-5", "m2"}}); err != nil {
 		t.Fatal(err)
 	}
-	desktop := Token + "-claude-desktop"
+	desktop := gwaddr.Token + "-claude-desktop"
 	type row struct {
 		Tier    string `json:"anthropic_family_tier"`
 		Default bool   `json:"is_family_default"`
@@ -142,7 +143,7 @@ func TestClaudeDesktopTierPickKeepsItsModel(t *testing.T) {
 	if err := SetDesktopTier("haiku", pick); err != nil {
 		t.Fatal(err)
 	}
-	desktop := Token + "-claude-desktop"
+	desktop := gwaddr.Token + "-claude-desktop"
 	send := func(model string, tools bool) string {
 		t.Helper()
 		body := `{"model":"` + model + `","max_tokens":200,"stream":true,"system":"You write short session titles.","messages":[{"role":"user","content":"hi"}]}`

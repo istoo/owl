@@ -17,6 +17,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // hubSandbox is a sandbox with the hub's servers ended when the test is.
@@ -486,7 +487,7 @@ func TestHubEntryFromAnotherMachine(t *testing.T) {
 // address, and an error for an app with none.
 func TestHubLink(t *testing.T) {
 	hubSandbox(t)
-	want := strings.TrimRight(gateway.URL(), "/") + gateway.HubMCPAll
+	want := strings.TrimRight(gwaddr.URL(), "/") + gateway.HubMCPAll
 	link, err := HubLink("cursor")
 	if err != nil {
 		t.Fatal(err)

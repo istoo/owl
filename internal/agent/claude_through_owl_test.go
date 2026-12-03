@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -27,10 +27,10 @@ func TestClaudeThroughOwlReadsItsSettings(t *testing.T) {
 		settings string
 		want     bool
 	}{
-		{`{"env": {"ANTHROPIC_BASE_URL": "` + gateway.URL() + `", "ANTHROPIC_AUTH_TOKEN": "` + gateway.Token + `"}}`, true},
+		{`{"env": {"ANTHROPIC_BASE_URL": "` + gwaddr.URL() + `", "ANTHROPIC_AUTH_TOKEN": "` + gwaddr.Token + `"}}`, true},
 		// its claude.ai sign-in kept: the connectors work, and the
 		// requests still go through owl
-		{`{"env": {"ANTHROPIC_BASE_URL": "` + gateway.URL() + `", "ANTHROPIC_AUTH_TOKEN": ""}}`, true},
+		{`{"env": {"ANTHROPIC_BASE_URL": "` + gwaddr.URL() + `", "ANTHROPIC_AUTH_TOKEN": ""}}`, true},
 		{`{"env": {"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}}`, false},
 		{`{"model": "opus"}`, false},
 	} {

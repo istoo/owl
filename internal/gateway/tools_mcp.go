@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwtool"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/plugin"
@@ -230,7 +231,7 @@ func (s *Server) toolsMCPServe(r *http.Request, m mcpMessage, one string, served
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "owl-tools", "title": "Owl Plugin Tools", "version": Version},
+			"serverInfo":      map[string]any{"name": "owl-tools", "title": "Owl Plugin Tools", "version": gwaddr.Version},
 			"instructions":    say,
 		}, nil
 	case "ping":

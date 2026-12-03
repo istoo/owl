@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // A .wslconfig Notepad saved as "Unicode" (UTF-16LE with a BOM), as
@@ -102,7 +102,7 @@ func TestWSLNetworkingFromWslinfo(t *testing.T) {
 		a := wslCodex(ds[0])
 		n := a.Notice()
 		if c.mirrored {
-			if ds[0].base() != gateway.URL() || strings.Contains(n, "mirrored") {
+			if ds[0].base() != gwaddr.URL() || strings.Contains(n, "mirrored") {
 				t.Errorf("%+v: %s / %s", c, ds[0].base(), n)
 			}
 			continue
@@ -171,13 +171,13 @@ func TestWSLConsommeIsLoopback(t *testing.T) {
 	fakeWSL(t, "Ubuntu\r\n", "Ubuntu\r\n", map[string]string{"Ubuntu": probe},
 		map[string]string{"Ubuntu": filepath.Dir(home)})
 	ds := wslDistros()
-	if len(ds) != 1 || !ds[0].Mirrored || ds[0].Net != "consomme" || ds[0].Gateway != "" || ds[0].base() != gateway.URL() {
+	if len(ds) != 1 || !ds[0].Mirrored || ds[0].Net != "consomme" || ds[0].Gateway != "" || ds[0].base() != gwaddr.URL() {
 		t.Fatalf("%+v", ds)
 	}
 	for _, k := range wslKinds {
 		a := wslAgent(k, ds[0])
-		if got := a.Gateway(); got != gateway.URL() {
-			t.Errorf("%s: pointed at %s, not %s", k.id, got, gateway.URL())
+		if got := a.Gateway(); got != gwaddr.URL() {
+			t.Errorf("%s: pointed at %s, not %s", k.id, got, gwaddr.URL())
 		}
 		if n := a.Notice(); strings.Contains(n, "198.18.0.2") || strings.Contains(n, "not mirrored") {
 			t.Errorf("%s: %s", k.id, n)
@@ -187,7 +187,7 @@ func TestWSLConsommeIsLoopback(t *testing.T) {
 	if err := a.Fields[0].Set("fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if cfg := read(); !strings.Contains(cfg, `base_url = "`+gateway.URL()+`/v1"`) || strings.Contains(cfg, "198.18.0.2") {
+	if cfg := read(); !strings.Contains(cfg, `base_url = "`+gwaddr.URL()+`/v1"`) || strings.Contains(cfg, "198.18.0.2") {
 		t.Fatalf("config:\n%s", cfg)
 	}
 }
@@ -208,11 +208,11 @@ func TestWSLConsommeMovesOffRoute(t *testing.T) {
 	if ds := wslDistros(); len(ds) != 1 || ds[0].Gateway != "" {
 		t.Fatalf("%+v", ds)
 	}
-	old := "http://198.18.0.2:" + gateway.Port()
-	if to, name := wslMovedFrom(old + "/v1"); to != gateway.URL() || name != "Ubuntu" {
+	old := "http://198.18.0.2:" + gwaddr.Port()
+	if to, name := wslMovedFrom(old + "/v1"); to != gwaddr.URL() || name != "Ubuntu" {
 		t.Fatalf("moved from %s: %q %q", old, to, name)
 	}
-	if to, _ := wslMovedFrom("http://10.1.2.3:" + gateway.Port()); to != "" {
+	if to, _ := wslMovedFrom("http://10.1.2.3:" + gwaddr.Port()); to != "" {
 		t.Fatalf("a host the distro never had moved to %q", to)
 	}
 }
@@ -237,7 +237,7 @@ func TestWSLConsommeLocalhostForwardingOff(t *testing.T) {
 		fakeWSL(t, "Ubuntu\r\n", "Ubuntu\r\n", map[string]string{"Ubuntu": probe},
 			map[string]string{"Ubuntu": filepath.Dir(home)})
 		ds := wslDistros()
-		if len(ds) != 1 || ds[0].base() != gateway.URL() {
+		if len(ds) != 1 || ds[0].base() != gwaddr.URL() {
 			t.Fatalf("%+v: %+v", c, ds)
 		}
 		if n := wslCodex(ds[0]).Notice(); strings.Contains(n, "localhostForwarding=false") != c.told {

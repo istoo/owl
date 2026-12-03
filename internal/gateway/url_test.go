@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -74,10 +75,10 @@ func TestPublicURL(t *testing.T) {
 					t.Error("valid public URL still says the addresses are a container's")
 				}
 			}
-			if got := Addr(); got != "0.0.0.0:3499" {
+			if got := gwaddr.Addr(); got != "0.0.0.0:3499" {
 				t.Errorf("listen address changed: %q", got)
 			}
-			if got := URL(); got != "http://127.0.0.1:3499" {
+			if got := gwaddr.URL(); got != "http://127.0.0.1:3499" {
 				t.Errorf("local URL changed: %q", got)
 			}
 		})

@@ -64,7 +64,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/codexcat"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -147,10 +147,10 @@ func t3code(home string) *Agent {
 		detect:   func() bool { return isDir(base) || t3App(home) },
 		ListOnly: true,
 		Sync: func() error {
-			if err := syncJSON(path, t3Instance, func() any { return t3Merged(path, gateway.URL()) }); err != nil {
+			if err := syncJSON(path, t3Instance, func() any { return t3Merged(path, gwaddr.URL()) }); err != nil {
 				return err
 			}
-			return t3CodexSync(path, gateway.URL())
+			return t3CodexSync(path, gwaddr.URL())
 		},
 		// its custom models are the models picked for it (#1508)
 		ListsModels: true,
@@ -164,13 +164,13 @@ func t3code(home string) *Agent {
 			if !wired() {
 				return ""
 			}
-			if why := t3CodexOff(path, gateway.URL()); why != "" {
+			if why := t3CodexOff(path, gwaddr.URL()); why != "" {
 				return why
 			}
 			if !claudeOn() {
 				return ""
 			}
-			if why := wiringOff("T3 Code", path, func(k string) (string, bool) { return t3EnvOf(path, k) }, "ANTHROPIC_BASE_URL", gateway.URL()); why != "" {
+			if why := wiringOff("T3 Code", path, func(k string) (string, bool) { return t3EnvOf(path, k) }, "ANTHROPIC_BASE_URL", gwaddr.URL()); why != "" {
 				return why
 			}
 			at := here(home)
@@ -193,10 +193,10 @@ func t3code(home string) *Agent {
 					forget(t3CodexOffered)
 					return edit.DelJSON(path, t3Instance)
 				}
-				if err := edit.SetJSON(path, edit.KV{Path: t3Instance, Value: t3Merged(path, gateway.URL())}); err != nil {
+				if err := edit.SetJSON(path, edit.KV{Path: t3Instance, Value: t3Merged(path, gwaddr.URL())}); err != nil {
 					return err
 				}
-				return t3CodexPut(path, gateway.URL())
+				return t3CodexPut(path, gwaddr.URL())
 			},
 			Options: func(map[string]string) []Option {
 				return []Option{{Value: owlID, Label: "owl", Icon: "owl", Note: "every owl model in T3 Code twice: owl on Claude Code, owl · Codex on Codex; pick one in T3's model picker"}}

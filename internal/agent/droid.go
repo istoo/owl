@@ -58,7 +58,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -92,7 +92,7 @@ type droidEntry struct {
 }
 
 // droidEntries are owl's custom models as the catalog is now.
-func droidEntries() []droidEntry { return droidEntriesAt(gateway.URL()) }
+func droidEntries() []droidEntry { return droidEntriesAt(gwaddr.URL()) }
 
 // droidEntriesAt are droidEntries for a droid reaching the gateway at gw.
 func droidEntriesAt(gw string) []droidEntry {

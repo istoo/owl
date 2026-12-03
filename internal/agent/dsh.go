@@ -54,6 +54,7 @@ import (
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/pathwithin"
 	"github.com/istoo/owl/internal/provider"
@@ -2895,7 +2896,7 @@ func (r *dshRounds) once() string {
 	// again, 158 MB of what a real account's owl allocated in its first
 	// minute
 	defer provider.Hold()()
-	key := dshRoundKey{files: dshFilesSum(dir, files), gw: gateway.URL(), models: r.last.models}
+	key := dshRoundKey{files: dshFilesSum(dir, files), gw: gwaddr.URL(), models: r.last.models}
 	// the stamp is read before the models are built: a change while they
 	// are moves it past the one kept, and the next round builds them again
 	var models []catalog.Model
@@ -2931,7 +2932,7 @@ func (r *dshRounds) once() string {
 func dshWiredWith(dir string, files []string, models []catalog.Model) string {
 	var trouble []string
 	// a prefix a local proxy has put before the gateway stays (DshThrough)
-	gw := dshReach(dir, gateway.URL())
+	gw := dshReach(dir, gwaddr.URL())
 	// a profile dsh has just made — the desktop app's, opened for the first
 	// time while owl runs — is its empty template: given owl's route
 	// and start as the catalog sync would, rather than left listing dsh's
@@ -3503,7 +3504,7 @@ func dshKeptPath() string {
 // another version's or this owl is a dev build.
 func dshKeptRead() (dshRoundRecord, bool) {
 	p := dshKeptPath()
-	if p == "" || gateway.Version == "" || gateway.Version == "dev" {
+	if p == "" || gwaddr.Version == "" || gwaddr.Version == "dev" {
 		return dshRoundRecord{}, false
 	}
 	b, err := os.ReadFile(p)
@@ -3511,7 +3512,7 @@ func dshKeptRead() (dshRoundRecord, bool) {
 		return dshRoundRecord{}, false
 	}
 	var k dshRoundRecord
-	if json.Unmarshal(b, &k) != nil || k.Version != gateway.Version {
+	if json.Unmarshal(b, &k) != nil || k.Version != gwaddr.Version {
 		return dshRoundRecord{}, false
 	}
 	return k, true
@@ -3537,14 +3538,14 @@ func dshRoundKept(dir, list string) (dshRoundKey, bool) {
 // owl's first round.
 func dshKeepRound(dir, list string, key dshRoundKey) {
 	p := dshKeptPath()
-	if p == "" || gateway.Version == "" || gateway.Version == "dev" {
+	if p == "" || gwaddr.Version == "" || gwaddr.Version == "dev" {
 		return
 	}
 	dshKeptMu.Lock()
 	defer dshKeptMu.Unlock()
 	k, ok := dshKeptRead()
 	if !ok {
-		k = dshRoundRecord{Version: gateway.Version}
+		k = dshRoundRecord{Version: gwaddr.Version}
 	}
 	r := dshRoundRecorded{Files: key.files, GW: key.gw, Models: key.models}
 	id := dir + "\x00" + list

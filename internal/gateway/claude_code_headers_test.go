@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -31,8 +32,8 @@ func TestClaudeCodeHeadersReachAnthropicRelay(t *testing.T) {
 		"X-Stainless-Package-Version":               {"0.60.0"},
 		"X-Stainless-Retry-Count":                   {"0"},
 		"X-Claude-Code-Session-Id":                  {"ses-1"},
-		"Authorization":                             {"Bearer " + Token},
-		"X-Api-Key":                                 {Token},
+		"Authorization":                             {"Bearer " + gwaddr.Token},
+		"X-Api-Key":                                 {gwaddr.Token},
 	}
 	body := `{"model":"m1","max_tokens":5,"system":[{"type":"text","text":"You are Claude Code, Anthropic's official CLI for Claude."}],"metadata":{"user_id":"user_abc_account__session_123"},"messages":[{"role":"user","content":"hi"}]}`
 	send := func(path string, h http.Header) {

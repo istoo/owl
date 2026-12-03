@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // lazyCatDomain is the app's domain a box gives owl (LAZYCAT_APP_DOMAIN).
@@ -335,7 +336,7 @@ func TestLazyCatSignInIsNoGatewayKey(t *testing.T) {
 			{"models, its head", "HEAD", "/v1/models", http.StatusUnauthorized, signedIn},
 			{"chat completions", "POST", "/v1/chat/completions", http.StatusUnauthorized, signedIn},
 			{"an MCP server", "POST", "/mcp/github", http.StatusUnauthorized, signedIn},
-			{"the Codex backend", "POST", gateway.CodexPath + "/responses", http.StatusUnauthorized, signedIn},
+			{"the Codex backend", "POST", gwaddr.CodexPath + "/responses", http.StatusUnauthorized, signedIn},
 		} {
 			reached = false
 			w := onePortCall(t, h, c.method, c.target, lazyCatPeer, lazyCatDomain, "", c.hdr...)

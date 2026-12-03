@@ -83,6 +83,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // reachKind is where a route may be reached from, declared at its
@@ -261,7 +262,7 @@ func ownHost(host string) bool {
 	if strings.EqualFold(host, PublicHost()) {
 		return true
 	}
-	if h, _, err := net.SplitHostPort(Addr()); err == nil && strings.EqualFold(host, h) {
+	if h, _, err := net.SplitHostPort(gwaddr.Addr()); err == nil && strings.EqualFold(host, h) {
 		return true
 	}
 	if name, err := os.Hostname(); err == nil {

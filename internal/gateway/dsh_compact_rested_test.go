@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -70,7 +71,7 @@ func dshSend(s *Server, model, last string) (int, string) {
 		map[string]any{"role": "user", "content": last},
 	}})
 	r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(string(b)))
-	r.Header.Set("Authorization", "Bearer "+TokenFor("dsh"))
+	r.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("dsh"))
 	r.Header.Set("User-Agent", dshUA)
 	r.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -152,7 +153,7 @@ func TestDshCompactStaysUnlessRested(t *testing.T) {
 			map[string]any{"role": "user", "content": dshCompactAsk},
 		}})
 		r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(string(b)))
-		r.Header.Set("Authorization", "Bearer "+TokenFor("opencode"))
+		r.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("opencode"))
 		r.Header.Set("x-deepseek-harness-compact", "1")
 		w := httptest.NewRecorder()
 		s.Handler().ServeHTTP(w, r)

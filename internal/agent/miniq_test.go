@@ -17,7 +17,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/tidwall/gjson"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // fakeMiniqDaemon is a miniq-daemon's local WebSocket as the daemon serves
@@ -151,7 +151,7 @@ func TestMiniq(t *testing.T) {
 		}
 	}
 	m := read()
-	key := agentKeyAt("miniq", gateway.URL())
+	key := agentKeyAt("miniq", gwaddr.URL())
 	wantP := map[string]any{"baseUrl": gatewayV1(), "apiKey": key, "model": "deepseek/pro", "apiProtocol": "chat_completions"}
 	if !reflect.DeepEqual(m["provider"], wantP) {
 		t.Fatalf("provider: %v", m["provider"])

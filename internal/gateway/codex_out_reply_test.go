@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -42,14 +43,14 @@ func TestCodexEveryAccountOutToldAsTheBackend(t *testing.T) {
 			was := provider.CodexBase
 			provider.CodexBase = up.URL + "/backend-api/codex"
 			t.Cleanup(func() { provider.CodexBase = was })
-			if _, routed := codexAccounts(httptest.NewRequest("POST", CodexPath+"/responses", nil), "gpt-5.5"); !routed {
+			if _, routed := codexAccounts(httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", nil), "gpt-5.5"); !routed {
 				t.Fatal("two accounts on: Codex's turn isn't routed")
 			}
 			var want map[string]any
 			json.Unmarshal([]byte(x.body), &want)
 			for i := range 2 {
 				rec := httptest.NewRecorder()
-				req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
+				req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
 				req.Header.Set("Authorization", "Bearer chatgpt-token")
 				req.Header.Set("chatgpt-account-id", "acct-1")
 				New().Handler().ServeHTTP(rec, req)

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -103,7 +104,7 @@ func TestClaudeDesktopEffortIDs(t *testing.T) {
 		}
 	}
 	req := httptest.NewRequest("GET", "/v1/models", nil)
-	req.Header.Set("x-api-key", Token+"-claude-desktop")
+	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	// a build that has the mythos word (#2426); one without is listed the
 	// plain alias instead (TestClaudeDesktopOldBuildModels)
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Claude/2.7032.0 Chrome/140.0.0.0 Electron/37.2.0 Safari/537.36")
@@ -160,7 +161,7 @@ func TestClaudeDesktopEffortReachesModel(t *testing.T) {
 		body := `{"model":"` + alias + `","max_tokens":32000,"stream":true,"thinking":{"type":"adaptive"},"output_config":{"effort":"` + c.asked + `"},` +
 			`"tools":[{"name":"Bash","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"hi"}]}`
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {
@@ -207,7 +208,7 @@ func TestClaudeDesktopDottedClaudeReachesItsModel(t *testing.T) {
 		body := `{"model":"` + asked + `","max_tokens":32000,"stream":true,"thinking":{"type":"adaptive"},"output_config":{"effort":"high"},` +
 			`"tools":[{"name":"Bash","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"hi"}]}`
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {

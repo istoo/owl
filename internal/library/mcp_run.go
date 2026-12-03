@@ -40,6 +40,7 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -96,7 +97,7 @@ var runs struct {
 // machine does.
 func runsFor(t *Target, base string) bool {
 	return runOn && t.MCP != nil && t.MCP.Format == fmtCodex && !t.MCP.WSL && t.Agent != nil &&
-		t.Agent.WSL == "" && agent.KeyAt(base) == gateway.Token && runWired(t.Agent)
+		t.Agent.WSL == "" && agent.KeyAt(base) == gwaddr.Token && runWired(t.Agent)
 }
 
 // runWired says the agent is on owl, which it is given servers through

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -28,7 +29,7 @@ func TestAntigravityCatalog(t *testing.T) {
 	get := func(path string) []byte {
 		t.Helper()
 		req := httptest.NewRequest("GET", path, nil)
-		req.Header.Set("Authorization", "Bearer "+TokenFor("antigravity"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("antigravity"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		if rec.Code != 200 {

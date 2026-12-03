@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -82,8 +82,8 @@ func TestOmpModelsAskedOnTheirNativeAPI(t *testing.T) {
 	// thinking budget thinks adaptively, the others on a budget alone
 	for id, mode := range map[string]string{"anth/claude-sonnet-5": "anthropic-adaptive", "anth/claude-sonnet-4-5": "budget", "anth/kimi-k3": "budget"} {
 		e := entries[id]
-		if e["baseUrl"] != gateway.URL() {
-			t.Errorf("%s: baseUrl %v, want %s", id, e["baseUrl"], gateway.URL())
+		if e["baseUrl"] != gwaddr.URL() {
+			t.Errorf("%s: baseUrl %v, want %s", id, e["baseUrl"], gwaddr.URL())
 		}
 		// and, for omp 16.3.5, its efforts stop at xhigh, the gateway's way
 		// to max: it turns the whole models.yml away over a max
@@ -171,8 +171,8 @@ func TestOmpGeminiModelsAskedOnGeminisAPI(t *testing.T) {
 			if _, ok := e["baseUrl"]; ok {
 				t.Errorf("%s keeps the provider's baseUrl: %v", id, e)
 			}
-		} else if e["baseUrl"] != gateway.URL()+"/v1beta" {
-			t.Errorf("%s: baseUrl %v, want %s/v1beta", id, e["baseUrl"], gateway.URL())
+		} else if e["baseUrl"] != gwaddr.URL()+"/v1beta" {
+			t.Errorf("%s: baseUrl %v, want %s/v1beta", id, e["baseUrl"], gwaddr.URL())
 		}
 	}
 	for id, mode := range map[string]string{"gem/gemini-3-flash": "google-level", "gem/gemini-2.5-pro": "budget"} {

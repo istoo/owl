@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -266,8 +266,8 @@ func socksOnly(t *testing.T) string {
 // rather than connected (kind "proxied"); once the proxy passes it on, or
 // 127.0.0.1 goes around it, connected again.
 func TestCodexProxiedDrift(t *testing.T) {
-	fakeReach(t, map[string]bool{gateway.URL(): true})
-	home, _ := codexAt(t, gateway.URL())
+	fakeReach(t, map[string]bool{gwaddr.URL(): true})
+	home, _ := codexAt(t, gwaddr.URL())
 	works := false
 	env := map[string]string{"HTTP_PROXY": "http://127.0.0.1:7890"}
 	proxyAs(t, env, netproxy.Proxy{}, "darwin", &works)
@@ -296,8 +296,8 @@ func TestCodexProxiedDrift(t *testing.T) {
 // GUI, leave out the proxy's user and password, wherever the user wrote
 // them; the probe still goes through the proxy whole.
 func TestCodexProxiedDriftShowsNoCredentials(t *testing.T) {
-	fakeReach(t, map[string]bool{gateway.URL(): true})
-	home, _ := codexAt(t, gateway.URL())
+	fakeReach(t, map[string]bool{gwaddr.URL(): true})
+	home, _ := codexAt(t, gwaddr.URL())
 	for _, c := range []struct{ proxy, shown string }{
 		{"http://alice:s3cret@127.0.0.1:7890", "http://127.0.0.1:7890"},
 		{"alice:s3cret@127.0.0.1:7890", "127.0.0.1:7890"},
@@ -389,7 +389,7 @@ func TestCodexFailoverEndsWithOwl(t *testing.T) {
 	if err := cx.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	base := gateway.URL() + gateway.CodexPath
+	base := gwaddr.URL() + gwaddr.CodexPath
 	if err := edit.SetTOMLTop(cx.Path, edit.KV{Path: "openai_base_url", Value: base}); err != nil {
 		t.Fatal(err)
 	}

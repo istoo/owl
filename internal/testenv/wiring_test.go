@@ -44,7 +44,7 @@ func (t T) m() { gateway.D = 4 }
 }
 
 func TestWiringAllowed(t *testing.T) {
-	if _, ok := WiringAllowed(WiringSite{File: "internal/cli/main.go", Var: "gateway.Version"}); !ok {
+	if _, ok := WiringAllowed(WiringSite{File: "internal/cli/main.go", Var: "gwaddr.Version"}); !ok {
 		t.Error("the build-flag version is not listed")
 	}
 	if _, ok := WiringAllowed(WiringSite{File: "internal/cli/main.go", Var: "gateway.NewHook"}); ok {

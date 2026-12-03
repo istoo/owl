@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // providers is providers.json at path, parsed.
@@ -50,7 +50,7 @@ func TestCopilotModelWritesProvidersJSON(t *testing.T) {
 	}
 	ps, ms, _ := copilotParsed(t, provs)
 	if len(ps) != 1 || ps[0]["name"] != "owl" || ps[0]["type"] != "openai" ||
-		ps[0]["baseUrl"] != gateway.URL()+"/v1" || ps[0]["apiKey"] != agentKey("copilot") {
+		ps[0]["baseUrl"] != gwaddr.URL()+"/v1" || ps[0]["apiKey"] != agentKey("copilot") {
 		t.Fatalf("provider: %v", ps)
 	}
 	found := map[string]bool{}

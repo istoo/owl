@@ -66,7 +66,7 @@ import (
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -99,7 +99,7 @@ func liveAgent(home string) *Agent {
 		if !on {
 			return liveAgentUnwire(path)
 		}
-		return liveAgentWire(path, liveAgentFor(gateway.URL()))
+		return liveAgentWire(path, liveAgentFor(gwaddr.URL()))
 	}
 	return atomic(&Agent{
 		ID: "liveagent", Name: "LiveAgent", Icon: "liveagent-color", Aliases: []string{"live-agent", "k-brain", "kbrain"},

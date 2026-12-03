@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -63,7 +63,7 @@ func TestOmpProtocolPicked(t *testing.T) {
 		}
 		return pm, ms
 	}
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	sync := func() {
 		t.Helper()
 		if err := a.Sync(); err != nil {

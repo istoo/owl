@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // mimi001234 on Discord: owl's Agents page didn't find Antigravity CLI
@@ -84,7 +84,7 @@ func TestWSLAgyPick(t *testing.T) {
 	if err := a.Field("model").Set("owl/relay/glm-4.6"); err != nil {
 		t.Fatal(err)
 	}
-	gw := "http://172.20.0.1:" + gateway.Port()
+	gw := "http://172.20.0.1:" + gwaddr.Port()
 	key := agentKeyAt("agy", gw)
 	if !strings.HasPrefix(key, "wsl-") || !strings.HasSuffix(key, "-agy") {
 		t.Fatalf("key %q", key)
@@ -135,7 +135,7 @@ func TestWSLAgyPick(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	moved := "http://172.20.5.1:" + gateway.Port()
+	moved := "http://172.20.5.1:" + gwaddr.Port()
 	for _, p := range []string{bashrc, zshrc} {
 		if body := readFile(p); !strings.Contains(body, "GOOGLE_GEMINI_BASE_URL='"+moved+"'") || strings.Contains(body, "172.20.0.1") {
 			t.Fatalf("%s after the move:\n%s", p, body)
@@ -173,7 +173,7 @@ func TestWSLAgyFunctionRuns(t *testing.T) {
 	if err := a.Field("model").Set("owl/relay/glm-4.6"); err != nil {
 		t.Fatal(err)
 	}
-	gw := "http://172.20.0.1:" + gateway.Port()
+	gw := "http://172.20.0.1:" + gwaddr.Port()
 	over := filepath.Join(dhome, ".gemini", "antigravity-cli", "owl-settings.json")
 	bin := t.TempDir()
 	writeFile(t, filepath.Join(bin, "agy"), "#!/bin/sh\necho \"key=$GEMINI_API_KEY url=$GOOGLE_GEMINI_BASE_URL args=$*\"\n")

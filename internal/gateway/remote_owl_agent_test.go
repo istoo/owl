@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -92,7 +93,7 @@ func TestRemoteOwlAgent(t *testing.T) {
 	// an agent known by its token, on Chat; one known by its User-Agent,
 	// on Messages; each a request this owl passes on
 	send("/v1/chat/completions", `{"model":"office/fake/m1","messages":[{"role":"user","content":"hi"}]}`,
-		map[string]string{"Authorization": "Bearer " + TokenFor("alma")})
+		map[string]string{"Authorization": "Bearer " + gwaddr.TokenFor("alma")})
 	if r := there(1); r.Agent != "alma" || r.Via == "" {
 		t.Errorf("remote recorded the token's agent as %q via %q; want alma, via this computer", r.Agent, r.Via)
 	}

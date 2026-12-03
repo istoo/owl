@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
@@ -421,7 +422,7 @@ func TestClaudeNoRoomPassesOnAndRestsNobody(t *testing.T) {
 	t.Cleanup(s.subscription.abortAll)
 	post := func(model string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"`+model+`","max_tokens":100,"messages":[{"role":"user","content":"hello"}]}`))
-		r.Header.Set("x-api-key", Token)
+		r.Header.Set("x-api-key", gwaddr.Token)
 		r.RemoteAddr = "127.0.0.1:12345"
 		w := httptest.NewRecorder()
 		lanGuard(s.Handler()).ServeHTTP(w, r)

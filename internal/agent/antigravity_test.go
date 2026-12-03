@@ -11,7 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -89,14 +89,14 @@ func TestAntigravityGateway(t *testing.T) {
 	file := antigravityFile(t, path)
 	var gw map[string]any
 	json.Unmarshal(file["gateway"], &gw)
-	want := map[string]any{"enabled": true, "url": gateway.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
+	want := map[string]any{"enabled": true, "url": gwaddr.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
 	if !sameJSON(string(file["gateway"]), want) {
 		t.Errorf("gateway: %s, want %v", file["gateway"], want)
 	}
 	if !strings.HasSuffix(gw["apiKey"].(string), "-antigravity") {
 		t.Errorf("the key doesn't name the app: %v", gw["apiKey"])
 	}
-	if !sameJSON(string(file["models"]), map[string]any{"defaultModelId": "anth/claude-sonnet-5", "listSource": gateway.URL() + "/v1/models?format=antigravity"}) {
+	if !sameJSON(string(file["models"]), map[string]any{"defaultModelId": "anth/claude-sonnet-5", "listSource": gwaddr.URL() + "/v1/models?format=antigravity"}) {
 		t.Errorf("models: %s (the user's list would narrow the picker, and with no catalog every model's window is 200K)", file["models"])
 	}
 	if string(file["caCertPath"]) != `"/etc/ssl/certs/cymbal-root-ca.pem"` {
@@ -215,7 +215,7 @@ func TestAntigravitySync(t *testing.T) {
 	if err := a.Field("model").Set("owl/anth/claude-sonnet-5"); err != nil {
 		t.Fatal(err)
 	}
-	b := strings.Replace(readFile(path), gateway.URL(), "http://127.0.0.1:1", 1)
+	b := strings.Replace(readFile(path), gwaddr.URL(), "http://127.0.0.1:1", 1)
 	b = strings.Replace(b, `"wireProtocol"`, `"customHeaders": {"X-Mine": "1"}, "wireProtocol"`, 1)
 	os.WriteFile(path, []byte(b), 0o600)
 	if err := a.Sync(); err != nil {
@@ -224,7 +224,7 @@ func TestAntigravitySync(t *testing.T) {
 	file := antigravityFile(t, path)
 	var gw map[string]any
 	json.Unmarshal(file["gateway"], &gw)
-	if gw["url"] != gateway.URL() {
+	if gw["url"] != gwaddr.URL() {
 		t.Errorf("url: %v", gw["url"])
 	}
 	if h, _ := gw["customHeaders"].(map[string]any); h["X-Mine"] != "1" {
@@ -385,7 +385,7 @@ func TestAntigravityEffort(t *testing.T) {
 	if err := f.Set("hard"); err == nil {
 		t.Fatal("a word that isn't a level was kept")
 	}
-	if !sameJSON(string(antigravityFile(t, path)["gateway"]), map[string]any{"enabled": true, "url": gateway.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}) {
+	if !sameJSON(string(antigravityFile(t, path)["gateway"]), map[string]any{"enabled": true, "url": gwaddr.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}) {
 		t.Errorf("the pick touched the app's gateway: %s", readFile(path))
 	}
 	if err := f.Set(""); err != nil || provider.AgentEffort("antigravity") != "" {
@@ -415,7 +415,7 @@ func TestAntigravityCatalogSource(t *testing.T) {
 		s, _ := m["listSource"].(string)
 		return s
 	}
-	if got, want := src(), gateway.URL()+"/v1/models?format=antigravity"; got != want {
+	if got, want := src(), gwaddr.URL()+"/v1/models?format=antigravity"; got != want {
 		t.Fatalf("listSource %q, want %q", got, want)
 	}
 	if err := f.Set(""); err != nil {
@@ -446,7 +446,7 @@ func TestAntigravitySyncAddsCatalog(t *testing.T) {
 	}
 	var m map[string]any
 	json.Unmarshal(antigravityFile(t, path)["models"], &m)
-	if got, want := m["listSource"], gateway.URL()+"/v1/models?format=antigravity"; got != want {
+	if got, want := m["listSource"], gwaddr.URL()+"/v1/models?format=antigravity"; got != want {
 		t.Fatalf("listSource after sync %v, want %v", got, want)
 	}
 	// a second sync changes nothing and keeps the stash
@@ -490,8 +490,8 @@ func TestAntigravityConfigJSON(t *testing.T) {
 	if err := f.Set("owl/anth/claude-sonnet-5"); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]any{"enabled": true, "url": gateway.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
-	models := map[string]any{"defaultModelId": "anth/claude-sonnet-5", "listSource": gateway.URL() + "/v1/models?format=antigravity"}
+	want := map[string]any{"enabled": true, "url": gwaddr.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
+	models := map[string]any{"defaultModelId": "anth/claude-sonnet-5", "listSource": gwaddr.URL() + "/v1/models?format=antigravity"}
 	for _, p := range []string{cfg, legacy} {
 		file := antigravityFile(t, p)
 		if !sameJSON(string(file["gateway"]), want) {
@@ -530,8 +530,8 @@ func TestAntigravitySyncWiresConfigJSON(t *testing.T) {
 	home := antigravityHome(t)
 	cfg := filepath.Join(home, ".gemini", "config", "config.json")
 	legacy := filepath.Join(home, ".antigravity", "settings.json")
-	old := `{"caCertPath":"/etc/ssl/certs/x.pem","gateway":{"enabled":true,"url":"` + gateway.URL() + `","apiKey":"` + agentKey("antigravity") + `","wireProtocol":"openai"},` +
-		`"models":{"defaultModelId":"anth/claude-sonnet-5","listSource":"` + gateway.URL() + `/v1/models?format=antigravity"}}`
+	old := `{"caCertPath":"/etc/ssl/certs/x.pem","gateway":{"enabled":true,"url":"` + gwaddr.URL() + `","apiKey":"` + agentKey("antigravity") + `","wireProtocol":"openai"},` +
+		`"models":{"defaultModelId":"anth/claude-sonnet-5","listSource":"` + gwaddr.URL() + `/v1/models?format=antigravity"}}`
 	os.MkdirAll(filepath.Dir(legacy), 0o755)
 	os.WriteFile(legacy, []byte(old), 0o600)
 	os.MkdirAll(filepath.Dir(cfg), 0o755)
@@ -541,7 +541,7 @@ func TestAntigravitySyncWiresConfigJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	file := antigravityFile(t, cfg)
-	want := map[string]any{"enabled": true, "url": gateway.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
+	want := map[string]any{"enabled": true, "url": gwaddr.URL(), "apiKey": agentKey("antigravity"), "wireProtocol": "openai"}
 	if !sameJSON(string(file["gateway"]), want) {
 		t.Fatalf("config.json's gateway after sync: %s", readFile(cfg))
 	}

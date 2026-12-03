@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -618,7 +619,7 @@ func (s *Server) hubMCPCall(r *http.Request, agent string, m mcpMessage) (any, m
 		return map[string]any{
 			"protocolVersion": mcpVersion(m),
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "owl", "title": title, "version": Version},
+			"serverInfo":      map[string]any{"name": "owl", "title": title, "version": gwaddr.Version},
 			"instructions":    say,
 		}, nil
 	case "ping":

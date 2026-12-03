@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -237,10 +238,10 @@ func (s *Server) checkSearch(ctx context.Context, c *PipelineCheck) {
 // reads the answer into c: ok on a 200 with a body, else the vendor's
 // error in its words.
 func (s *Server) checkCall(ctx context.Context, c *PipelineCheck, path, ctype string, body []byte) {
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, URL()+path, bytes.NewReader(body))
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, gwaddr.URL()+path, bytes.NewReader(body))
 	req.RemoteAddr = "127.0.0.1:0"
 	req.Header.Set("Content-Type", ctype)
-	req.Header.Set("Authorization", "Bearer "+TokenFor(CheckAgent))
+	req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor(CheckAgent))
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, req)
 	c.Status = rec.Code

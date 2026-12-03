@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -167,7 +167,7 @@ func TestClaudeOffLeavesNoOwlModel(t *testing.T) {
 		// changed): its key, so owl's, and all of it goes
 		a, path := claudeOffHome(t, `{"model": "relay/claude-opus-5-5", "env": {
 			"ANTHROPIC_BASE_URL": "http://127.0.0.1:1",
-			"ANTHROPIC_AUTH_TOKEN": "`+gateway.Token+`",
+			"ANTHROPIC_AUTH_TOKEN": "`+gwaddr.Token+`",
 			"ANTHROPIC_DEFAULT_OPUS_MODEL": "relay/claude-opus-5-5",
 			"ANTHROPIC_SMALL_FAST_MODEL": "relay/claude-haiku-4-5"}}`)
 		if err := a.Disconnect(); err != nil {

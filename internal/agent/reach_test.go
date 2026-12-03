@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -83,7 +83,7 @@ func codexAt(t *testing.T, base string) (string, func() string) {
 	if err := cx.Fields[0].Set("fake/m1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := edit.SetTOMLTop(cx.Path, edit.KV{Path: "openai_base_url", Value: base + gateway.CodexPath}); err != nil {
+	if err := edit.SetTOMLTop(cx.Path, edit.KV{Path: "openai_base_url", Value: base + gwaddr.CodexPath}); err != nil {
 		t.Fatal(err)
 	}
 	if err := edit.SetTOMLKey(cx.Path, "model_providers."+owlID, "base_url", base+"/v1"); err != nil {
@@ -102,8 +102,8 @@ func codexAt(t *testing.T, base string) (string, func() string) {
 // was right. Now the address is tried, and one where nothing answers
 // while owl does on loopback is told, with what has to listen there.
 func TestKeptAddressNotAnswering(t *testing.T) {
-	kept := "http://172.28.96.1:" + gateway.Port()
-	answers := map[string]bool{gateway.URL(): true}
+	kept := "http://172.28.96.1:" + gwaddr.Port()
+	answers := map[string]bool{gwaddr.URL(): true}
 	mu := fakeReach(t, answers)
 	home, _ := codexAt(t, kept)
 
@@ -111,7 +111,7 @@ func TestKeptAddressNotAnswering(t *testing.T) {
 	if d == nil || d.Kind != "unreachable" || d.Addr != kept || d.Move != "" {
 		t.Fatalf("drift %+v", d)
 	}
-	if !strings.Contains(d.Detail, kept) || !strings.Contains(d.Detail, gateway.URL()) {
+	if !strings.Contains(d.Detail, kept) || !strings.Contains(d.Detail, gwaddr.URL()) {
 		t.Fatalf("detail: %s", d.Detail)
 	}
 
@@ -127,7 +127,7 @@ func TestKeptAddressNotAnswering(t *testing.T) {
 	// owl's gateway itself down: nothing answers anywhere, which is no
 	// fault of the address
 	mu.Lock()
-	answers[kept], answers[gateway.URL()] = false, false
+	answers[kept], answers[gwaddr.URL()] = false, false
 	mu.Unlock()
 	reachForget()
 	if d := driftSettled(t, codex(home)); d != nil {
@@ -138,8 +138,8 @@ func TestKeptAddressNotAnswering(t *testing.T) {
 // The first ask doesn't wait for the network: Drift answers at once, and
 // the probe's answer shows at a later ask.
 func TestKeptAddressProbeNeverWaitedFor(t *testing.T) {
-	kept := "http://172.28.96.1:" + gateway.Port()
-	fakeReach(t, map[string]bool{gateway.URL(): true})
+	kept := "http://172.28.96.1:" + gwaddr.Port()
+	fakeReach(t, map[string]bool{gwaddr.URL(): true})
 	home, _ := codexAt(t, kept)
 	release := make(chan struct{})
 	slow := reachProbe
@@ -170,8 +170,8 @@ func TestKeptAddressProbeNeverWaitedFor(t *testing.T) {
 // now, and Reconnect moves both of Codex's URLs there. An address no
 // distro was ever seen at is the user's own and is never offered a move.
 func TestKeptAddressMovedWithWSL(t *testing.T) {
-	old, now := "http://172.28.96.1:"+gateway.Port(), "http://172.29.0.1:"+gateway.Port()
-	fakeReach(t, map[string]bool{gateway.URL(): true, now: true})
+	old, now := "http://172.28.96.1:"+gwaddr.Port(), "http://172.29.0.1:"+gwaddr.Port()
+	fakeReach(t, map[string]bool{gwaddr.URL(): true, now: true})
 	wsl.Lock()
 	seen := wsl.seen
 	wsl.seen = map[string]*distro{"Ubuntu": {Name: "Ubuntu", Gateway: "172.29.0.1", Was: []string{"172.28.96.1"}}}
@@ -188,7 +188,7 @@ func TestKeptAddressMovedWithWSL(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := read()
-	if !strings.Contains(cfg, `openai_base_url = "`+now+gateway.CodexPath+`"`) || !strings.Contains(cfg, `base_url = "`+now+`/v1"`) || strings.Contains(cfg, "172.28.96.1") {
+	if !strings.Contains(cfg, `openai_base_url = "`+now+gwaddr.CodexPath+`"`) || !strings.Contains(cfg, `base_url = "`+now+`/v1"`) || strings.Contains(cfg, "172.28.96.1") {
 		t.Fatalf("not moved:\n%s", cfg)
 	}
 	if c := codex(home).Check(); c != "" {
@@ -200,7 +200,7 @@ func TestKeptAddressMovedWithWSL(t *testing.T) {
 
 	// the user's own forward on another host: told, never moved
 	reachForget()
-	home, read = codexAt(t, "http://10.0.0.7:"+gateway.Port())
+	home, read = codexAt(t, "http://10.0.0.7:"+gwaddr.Port())
 	cx = codex(home)
 	if d := driftSettled(t, cx); d == nil || d.Kind != "unreachable" || d.Move != "" {
 		t.Fatalf("drift %+v", d)
@@ -280,8 +280,8 @@ func TestWSLWas(t *testing.T) {
 // is told when nothing does; one in mirrored networking is on 127.0.0.1
 // and never probed.
 func TestWSLAgentAddressNotAnswering(t *testing.T) {
-	win := "http://172.20.0.1:" + gateway.Port()
-	fakeReach(t, map[string]bool{gateway.URL(): true})
+	win := "http://172.20.0.1:" + gwaddr.Port()
+	fakeReach(t, map[string]bool{gwaddr.URL(): true})
 	for _, mirrored := range []bool{false, true} {
 		reachForget()
 		home, _ := codexHome(t, `{"OPENAI_API_KEY":"sk-x"}`, "model = \"gpt-5.5\"\n")

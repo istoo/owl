@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"github.com/istoo/owl/internal/gwaddr"
 	"net/http"
 	"path"
 	"strings"
@@ -33,7 +34,7 @@ var clientPrefixes = []string{
 	"/v1", "/v1beta",
 	"/models", "/chat/completions", "/responses", "/messages",
 	"/images", "/embeddings", "/rerank", "/decisions", "/audio", "/videos", "/realtime",
-	"/muse-code/models", CodexPath, AlphaSearchPath, "/mcp",
+	"/muse-code/models", gwaddr.CodexPath, AlphaSearchPath, "/mcp",
 	// the key page (KeyPagePath): a key's holder opens it at the address
 	// they give their agents
 	KeyPagePath,

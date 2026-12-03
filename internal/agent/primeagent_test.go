@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -64,13 +64,13 @@ func TestPrimeAgent(t *testing.T) {
 		t.Fatalf("their provider:\n%s", readFile(models))
 	}
 	got := file.Providers["owl"]
-	if got["baseUrl"] != gateway.URL()+"/v1" || got["api"] != "openai-completions" || got["apiKey"] != "owl-prime-agent" {
+	if got["baseUrl"] != gwaddr.URL()+"/v1" || got["api"] != "openai-completions" || got["apiKey"] != "owl-prime-agent" {
 		t.Fatalf("models:\n%s", readFile(models))
 	}
 	// Pi's block, but for the key: the fields Prime Agent's models.json
 	// takes, of the types it takes (pa-core models/custom.rs)
 	want := owlProviderJSON("pi").(map[string]any)
-	want["apiKey"] = gateway.TokenFor("prime-agent")
+	want["apiKey"] = gwaddr.TokenFor("prime-agent")
 	wb, _ := json.Marshal(want)
 	if b, _ := json.Marshal(got); string(b) != string(wb) {
 		t.Fatalf("not Pi's block:\n got %s\nwant %s", b, wb)
@@ -79,7 +79,7 @@ func TestPrimeAgent(t *testing.T) {
 		t.Fatal(c)
 	}
 	// a key owl no longer gives it is off
-	edit.SetJSON(models, edit.KV{Path: "providers.owl.apiKey", Value: gateway.Token})
+	edit.SetJSON(models, edit.KV{Path: "providers.owl.apiKey", Value: gwaddr.Token})
 	if a.Check() == "" {
 		t.Fatal("the shared key reads as Prime Agent's")
 	}

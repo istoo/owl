@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
@@ -101,7 +101,7 @@ func TestWSLStandInAsksNothingWhenOff(t *testing.T) {
 	fakeWSL(t, "Debian\r\n", "Debian\r\n", map[string]string{
 		"Debian": "home:/home/me\ndir:.claude\nroute:default via 172.20.0.1 dev eth0\n",
 	}, map[string]string{"Debian": root})
-	nat := "http://172.20.0.1:" + gateway.Port()
+	nat := "http://172.20.0.1:" + gwaddr.Port()
 	if err := os.WriteFile(filepath.Join(home, ".claude", "settings.json"),
 		[]byte(`{"env":{"ANTHROPIC_BASE_URL":"`+nat+`","ANTHROPIC_MODEL":"a/main","ANTHROPIC_DEFAULT_HAIKU_MODEL":"a/small"}}`), 0o644); err != nil {
 		t.Fatal(err)

@@ -18,6 +18,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -56,7 +57,7 @@ func (f *fakeTools) toolCalls() []string {
 }
 
 func (f *fakeTools) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("Authorization") != "Bearer "+gateway.Token || r.Header.Get("User-Agent") != toolAgent {
+	if r.Header.Get("Authorization") != "Bearer "+gwaddr.Token || r.Header.Get("User-Agent") != toolAgent {
 		http.Error(w, "unauthorised", 401)
 		return
 	}

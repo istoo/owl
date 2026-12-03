@@ -33,6 +33,7 @@ import (
 	"github.com/istoo/owl/internal/codexrelay"
 	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/filememo"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwbudget"
 	"github.com/istoo/owl/internal/gwmw"
 	"github.com/istoo/owl/internal/gwtool"
@@ -45,26 +46,13 @@ import (
 	"github.com/istoo/owl/internal/usage"
 )
 
-// DefaultAddr is where the gateway listens unless Settings' port or
-// OWL_ADDR says otherwise.
-const DefaultAddr = "127.0.0.1:3425"
-
-// Token is the bearer token agents are told to use. The gateway only
-// listens on loopback and accepts anything, but agents insist on one.
-const Token = "owl"
-
-// TokenFor is the token an agent that says nothing of itself in its
-// User-Agent is told to use, so the gateway still knows it: Alma's requests
-// go out as the AI SDK's ("ai-sdk/openai/…"), with nothing of Alma's own.
-func TokenFor(agent string) string { return Token + "-" + agent }
-
 // agentOf is the agent a request came from: the one its token names
 // (TokenFor), else the one its User-Agent does.
 func agentOf(r *http.Request) string {
 	if id := pathAgent(r); id != "" {
 		return id
 	}
-	if id, ok := strings.CutPrefix(callerKey(r), Token+"-"); ok && id != "" {
+	if id, ok := strings.CutPrefix(callerKey(r), gwaddr.Token+"-"); ok && id != "" {
 		return usage.AgentOf(id)
 	}
 	if isClaudeDesktop(r) {
@@ -142,7 +130,7 @@ func startedByAgent(r *http.Request, agent string) bool {
 	if pathAgent(r) != "" {
 		return false
 	}
-	if _, ok := strings.CutPrefix(callerKey(r), Token+"-"); ok {
+	if _, ok := strings.CutPrefix(callerKey(r), gwaddr.Token+"-"); ok {
 		return false
 	}
 	return agent != "claude-desktop" && agent != "cursor-local" && agent != ScienceID && !usage.IsAgent(agent)
@@ -339,27 +327,6 @@ func switchedOff(p provider.Provider, model string) string {
 	return fmt.Sprintf("%s is switched off in Owl, so %q is not served; switch it on again in Owl's Providers to use it", p.Name, model)
 }
 
-// Version is set by main.
-var Version = "dev"
-
-// Addr is the listen address: OWL_ADDR, else Settings' port on
-// loopback (settings.GatewayAddr).
-func Addr() string { return settings.GatewayAddr() }
-
-// SavedURL is URL by Settings alone, OWL_ADDR left aside: where the
-// installed owl, whose settings these are, is reached.
-func SavedURL() string { return "http://" + settings.SavedAddr() }
-
-// URL is the base URL agents use, e.g. http://127.0.0.1:3425: a gateway
-// listening on every interface is reached here on loopback.
-func URL() string {
-	a := Addr()
-	if h, p, err := net.SplitHostPort(a); err == nil && (h == "" || net.ParseIP(h) != nil && net.ParseIP(h).IsUnspecified()) {
-		a = net.JoinHostPort("127.0.0.1", p)
-	}
-	return "http://" + a
-}
-
 // Window says this process shows the routing of the gateway it serves:
 // the app's window (a tray's too, when opened) or owl web's page, and
 // not owl serve, which has none. Set by the gui.
@@ -400,7 +367,7 @@ type Served struct {
 // still that one's to send: in #506 a Factory 403 came worded as v0.1.550
 // and earlier word it to two people whose owl said v0.1.630, so none of
 // the fixes since reached their requests. Its version tells it apart.
-func ServedBy() Served { return ServedAt(URL()) }
+func ServedBy() Served { return ServedAt(gwaddr.URL()) }
 
 // servedAt is ServedBy for the owl at base.
 func ServedAt(base string) Served {
@@ -431,7 +398,7 @@ func ServedAt(base string) Served {
 // refusal, no answer in time): unknown, which is never idle.
 func ServedBusy() (n int, ok bool) {
 	c := &http.Client{Timeout: 700 * time.Millisecond}
-	res, err := c.Get(URL() + "/v1/owl/concurrency")
+	res, err := c.Get(gwaddr.URL() + "/v1/owl/concurrency")
 	if err != nil {
 		return 0, false
 	}
@@ -463,7 +430,7 @@ func ServedBusy() (n int, ok bool) {
 // address, whether or not it answers ServedBy's question in time: a
 // owl busy starting, or slow on a small server, still holds the port.
 func Taken() bool {
-	addr := strings.TrimPrefix(URL(), "http://")
+	addr := strings.TrimPrefix(gwaddr.URL(), "http://")
 	if err := dialguard.Check(addr); err != nil {
 		return false
 	}
@@ -1167,7 +1134,7 @@ func (s *Server) routes() *routeMux {
 	// Claude Desktop's third-party gateway looks for one here before it
 	// takes the address
 	mux.HandleFunc("GET /api/hello", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, map[string]any{"name": "owl", "version": Version})
+		writeJSON(w, 200, map[string]any{"name": "owl", "version": gwaddr.Version})
 	}, noKeySlot)
 	// the Ollama API's model routes, for a client that takes a custom
 	// endpoint only as an Ollama server (ollama.go)
@@ -1308,7 +1275,7 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc(ToolsMCPOne+"{plugin}", s.toolsMCPOne, noKeySlot)
 	mux.HandleFunc(HubMCPPath+"{agent}", s.hubMCP, noKeySlot)
 	mux.HandleFunc(HubMCPAll, s.hubMCP, noKeySlot)
-	mux.HandleFunc(CodexPath+"/", s.codexBackend, lazyKeySlot)
+	mux.HandleFunc(gwaddr.CodexPath+"/", s.codexBackend, lazyKeySlot)
 	mux.HandleFunc("GET "+CodexCatalogPath, s.codexCatalog, noKeySlot)
 	mux.HandleFunc("GET /v1beta/models", s.geminiModels, noKeySlot)
 	mux.HandleFunc("POST /v1beta/models/{call...}", s.gemini, lazyKeySlot)
@@ -1341,7 +1308,7 @@ func (s *Server) responsesOverHTTP(w http.ResponseWriter, r *http.Request) {
 var catalogSize = provider.NewCache[struct{}, int](false)
 
 func (s *Server) info(w http.ResponseWriter, r *http.Request) {
-	out := map[string]any{"name": "owl", "version": Version, "models": catalogSize.Get(struct{}{}, func() int { return len(provider.Catalog()) }), "window": Window,
+	out := map[string]any{"name": "owl", "version": gwaddr.Version, "models": catalogSize.Get(struct{}{}, func() int { return len(provider.Catalog()) }), "window": Window,
 		"apis": []string{"/v1/chat/completions", "/v1/responses", "/v1/messages", "/v1/systemone", "/v1beta/models/{model}:generateContent", "/v1/images/generations", "/v1/images/edits", "/v1/videos", NativePath + "{provider}/{path}", "/v1/embeddings", "/v1/rerank", "/v1/decisions", "/v1/audio/transcriptions", "/v1/audio/translations", "/v1/audio/speech", "/v1/realtime", "/v1/owl/quotas", "/v1/owl/quotas/history", "/v1/owl/usage", "/v1/owl/usage/requests", "/v1/owl/route", StatuslinePath, "/v1/owl/trace", OwnMCPPath, SearchMCPPath, VisionMCPPath, MemoryMCPPath, SessionsMCPPath, ImageMCPPath, BrowserMCPPath, ToolsMCPPath, HubMCPAll, HubMCPPath + "{agent}"}}
 	// which process serves, for another owl on this computer to name it
 	// on its Routing page (#2606); not told to another machine

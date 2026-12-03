@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -47,7 +48,7 @@ func TestClaudeDesktopLongestOnly(t *testing.T) {
 	list := func() map[string]row {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var out struct{ Data []row }
@@ -136,7 +137,7 @@ func TestClaudeDesktopLongestOnly(t *testing.T) {
 	for _, id := range []string{on["vend/deepseek-v4-pro"].ID, off["vend/deepseek-v4-pro"].ID, exo + "[1m]", exo} {
 		f.calls = 0
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"`+id+`","max_tokens":10,"stream":true,"tools":[{"name":"t","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"hi"}]}`))
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var sent struct{ Model string }

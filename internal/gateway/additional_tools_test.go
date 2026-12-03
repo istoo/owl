@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -198,7 +199,7 @@ func TestRemoteOwlCodexModelKeepsLiteOnCodexPath(t *testing.T) {
 		`"model":"office/codex/m1","reasoning":{"effort":"xhigh","context":"all_turns"},`, 1)
 	rec := httptest.NewRecorder()
 	req := liteSent(body)
-	req.URL.Path = CodexPath + "/responses"
+	req.URL.Path = gwaddr.CodexPath + "/responses"
 	req.RequestURI = ""
 	req.RemoteAddr = "127.0.0.1:51000"
 	New().Handler().ServeHTTP(rec, req)

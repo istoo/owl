@@ -26,6 +26,7 @@ import (
 	"github.com/istoo/owl/internal/codexrelay"
 	"github.com/istoo/owl/internal/davsync"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/imagemcp"
 	"github.com/istoo/owl/internal/library"
 	"github.com/istoo/owl/internal/netproxy"
@@ -252,7 +253,7 @@ func Main(v string) {
 		return
 	}
 	endProbesOnSignal()
-	gateway.Version = version
+	gwaddr.Version = version
 	netproxy.Install()
 	update.GUI = hasGUI
 	err = run(os.Args[1:])
@@ -695,7 +696,7 @@ func run(args []string) error {
 			link := a.Import()
 			if link == "" {
 				// Lody takes only a gateway on this computer's loopback
-				return fmt.Errorf("%s takes owl only at a loopback address, and the gateway is at %s: nothing was opened", a.Name, gateway.URL())
+				return fmt.Errorf("%s takes owl only at a loopback address, and the gateway is at %s: nothing was opened", a.Name, gwaddr.URL())
 			}
 			// handed over only when something here opens it, or nothing
 			// opens and nothing says so (sungt, 10-29)

@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/agentplug"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -101,7 +101,7 @@ func TestPluggedStartupModel(t *testing.T) {
 	}
 	ps := readJSONFile(t, modelsPath)["providers"].(map[string]any)
 	m, _ := ps["owl"].(map[string]any)
-	if m == nil || m["baseUrl"] != gateway.URL()+"/v1" || m["apiKey"] != gateway.TokenFor("pig") || ps["ollama"] == nil {
+	if m == nil || m["baseUrl"] != gwaddr.URL()+"/v1" || m["apiKey"] != gwaddr.TokenFor("pig") || ps["ollama"] == nil {
 		t.Fatalf("models.json: %v", ps)
 	}
 	if _, ok := readJSONFile(t, modelsPath)["defaultModel"]; ok {

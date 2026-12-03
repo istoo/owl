@@ -14,7 +14,7 @@ import (
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/jsonc"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // biliFileFixture is a billion-context.json written by hand, as bili
@@ -123,7 +123,7 @@ func TestBiliFileCarried(t *testing.T) {
 	if !strings.Contains(*b.Bili, "// my summary models") || !strings.Contains(*b.Bili, `"retained": true`) {
 		t.Errorf("carried not as written:\n%s", *b.Bili)
 	}
-	if u := gjson.Get(string(jsonc.ToJSON([]byte(*b.Bili))), "providers.owl.baseUrl").String(); u != "http://"+gateway.DefaultAddr+"/v1" {
+	if u := gjson.Get(string(jsonc.ToJSON([]byte(*b.Bili))), "providers.owl.baseUrl").String(); u != "http://"+gwaddr.DefaultAddr+"/v1" {
 		t.Errorf("owl's recipe carried at %s", u)
 	}
 	carried := mustJSON(t, b)
@@ -148,7 +148,7 @@ func TestBiliFileCarried(t *testing.T) {
 	}
 	creds := biliCfgPath(h2) + ".summary-credentials.json"
 	var keys map[string]string
-	if err := json.Unmarshal([]byte(read(t, creds)), &keys); err != nil || keys["owl"] != gateway.TokenFor("billion-context") {
+	if err := json.Unmarshal([]byte(read(t, creds)), &keys); err != nil || keys["owl"] != gwaddr.TokenFor("billion-context") {
 		t.Errorf("bili's key store: %v %v", keys, err)
 	}
 	if fi, err := os.Stat(creds); err != nil || runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {

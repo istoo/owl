@@ -11,6 +11,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
 )
@@ -276,7 +277,7 @@ func TestSearchZeroCacheSplitKeepsWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(`{"model":"up/m","max_tokens":100,"stream":true,"messages":[{"role":"user","content":"What is the latest Go?"}],"tools":[{"type":"web_search_20250305","name":"web_search"}]}`))
-	r.Header.Set("x-api-key", Token)
+	r.Header.Set("x-api-key", gwaddr.Token)
 	r.RemoteAddr = "127.0.0.1:12345"
 	w := httptest.NewRecorder()
 	lanGuard(New().Handler()).ServeHTTP(w, r)

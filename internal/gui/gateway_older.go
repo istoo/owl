@@ -15,6 +15,7 @@ import (
 
 	"github.com/istoo/owl/internal/daemon"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/update"
 )
 
@@ -73,7 +74,7 @@ func bare(v string) string { return strings.TrimPrefix(v, "v") }
 // skewOf is how the owl o serving the gateway differs from this one,
 // nil when it doesn't (the same version, or one that doesn't say).
 func skewOf(o gateway.Served) *gatewaySkew {
-	mine := gateway.Version
+	mine := gwaddr.Version
 	if o.Version == "" || bare(o.Version) == bare(mine) || !update.Released(mine) {
 		// a build of this owl's own (make dev) beside the installed
 		// one is its developer's to know about
@@ -148,7 +149,7 @@ var (
 // askRestart is the ask itself; a var for the tests.
 var askRestart = func(version string) (gateway.RestartReply, error) {
 	c := &http.Client{Timeout: 10 * time.Second}
-	res, err := c.Post(gateway.URL()+gateway.RestartPath, "application/json",
+	res, err := c.Post(gwaddr.URL()+gateway.RestartPath, "application/json",
 		strings.NewReader(`{"version":`+strconv.Quote(version)+`}`))
 	if err != nil {
 		return gateway.RestartReply{}, err
@@ -175,7 +176,7 @@ func nudgeDaemon(o gateway.Served, sk *gatewaySkew) {
 	nudged[o.Pid] = true
 	nudgedMu.Unlock()
 	go func() {
-		r, err := askRestart(gateway.Version)
+		r, err := askRestart(gwaddr.Version)
 		if err != nil {
 			log.Printf("gateway: the background service (owl %s, pid %d) wasn't asked to restart: %v", sk.Version, o.Pid, err)
 			return
@@ -205,7 +206,7 @@ func otherServes(o gateway.Served) bool {
 		}
 		sk.Busy = n
 		if n == 0 {
-			log.Printf("gateway: owl %s (pid %d), an older copy of this app, serves %s with nothing in flight; quitting it for this one (%s) to serve", sk.Version, sk.Pid, gateway.URL(), sk.Mine)
+			log.Printf("gateway: owl %s (pid %d), an older copy of this app, serves %s with nothing in flight; quitting it for this one (%s) to serve", sk.Version, sk.Pid, gwaddr.URL(), sk.Mine)
 			out := quitOwlOnPort(o.Version)
 			if out.OK {
 				replacedOlder.Add(1)
@@ -229,7 +230,7 @@ func otherServes(o gateway.Served) bool {
 		if sk.Replacing {
 			next = "until this one takes it over, once it has no request in flight"
 		}
-		log.Printf("gateway: owl %s (%s, pid %d) serves %s, %s (%s); agents' requests go through it %s", sk.Version, sk.Serves, sk.Pid, gateway.URL(), how, sk.Mine, next)
+		log.Printf("gateway: owl %s (%s, pid %d) serves %s, %s (%s); agents' requests go through it %s", sk.Version, sk.Serves, sk.Pid, gwaddr.URL(), how, sk.Mine, next)
 	}
 	gatewayOther.Store(sk)
 	return false

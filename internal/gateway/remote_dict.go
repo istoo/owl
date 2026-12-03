@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/klauspost/compress/zstd"
 )
@@ -536,7 +537,7 @@ func keptBodyRequests(next http.Handler) http.Handler {
 			r = r.WithContext(context.WithValue(r.Context(), dictCtx{}, dict))
 		}
 		var most int64
-		if strings.HasPrefix(r.URL.Path, CodexPath+"/") {
+		if strings.HasPrefix(r.URL.Path, gwaddr.CodexPath+"/") {
 			most = codexBodyLimit()
 		}
 		b, status, err := readBoundedRequestBody(w, r, requestLimits{body: most})

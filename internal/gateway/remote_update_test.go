@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -113,7 +114,7 @@ func TestRemoteUpdateNeedsAFullKey(t *testing.T) {
 	for _, from := range []string{lan, loop} {
 		code, body := do(from, gw, "", secrets[0])
 		var out provider.RemoteUpdate
-		if code != 200 || json.Unmarshal([]byte(body), &out) != nil || out.State != "updating" || out.Version != Version {
+		if code != 200 || json.Unmarshal([]byte(body), &out) != nil || out.State != "updating" || out.Version != gwaddr.Version {
 			t.Fatalf("full key from %s: %d %s", from, code, body)
 		}
 	}
@@ -150,9 +151,9 @@ func TestRemoteOwlAskedToFollow(t *testing.T) {
 	t.Setenv("OWL_ADDR", "")
 	provider.ForgetRemoteUpdatesForTest()
 	t.Cleanup(provider.ForgetRemoteUpdatesForTest)
-	was := Version
-	t.Cleanup(func() { Version = was })
-	Version = "v0.1.100" // the remote's
+	was := gwaddr.Version
+	t.Cleanup(func() { gwaddr.Version = was })
+	gwaddr.Version = "v0.1.100" // the remote's
 	keys, secrets := newCaller(t, "Office", "Viewer")
 	if _, err := access.Update("access-key", access.Change{Key: keys[1].ID, ReadOnly: true}); err != nil {
 		t.Fatal(err)

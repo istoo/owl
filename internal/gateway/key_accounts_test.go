@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -401,7 +402,7 @@ func TestGatewayKeyAccountsHoldASideCall(t *testing.T) {
 	}
 	body := `{"model":"gpt-5.6-luna","stream":true,"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Generate a concise title. User prompt:\nfix the login bug"}]}],` +
 		`"text":{"format":{"type":"json_schema","name":"codex_output_schema","strict":true,"schema":{"type":"object","properties":{"title":{"type":"string"}},"required":["title"],"additionalProperties":false}}}}`
-	r := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+	r := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 	r.Header.Set("Authorization", "Bearer "+secrets[0])
 	r.Header.Set("session_id", "title-thread")
 	r.Header.Set("x-codex-turn-metadata", `{"thread_source":"thread_title","parent_thread_id":"main-chat"}`)

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -38,7 +39,7 @@ func TestClaudeDashedIDsReachTheDottedModel(t *testing.T) {
 	do := func(path, model string) *httptest.ResponseRecorder {
 		body := `{"model":"` + model + `","max_tokens":10,"messages":[{"role":"user","content":"hi"}]}`
 		r := httptest.NewRequest("POST", path, strings.NewReader(body))
-		r.Header.Set("Authorization", "Bearer "+Token)
+		r.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 		r.Header.Set("User-Agent", "claude-cli/2.1.296 (external, cli)")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)

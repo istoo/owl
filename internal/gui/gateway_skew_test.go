@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 func init() {
@@ -62,13 +63,13 @@ func TestGatewaySkewOfAnotherIsSaidNotQuit(t *testing.T) {
 // A copy of this very version serving the gateway (a second process of
 // it) is not a skew; nor does a dev build of this owl say one.
 func TestGatewaySkewNotForTheSameOrADevBuild(t *testing.T) {
-	was := gateway.Version
-	defer func() { gateway.Version = was }()
-	gateway.Version = "0.1.2500"
+	was := gwaddr.Version
+	defer func() { gwaddr.Version = was }()
+	gwaddr.Version = "0.1.2500"
 	if sk := skewOf(gateway.Served{Running: true, Version: "v0.1.2500", Serves: "app", Pid: 9}); sk != nil {
 		t.Fatalf("the same version: %+v", sk)
 	}
-	gateway.Version = "0.1.2500-4-g0123abc"
+	gwaddr.Version = "0.1.2500-4-g0123abc"
 	if sk := skewOf(gateway.Served{Running: true, Version: "0.1.2400", Serves: "app", Pid: 9}); sk != nil {
 		t.Fatalf("a dev build: %+v", sk)
 	}

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -30,8 +31,8 @@ func TestThirdPartyAppIsCountedAsItself(t *testing.T) {
 	setup(t, provider.Chat, f)
 	body := `{"model":"fake/m1","stream":true,"messages":[{"role":"user","content":"hi"}]}`
 	for i, c := range []struct{ key, ua, want string }{
-		{TokenFor("my-app"), "node-fetch/1.0", "my-app"},
-		{Token, "MyApp/1.2 (darwin)", "MyApp"},
+		{gwaddr.TokenFor("my-app"), "node-fetch/1.0", "my-app"},
+		{gwaddr.Token, "MyApp/1.2 (darwin)", "MyApp"},
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(body))

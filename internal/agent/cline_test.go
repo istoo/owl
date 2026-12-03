@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -85,7 +85,7 @@ func TestCline(t *testing.T) {
 	}
 	c, raw := read()
 	s := c.Providers["openai-compatible"].Settings
-	if c.LastUsed != "openai-compatible" || s["model"] != "deepseek/pro" || s["baseUrl"] != gatewayV1() || s["apiKey"] != gateway.Token ||
+	if c.LastUsed != "openai-compatible" || s["model"] != "deepseek/pro" || s["baseUrl"] != gatewayV1() || s["apiKey"] != gwaddr.Token ||
 		s["headers"].(map[string]any)["User-Agent"] != "cline" || s["reasoning"].(map[string]any)["effort"] != "high" ||
 		c.Providers["anthropic"].Settings["apiKey"] != "sk-a" {
 		t.Fatalf("owl:\n%s", raw)
@@ -103,7 +103,7 @@ func TestCline(t *testing.T) {
 	st, sec := vscode()
 	if st["actModeApiProvider"] != "openai" || st["planModeApiProvider"] != "openai" || st["actModeOpenAiModelId"] != "deepseek/pro" ||
 		st["planModeOpenAiModelId"] != "deepseek/pro" || st["openAiBaseUrl"] != gatewayV1() || st["actModeOpenAiModelInfo"] != nil ||
-		st["telemetrySetting"] != "disabled" || sec["openAiApiKey"] != gateway.Token || sec["anthropicApiKey"] != "sk-a" {
+		st["telemetrySetting"] != "disabled" || sec["openAiApiKey"] != gwaddr.Token || sec["anthropicApiKey"] != "sk-a" {
 		t.Fatalf("vscode: %v %v", st, sec)
 	}
 	// another owl model keeps what was stashed first; the effort is set

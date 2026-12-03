@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 )
 
@@ -86,7 +87,7 @@ func TestPluginToolsInHub(t *testing.T) {
 		t.Fatalf("no server for the plugin: %+v", l.MCP)
 	}
 	if s.Plugin != "@magpie-community/tools-search1api" || !s.Local || !slices.Equal(s.Agents, []string{"claude"}) ||
-		s.URL != strings.TrimRight(gateway.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
+		s.URL != strings.TrimRight(gwaddr.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
 		t.Fatalf("the plugin's server: %+v", s)
 	}
 
@@ -135,7 +136,7 @@ func TestPluginToolsInHub(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u, _ := e["search1api"]["url"].(string); u != strings.TrimRight(gateway.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
+	if u, _ := e["search1api"]["url"].(string); u != strings.TrimRight(gwaddr.URL(), "/")+gateway.ToolsMCPOne+"search1api" {
 		t.Errorf("claude's search1api entry: %v\n%s", e["search1api"], read(t, filepath.Join(h, ".claude.json")))
 	}
 }

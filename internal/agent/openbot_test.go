@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -174,7 +174,7 @@ func TestOpenBotProvider(t *testing.T) {
 		t.Errorf("notice while it doesn't: %q", a.Notice())
 	}
 
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	e, others := openBotRead(t, path)
 	if *e.BaseURL != gw+"/agent/openbot/v1" || *e.Name != "owl" || e.Secret != nil || e.Harness != nil {
 		t.Errorf("entry: base %q name %q secret %v harness %v", *e.BaseURL, *e.Name, e.Secret, e.Harness)
@@ -328,7 +328,7 @@ func TestOpenBotModelsItTakes(t *testing.T) {
 	if len(all) <= openBotMaxModels || !slices.ContainsFunc(all, func(m catalog.Model) bool { return m.ID == "has space" || m.ID == "many/has space" }) {
 		t.Fatalf("fixture: %d models", len(all))
 	}
-	e := openBotEntry(gateway.URL())
+	e := openBotEntry(gwaddr.URL())
 	if len(e.Models) != openBotMaxModels {
 		t.Errorf("%d models", len(e.Models))
 	}

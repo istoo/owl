@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -71,7 +72,7 @@ func TestLiteSubagentLeavesLite(t *testing.T) {
 		t.Run(model, func(t *testing.T) {
 			// the subagent's turn as Codex sends it under a Lite lead
 			body := strings.Replace(codeModeRequest, `"model":"fake/m1"`, `"model":"`+model+`","store":false,"include":["reasoning.encrypted_content"]`, 1)
-			req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(body))
+			req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(body))
 			req.Header.Set("Authorization", "Bearer chatgpt-token")
 			req.Header.Set("chatgpt-account-id", "acct-1")
 			req.Header.Set("User-Agent", "codex_cli_rs/0.163.0 (Mac OS 26.2.0; arm64)")

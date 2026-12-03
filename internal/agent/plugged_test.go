@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/agentplug"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -84,7 +84,7 @@ func TestPluggedYAML(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, raw := read()
-	if c["model"] != "openai/deepseek/pro" || c["openai-api-base"] != gateway.URL()+"/v1" || c["openai-api-key"] != gateway.TokenFor("aider") ||
+	if c["model"] != "openai/deepseek/pro" || c["openai-api-base"] != gwaddr.URL()+"/v1" || c["openai-api-key"] != gwaddr.TokenFor("aider") ||
 		c["map-tokens"] != 2048 || c["dark-mode"] != true || !strings.Contains(raw, "# mine") {
 		t.Fatalf("wired:\n%s", raw)
 	}
@@ -100,7 +100,7 @@ func TestPluggedYAML(t *testing.T) {
 	}
 	// the base moved by hand: Check says so
 	b, _ := os.ReadFile(path)
-	os.WriteFile(path, []byte(strings.Replace(string(b), gateway.URL(), "http://elsewhere", 1)), 0o644)
+	os.WriteFile(path, []byte(strings.Replace(string(b), gwaddr.URL(), "http://elsewhere", 1)), 0o644)
 	if a.Check() == "" {
 		t.Fatal("Check missed the base moved")
 	}
@@ -151,7 +151,7 @@ export default {
 	}
 	b, _ := os.ReadFile(path)
 	json.Unmarshal(b, &c)
-	if c.LLM.Model != "deepseek/pro" || c.LLM.Endpoint.URL != gateway.URL()+"/v1" || c.LLM.Count < 2 || f.Get() != "owl/deepseek/pro" {
+	if c.LLM.Model != "deepseek/pro" || c.LLM.Endpoint.URL != gwaddr.URL()+"/v1" || c.LLM.Count < 2 || f.Get() != "owl/deepseek/pro" {
 		t.Fatalf("wired: %s", b)
 	}
 	// Disconnect takes every key out, as there was nothing before

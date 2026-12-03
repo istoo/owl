@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
 )
@@ -109,7 +110,7 @@ func claudeCodeSends(t *testing.T, body string) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("POST", "/v1/messages?beta=true", strings.NewReader(body))
 	req.Header.Set("User-Agent", "claude-cli/2.1.114 (external, sdk-cli)")
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	New().Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -90,7 +91,7 @@ func TestCodexAutoReviewReachesItsTurnsModel(t *testing.T) {
 		req.Header.Set("User-Agent", "codex_cli_rs/0.162.0 (Mac OS 26.2.0; arm64) Apple_Terminal/455")
 		// Codex, known here by its token, as the agents package isn't
 		// there to name its User-Agent
-		req.Header.Set("Authorization", "Bearer "+TokenFor("codex"))
+		req.Header.Set("Authorization", "Bearer "+gwaddr.TokenFor("codex"))
 		if review {
 			req.Header.Set("x-openai-subagent", "guardian")
 		}
@@ -175,7 +176,7 @@ func TestClaudeTierStandInByFamily(t *testing.T) {
 			// Claude Code, known here by its token, as the agents
 			// package isn't there to name its User-Agent
 			req.Header.Set("User-Agent", ua)
-			req.Header.Set("x-api-key", TokenFor("claude"))
+			req.Header.Set("x-api-key", gwaddr.TokenFor("claude"))
 		}
 		New().Handler().ServeHTTP(rec, req)
 		return rec.Code, rec.Body.String()
@@ -262,32 +263,32 @@ func TestClaudeTierForAScriptClaudeCodeStarted(t *testing.T) {
 	}
 	const urllib = "Python-urllib/3.12"
 	for asked, want := range map[string]string{"claude-sonnet-4-6": "grok", "claude-opus-5-5": "sol"} {
-		if rec := ask("/v1/messages", asked, urllib, Token); rec.Code != 200 || modelOf(f.got) != want {
+		if rec := ask("/v1/messages", asked, urllib, gwaddr.Token); rec.Code != 200 || modelOf(f.got) != want {
 			t.Errorf("%s from a script: %d %s, upstream got %q, want %q", asked, rec.Code, rec.Body.String(), modelOf(f.got), want)
 		}
 	}
 	for _, ua := range []string{"", "anthropic-python/0.75.0"} {
-		if rec := ask("/v1/messages", "claude-sonnet-4-6", ua, Token); rec.Code != 200 || modelOf(f.got) != "grok" {
+		if rec := ask("/v1/messages", "claude-sonnet-4-6", ua, gwaddr.Token); rec.Code != 200 || modelOf(f.got) != "grok" {
 			t.Errorf("%q: %d %s, upstream got %q", ua, rec.Code, rec.Body.String(), modelOf(f.got))
 		}
 	}
 	// count_tokens is counted for the model the turn goes to
 	f.got = nil
-	if rec := ask("/v1/messages/count_tokens", "claude-sonnet-4-6", urllib, Token); rec.Code != 200 || modelOf(f.got) != "grok" {
+	if rec := ask("/v1/messages/count_tokens", "claude-sonnet-4-6", urllib, gwaddr.Token); rec.Code != 200 || modelOf(f.got) != "grok" {
 		t.Errorf("count_tokens from a script: %d %s, upstream got %q", rec.Code, rec.Body.String(), f.got)
 	}
 	// a Claude id the user serves is sent as asked
-	if rec := ask("/v1/messages", "claude-sonnet-5", urllib, Token); rec.Code != 200 || modelOf(f.got) != "claude-sonnet-5" {
+	if rec := ask("/v1/messages", "claude-sonnet-5", urllib, gwaddr.Token); rec.Code != 200 || modelOf(f.got) != "claude-sonnet-5" {
 		t.Errorf("served id: %d %s, upstream got %q", rec.Code, rec.Body.String(), modelOf(f.got))
 	}
 	// an agent owl gave its own token isn't taken for Claude Code
 	askedFor = nil
-	if rec := ask("/v1/messages", "claude-sonnet-4-6", urllib, TokenFor("codex")); rec.Code != 404 || slices.Contains(askedFor, "claude") {
+	if rec := ask("/v1/messages", "claude-sonnet-4-6", urllib, gwaddr.TokenFor("codex")); rec.Code != 404 || slices.Contains(askedFor, "claude") {
 		t.Errorf("an agent's token: %d %s, stand-ins asked %v", rec.Code, rec.Body.String(), askedFor)
 	}
 	// Claude Code not routed through owl: still unknown
 	StandIn = func(string, string) string { return "" }
-	if rec := ask("/v1/messages", "claude-sonnet-4-6", urllib, Token); rec.Code != 404 {
+	if rec := ask("/v1/messages", "claude-sonnet-4-6", urllib, gwaddr.Token); rec.Code != 404 {
 		t.Errorf("not routed: %d %s", rec.Code, rec.Body.String())
 	}
 }

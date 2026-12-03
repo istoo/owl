@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -81,7 +82,7 @@ func TestClaudeDesktopClassifierOnRemoteOwl(t *testing.T) {
 		hops = nil
 		mu.Unlock()
 		req := httptest.NewRequest("POST", "/v1/messages", strings.NewReader(body))
-		req.Header.Set("x-api-key", Token+"-claude-desktop")
+		req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 		req.Header.Set("User-Agent", ua)
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, req)

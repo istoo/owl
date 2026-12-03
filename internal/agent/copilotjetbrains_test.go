@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // copilotJBUser is byok.json as the Copilot language server 1.545.1 (in the
@@ -96,7 +96,7 @@ func TestCopilotJetBrains(t *testing.T) {
 	}
 	var key string
 	json.Unmarshal(file["owl-api-key"], &key)
-	if key != gateway.TokenFor(copilotJBID) {
+	if key != gwaddr.TokenFor(copilotJBID) {
 		t.Errorf("key %q", key)
 	}
 	var models map[string]copilotJBModel
@@ -130,7 +130,7 @@ func TestCopilotJetBrains(t *testing.T) {
 	}
 
 	// the key changed elsewhere: told
-	if err := os.WriteFile(path, bytes.Replace([]byte(readFile(path)), []byte(gateway.TokenFor(copilotJBID)), []byte("other"), 1), 0o600); err != nil {
+	if err := os.WriteFile(path, bytes.Replace([]byte(readFile(path)), []byte(gwaddr.TokenFor(copilotJBID)), []byte("other"), 1), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if d := a.Check(); d == "" {

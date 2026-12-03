@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -66,7 +67,7 @@ func TestCodexUsedUpRelayedAsksAtOnce(t *testing.T) {
 	}
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
+	req := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", strings.NewReader(`{"model":"gpt-5.5","stream":true,"input":"ping"}`))
 	req.Header.Set("Authorization", "Bearer chatgpt-token")
 	req.Header.Set("chatgpt-account-id", "acct-1-elsewhere")
 	New().Handler().ServeHTTP(rec, req)
@@ -134,7 +135,7 @@ func TestCodexHeldSignInServedWithoutRestart(t *testing.T) {
 	codexHeldKnown = func() bool { return held }
 	t.Cleanup(func() { codexHeldKnown = old })
 	ask := func(acct string) (string, bool) {
-		r := httptest.NewRequest("POST", CodexPath+"/responses", nil)
+		r := httptest.NewRequest("POST", gwaddr.CodexPath+"/responses", nil)
 		r.Header.Set("Authorization", "Bearer chatgpt-token")
 		r.Header.Set("chatgpt-account-id", acct)
 		return codexAccounts(r, "gpt-5.5")

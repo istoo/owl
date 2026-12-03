@@ -43,6 +43,7 @@ import (
 	"github.com/istoo/owl/internal/fx"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/ghtoken"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lastgood"
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/library"
@@ -880,7 +881,7 @@ func codexWindowUnder(st settings.Settings, model string) *codexRunWindow {
 }
 
 func settingsState() settingsJSON {
-	s := settingsJSON{Settings: settings.Load(), Version: Version, Dir: tilde(settings.Dir()), Portable: settings.Portable() != "", Gateway: gateway.URL()}
+	s := settingsJSON{Settings: settings.Load(), Version: Version, Dir: tilde(settings.Dir()), Portable: settings.Portable() != "", Gateway: gwaddr.URL()}
 	s.AddrEnv = os.Getenv("OWL_ADDR")
 	s.NameEnv = settings.EnvName()
 	s.Log = tilde(applog.Current())
@@ -1322,7 +1323,7 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// in (#1519's read waits for the agents); only this process's own,
 		// for one served by another owl is the providers' read to find
 		if served.Load() != nil {
-			side := map[string]any{"url": gateway.URL(), "running": true, "boot": true}
+			side := map[string]any{"url": gwaddr.URL(), "running": true, "boot": true}
 			// and OWL_PUBLIC_URL while other machines are let in, which
 			// a page they open (owl web) shows instead (noahhrreion on
 			// Discord: in Docker the line said the container's loopback)

@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -145,7 +145,7 @@ func TestRaycastProviders(t *testing.T) {
 	}
 	m := raycastOf(got, owlID)
 	if m == nil || m.Name != "owl" || m.BaseURL != gatewayV1() || strings.HasSuffix(m.BaseURL, "/chat/completions") ||
-		!reflect.DeepEqual(m.APIKeys, map[string]string{owlID: gateway.TokenFor("raycast")}) {
+		!reflect.DeepEqual(m.APIKeys, map[string]string{owlID: gwaddr.TokenFor("raycast")}) {
 		t.Fatalf("owl's entry: %+v", m)
 	}
 	ids := []string{}

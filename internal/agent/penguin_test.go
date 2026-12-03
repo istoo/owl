@@ -13,7 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -97,7 +97,7 @@ func TestPenguin(t *testing.T) {
 		t.Fatalf("not spelled as Penguin spells it:\n%s", readFile(path))
 	}
 	p := f.Providers["owl"]
-	if p["base_url"] != gateway.URL()+"/v1" || p["client_type"] != "openai-responses" || p["api_key"] != "owl-penguin" {
+	if p["base_url"] != gwaddr.URL()+"/v1" || p["client_type"] != "openai-responses" || p["api_key"] != "owl-penguin" {
 		t.Fatalf("provider %v", p)
 	}
 	var mine, ours []map[string]any
@@ -131,7 +131,7 @@ func TestPenguin(t *testing.T) {
 	}
 
 	// the shared key is off, and a sync mends it
-	if err := edit.SetTOMLKey(path, "providers.owl", "api_key", gateway.Token); err != nil {
+	if err := edit.SetTOMLKey(path, "providers.owl", "api_key", gwaddr.Token); err != nil {
 		t.Fatal(err)
 	}
 	if a.Check() == "" {

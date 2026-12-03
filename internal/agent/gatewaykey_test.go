@@ -11,13 +11,13 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 )
 
 // An agent in a WSL distro under NAT reaches the gateway at Windows'
-// address, where gateway.Token is turned away (whqtian on Discord: OpenCode
+// address, where gwaddr.Token is turned away (whqtian on Discord: OpenCode
 // in WSL was written "apiKey": "owl" and refused). Every agent's config
-// carries the LAN sharing key there while sharing is on, and gateway.Token on
+// carries the LAN sharing key there while sharing is on, and gwaddr.Token on
 // loopback, or while nothing is shared.
 func TestGatewayKeyBeyondLoopback(t *testing.T) {
 	home := t.TempDir()
@@ -52,7 +52,7 @@ func TestGatewayKeyBeyondLoopback(t *testing.T) {
 		}
 	}
 
-	want(wsl, gateway.Token) // nothing shared: nothing else to give
+	want(wsl, gwaddr.Token) // nothing shared: nothing else to give
 	if err := access.ConfigureLAN(true, false); err != nil {
 		t.Fatal(err)
 	}
@@ -61,15 +61,15 @@ func TestGatewayKeyBeyondLoopback(t *testing.T) {
 		t.Fatalf("LAN key %q", lan)
 	}
 	want(wsl, lan)
-	want(local, gateway.Token)
-	want("http://localhost:3425", gateway.Token)
+	want(local, gwaddr.Token)
+	want("http://localhost:3425", gwaddr.Token)
 	if k := qoderProviderAt("qoder", "", wsl+"/v1")["apiKey"]; k != lan {
 		t.Errorf("Qoder in WSL: key %q, want the LAN key", k)
 	}
-	if k := qoderProviderAt("qoder", "", local+"/v1")["apiKey"]; k != gateway.TokenFor("qoder") {
+	if k := qoderProviderAt("qoder", "", local+"/v1")["apiKey"]; k != gwaddr.TokenFor("qoder") {
 		t.Errorf("Qoder on loopback: key %q", k)
 	}
-	if !ourKey(lan) || !ourKey(gateway.Token) || ourKey("sk-someone-else") || ourKey("") {
+	if !ourKey(lan) || !ourKey(gwaddr.Token) || ourKey("sk-someone-else") || ourKey("") {
 		t.Error("ourKey tells owl's keys from others wrongly")
 	}
 	if !qoderKeyed(lan, "qoder") {
@@ -79,13 +79,13 @@ func TestGatewayKeyBeyondLoopback(t *testing.T) {
 	if err := access.ConfigureLAN(false, false); err != nil {
 		t.Fatal(err)
 	}
-	want(wsl, gateway.Token)
+	want(wsl, gwaddr.Token)
 }
 
 // T3 Code's owl instance is Claude Code routed with the gateway's
 // address and the token Claude Code is sent with: beyond loopback that is
 // the LAN sharing key, as at.gwKey() routes Claude Code itself.
-// gateway.Token is turned away there, so T3's every call was answered 401
+// gwaddr.Token is turned away there, so T3's every call was answered 401
 // (#1647, ggbdpq).
 func TestT3CodeKeyBeyondLoopback(t *testing.T) {
 	home := t.TempDir()
@@ -121,20 +121,20 @@ func TestT3CodeKeyBeyondLoopback(t *testing.T) {
 	if e := env(wsl); e["ANTHROPIC_AUTH_TOKEN"] != lan {
 		t.Errorf("T3 Code at %s: token %q, want the LAN sharing key", wsl, e["ANTHROPIC_AUTH_TOKEN"])
 	}
-	if e := env("http://127.0.0.1:3425"); e["ANTHROPIC_AUTH_TOKEN"] != gateway.Token {
-		t.Errorf("T3 Code on loopback: token %q, want %q", e["ANTHROPIC_AUTH_TOKEN"], gateway.Token)
+	if e := env("http://127.0.0.1:3425"); e["ANTHROPIC_AUTH_TOKEN"] != gwaddr.Token {
+		t.Errorf("T3 Code on loopback: token %q, want %q", e["ANTHROPIC_AUTH_TOKEN"], gwaddr.Token)
 	}
 	if err := access.ConfigureLAN(false, false); err != nil {
 		t.Fatal(err)
 	}
-	if e := env(wsl); e["ANTHROPIC_AUTH_TOKEN"] != gateway.Token {
-		t.Errorf("T3 Code at %s with nothing shared: token %q, want %q", wsl, e["ANTHROPIC_AUTH_TOKEN"], gateway.Token)
+	if e := env(wsl); e["ANTHROPIC_AUTH_TOKEN"] != gwaddr.Token {
+		t.Errorf("T3 Code at %s with nothing shared: token %q, want %q", wsl, e["ANTHROPIC_AUTH_TOKEN"], gwaddr.Token)
 	}
 }
 
 // Air's and OpenChamber's OpenCode provider block carries the key for the
 // gateway's address, and each row's Check compares against it: beyond
-// loopback, the LAN sharing key. Against gateway.Token there, the rows said
+// loopback, the LAN sharing key. Against gwaddr.Token there, the rows said
 // "owl's gateway won't take its requests" of the config Sync had just
 // written and the gateway does take (#1647, ggbdpq).
 func TestAirAndOpenChamberChecksTakeTheKeyForTheGateway(t *testing.T) {
@@ -148,8 +148,8 @@ func TestAirAndOpenChamberChecksTakeTheKeyForTheGateway(t *testing.T) {
 	if !strings.HasPrefix(lan, access.Prefix) {
 		t.Fatalf("LAN key %q", lan)
 	}
-	if gateway.URL() != "http://172.23.80.1:3425" {
-		t.Fatalf("gateway URL %q", gateway.URL())
+	if gwaddr.URL() != "http://172.23.80.1:3425" {
+		t.Fatalf("gateway URL %q", gwaddr.URL())
 	}
 
 	airDir := airDir(home, filepath.Join(home, ".config"))
@@ -185,14 +185,14 @@ func TestAirAndOpenChamberChecksTakeTheKeyForTheGateway(t *testing.T) {
 	}
 }
 
-// Every agent given the gateway's own address, gateway.URL(), with the key
-// that names it (gateway.TokenFor) or gateway.Token, is given the LAN
+// Every agent given the gateway's own address, gwaddr.URL(), with the key
+// that names it (gwaddr.TokenFor) or gwaddr.Token, is given the LAN
 // sharing key instead while OWL_ADDR pins that address beyond loopback
 // and sharing is on: the gateway takes neither from there (#1647's class).
 func TestPinnedGatewayKeyForEveryWriter(t *testing.T) {
 	home, _ := codexHome(t, "", "")
 	t.Setenv("OWL_ADDR", "172.23.80.1:3425")
-	gw := gateway.URL()
+	gw := gwaddr.URL()
 	if gw != "http://172.23.80.1:3425" {
 		t.Fatalf("gateway URL %q", gw)
 	}
@@ -212,7 +212,7 @@ func TestPinnedGatewayKeyForEveryWriter(t *testing.T) {
 			t.Fatal(err)
 		}
 		jbKey, _ := edit.GetJSON(jb, copilotJBKey)
-		_, zc := zcodeAddress(gw, gateway.Token)
+		_, zc := zcodeAddress(gw, gwaddr.Token)
 		agy := ""
 		if m := regexp.MustCompile(`GEMINI_API_KEY="?([^" ;]+)`).FindStringSubmatch(AgyLaunch("m")); m != nil {
 			agy = strings.Trim(m[1], `'"`)
@@ -250,7 +250,7 @@ func TestPinnedGatewayKeyForEveryWriter(t *testing.T) {
 		if k != lan {
 			t.Errorf("%s at %s: key %q, want the LAN sharing key", agent, gw, k)
 		}
-		if plain[agent] == lan || !strings.HasPrefix(plain[agent], gateway.Token) {
+		if plain[agent] == lan || !strings.HasPrefix(plain[agent], gwaddr.Token) {
 			t.Errorf("%s with nothing shared: key %q, want owl's own", agent, plain[agent])
 		}
 	}

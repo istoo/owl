@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -81,7 +82,7 @@ func TestVSCodeAgentHostNotCodexTestShape(t *testing.T) {
 	}
 	req := httptest.NewRequest("POST", "/v1/responses", strings.NewReader(`{"model":"relay/gpt-5.5","stream":true,"input":"hi"}`))
 	req.Header = vscodeAgentHostHeader()
-	req.Header.Set("Authorization", "Bearer "+Token)
+	req.Header.Set("Authorization", "Bearer "+gwaddr.Token)
 	New().Handler().ServeHTTP(httptest.NewRecorder(), req)
 	head, _, _ := f.last()
 	if head.Get("Originator") != "vscode_agent_host" {

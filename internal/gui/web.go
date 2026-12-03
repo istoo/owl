@@ -21,6 +21,7 @@ import (
 	"github.com/klauspost/compress/gzhttp"
 
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/update"
@@ -548,7 +549,7 @@ func onePort(page http.Handler) http.Handler {
 // an older owl, which doesn't know the mark, still does.
 var toGateway = &httputil.ReverseProxy{
 	Rewrite: func(pr *httputil.ProxyRequest) {
-		u, _ := url.Parse(gateway.URL())
+		u, _ := url.Parse(gwaddr.URL())
 		pr.SetURL(u)
 		pr.Out.Host = pr.In.Host
 		// Rewrite starts from a request with these taken off
@@ -566,8 +567,8 @@ var toGateway = &httputil.ReverseProxy{
 	},
 	FlushInterval: -1, // streams as they come
 	ErrorHandler: func(rw http.ResponseWriter, r *http.Request, err error) {
-		log.Printf("owl web: %s %s: the gateway at %s: %v", r.Method, r.URL.Path, gateway.URL(), err)
-		http.Error(rw, "owl's gateway at "+gateway.URL()+" doesn't answer: "+err.Error(), http.StatusBadGateway)
+		log.Printf("owl web: %s %s: the gateway at %s: %v", r.Method, r.URL.Path, gwaddr.URL(), err)
+		http.Error(rw, "owl's gateway at "+gwaddr.URL()+" doesn't answer: "+err.Error(), http.StatusBadGateway)
 	},
 }
 

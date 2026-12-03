@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -280,12 +281,12 @@ func TestForeignReasoningNeverReachesOpenAI(t *testing.T) {
 		name, path, model, auth string
 		spare, pauseOwn         bool
 	}{
-		{name: "turn on Codex's sign-in", path: CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token"},
-		{name: "compaction on Codex's sign-in", path: CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token"},
-		{name: "turn on Codex's API key", path: CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer sk-test"},
-		{name: "compaction on Codex's API key", path: CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer sk-test"},
-		{name: "turn on a owl account", path: CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token", spare: true, pauseOwn: true},
-		{name: "compaction on a owl account", path: CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token", spare: true, pauseOwn: true},
+		{name: "turn on Codex's sign-in", path: gwaddr.CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token"},
+		{name: "compaction on Codex's sign-in", path: gwaddr.CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token"},
+		{name: "turn on Codex's API key", path: gwaddr.CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer sk-test"},
+		{name: "compaction on Codex's API key", path: gwaddr.CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer sk-test"},
+		{name: "turn on a owl account", path: gwaddr.CodexPath + "/responses", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token", spare: true, pauseOwn: true},
+		{name: "compaction on a owl account", path: gwaddr.CodexPath + "/responses/compact", model: "gpt-6.1-sol", auth: "Bearer chatgpt-token", spare: true, pauseOwn: true},
 		{name: "the gateway's own Responses API", path: "/v1/responses", model: "codex/gpt-6.1-sol", auth: ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

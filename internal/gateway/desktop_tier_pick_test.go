@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -79,7 +80,7 @@ func tierEntries(t *testing.T, list []map[string]any) map[string]map[string]any 
 func desktopListed(t *testing.T) []map[string]any {
 	t.Helper()
 	req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-	req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+	req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 	rec := httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)
 	var out struct {
@@ -187,11 +188,11 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		// by that row's id, goes to the pick, not the session's model
 		s := New()
 		m1 := shownEntry(t, func(e provider.Entry) bool { return e.ID == "fake/m1" })
-		desktopSubagentAsk(t, s, Token+"-claude-desktop", DesktopID(m1), "", "/v1/messages", true)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", DesktopID(m1), "", "/v1/messages", true)
 		if m, _ := u.seen(); m != "m1" {
 			t.Fatalf("the session's turn went to %q", m)
 		}
-		desktopSubagentAsk(t, s, Token+"-claude-desktop", alias, "", "/v1/messages", false)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", alias, "", "/v1/messages", false)
 		if m, _ := u.seen(); m != "claude-sonnet-5-5" {
 			t.Fatalf("haiku's small task went to %q, want the haiku pick claude-sonnet-5-5", m)
 		}
@@ -273,7 +274,7 @@ func TestDesktopTierSharedPick(t *testing.T) {
 		}
 		tiers := rowTiers(t, rows)
 		s := New()
-		desktopSubagentAsk(t, s, Token+"-claude-desktop", DesktopID(sonnet), "", "/v1/messages", true)
+		desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", DesktopID(sonnet), "", "/v1/messages", true)
 		for _, tier := range DesktopTierNames {
 			r := tiers[tier]
 			if r == nil || r["is_family_default"] != true {
@@ -283,7 +284,7 @@ func TestDesktopTierSharedPick(t *testing.T) {
 			if got := DesktopCatalogID(id); got != m1.ID {
 				t.Fatalf("%s's %s read back as %q", tier, id, got)
 			}
-			desktopSubagentAsk(t, s, Token+"-claude-desktop", id, "", "/v1/messages", false)
+			desktopSubagentAsk(t, s, gwaddr.Token+"-claude-desktop", id, "", "/v1/messages", false)
 			if m, _ := u.seen(); m != "m1" {
 				t.Fatalf("%s's small task went to %q, want the pick m1", tier, m)
 			}

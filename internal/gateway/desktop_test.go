@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -39,7 +40,7 @@ func TestAnthropicPrefixedModel(t *testing.T) {
 		t.Fatalf("HEAD /api/hello: %d", rec.Code)
 	}
 	req := httptest.NewRequest("GET", "/v1/models", nil)
-	req.Header.Set("x-api-key", Token+"-claude-desktop")
+	req.Header.Set("x-api-key", gwaddr.Token+"-claude-desktop")
 	rec = httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)
 	if !strings.Contains(rec.Body.String(), `"id":"`+aliasFor("fake/m1")+`"`) {
@@ -78,7 +79,7 @@ func TestClaudeDesktopAliases(t *testing.T) {
 		`event: message_stop`+"\n"+`data: {"type":"message_stop"}`)}
 	setup(t, provider.Anthropic, f)
 	req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-	req.Header.Set("x-api-key", Token)
+	req.Header.Set("x-api-key", gwaddr.Token)
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/2.9939.2 Chrome/138.0.0.0 Electron/37.0.0 Safari/537.36")
 	rec := httptest.NewRecorder()
 	New().Handler().ServeHTTP(rec, req)
@@ -123,8 +124,8 @@ func TestClaudeDesktopAliases(t *testing.T) {
 // its Electron User-Agent still says who it is.
 func TestClaudeDesktopKnown(t *testing.T) {
 	for _, c := range []struct{ key, ua string }{
-		{TokenFor("claude-desktop"), "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/138.0 Electron/37.0 Safari/537.36"},
-		{TokenFor("claude-desktop"), "claude-cli/2.1.200 (external, claude-desktop)"},
+		{gwaddr.TokenFor("claude-desktop"), "Mozilla/5.0 (Macintosh) Claude/2.7032.0 Chrome/138.0 Electron/37.0 Safari/537.36"},
+		{gwaddr.TokenFor("claude-desktop"), "claude-cli/2.1.200 (external, claude-desktop)"},
 		{"", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Claude/2.7032.0 Chrome/138.0 Electron/37.0 Safari/537.36"},
 	} {
 		r := httptest.NewRequest("GET", "/v1/models", nil)

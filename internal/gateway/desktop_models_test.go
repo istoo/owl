@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -36,7 +37,7 @@ func TestClaudeDesktopPickedModels(t *testing.T) {
 	list := func() map[string]desktopRow {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var out struct {
@@ -134,7 +135,7 @@ func TestClaudeDesktopNamesFollowSuffixMode(t *testing.T) {
 	list := func() map[string]string {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models", nil)
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var out struct {
@@ -221,7 +222,7 @@ func TestClaudeDesktopOldBuildModels(t *testing.T) {
 	list := func(ua string) map[string]string {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models", nil)
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		if ua != "" {
 			req.Header.Set("User-Agent", ua)
 		}
@@ -340,7 +341,7 @@ func TestClaudeDesktopCatalogNamedSaysProvider(t *testing.T) {
 	list := func() map[string]desktopRow {
 		t.Helper()
 		req := httptest.NewRequest("GET", "/v1/models?limit=1000", nil)
-		req.Header.Set("x-api-key", TokenFor("claude-desktop"))
+		req.Header.Set("x-api-key", gwaddr.TokenFor("claude-desktop"))
 		rec := httptest.NewRecorder()
 		New().Handler().ServeHTTP(rec, req)
 		var out struct {

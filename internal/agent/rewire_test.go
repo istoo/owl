@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/settings"
 )
 
@@ -58,8 +58,8 @@ func TestPortMovesEveryAgent(t *testing.T) {
 	// QwenPaw, once it has written its agents' settings
 	qwenpawFixture(t, home)
 	setPort(t, 3591)
-	if gateway.URL() != "http://127.0.0.1:3591" {
-		t.Fatalf("Settings' port isn't the gateway's: %s", gateway.URL())
+	if gwaddr.URL() != "http://127.0.0.1:3591" {
+		t.Fatalf("Settings' port isn't the gateway's: %s", gwaddr.URL())
 	}
 	var wired []*Agent
 	for _, a := range All() {
@@ -200,7 +200,7 @@ func TestDriftInstalledOwlOnItsPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := filepath.Join(home, ".codex", "config.toml")
-	os.WriteFile(cfg, []byte("openai_base_url = \"http://127.0.0.1:3591"+gateway.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
+	os.WriteFile(cfg, []byte("openai_base_url = \"http://127.0.0.1:3591"+gwaddr.CodexPath+"\"\nmodel = \"fake/m1\"\n"), 0o644)
 	if d := cx.Drift(); d != nil {
 		t.Fatalf("the installed owl's wiring taken for drift: %+v", d)
 	}
@@ -263,10 +263,10 @@ func TestSetAgainKeepsOriginalsNotWhatWasWrittenSince(t *testing.T) {
 		"plugin:kilo:/k.json":   `{"wrote":{"model":"old"},"value":"old"}`,
 	}
 	now := map[string]string{
-		"claude.base_url":       gateway.URL() + "/v1", // the set took owl's address for the user's
-		"claude.auth_token":     gateway.Token,         // and owl's key
-		"claude.context_tokens": "200000",              // owl's record, renewed
-		"codex.model":           "fake/m1",             // another agent's write, meanwhile
+		"claude.base_url":       gwaddr.URL() + "/v1", // the set took owl's address for the user's
+		"claude.auth_token":     gwaddr.Token,         // and owl's key
+		"claude.context_tokens": "200000",             // owl's record, renewed
+		"codex.model":           "fake/m1",            // another agent's write, meanwhile
 		"plugin:kilo:/k.json":   `{"wrote":{"model":"new"},"value":"new"}`,
 		"another.key":           "fresh", // a key written meanwhile
 	}

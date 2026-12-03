@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -114,7 +115,7 @@ func TestDshCompactMoved(t *testing.T) {
 				t.Fatal(err)
 			}
 			s := New()
-			dshAsk(t, s, path, "fake/m1", dshCompactAsk, TokenFor("dsh"))
+			dshAsk(t, s, path, "fake/m1", dshCompactAsk, gwaddr.TokenFor("dsh"))
 			if got, _ := u.seen(); got != "m2" {
 				t.Fatalf("compaction sent %q, want m2", got)
 			}
@@ -122,7 +123,7 @@ func TestDshCompactMoved(t *testing.T) {
 			if r.Kind != KindCompact || r.Moved == nil || *r.Moved != (ModelMove{To: "fake/m2", Why: movedDshCompact}) {
 				t.Fatalf("trace: kind %q moved %+v", r.Kind, r.Moved)
 			}
-			dshAsk(t, s, path, "fake/m1", "go on", TokenFor("dsh"))
+			dshAsk(t, s, path, "fake/m1", "go on", gwaddr.TokenFor("dsh"))
 			if got, _ := u.seen(); got != "m1" {
 				t.Fatalf("turn sent %q, want m1", got)
 			}
@@ -135,11 +136,11 @@ func TestDshCompactMoved(t *testing.T) {
 // compaction goes on as asked.
 func TestDshCompactLeft(t *testing.T) {
 	for _, tc := range []struct{ name, target, key string }{
-		{"unset", "", TokenFor("dsh")},
-		{"other agent", "fake/m2", TokenFor("opencode")},
-		{"same", "fake/m1", TokenFor("dsh")},
-		{"unserved", "fake/missing", TokenFor("dsh")},
-		{"disabled", "fake/m2", TokenFor("dsh")},
+		{"unset", "", gwaddr.TokenFor("dsh")},
+		{"other agent", "fake/m2", gwaddr.TokenFor("opencode")},
+		{"same", "fake/m1", gwaddr.TokenFor("dsh")},
+		{"unserved", "fake/missing", gwaddr.TokenFor("dsh")},
+		{"disabled", "fake/m2", gwaddr.TokenFor("dsh")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			u := dshSetup(t)

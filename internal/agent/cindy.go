@@ -19,7 +19,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/sessions"
 	_ "github.com/istoo/owl/internal/sqlitedb"
 )
@@ -143,7 +143,7 @@ func cindy() *Agent {
 			}
 			return false
 		},
-		Import: func() string { return CindyLink(gateway.URL()) },
-		Added:  func() (bool, bool) { return cindyAdded(dirs, gateway.URL()) },
+		Import: func() string { return CindyLink(gwaddr.URL()) },
+		Added:  func() (bool, bool) { return cindyAdded(dirs, gwaddr.URL()) },
 	}
 }

@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"net/http"
 	"net/http/httptest"
@@ -112,17 +113,17 @@ func TestVertexNeverAskedEndingWithModel(t *testing.T) {
 	for _, c := range []struct {
 		name, path, body, want string
 	}{
-		{"codex compaction", CodexPath + "/responses",
+		{"codex compaction", gwaddr.CodexPath + "/responses",
 			`{"model":"google-vertex/gemini-3.8-flash","instructions":"You are Codex.","stream":true,"tools":[{"type":"function","name":"shell","parameters":{"type":"object","properties":{}}}],"input":[` + history + `,{"type":"compaction_trigger"}]}`,
 			codexCompactPrompt},
-		{"codex turn ending with the assistant's message", CodexPath + "/responses",
+		{"codex turn ending with the assistant's message", gwaddr.CodexPath + "/responses",
 			`{"model":"google-vertex/gemini-3.8-flash","instructions":"You are Codex.","stream":true,"input":[` + history + `]}`,
 			continueText},
 		// #1533's own request, as zhhe17 posted it: the compaction_trigger
 		// right after a tool's output, which went out as one user turn
 		// holding the functionResponse and the compaction prompt
 		{"#1533: codex compaction after a tool's output", "/v1/responses", issue1533, codexCompactPrompt},
-		{"#1533 on codex's own path", CodexPath + "/responses", issue1533, codexCompactPrompt},
+		{"#1533 on codex's own path", gwaddr.CodexPath + "/responses", issue1533, codexCompactPrompt},
 		// an Anthropic client's tool_result beside its words in one
 		// message, which goes to Gemini the same way (ump45nose's case)
 		{"anthropic tool result and words", "/v1/messages", `{"model":"google-vertex/gemini-3.8-flash","max_tokens":64,"stream":true,
@@ -138,7 +139,7 @@ func TestVertexNeverAskedEndingWithModel(t *testing.T) {
 			compactLastText},
 	} {
 		rec := codexPostTo(s, c.body)
-		if c.path != CodexPath+"/responses" {
+		if c.path != gwaddr.CodexPath+"/responses" {
 			rec = vertexPost(s, c.path, c.body)
 		}
 		if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "model turn") {

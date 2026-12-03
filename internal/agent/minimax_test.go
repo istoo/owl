@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -140,7 +140,7 @@ func TestMiniMaxCode(t *testing.T) {
 		t.Fatalf("config:\n%s", raw)
 	}
 	if mp.Kind != "custom" || mp.API != "anthropic-messages" || mp.Enabled == nil || !*mp.Enabled ||
-		mp.Options["baseURL"] != gateway.URL() || mp.Options["apiKey"] != gateway.Token || mp.Options["authMode"] != "api-key" ||
+		mp.Options["baseURL"] != gwaddr.URL() || mp.Options["apiKey"] != gwaddr.Token || mp.Options["authMode"] != "api-key" ||
 		!reflect.DeepEqual(mp.Options["headers"], map[string]any{"User-Agent": "minimax-code"}) {
 		t.Fatalf("owl's entry:\n%s", raw)
 	}
@@ -190,7 +190,7 @@ func TestMiniMaxCode(t *testing.T) {
 	}
 
 	// broken wiring shows
-	edit := strings.Replace(raw, "apiKey: "+gateway.Token, "apiKey: other", 1)
+	edit := strings.Replace(raw, "apiKey: "+gwaddr.Token, "apiKey: other", 1)
 	os.WriteFile(path, []byte(edit), 0o644)
 	if a.Check() == "" {
 		t.Fatalf("check missed a changed key:\n%s", edit)
@@ -318,7 +318,7 @@ func TestMiniMaxCodeMovedByDesktop(t *testing.T) {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(path)
-	os.WriteFile(path, []byte(strings.Replace(string(b), "apiKey: "+gateway.Token, "apiKey: other", 1)), 0o644)
+	os.WriteFile(path, []byte(strings.Replace(string(b), "apiKey: "+gwaddr.Token, "apiKey: other", 1)), 0o644)
 	if a.Check() == "" {
 		t.Fatal("check missed a changed key in the moved config")
 	}

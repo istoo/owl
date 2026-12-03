@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/update"
 )
@@ -58,7 +58,7 @@ func TestAgyShell(t *testing.T) {
 	if n := a.Notice(); !strings.HasPrefix(n, "Type agy in a new terminal: owl added it to ~/") || !strings.HasSuffix(n, "(in a terminal open now: "+a.Launch()+").") {
 		t.Fatalf("notice: %q", n)
 	}
-	if s := a.Start(); s.Model != "owl/deepseek/pro" || strings.Join(s.Env, " ") != "GEMINI_API_KEY="+gateway.TokenFor("agy")+" GOOGLE_GEMINI_BASE_URL="+gateway.URL() {
+	if s := a.Start(); s.Model != "owl/deepseek/pro" || strings.Join(s.Env, " ") != "GEMINI_API_KEY="+gwaddr.TokenFor("agy")+" GOOGLE_GEMINI_BASE_URL="+gwaddr.URL() {
 		t.Fatalf("Start: %+v", s)
 	}
 
