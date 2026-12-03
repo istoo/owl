@@ -141,7 +141,7 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 | --- | --- | --- | --- | --- |
 | ~~P1~~ | （批次 1 完成）手写"临时文件+重命名"约 70 处，固定临时名（`.tmp`、`.owl-tmp`）在网关与 GUI 两进程同写时互踩，且无 fsync（#1505 同类） | 高 | 低 | → 批次 1 |
 | ~~P2~~ | （批次 2 完成）依赖方向无机器约束 | 高 | 低 | |
-| ~~P3~~ | `agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
+| P3 | （ADR 0007 重新开放；阶段 A 先做）`agent`/`library` 导入整个 `gateway`。设计（2026-11-29）：A 地址与凭据契约（`URL` `Token` `TokenFor` `Port` `Version` `AgentPath` `CodexPath` 等）→ 新建第 1 层包；B 纯模型知识（`AsksAdaptively` `ByStrength` 等）→ `catalog`，`AutoMode*` `AntigravityModel` → `provider`；C1 WSL via → `wslrun`；D MCP hub 契约 → 新建第 0 层包；C2/C3 网关策略与活状态 → 启动时注入；C4 `Desktop*` → 抽包或止步。阶段 0 已由批次 12 反向定案：init 注册是标准方式（不是改为 cli 显式接线） | 高 | 中-高 | 见「待确认」1、2 |
 | ~~P4~~ | （批次 15 完成，遗留见下）改写别的应用文件却没走 `edit` 的地方（如 `sessions` 改 Codex rollout） | 中 | 中 | 批次 1 子 agent 会单列 |
 | ~~P5~~ | `detach`、`contains` 于批次 6 完成；`alive(pid)` 于批次 41 收成 `pidexists.Exists`（4 份：codexrelay、handoff、dirent、gui；`update` 的 unix 版是另一种语义，保留）。只剩逐字相同的 `oneLine` ×5，收益小、未做 | 低-中 | 低 | 批次 6、批次 41 |
 | ~~P6~~ | （批次 3 已完成，12-02 复核：四种写法只剩 `statusErr` 128 处、`statusTErr` 46 处，两处内联 `status(...,"err")` 就是这两个函数的定义；两者一个翻译、一个不翻译，语义不同，保留） 前端报错展示 4 种写法（`statusErr` 90、`statusTErr` 24、内联 `status(e.message,"err")` ≈70、内联 `status(t(e.message),"err")` 28）；otel 页调用未定义的 `toast()`（bug） | 中 | 低 | → 批次 3 |
@@ -226,13 +226,15 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 待确认（需要用户决定）
 
-无。2026-11-30 用户授权"自行决定，给最优方案"，原四项已按 [ADR 0006](decisions/0006-upstream-first.md)（上游优先）定案：
+- 仓库里的上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、git remote `upstream`）是否删除（[ADR 0007](decisions/0007-owl-independent.md)）。
+
+2026-11-30 用户授权"自行决定，给最优方案"，原四项曾按 [ADR 0006](decisions/0006-upstream-first.md)（上游优先）定案；2026-12-03 owl 独立于上游，ADR 0006 由 [ADR 0007](decisions/0007-owl-independent.md) 取代，P3 阶段 A、D 与 P20 重新开放：
 
 | 项 | 决定 | 依据 |
 | --- | --- | --- |
-| P3 拆 gateway 契约包 | 不做 | 分层方向已强制且无违规；只改善粒度，约 85 个文件的同步冲突每次都付 |
+| P3 拆 gateway 契约包 | ~~不做~~ → 重新开放（ADR 0007） | 分层方向已强制且无违规；原理由是同步冲突，已不成立；阶段 A（地址与凭据契约）先做 |
 | P8 计数格式 | 做（批次 38） | 5 处计数无视用户的"中文单位"设置，用户可见缺陷；`ctxShort`（上下文窗口规格）按惯例保留 K/M |
-| P20 i18n 按语言拆分 | 不做 | 实测 V8 编译 4.9ms、执行 0.7ms，本地内嵌资源；该文件 11 月改了 17 次 |
+| P20 i18n 按语言拆分 | ~~不做~~ → 重新开放，低优先级（ADR 0007） | 实测 V8 编译 4.9ms、执行 0.7ms，本地内嵌资源；收益主要是 1.6MB 多余字节 |
 | P44 站点 worker 测试 | 不改 | 本 fork 不部署该 worker，test.yml 已有意排除；改动只会与上游冲突 |
 
 ## 不做的（及理由）
