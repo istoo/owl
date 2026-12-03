@@ -96,9 +96,7 @@ const wbGPTImageModels = `[{"id":"gpt-5.5","name":"GPT-5.5"},
 // built-in's id is the plugin's.
 func wbSignedIn(t *testing.T, id string, st http.Handler) provider.Provider {
 	t.Helper()
-	wbImages.Lock()
-	wbImages.m = map[string]*wbImageList{}
-	wbImages.Unlock()
+	provider.ResetWBImagesForTest()
 	pid := besideFake(t, id, st)
 	if pid != id {
 		t.Fatalf("WorkBuddy's plugin under %q, not %q", pid, id)
@@ -199,7 +197,7 @@ func TestWorkBuddyAIDrawsGPTImage(t *testing.T) {
 		return `{"code":0,"msg":"OK","data":{"created":1,"data":[{"b64_json":"` + base64.StdEncoding.EncodeToString(pngBytes) + `","revised_prompt":"a owl, painted"}]}}`
 	}}
 	p := wbSignedIn(t, provider.WorkBuddyAIID, st)
-	if _, err := wbImageModelsOf(context.Background(), wbConfigClient, p, true); err != nil {
+	if _, err := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, p, true); err != nil {
 		t.Fatal(err)
 	}
 	ds := Drawers(p)
@@ -234,9 +232,7 @@ func TestWorkBuddyAIDrawsGPTImage(t *testing.T) {
 // images are asked through the plugin's fetch, which signs them; the
 // config, outside the plugin's /v2 base, at the plugin's own host.
 func TestWorkBuddyPluginDraws(t *testing.T) {
-	wbImages.Lock()
-	wbImages.m = map[string]*wbImageList{}
-	wbImages.Unlock()
+	provider.ResetWBImagesForTest()
 	st := &wbStudio{models: wbHunyuanModels, answer: func(path string, body map[string]any) string {
 		return `{"code":0,"msg":"OK","data":{"data":[{"b64_json":"` + base64.StdEncoding.EncodeToString(pngBytes) + `"}]}}`
 	}}
@@ -248,7 +244,7 @@ func TestWorkBuddyPluginDraws(t *testing.T) {
 	if !drawsWorkBuddy(*p) {
 		t.Fatal("the WorkBuddy plugin doesn't draw")
 	}
-	if _, err := wbImageModelsOf(context.Background(), wbConfigClient, *p, true); err != nil {
+	if _, err := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, *p, true); err != nil {
 		t.Fatal(err)
 	}
 	if ds := Drawers(*p); len(ds) != 2 || ds[0].ID != "hunyuan-image-alpha" || ds[0].Provider != pid {

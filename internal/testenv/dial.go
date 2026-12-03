@@ -66,7 +66,7 @@ var dialAllowed = map[string]string{
 	"internal/gateway/image_fetch_guard.go publicTransport.RoundTrip": "a caller's download; its direct DialContext is dialPinned, which wraps the dialer in dialguard.Wrap, and through a proxy it is dialguard.Default()",
 	"internal/gateway/image_fetch_guard.go guardDialer":               "the downloader's address check; dialPinned wraps this dialer's DialContext in dialguard.Wrap",
 	"internal/gateway/handover.go forwardCallback":                    "the predecessor owl's unix socket on this computer; no network dial",
-	"internal/gateway/draw_workbuddy.go wbConfigClient":               "its transport goes through netproxy.Dispatch, which wraps its dial",
+	"internal/provider/workbuddy_images.go WBConfigClient":            "its transport goes through netproxy.Dispatch, which wraps its dial",
 
 	"internal/omarchy/hypr.go WatchClicks": "Hyprland's unix socket on this computer; no network dial",
 	"internal/omarchy/niri.go niriDial":    "niri's unix socket on this computer; no network dial",

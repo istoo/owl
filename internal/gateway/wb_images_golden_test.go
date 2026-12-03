@@ -39,7 +39,7 @@ type wbImagesScenario struct {
 // wbFetchIDs is provider.WBImageModelsOf after the move; only this call
 // changes then.
 func wbFetchIDs(p provider.Provider, wait bool) ([]string, error) {
-	ms, err := wbImageModelsOf(context.Background(), wbConfigClient, p, wait)
+	ms, err := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, p, wait)
 	ids := make([]string, 0, len(ms))
 	for _, m := range ms {
 		ids = append(ids, m.ID)
@@ -53,16 +53,12 @@ func wbErrText(err error) string {
 	if err == nil {
 		return ""
 	}
-	return err.Error()
+	return wbConfigSaid(err).Error()
 }
 
 // wbAgeImages makes p's kept list older than its TTL, as an hour would.
-func wbAgeImages(p provider.Provider, d time.Duration) {
-	wbImages.Lock()
-	if e := wbImages.m[wbImagesKey(p)]; e != nil {
-		e.at = time.Now().Add(-d)
-	}
-	wbImages.Unlock()
+func wbAgeImages(d time.Duration) {
+	provider.AgeWBImagesForTest(d)
 }
 
 func wbDrawerLines(p provider.Provider) []string {
@@ -117,7 +113,7 @@ func TestWBImagesGolden(t *testing.T) {
 			t.Fatal(err)
 		}
 		st.setModels(wbGPTImageModels)
-		wbAgeImages(p, 2*time.Hour)
+		wbAgeImages(2 * time.Hour)
 		stale, err := wbFetchIDs(p, false) // answers at once, asks again behind it
 		add(wbImagesScenario{Name: "stale answered", Models: stale, Err: wbErrText(err), Configs: st.count("GET /v3/config"), Drawers: wbDrawerLines(p)})
 		wbWaitConfigs(t, st, 2)

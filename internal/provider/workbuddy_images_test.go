@@ -47,3 +47,29 @@ func TestWorkBuddyAISavedGLMIsTextOnly(t *testing.T) {
 		}
 	}
 }
+
+// A plan's kept image models are its own: the key names the provider and
+// the account, so two accounts of one build (and the two builds) never
+// read each other's list.
+func TestWBImagesKeyKeepsAccountsApart(t *testing.T) {
+	key := func(id, user string) string {
+		p := Provider{ID: id}
+		if user != "" {
+			p.Account = &Account{Agent: id, User: user}
+		}
+		return wbImagesKey(p)
+	}
+	keys := []string{
+		key("workbuddy", "a@example.com"),
+		key("workbuddy", "b@example.com"),
+		key(WorkBuddyAIID, "a@example.com"),
+		key("workbuddy", ""),
+	}
+	seen := map[string]int{}
+	for i, k := range keys {
+		if j, ok := seen[k]; ok {
+			t.Fatalf("providers %d and %d share the key %q", i, j, k)
+		}
+		seen[k] = i
+	}
+}
