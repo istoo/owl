@@ -12,8 +12,10 @@ import (
 // TestGatewayExportsNoContractNames keeps the address, token, version and
 // path contract in internal/gwaddr, the MCP hub, server paths, headers and
 // _meta keys in internal/mcpwire, Claude Desktop's alias, tier and list
-// rules in internal/claudedesk, and the WSL contract and state in
-// internal/wslrun. A name added back here, even as a forwarding alias,
+// rules in internal/claudedesk, the WSL contract and state in
+// internal/wslrun, and the model-thinking knowledge (which model thinks
+// how, and an effort's budget) in internal/catalog. A name added back here,
+// even as a forwarding alias,
 // would let callers keep importing the whole gateway for it (ADR 0003: no
 // old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
@@ -49,6 +51,13 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"wslKeyPrefix": true, "wslKey": true, "wslKeyPath": true, "WSLKey": true,
 		"WSLKeyMade": true, "wslKeyHeld": true, "wslToken": true,
 		"wslServeEverywhere": true,
+
+		"ThinksOnlyWhenAsked": true, "AdaptiveThinking": true, "ByStrength": true,
+		"ThinkingBudget": true, "AsksAdaptively": true, "AdaptiveWithEffort": true,
+		"anthropicModel": true, "claudeVersion": true, "adaptiveOnly": true,
+		"noXhigh": true, "claudeVersionOf": true, "glmOutputEffort": true,
+		"geminiVersion": true, "geminiGeneration": true, "effortRank": true,
+		"budgetOf": true, "effortOf": true, "effortOfBudget": true, "fitEffort": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -95,6 +104,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire and internal/claudedesk", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun and internal/catalog", strings.Join(found, ", "))
 	}
 }
