@@ -82,6 +82,10 @@ internal/keychain
 # configures rather than owns.
 tier 1 config
 internal/settings
+# The gateway's contract with its callers: listen and reach addresses,
+# agent tokens, the version, and the paths agents reach it by. It reads
+# Settings only, so every layer may import it.
+internal/gwaddr
 internal/catalog
 internal/maskrec
 internal/pluginrt
