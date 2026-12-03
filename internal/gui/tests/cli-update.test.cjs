@@ -179,6 +179,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     // fold away under the row, and owl web 760px wide or less (#391) puts
     // them under the name, so the line is no longer tight at 620px, the
     // window's first width, as it was beside the fields; it is on a phone.
+    // The first-run guide (b26480df9) leaves the rows' Add a provider out
+    // while it is shown, which hands the name's line the width that button
+    // held: at 480px it is 342px wide now, not 238px, so the arrow starts
+    // at about 390px. The rule is still that it goes before the name: the
+    // pill reads whole at 420px (282px) and keeps only its arrow at 370px
+    // (232px), with the name uncut and the row inside the window.
     await t.test("a tight row cuts the pill before the name", async () => {
       const all = { cut: false, up: true, words: true, ver: true, label: "更新到 0.159.0" };
       const arrow = { ...all, words: false };
@@ -192,11 +198,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.deepEqual(await lookAt(win), all);
       assert.deepEqual(await at(win, 620), all, "620px window");
       assert.deepEqual(await at(win, 560), all, "560px window");
-      // owl web: everything down to about 500px, then the arrow alone,
+      // owl web: everything down to about 400px, then the arrow alone,
       // the name never cut, on to the narrowest phones
       const web = await open("zh", []);
-      for (const width of [620, 540]) assert.deepEqual(await at(web, width), all, width + "px");
-      for (const width of [480, 430, 400, 375, 340, 320]) assert.deepEqual(await at(web, width), arrow, "the pill kept its words, or the name was cut, at " + width + "px");
+      for (const width of [620, 540, 480, 450, 420]) assert.deepEqual(await at(web, width), all, width + "px");
+      for (const width of [370, 340, 320]) assert.deepEqual(await at(web, width), arrow, "the pill kept its words, or the name was cut, at " + width + "px");
     });
 
     assert.deepEqual(errors, []);
