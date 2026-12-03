@@ -19,7 +19,9 @@ import (
 // which lists image models by tag among its chat models, and its images
 // API, which answers OpenAI's shape inside WorkBuddy's {code, msg, data}.
 type wbStudio struct {
-	models string // the config's models
+	models       string // the config's models
+	configStatus int    // the config's HTTP status; 0 is 200
+	configBody   string // answered as is when set, instead of the models
 
 	mu     sync.Mutex
 	asked  []string // method and path
@@ -38,13 +40,28 @@ func (s *wbStudio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.bodies, s.heads = map[string]map[string]any{}, map[string]http.Header{}
 	}
 	s.bodies[r.URL.Path], s.heads[r.URL.Path] = body, r.Header.Clone()
+	status, raw, models := s.configStatus, s.configBody, s.models
 	s.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	if r.URL.Path == "/v3/config" {
-		io.WriteString(w, `{"code":0,"msg":"OK","data":{"agents":[{"name":"cli","models":["hy3"]}],"models":`+s.models+`}}`)
+		if status != 0 {
+			w.WriteHeader(status)
+		}
+		if raw != "" {
+			io.WriteString(w, raw)
+			return
+		}
+		io.WriteString(w, `{"code":0,"msg":"OK","data":{"agents":[{"name":"cli","models":["hy3"]}],"models":`+models+`}}`)
 		return
 	}
 	io.WriteString(w, s.answer(r.URL.Path, body))
+}
+
+// setModels swaps the config's models, as WorkBuddy would between two asks.
+func (s *wbStudio) setModels(models string) {
+	s.mu.Lock()
+	s.models = models
+	s.mu.Unlock()
 }
 
 func (s *wbStudio) got(path string) (map[string]any, http.Header) {

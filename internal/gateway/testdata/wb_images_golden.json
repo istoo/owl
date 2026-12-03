@@ -1,0 +1,91 @@
+{
+  "scenarios": [
+    {
+      "name": "first fetch",
+      "models": [
+        "hunyuan-image-alpha",
+        "hunyuan-image-alpha-edit",
+        "hunyuan-image-v3.0-art"
+      ],
+      "configs": 1,
+      "drawers": [
+        "hunyuan-image-alpha:images",
+        "hunyuan-image-v3.0-art"
+      ]
+    },
+    {
+      "name": "cache hit",
+      "models": [
+        "hunyuan-image-alpha",
+        "hunyuan-image-alpha-edit",
+        "hunyuan-image-v3.0-art"
+      ],
+      "configs": 1,
+      "drawers": [
+        "hunyuan-image-alpha:images",
+        "hunyuan-image-v3.0-art"
+      ]
+    },
+    {
+      "name": "stale answered",
+      "models": [
+        "hunyuan-image-alpha",
+        "hunyuan-image-alpha-edit",
+        "hunyuan-image-v3.0-art"
+      ],
+      "configs": 1,
+      "drawers": [
+        "hunyuan-image-alpha:images",
+        "hunyuan-image-v3.0-art"
+      ]
+    },
+    {
+      "name": "refreshed",
+      "models": [
+        "gpt-image-2.5-sunburst"
+      ],
+      "configs": 2,
+      "drawers": [
+        "gpt-image-2.5-sunburst:images"
+      ]
+    },
+    {
+      "name": "config http error",
+      "err": "WorkBuddy's config: 502: credits used up (14018)",
+      "configs": 1
+    },
+    {
+      "name": "config http error kept",
+      "err": "WorkBuddy's config: 502: credits used up (14018)",
+      "configs": 1
+    },
+    {
+      "name": "config business error",
+      "err": "WorkBuddy's config: model unavailable (1001)",
+      "configs": 1
+    },
+    {
+      "name": "workbuddy",
+      "models": [
+        "hunyuan-image-alpha",
+        "hunyuan-image-alpha-edit",
+        "hunyuan-image-v3.0-art"
+      ],
+      "configs": 1,
+      "drawers": [
+        "hunyuan-image-alpha:images",
+        "hunyuan-image-v3.0-art"
+      ]
+    },
+    {
+      "name": "workbuddy-ai",
+      "models": [
+        "gpt-image-2.5-sunburst"
+      ],
+      "configs": 1,
+      "drawers": [
+        "gpt-image-2.5-sunburst:images"
+      ]
+    }
+  ]
+}
