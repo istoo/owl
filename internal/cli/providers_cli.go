@@ -1752,17 +1752,28 @@ func serveLog(w io.Writer) {
 	}
 }
 
-func serve() error {
+func serve() (err error) {
 	// A launch agent an older owl wrote points stderr at the very file
-	// serve writes now; writing both would double every line. Read before
-	// QuietStderr, which makes stderr the null device.
+	// serve writes now; writing both would double every line. Both read
+	// before QuietStderr, which makes stderr the null device. toPeople
+	// says the banner is seen: under launchd or a owl tui's background
+	// serve it goes to the null device, so it is logged instead.
 	sameAsLog := applog.StderrIsServe()
+	toPeople := applog.StderrIsTerminal()
 	// A panic's trace goes to stderr as well as the crash file
 	// (debug.SetCrashOutput); where no person reads stderr, that copy
 	// would land raw where stderr points. The gateway's own lines go to
 	// the stderr that was there, already scrubbed.
 	stderr, restore := applog.QuietStderr()
 	defer func() {
+		// why serve ends must be in its log, which is the one place
+		// launchd's and tui's background serve leave a trace: main's
+		// "owl: …" line goes to stderr, the null device there. Written
+		// before the log goes back to stderr. A person in a terminal sees
+		// it twice (this line and main's), which is harmless.
+		if err != nil {
+			log.Printf("serve: stopped: %v", err)
+		}
 		// the log's writer is the stderr that was there; point it back at
 		// the restored one before QuietStderr closes its copy
 		restore()
@@ -1795,6 +1806,12 @@ func serve() error {
 	fmt.Println(muted.Render("  OpenAI  "), public+"/v1/chat/completions", muted.Render("·"), public+"/v1/responses")
 	fmt.Println(muted.Render("  Anthropic"), public+"/v1/messages")
 	fmt.Println(muted.Render("  key     "), gateway.Token, muted.Render(keyNote()))
+	if !toPeople {
+		// a service's or a background serve's banner is the null device;
+		// keep what helps a report, never the key above
+		log.Printf("serve: gateway on %s", gateway.URL())
+		log.Printf("serve: openai %s/v1/chat/completions and %s/v1/responses; anthropic %s/v1/messages", public, public, public)
+	}
 	if l := tlsLine(); l != "" {
 		fmt.Println(l)
 	}
@@ -1804,15 +1821,27 @@ func serve() error {
 	n := len(provider.Catalog())
 	if err := provider.FileError(); err != nil {
 		fmt.Println(amber.Render("!"), err) // served without it, as no providers
+		if !toPeople {
+			log.Printf("serve: ! %v", err)
+		}
 	}
 	if n == 0 {
 		fmt.Println(amber.Render("!"), "no models yet ·", "owl provider add deepseek sk-…")
+		if !toPeople {
+			log.Printf("serve: ! no models yet; owl provider add deepseek sk-…")
+		}
 	} else {
 		fmt.Printf("  %d models · %s\n", n, muted.Render("owl models"))
+		if !toPeople {
+			log.Printf("serve: %d models", n)
+		}
 	}
 	for _, x := range provider.Excluded() {
 		if x.SignedOut {
 			fmt.Println(amber.Render("!"), x.Agent+":", x.Why)
+			if !toPeople {
+				log.Printf("serve: ! %s: %s", x.Agent, x.Why)
+			}
 		}
 	}
 	// an update put in where this runs from is restarted into
@@ -1831,7 +1860,7 @@ func serve() error {
 	go provider.KeepRemotesUpdated(ctx, version)
 	// the models a Remote owl's agents are on, as the app follows them
 	go agent.KeepFollowingRemote(ctx, 30*time.Second)
-	err := s.ListenAndServe(ctx)
+	err = s.ListenAndServe(ctx)
 	if exe := follow.restartTo(); exe != "" {
 		// the plugin hosts end, waited for, first, as owl web's
 		// reexec does (#3285)

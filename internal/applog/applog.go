@@ -85,6 +85,21 @@ func ServePath() string { return filepath.Join(appdir.Logs(), ServeName) }
 // ServeOldPath is serve's log before the last rotation.
 func ServeOldPath() string { return filepath.Join(appdir.Logs(), ServeOldName) }
 
+// StderrIsTerminal reports whether a person reads the process's stderr: a
+// character device that isn't the null device. Read it before QuietStderr.
+// It tells `owl serve` whether its banner would be seen, or should also be
+// logged (#P51).
+func StderrIsTerminal() bool {
+	fi, err := os.Stderr.Stat()
+	if err != nil || fi.Mode()&os.ModeCharDevice == 0 {
+		return false
+	}
+	if null, err := os.Stat(os.DevNull); err == nil && os.SameFile(fi, null) {
+		return false
+	}
+	return true
+}
+
 // StderrIsServe reports whether the process's stderr is already the file
 // serve.log: a launch agent an older owl wrote pointed launchd's
 // StandardErrorPath at it, so this process's stderr and the file StartServe
