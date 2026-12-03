@@ -24,8 +24,8 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
-	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 )
 
@@ -48,12 +48,6 @@ import (
 // "kind": "video" (#1446) is asked the same way, at the OpenAI-shaped
 // videos API under its base, on the key that started the video.
 
-// grokVideoModels are the video models a Grok subscription makes videos with.
-var grokVideoModels = []catalog.Model{
-	{ID: "grok-imagine-video", Name: "Grok Imagine Video"},
-	{ID: "grok-imagine-video-1.5", Name: "Grok Imagine Video 1.5"},
-}
-
 // grokVideoAspects are the aspect ratios Grok's video API takes.
 var grokVideoAspects = []string{"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"}
 
@@ -65,134 +59,11 @@ const maxVideoBytes = 512 << 20
 // made between them, so Settings' Image generation timeout isn't it.
 const videoTimeout = 5 * time.Minute
 
-// Videomakers are the models a provider can make videos with: a Grok
-// subscription's, another owl's, a preset plan's models when owl
-// implements that vendor's video API, a MiniMax API key's H3 models
-// (video_minimax.go), and those a provider's own model list marks as video
-// models (customVideomakers).
-func Videomakers(p provider.Provider) []catalog.Model { return VideomakersOf(p, p.Available) }
-
-// VideomakersOf is Videomakers with p's model list from avail, called only
-// when it is wanted, as DrawersOf is: the Providers page has each
-// provider's list at hand. What avail gives is only read.
-func VideomakersOf(p provider.Provider, avail func() []catalog.Model) []catalog.Model {
-	if p.IsRemoteOwl() {
-		out := catalog.LiveVideomakers(p.ID)
-		for i := range out {
-			out[i].Provider = p.ID
-		}
-		return out
-	}
-	if out := p.PlanVideos(); len(out) > 0 {
-		return out
-	}
-	if filmsMiniMax(p) {
-		return minimaxVideomakers(p)
-	}
-	if !drawsGrok(p) {
-		return customVideomakersOf(p, avail)
-	}
-	out := slices.Clone(grokVideoModels)
-	for i := range out {
-		out[i].Provider = p.ID
-	}
-	return out
-}
-
-// OfferedVideomakers are Videomakers less those the user unticked in p's
-// editor (provider.HiddenVideomakers, axelburks on Discord), as
-// OfferedDrawers are of its image models: the video models a list offers to
-// pick from and Automatic picks among. A request that names a hidden one
-// still makes its video (bareVideomaker and videosCreate read Videomakers).
-func OfferedVideomakers(p provider.Provider) []catalog.Model {
-	ms := Videomakers(p)
-	if len(p.HiddenVideomakers) == 0 {
-		return ms
-	}
-	return slices.DeleteFunc(slices.Clone(ms), func(m catalog.Model) bool { return p.VideomakerHidden(m.ID) })
-}
-
-// customVideomakers are the video models of a provider set up with a base
-// URL — not a subscription's account, not another owl, not a preset plan
-// whose own video API owl speaks — that its fetched model list marks
-// "kind": "video" (catalog.LiveVideomakers, #1446), or the user said make
-// videos (provider.SetModelKind, #1399). They are asked at the
-// OpenAI-shaped videos API under its base, as another owl's are. A
-// model's name alone makes none of them one: a list that doesn't say so,
-// and a user who doesn't, leave the provider making no videos. A plugin's
-// are the models it says give video (capabilities.output.video), asked
-// through its fetch on the account (XYenon's Google AI Studio plugin, Veo).
-func customVideomakers(p provider.Provider) []catalog.Model {
-	return customVideomakersOf(p, p.Available)
-}
-
-func customVideomakersOf(p provider.Provider, avail func() []catalog.Model) []catalog.Model {
-	if p.IsPlugin() && !drawsGrok(p) {
-		var out []catalog.Model
-		for _, m := range avail() {
-			if slices.Contains(m.OutputModalities, "video") {
-				m.Provider = p.ID
-				out = append(out, m)
-			}
-		}
-		return out
-	}
-	if p.Account != nil || p.IsRemoteOwl() || len(p.PlanVideos()) > 0 || filmsMiniMax(p) || videoBase(p) == "" {
-		return nil
-	}
-	out := catalog.LiveVideomakers(p.ID)
-	for i := range out {
-		out[i].Provider = p.ID
-	}
-	if isArk(p) {
-		// a Volcengine Ark key's Seedance models (pay-as-you-go, or one
-		// added by hand), those its list has and those the user picked, as
-		// Drawers takes a Seedream; Ark makes them at its own
-		// content-generation tasks (arkFilms). A list fetched now has them
-		// as LiveVideomakers already (its domain VideoGeneration); one
-		// fetched before has them among its chat models, until the next
-		// fetch
-		ms := slices.Clone(avail())
-		for _, id := range p.Models {
-			ms = append(ms, catalog.Model{ID: id, Name: id})
-		}
-		for _, m := range ms {
-			if arkVideoModel(m.ID) && !slices.ContainsFunc(out, func(o catalog.Model) bool { return o.ID == m.ID }) {
-				m.Provider, m.Films = p.ID, true
-				out = append(out, m)
-			}
-		}
-	}
-	// those the user said make videos, whatever the list says, and none
-	// they said draws (shen-joe, #1399: a relay whose /models marks none)
-	for _, id := range p.KindModels(provider.KindVideo) {
-		if !slices.ContainsFunc(out, func(m catalog.Model) bool { return m.ID == id }) {
-			out = append(out, kindModel(p, id))
-		}
-	}
-	return slices.DeleteFunc(out, func(m catalog.Model) bool { return p.ModelKind(m.ID) == provider.KindImage })
-}
-
-// videoBase is the root of the OpenAI-shaped videos API of another owl
-// or a provider set up with a base URL: its Chat base, or a Responses-only
-// relay's Responses base, under which it serves the images API too; a
-// plugin's fetch whatever API its chat is on (Provider.OpenAIBase).
-func videoBase(p provider.Provider) string {
-	return strings.TrimRight(cmp.Or(p.OpenAIBase(), p.Base(provider.Responses)), "/")
-}
-
 // filmsCustom is whether p makes model as its model list says
 // (customVideomakers): at its OpenAI-shaped videos API, or, at Volcengine
 // Ark, at Ark's tasks (arkFilms).
 func filmsCustom(p provider.Provider, model string) bool {
-	return slices.ContainsFunc(customVideomakers(p), func(m catalog.Model) bool { return m.ID == model })
-}
-
-// arkVideoModel is whether id, a model of a Volcengine Ark key's list, is
-// one of Ark's Seedance video models (doubao-seedance-1-0-pro-250528,
-// doubao-seedance-2-0-260128…).
-func arkVideoModel(id string) bool {
-	return strings.Contains(strings.ToLower(id), "seedance")
+	return slices.ContainsFunc(media.CustomVideomakers(p), func(m catalog.Model) bool { return m.ID == model })
 }
 
 // arkFilms is whether p makes model at Volcengine Ark's asynchronous
@@ -208,7 +79,7 @@ func arkFilms(p provider.Provider, model string) bool {
 	if p.Preset == "volcengine" && slices.ContainsFunc(p.PlanVideos(), func(m catalog.Model) bool { return m.ID == model }) {
 		return true
 	}
-	return isArk(p) && filmsCustom(p, model)
+	return media.IsArk(p) && filmsCustom(p, model)
 }
 
 // arkTasks is where p, at Volcengine Ark, starts and is asked after a video.
@@ -253,83 +124,11 @@ func markedKey(p provider.Provider, by string) (provider.Provider, bool) {
 		return p, by == "0"
 	}
 	for _, k := range p.KeysOn() {
-		if q := p.WithKey(k); keyMark(q) == by && (videoBase(q) != "" || filmsMiniMax(q)) {
+		if q := p.WithKey(k); keyMark(q) == by && (media.VideoBase(q) != "" || media.FilmsMiniMax(q)) {
 			return q, true
 		}
 	}
 	return p, false
-}
-
-// videomaker is the model a request that names none makes its video with:
-// the Settings' VideoGen while it resolves, else AutoVideomaker's, unless
-// the Settings turned image generation off, which turns video off with
-// it. None when it is off or no provider makes videos.
-func videomaker() (string, bool) {
-	st := settings.Load()
-	if st.ImageGen == "off" {
-		return "", false
-	}
-	if v := st.VideoGen; v != "" && VideomakerMissingOf(v) == "" {
-		return v, true
-	}
-	m := AutoVideomaker()
-	return m, m != ""
-}
-
-// VideomakerMissing is the model Settings › Models › Images › Video generation
-// names when owl can't make videos with it any more, so that
-// AutoVideomaker's makes them in its place, as DrawerMissing is Image
-// generation's. "" when none is named or it resolves.
-func VideomakerMissing() string { return VideomakerMissingOf(settings.Shared().VideoGen) }
-
-// VideomakerMissingOf is v, a Video generation pick, when owl can't
-// make videos with it: its provider is gone, off or decide-only, or no
-// longer has it among its Videomakers (a custom provider's model the user
-// no longer marks a video model, #1399). A routing group resolves while
-// one of its members makes videos.
-func VideomakerMissingOf(v string) string {
-	if v == "" {
-		return ""
-	}
-	if provider.IsGroupRef(v) {
-		if _, _, ok := mediaGroupFirst(v, provider.KindVideo); ok {
-			return ""
-		}
-		return v
-	}
-	id, model, _ := strings.Cut(v, "/")
-	p, err := provider.Find(id)
-	if err != nil || !p.On() || p.DecideOnly() {
-		return v
-	}
-	if slices.ContainsFunc(Videomakers(*p), func(m catalog.Model) bool { return m.ID == model }) {
-		return ""
-	}
-	return v
-}
-
-// AutoVideomaker is the model a request that names none makes its video
-// with: the first model of the first provider that makes any. "" when none
-// can. A MiniMax API key's H3 comes after every other: it is paid by the
-// second from the key's balance, and a key set up for chat would
-// otherwise take videos a subscription made before.
-func AutoVideomaker() string {
-	paid := ""
-	for _, p := range provider.All() {
-		if !p.On() || p.DecideOnly() {
-			continue
-		}
-		if ms := OfferedVideomakers(p); len(ms) > 0 {
-			if filmsMiniMax(p) {
-				if paid == "" {
-					paid = p.ID + "/" + ms[0].ID
-				}
-				continue
-			}
-			return p.ID + "/" + ms[0].ID
-		}
-	}
-	return paid
 }
 
 // bareVideomaker is the provider that makes videos with model named without
@@ -343,7 +142,7 @@ func bareVideomaker(name string) (provider.Provider, string, bool) {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
-		for _, m := range Videomakers(p) {
+		for _, m := range media.Videomakers(p) {
 			if m.ID == name {
 				return p, name, true
 			}
@@ -352,7 +151,7 @@ func bareVideomaker(name string) (provider.Provider, string, bool) {
 	// any grok-imagine-video*, as videosCreate takes with the provider
 	// named: the vendor's newer ones work before owl lists them (#1857)
 	for _, p := range provider.All() {
-		if p.On() && !p.DecideOnly() && drawsGrok(p) && strings.HasPrefix(name, grokVideoFamily) {
+		if p.On() && !p.DecideOnly() && media.DrawsGrok(p) && strings.HasPrefix(name, grokVideoFamily) {
 			return p, name, true
 		}
 	}
@@ -898,7 +697,7 @@ func videoMaker(id string) (p provider.Provider, vendorID string, started time.T
 		return p, "", started, fmt.Errorf("%q isn't the id of a video owl is making", id)
 	}
 	found, ferr := provider.Find(pid)
-	if ferr == nil && filmsMiniMax(*found) {
+	if ferr == nil && media.FilmsMiniMax(*found) {
 		// a MiniMax task is its key's account's: asked on that key
 		q, ok := markedKey(*found, by)
 		if !ok {
@@ -906,7 +705,7 @@ func videoMaker(id string) (p provider.Provider, vendorID string, started time.T
 		}
 		return q, vendorID, started, nil
 	}
-	if ferr == nil && !drawsGrok(*found) && !found.IsRemoteOwl() && len(found.PlanVideos()) == 0 && len(customVideomakers(*found)) > 0 {
+	if ferr == nil && !media.DrawsGrok(*found) && !found.IsRemoteOwl() && len(found.PlanVideos()) == 0 && len(media.CustomVideomakers(*found)) > 0 {
 		// asked on the key that started it
 		q, ok := markedKey(*found, by)
 		if !ok {
@@ -914,7 +713,7 @@ func videoMaker(id string) (p provider.Provider, vendorID string, started time.T
 		}
 		return q, vendorID, started, nil
 	}
-	if ferr != nil || !drawsGrok(*found) && !found.IsRemoteOwl() && len(found.PlanVideos()) == 0 {
+	if ferr != nil || !media.DrawsGrok(*found) && !found.IsRemoteOwl() && len(found.PlanVideos()) == 0 {
 		return p, "", started, fmt.Errorf("no provider %q makes videos here", pid)
 	}
 	if found.Account == nil && found.PlansMixed() {
@@ -992,7 +791,7 @@ func asOurs(b []byte, p provider.Provider, id string) (map[string]any, error) {
 // another owl, or a provider whose model list marks video models, but
 // for xAI's own API (filmsXAI), which has none.
 func filmsOpenAI(p provider.Provider) bool {
-	return p.IsRemoteOwl() || len(customVideomakers(p)) > 0 && !isArk(p) && !xaiHost(p)
+	return p.IsRemoteOwl() || len(media.CustomVideomakers(p)) > 0 && !media.IsArk(p) && !xaiHost(p)
 }
 
 // xaiHost is whether p is a provider set up with a key for xAI's own API.
@@ -1014,23 +813,23 @@ func filmsXAI(p provider.Provider, model string) bool {
 // grokVideosRoot is the root Grok's videos API is under: a Grok
 // subscription's Responses base, or an xAI key's API.
 func grokVideosRoot(p provider.Provider) string {
-	return strings.TrimRight(cmp.Or(p.Base(provider.Responses), videoBase(p)), "/")
+	return strings.TrimRight(cmp.Or(p.Base(provider.Responses), media.VideoBase(p)), "/")
 }
 
 // remoteVideoURL is where another owl, or a provider's OpenAI-shaped
 // videos API, answers for a video, with suffix ("" or "/content").
 func remoteVideoURL(p provider.Provider, vendorID, suffix string) string {
-	return videoBase(p) + "/videos/" + url.PathEscape(theirVideoID(vendorID)) + suffix
+	return media.VideoBase(p) + "/videos/" + url.PathEscape(theirVideoID(vendorID)) + suffix
 }
 
 // videoStatus asks the vendor how a video is going.
 func (s *Server) videoStatus(ctx context.Context, p provider.Provider, vendorID string) (videoState, int, error) {
-	if filmsMiniMax(p) {
+	if media.FilmsMiniMax(p) {
 		return s.minimaxVideoStatus(ctx, p, vendorID)
 	}
 	var st videoState
 	at := grokVideosRoot(p) + "/videos/" + url.PathEscape(vendorID)
-	ark := p.Preset == "volcengine" || isArk(p)
+	ark := p.Preset == "volcengine" || media.IsArk(p)
 	if ark {
 		at = arkTasks(p) + "/" + url.PathEscape(vendorID)
 	}
@@ -1077,14 +876,14 @@ func (s *Server) videosCreate(w http.ResponseWriter, r *http.Request) {
 		s.record(call)
 	}
 	if f.Model == "" {
-		m, ok := videomaker()
+		m, ok := media.Videomaker()
 		if !ok {
 			fail(400, "no model to make videos with: sign in to a Grok subscription or set up a provider that makes videos (a MiniMax API key makes them with MiniMax-H3), and leave Settings → Models → Images → Image generation on, or name one")
 			return
 		}
 		f.Model, call.Model = m, m
 	}
-	p, model, ok := mediaGroupFirst(f.Model, provider.KindVideo)
+	p, model, ok := media.MediaGroupFirst(f.Model, provider.KindVideo)
 	if !ok {
 		p, model, ok = provider.Resolve(f.Model)
 	}
@@ -1099,10 +898,10 @@ func (s *Server) videosCreate(w http.ResponseWriter, r *http.Request) {
 		fail(404, fmt.Sprintf("owl knows no model %q to make videos with", f.Model))
 		return
 	}
-	g, ms, isGroup := mediaMembers(f.Model, provider.KindVideo)
+	g, ms, isGroup := media.MediaMembers(f.Model, provider.KindVideo)
 	if !isGroup {
 		g, ms, isGroup = groupToMake(f.Model, p, model, func(ref string) (provider.Group, []provider.Member, bool) {
-			return mediaMembers(ref, provider.KindVideo)
+			return media.MediaMembers(ref, provider.KindVideo)
 		})
 	}
 	if isGroup {
@@ -1137,7 +936,7 @@ func (s *Server) videosCreate(w http.ResponseWriter, r *http.Request) {
 		if keyHeld {
 			keeps = groupKeeps(keyWho, g, ms)
 		}
-		t := s.drawingTries(g, ms, keeps, servesKind(provider.KindVideo))
+		t := s.drawingTries(g, ms, keeps, media.ServesKind(provider.KindVideo))
 		if len(t) == 0 && keeps != nil {
 			fail(keyGroupRefusal(w, keyWho, f.Model, ms))
 			return
@@ -1303,8 +1102,8 @@ func (s *Server) startVideo(ctx context.Context, r *http.Request, p provider.Pro
 		// an Ark key's video is a task of that key's account: its id names
 		// the key, as a plan's does, and it is asked after there; an xAI
 		// key's request likewise
-		onKey = isArk(p) || filmsXAI(p, model)
-	} else if makesMiniMaxVideo(p, model) {
+		onKey = media.IsArk(p) || filmsXAI(p, model)
+	} else if media.MakesMiniMaxVideo(p, model) {
 		// on the first key a chat for the model would go to that the
 		// calling key may use, the next while one's plan doesn't make H3
 		// (a Token Plan's); the video's id names the key it is asked on
@@ -1340,9 +1139,9 @@ func (s *Server) startVideo(ctx context.Context, r *http.Request, p provider.Pro
 	}
 	xai := !v.remote && filmsXAI(p, model)
 	v.custom = !v.remote && !volcengine && !xai && filmsCustom(p, model)
-	minimax := !v.remote && !v.custom && makesMiniMaxVideo(p, model)
+	minimax := !v.remote && !v.custom && media.MakesMiniMaxVideo(p, model)
 	// any grok-imagine-video*, not only those listed: the vendor's newer ones work before owl names them
-	if !v.remote && !v.custom && !volcengine && !minimax && !xai && (!drawsGrok(p) || !strings.HasPrefix(model, grokVideoFamily)) {
+	if !v.remote && !v.custom && !volcengine && !minimax && !xai && (!media.DrawsGrok(p) || !strings.HasPrefix(model, grokVideoFamily)) {
 		v.unfit = true
 		return v, 400, fmt.Errorf(`%s/%s can't make videos: owl makes videos with a Grok subscription's or an xAI API key's grok-imagine-video, Volcengine Agent Plan's or an Ark key's Seedance models, a MiniMax API key's MiniMax-H3 models, another owl's, and a provider's models its own model list marks "kind": "video" or that you mark a Video model (right-click the model in the provider's editor: Makes…)`, p.ID, model)
 	}
@@ -1354,7 +1153,7 @@ func (s *Server) startVideo(ctx context.Context, r *http.Request, p provider.Pro
 	case v.remote, v.custom:
 		// a provider's OpenAI-shaped videos API is asked as another
 		// owl's is: OpenAI's body, its answer its own
-		at, field, body = videoBase(p)+"/videos", "id", remoteVideoBody(model, f)
+		at, field, body = media.VideoBase(p)+"/videos", "id", remoteVideoBody(model, f)
 	case volcengine:
 		at, field, body = arkTasks(p), "id", volcengineVideoBody(model, f)
 	case minimax:
@@ -1362,7 +1161,7 @@ func (s *Server) startVideo(ctx context.Context, r *http.Request, p provider.Pro
 		if body, err = minimaxVideoBody(model, f); err != nil {
 			return v, 400, err
 		}
-		at, field = minimaxHost(p)+"/v2/video_generation", "task_id"
+		at, field = media.MinimaxHost(p)+"/v2/video_generation", "task_id"
 	default:
 		var err error
 		if body, err = grokVideoBody(model, f); err != nil {
@@ -1401,7 +1200,7 @@ func videoAsker(r *http.Request, p provider.Provider) (provider.Provider, string
 	if !held {
 		return p, ""
 	}
-	if !p.IsRemoteOwl() && (filmsOpenAI(p) || filmsMiniMax(p) || isArk(p) && len(customVideomakers(p)) > 0) {
+	if !p.IsRemoteOwl() && (filmsOpenAI(p) || media.FilmsMiniMax(p) || media.IsArk(p) && len(media.CustomVideomakers(p)) > 0) {
 		if p.Key == "" && p.Account == nil || accountAllowed(who, candidate{p: p}) {
 			return p, ""
 		}

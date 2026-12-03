@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -60,7 +61,7 @@ func searchesOwn(p provider.Provider) bool {
 	if !searchServed() || settings.Shared().Searcher == "off" {
 		return false
 	}
-	return provider.KimiCodeSearch(p) != "" || glmSearches(p) || wbSearches(p) || (googleAccount(p) || geminiKeySearches(p)) && searcherModel(p) != ""
+	return provider.KimiCodeSearch(p) != "" || glmSearches(p) || wbSearches(p) || (media.GoogleAccount(p) || geminiKeySearches(p)) && searcherModel(p) != ""
 }
 
 // searchingOn is ctx for the searches made for a model of p.

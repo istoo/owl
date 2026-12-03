@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -115,7 +116,7 @@ func (s *Server) decideBySystemOne(w http.ResponseWriter, r *http.Request, req m
 // shape. false when no provider serves the model there, and the caller
 // says so as it would.
 func (s *Server) systemOneByDecisions(w http.ResponseWriter, r *http.Request, body []byte, asked string) bool {
-	if _, _, ok := resolveRetrievalModel(asked, kindDecision); !ok {
+	if _, _, ok := resolveRetrievalModel(asked, media.KindDecision); !ok {
 		return false
 	}
 	req, keys, err := systemOneAsDecisions(body)

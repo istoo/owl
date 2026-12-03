@@ -8,6 +8,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -128,7 +129,7 @@ func TestMissingImageGenerationModelIsSaid(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if got := DrawerMissing(); got != "gone/gpt-image-2" {
+	if got := media.DrawerMissing(); got != "gone/gpt-image-2" {
 		t.Fatalf("DrawerMissing = %q", got)
 	}
 	code, _, raw := postImages(t, s, "/v1/images/generations", "application/json", `{"prompt":"a owl"}`)
@@ -139,7 +140,7 @@ func TestMissingImageGenerationModelIsSaid(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if got := DrawerMissing(); got != "" {
+	if got := media.DrawerMissing(); got != "" {
 		t.Fatalf("DrawerMissing with off = %q", got)
 	}
 }

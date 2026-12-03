@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -202,7 +203,7 @@ func TestDrawCappedSaysWhenItIsBack(t *testing.T) {
 func TestDrawerIsTheSettingOrAutomatic(t *testing.T) {
 	s, e := easeled(t)
 	// no model named: owl picks one the provider can draw with
-	if m, ok := drawer(); !ok || !strings.HasPrefix(m, "art/") {
+	if m, ok := media.DrawerChoice(); !ok || !strings.HasPrefix(m, "art/") {
 		t.Fatalf("drawer = %q %v", m, ok)
 	}
 	st := settings.Load()
@@ -273,8 +274,8 @@ func TestMarkedImageModelDrawsAtTheImagesAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, _ = provider.Find("art")
-	if !slices.ContainsFunc(Drawers(*p), func(m catalog.Model) bool { return m.ID == "jimeng-4.0" }) {
-		t.Fatalf("not listed to draw: %v", Drawers(*p))
+	if !slices.ContainsFunc(media.Drawers(*p), func(m catalog.Model) bool { return m.ID == "jimeng-4.0" }) {
+		t.Fatalf("not listed to draw: %v", media.Drawers(*p))
 	}
 	st := settings.Load()
 	st.ImageGen = "art/jimeng-4.0"
@@ -457,12 +458,12 @@ func TestVolcengineAgentPlanDrawers(t *testing.T) {
 	}
 	pr := provider.Preset("volcengine")
 	p.Chat, p.Responses, p.Anthropic = pr.Regions[1].Chat, pr.Regions[1].Responses, pr.Regions[1].Anthropic
-	ds, want := Drawers(p), p.PlanDrawers()
+	ds, want := media.Drawers(p), p.PlanDrawers()
 	if len(ds) == 0 || !slices.EqualFunc(ds, want, func(a, b catalog.Model) bool { return a.ID == b.ID }) {
 		t.Fatalf("Agent Plan drawers: %+v, want preset plan's %+v", ds, want)
 	}
 	p.Chat, p.Responses, p.Anthropic = pr.Regions[0].Chat, pr.Regions[0].Responses, pr.Regions[0].Anthropic
-	if ds := Drawers(p); len(ds) != 0 {
+	if ds := media.Drawers(p); len(ds) != 0 {
 		t.Fatalf("Coding Plan drawers: %+v", ds)
 	}
 }
@@ -498,7 +499,7 @@ func TestListedImageModelsDraw(t *testing.T) {
 		t.Fatalf("live %v", live)
 	}
 	var ids []string
-	for _, m := range Drawers(p) {
+	for _, m := range media.Drawers(p) {
 		ids = append(ids, m.ID)
 	}
 	if strings.Join(ids, ",") != "gpt-image-2,flux-kontext-pro" {
@@ -530,11 +531,11 @@ func TestCodexAccountDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	// one: the backend picks the model itself (#1865)
-	if ds := Drawers(*p); len(ds) != 1 || ds[0].ID != "gpt-image-2" || ds[0].Name != "GPT Image" {
+	if ds := media.Drawers(*p); len(ds) != 1 || ds[0].ID != "gpt-image-2" || ds[0].Name != "GPT Image" {
 		t.Fatalf("drawers %v", ds)
 	}
 	// Automatic asks for what Codex CLI asks for
-	if m, ok := drawer(); !ok || m != "codex/gpt-image-2" {
+	if m, ok := media.DrawerChoice(); !ok || m != "codex/gpt-image-2" {
 		t.Fatalf("drawer = %q %v", m, ok)
 	}
 	s := New()
@@ -687,10 +688,10 @@ func TestGrokAccountDraws(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ds := Drawers(*p); len(ds) != 2 || ds[0].ID != "grok-imagine-image" || ds[1].ID != "grok-imagine-image-quality" || ds[0].Provider != "grok" {
+	if ds := media.Drawers(*p); len(ds) != 2 || ds[0].ID != "grok-imagine-image" || ds[1].ID != "grok-imagine-image-quality" || ds[0].Provider != "grok" {
 		t.Fatalf("drawers %v", ds)
 	}
-	if m, ok := drawer(); !ok || m != "grok/grok-imagine-image" {
+	if m, ok := media.DrawerChoice(); !ok || m != "grok/grok-imagine-image" {
 		t.Fatalf("drawer = %q %v", m, ok)
 	}
 	s := New()

@@ -27,19 +27,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
-
-// minimaxDrawModels are the image models every MiniMax API key draws with.
-// image-01 draws from a prompt, or a portrait as its subject reference;
-// image-01-live is the same in a style (style.style_type).
-var minimaxDrawModels = []catalog.Model{
-	{ID: "image-01", Name: "MiniMax Image-01", Draws: true, Images: true},
-	{ID: "image-01-live", Name: "MiniMax Image-01 Live", Draws: true, Images: true},
-	{ID: "MiniMax-H3-Image", Name: "MiniMax H3 Image", Draws: true, Images: true},
-	{ID: "MiniMax-H3-Image-Highspeed", Name: "MiniMax H3 Image Highspeed", Draws: true, Images: true},
-}
 
 // minimaxH3Image is whether model is one of MiniMax's H3 image models, which
 // draw on an OpenAI-shaped images API of their own (platform.minimax.io/docs/
@@ -155,21 +145,6 @@ var minimaxDrawRatios = map[string]string{
 	"2:3": "832x1248", "3:4": "864x1152", "9:16": "720x1280", "21:9": "1344x576",
 }
 
-// drawsMiniMax is whether model is one of a MiniMax API key's image models,
-// drawn on its image_generation API.
-func drawsMiniMax(p provider.Provider, model string) bool {
-	return filmsMiniMax(p) && slices.ContainsFunc(minimaxDrawModels, func(m catalog.Model) bool { return strings.EqualFold(m.ID, model) })
-}
-
-// minimaxDrawers are the image models as p's.
-func minimaxDrawers(p provider.Provider) []catalog.Model {
-	out := slices.Clone(minimaxDrawModels)
-	for i := range out {
-		out[i].Provider = p.ID
-	}
-	return out
-}
-
 // minimaxShape is the size field as image_generation takes it: a ratio it
 // lists (by the ratio, or the size it draws for one), else for image-01 a
 // WIDTHxHEIGHT it can draw (512 to 2048, each a multiple of 8), else the
@@ -240,7 +215,7 @@ func (s *Server) drawMiniMax(ctx context.Context, p provider.Provider, model str
 		if err != nil {
 			return drawn{}, http.StatusBadRequest, err
 		}
-		url := minimaxHost(p) + path
+		url := media.MinimaxHost(p) + path
 		b, code, err := s.send(ctx, p, url, "application/json", body, true)
 		if err != nil {
 			return drawn{}, code, err
@@ -251,7 +226,7 @@ func (s *Server) drawMiniMax(ctx context.Context, p provider.Provider, model str
 	if err != nil {
 		return drawn{}, http.StatusBadRequest, err
 	}
-	url := minimaxHost(p) + "/v1/image_generation"
+	url := media.MinimaxHost(p) + "/v1/image_generation"
 	b, code, err := s.send(ctx, p, url, "application/json", body, true)
 	if err != nil {
 		return drawn{}, code, minimaxDrawError(code, b, err)

@@ -28,6 +28,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/retryafter"
 	"github.com/istoo/owl/internal/routes"
@@ -815,7 +816,7 @@ func restrictedRefused(p provider.Provider, status int, body []byte) bool {
 	if restrictedSaid(status, body) {
 		return true
 	}
-	return isWorkBuddy(p) && provider.WBRestricted(status, wordsOf(body)) || googleSuspended(p, status, body)
+	return media.IsWorkBuddy(p) && provider.WBRestricted(status, wordsOf(body)) || googleSuspended(p, status, body)
 }
 
 // googleToS is Google's 403 PERMISSION_DENIED for a Code Assist account it
@@ -855,19 +856,6 @@ func googleSignIn(p provider.Provider) bool {
 	return false
 }
 
-// isWorkBuddy is whether p is a WorkBuddy account, either build's: the
-// built-in's, or the WorkBuddy plugin's.
-func isWorkBuddy(p provider.Provider) bool {
-	if p.Account == nil {
-		return false
-	}
-	id := p.PluginProvider()
-	if id == "" {
-		id = p.Account.Agent
-	}
-	return id == "workbuddy" || id == provider.WorkBuddyAIID
-}
-
 // wbModelStateCode is WorkBuddy's 400 "Invalid request parameters".
 // WorkBuddy's own error-code list puts it with 14003 and 1001 as "多与模型
 // 侧状态有关" (mostly about the model's state) and says to switch models
@@ -885,7 +873,7 @@ const wbModelStateCode = 11133
 // model's moment, not the account's. Another vendor's 400 with the same
 // code or words is its own, and still ends the route.
 func wbModelState(p provider.Provider, status int, body []byte) bool {
-	if status != http.StatusBadRequest || !isWorkBuddy(p) {
+	if status != http.StatusBadRequest || !media.IsWorkBuddy(p) {
 		return false
 	}
 	var v map[string]any

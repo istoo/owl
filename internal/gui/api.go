@@ -48,6 +48,7 @@ import (
 	"github.com/istoo/owl/internal/lazyre"
 	"github.com/istoo/owl/internal/library"
 	"github.com/istoo/owl/internal/mcpauth"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/middleware"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/notices"
@@ -557,7 +558,7 @@ type settingsJSON struct {
 	ImageGenMissing string `json:"imageGenMissing,omitempty"`
 	// the listed model the ImageGen the user picked stands for, when it
 	// isn't listed itself: a ChatGPT account's gpt-image-2.5, saved when
-	// owl listed it, is its one GPT Image (gateway.ListedDrawer, #1865)
+	// owl listed it, is its one GPT Image (media.ListedDrawer, #1865)
 	ImageGenShown  string     `json:"imageGenShown,omitempty"`
 	ImageGenModels []modelRef `json:"imageGenModels"`
 	// the ImageGen the user picked is one unticked in its provider's
@@ -565,7 +566,7 @@ type settingsJSON struct {
 	// listed, as picked, with the row saying it is hidden
 	ImageGenHidden bool `json:"imageGenHidden,omitempty"`
 	// the model a video request that names none is made with when
-	// VideoGen names none (gateway.AutoVideomaker), the VideoGen picked
+	// VideoGen names none (media.AutoVideomaker), the VideoGen picked
 	// when owl can't find it any more, and those that can be picked:
 	// each provider's video models, a custom provider's the user marked
 	// (#1399) among them, less those unticked in its editor
@@ -1011,22 +1012,22 @@ func settingsState() settingsJSON {
 		}
 	}
 	searchState(&s)
-	s.ImageGenAuto, s.ImageGenModels, s.ImageGenMissing = gateway.AutoDrawer(), []modelRef{}, gateway.DrawerMissing()
+	s.ImageGenAuto, s.ImageGenModels, s.ImageGenMissing = media.AutoDrawer(), []modelRef{}, media.DrawerMissing()
 	for _, p := range provider.All() {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
 		// those unticked in its editor left out, but the one picked here
 		// (321sssrt on X): a hidden pick still draws, and shows as picked
-		for _, m := range gateway.Drawers(p) {
-			if p.DrawerHidden(m.ID) && gateway.ListedDrawer(s.ImageGen) != p.ID+"/"+m.ID {
+		for _, m := range media.Drawers(p) {
+			if p.DrawerHidden(m.ID) && media.ListedDrawer(s.ImageGen) != p.ID+"/"+m.ID {
 				continue
 			}
 			name := m.Name
 			if name == "" {
 				name = m.ID
 			}
-			s.ImageGenModels = append(s.ImageGenModels, modelRef{ID: p.ID + "/" + m.ID, Name: name, Provider: p.ID, PName: p.Name, Icon: p.Icon, VendorPicks: gateway.VendorPicksDrawer(p)})
+			s.ImageGenModels = append(s.ImageGenModels, modelRef{ID: p.ID + "/" + m.ID, Name: name, Provider: p.ID, PName: p.Name, Icon: p.Icon, VendorPicks: media.VendorPicksDrawer(p)})
 		}
 	}
 	// the routing groups with a member that draws (7up6666 on X): a
@@ -1035,27 +1036,27 @@ func settingsState() settingsJSON {
 	// listed from the groups themselves
 	listed := map[string]bool{}
 	for _, e := range provider.Served() {
-		if e.Group != "" && gateway.GroupDraws(e.ID) {
+		if e.Group != "" && media.GroupDraws(e.ID) {
 			listed[e.ID] = true
 			s.ImageGenModels = append(s.ImageGenModels, modelRef{ID: e.ID, Name: e.Name, PName: e.Group})
 		}
 	}
 	for _, g := range provider.Groups() {
-		if ref := g.Ref(); !g.Hidden && !g.Disabled && !listed[ref] && gateway.GroupDraws(ref) {
+		if ref := g.Ref(); !g.Hidden && !g.Disabled && !listed[ref] && media.GroupDraws(ref) {
 			s.ImageGenModels = append(s.ImageGenModels, modelRef{ID: ref, Name: cmp.Or(g.Name, g.ID), PName: g.ID})
 		}
 	}
-	if v := gateway.ListedDrawer(s.ImageGen); v != s.ImageGen {
+	if v := media.ListedDrawer(s.ImageGen); v != s.ImageGen {
 		s.ImageGenShown = v
 	}
-	s.ImageGenHidden = gateway.DrawerHidden(s.ImageGen)
-	s.VideoGenAuto, s.VideoGenModels, s.VideoGenMissing = gateway.AutoVideomaker(), []modelRef{}, gateway.VideomakerMissing()
+	s.ImageGenHidden = media.DrawerHidden(s.ImageGen)
+	s.VideoGenAuto, s.VideoGenModels, s.VideoGenMissing = media.AutoVideomaker(), []modelRef{}, media.VideomakerMissing()
 	for _, p := range provider.All() {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
 		// one unticked in its editor is left out, but the one picked here
-		for _, m := range gateway.Videomakers(p) {
+		for _, m := range media.Videomakers(p) {
 			if p.VideomakerHidden(m.ID) && s.VideoGen != p.ID+"/"+m.ID {
 				continue
 			}

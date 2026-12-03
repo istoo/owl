@@ -52,6 +52,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -108,7 +109,7 @@ func (s *Server) native(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := *found
-	if !p.IsRemoteOwl() && isArk(p) && nativeArkPath(r.Method, path) {
+	if !p.IsRemoteOwl() && media.IsArk(p) && nativeArkPath(r.Method, path) {
 		s.nativeArk(w, r, p, call, fail)
 		return
 	}

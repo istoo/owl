@@ -130,6 +130,11 @@ internal/agentplug
 # and the budget.
 tier 3 domain
 internal/provider
+# What media models a provider offers and in what order: which draw images,
+# which make videos, which serve the other non-chat APIs, and which of them
+# a group or a pick names. It reads providers, the catalog and Settings;
+# the requests stay in the gateway.
+internal/media
 # What owl knows about Claude Desktop and Claude Science as gateway
 # clients: alias ids, tier picks and the window and name rows are listed
 # by. It reads providers and Settings; the requests stay in the gateway.

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -17,9 +18,9 @@ import (
 // are left as they were.
 func TestHiddenVideomakerLeavesListsButStillFilms(t *testing.T) {
 	fresh(t)
-	was := isArk
-	isArk = func(p provider.Provider) bool { return p.ID == "ark" }
-	t.Cleanup(func() { isArk = was })
+	was := media.IsArk
+	media.IsArk = func(p provider.Provider) bool { return p.ID == "ark" }
+	t.Cleanup(func() { media.IsArk = was })
 	if err := provider.Save(provider.Provider{ID: "ark", Name: "Volcengine Ark", Chat: "https://ark.example/api/v3", Key: "key",
 		Models: []string{"doubao-seed-2-1-pro-260915"}}); err != nil {
 		t.Fatal(err)
@@ -55,7 +56,7 @@ func TestHiddenVideomakerLeavesListsButStillFilms(t *testing.T) {
 		return
 	}
 	p := set(nil)
-	if got := ids(OfferedVideomakers(p)); !slices.Equal(got, []string{"doubao-seedance-2-0-260128", "doubao-seedance-2-0-fast-260128"}) {
+	if got := ids(media.OfferedVideomakers(p)); !slices.Equal(got, []string{"doubao-seedance-2-0-260128", "doubao-seedance-2-0-fast-260128"}) {
 		t.Fatalf("offered with none hidden %v", got)
 	}
 
@@ -63,13 +64,13 @@ func TestHiddenVideomakerLeavesListsButStillFilms(t *testing.T) {
 	if !slices.Equal(p.HiddenVideomakers, []string{"doubao-seedance-2-0-260128"}) {
 		t.Fatalf("saved %v", p.HiddenVideomakers)
 	}
-	if got := ids(OfferedVideomakers(p)); !slices.Equal(got, []string{"doubao-seedance-2-0-fast-260128"}) {
+	if got := ids(media.OfferedVideomakers(p)); !slices.Equal(got, []string{"doubao-seedance-2-0-fast-260128"}) {
 		t.Fatalf("offered %v", got)
 	}
-	if got := ids(Videomakers(p)); !slices.Contains(got, "doubao-seedance-2-0-260128") {
+	if got := ids(media.Videomakers(p)); !slices.Contains(got, "doubao-seedance-2-0-260128") {
 		t.Fatalf("videomakers lost the hidden one: %v", got)
 	}
-	if got := ids(OfferedDrawers(p)); !slices.Equal(got, []string{"doubao-seedream-5-0-pro-260628"}) {
+	if got := ids(media.OfferedDrawers(p)); !slices.Equal(got, []string{"doubao-seedream-5-0-pro-260628"}) {
 		t.Fatalf("a hidden video model changed the image models: %v", got)
 	}
 	var listed []string
@@ -79,10 +80,10 @@ func TestHiddenVideomakerLeavesListsButStillFilms(t *testing.T) {
 	if !slices.Equal(listed, []string{"ark/doubao-seedance-2-0-fast-260128"}) {
 		t.Fatalf("video objects %v", listed)
 	}
-	if a := AutoVideomaker(); a != "ark/doubao-seedance-2-0-fast-260128" {
+	if a := media.AutoVideomaker(); a != "ark/doubao-seedance-2-0-fast-260128" {
 		t.Fatalf("automatic %q", a)
 	}
-	if all, def := mediaModels(true); !slices.Equal(all, []string{"ark/doubao-seedance-2-0-fast-260128"}) || def != all[0] {
+	if all, def := media.MediaModels(true); !slices.Equal(all, []string{"ark/doubao-seedance-2-0-fast-260128"}) || def != all[0] {
 		t.Fatalf("generate_video's list %v %q", all, def)
 	}
 	// named, it still makes its video, at Ark's tasks
@@ -94,7 +95,7 @@ func TestHiddenVideomakerLeavesListsButStillFilms(t *testing.T) {
 	}
 
 	p = set([]string{"doubao-seedance-2-0-260128", "doubao-seedance-2-0-fast-260128"})
-	if a := AutoVideomaker(); a != "" {
+	if a := media.AutoVideomaker(); a != "" {
 		t.Fatalf("automatic with every model hidden: %q", a)
 	}
 }

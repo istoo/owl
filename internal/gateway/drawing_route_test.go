@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -226,7 +227,7 @@ func TestCodexDrawingFallsBackToImageSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, answer, raw := drawingToolCall(t, s, "/v1/images/generations", "gpt-image-2", "", "turn", "owl-codex")
-	if code != 200 || answer.Model != AutoDrawer() {
+	if code != 200 || answer.Model != media.AutoDrawer() {
 		t.Fatalf("automatic fallback: %d %s", code, raw)
 	}
 }

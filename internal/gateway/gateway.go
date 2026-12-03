@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/media"
 
 	"github.com/tidwall/gjson"
 
@@ -1672,7 +1673,7 @@ func drawerObjects(r *http.Request) []map[string]any {
 			continue
 		}
 		// less those unticked in its editor, as Settings › Models › Images lists them
-		for _, m := range OfferedDrawers(p) {
+		for _, m := range media.OfferedDrawers(p) {
 			if held && (!modelAllowed(who, p, m.ID) || !accountServes(who, p, m.ID)) {
 				continue
 			}
@@ -1707,7 +1708,7 @@ func videomakerObjects(r *http.Request) []map[string]any {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
-		for _, m := range OfferedVideomakers(p) {
+		for _, m := range media.OfferedVideomakers(p) {
 			if held && (!modelAllowed(who, p, m.ID) || !accountServes(who, p, m.ID)) {
 				continue
 			}

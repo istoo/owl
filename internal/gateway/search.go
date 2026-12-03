@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwtool"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -129,12 +130,6 @@ func searchesItself(p provider.Provider, proto provider.Protocol) bool {
 	return slices.Contains(searchHosts[proto], provider.HostOf(p.Base(proto)))
 }
 
-// googleAccount is a Google sign-in, Gemini CLI's or Antigravity's, which
-// asks Code Assist; a plugin's is left to the plugin.
-func googleAccount(p provider.Provider) bool {
-	return p.Account != nil && (p.Account.Agent == "gemini" || p.Account.Agent == "antigravity") && !p.IsPlugin()
-}
-
 // codeAssistSearches is whether model, on a Google sign-in, searches with
 // Google by itself: Gemini runs googleSearch on Code Assist, but not beside
 // function tools — Antigravity turns the two down together, 400 "Please
@@ -143,7 +138,7 @@ func googleAccount(p provider.Provider) bool {
 // only a request that declares none (searchesFor). One that does is given
 // owl's search, which the account answers itself (ownSearcher, #757).
 func codeAssistSearches(p provider.Provider, proto provider.Protocol, model string) bool {
-	return proto == provider.CodeAssist && (googleAccount(p) || googlePlugin(p)) && searchModel(model)
+	return proto == provider.CodeAssist && (media.GoogleAccount(p) || googlePlugin(p)) && searchModel(model)
 }
 
 // googlePlugin is a plugin whose models are spoken to on Code Assist
@@ -354,7 +349,7 @@ func searchRank(p provider.Provider) int {
 		return 4
 	case partSearcher(p) && slices.ContainsFunc(p.Available(), func(m catalog.Model) bool { return searchesAlone(p, m.ID) }):
 		return 4
-	case googleAccount(p), geminiKeySearches(p):
+	case media.GoogleAccount(p), geminiKeySearches(p):
 		// Gemini on a Google sign-in (#757) or an AI Studio key
 		// (cocoasoda on Discord), by googleSearch
 		return 5
@@ -496,7 +491,7 @@ func Searchers() []SearcherChoice {
 		if len(ms) == 0 {
 			continue
 		}
-		out = append(out, SearcherChoice{Provider: p, Small: searcherModel(p), Models: ms, rank: r, ManualOnly: manualOnly, Own: googleAccount(p) || geminiKeySearches(p), Search: codexSearches(p)})
+		out = append(out, SearcherChoice{Provider: p, Small: searcherModel(p), Models: ms, rank: r, ManualOnly: manualOnly, Own: media.GoogleAccount(p) || geminiKeySearches(p), Search: codexSearches(p)})
 	}
 	slices.SortStableFunc(out, func(a, b SearcherChoice) int { return cmp.Compare(a.rank, b.rank) })
 	return out
@@ -739,7 +734,7 @@ func searcherReady(p provider.Provider) (string, bool) {
 	// what searchableModel says of a model is the model's and the
 	// provider's list's, which keptSmallCands is kept by
 	var keep func(catalog.Model) bool
-	if googleAccount(p) || geminiKeySearches(p) || p.IsRemoteOwl() || partSearcher(p) {
+	if media.GoogleAccount(p) || geminiKeySearches(p) || p.IsRemoteOwl() || partSearcher(p) {
 		keep = func(m catalog.Model) bool { return searchableModel(p, m.ID) }
 	}
 	c, ready := smallReadyOf(p, keptSmallCands(p, "search", keep), provider.Anthropic)

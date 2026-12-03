@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -120,10 +121,10 @@ func (f *fakeMiniMax) seen() (paths, bodies, auth []string) {
 // minimax-cn) pointed at the fake, which stands in for MiniMax's host.
 func minimaxProvider(t *testing.T, preset, id string, up *fakeMiniMax) provider.Provider {
 	t.Helper()
-	was := isMiniMaxHost
-	t.Cleanup(func() { isMiniMaxHost = was })
+	was := media.IsMiniMaxHost
+	t.Cleanup(func() { media.IsMiniMaxHost = was })
 	host := strings.TrimPrefix(up.URL, "http://")
-	isMiniMaxHost = func(h string) bool { return h == host || was(h) }
+	media.IsMiniMaxHost = func(h string) bool { return h == host || was(h) }
 	p, err := provider.FromPreset(preset)
 	if err != nil {
 		t.Fatal(err)
@@ -147,7 +148,7 @@ func TestMiniMaxKeysMakeH3Videos(t *testing.T) {
 		}
 		p.ID, p.Key = preset, "key"
 		var ids []string
-		for _, m := range Videomakers(p) {
+		for _, m := range media.Videomakers(p) {
 			ids = append(ids, m.ID)
 			if !m.Films || m.Provider != preset {
 				t.Fatalf("%s: %+v isn't a video model of its", preset, m)
@@ -156,20 +157,20 @@ func TestMiniMaxKeysMakeH3Videos(t *testing.T) {
 		if strings.Join(ids, ",") != "MiniMax-H3,MiniMax-H3-Highspeed,MiniMax-H3-Lite,MiniMax-H3-Max" {
 			t.Fatalf("%s makes videos with %v", preset, ids)
 		}
-		if len(catalog.Chat(Videomakers(p))) != 0 {
+		if len(catalog.Chat(media.Videomakers(p))) != 0 {
 			t.Fatalf("%s: H3 is in the chat list", preset)
 		}
-		if len(customVideomakers(p)) != 0 {
+		if len(media.CustomVideomakers(p)) != 0 {
 			t.Fatalf("%s is asked at an OpenAI videos API", preset)
 		}
 	}
-	if h := minimaxHost(provider.Provider{Chat: "https://api.minimax.io/v1"}); h != "https://api.minimax.io" {
+	if h := media.MinimaxHost(provider.Provider{Chat: "https://api.minimax.io/v1"}); h != "https://api.minimax.io" {
 		t.Fatalf("intl host %q", h)
 	}
-	if h := minimaxHost(provider.Provider{Anthropic: "https://api.minimaxi.com/anthropic"}); h != "https://api.minimaxi.com" {
+	if h := media.MinimaxHost(provider.Provider{Anthropic: "https://api.minimaxi.com/anthropic"}); h != "https://api.minimaxi.com" {
 		t.Fatalf("CN host %q", h)
 	}
-	if h := minimaxHost(provider.Provider{Chat: "https://api.minimax.cn/v1"}); h != "https://api.minimax.cn" {
+	if h := media.MinimaxHost(provider.Provider{Chat: "https://api.minimax.cn/v1"}); h != "https://api.minimax.cn" {
 		t.Fatalf("CN docs host %q", h)
 	}
 	// another vendor, a relay serving MiniMax's models, a sign-in: none
@@ -177,7 +178,7 @@ func TestMiniMaxKeysMakeH3Videos(t *testing.T) {
 		{ID: "x", Chat: "https://api.deepseek.com/v1", Key: "k"},
 		{ID: "relay", Chat: "https://relay.example.com/minimax/v1", Key: "k"},
 	} {
-		if filmsMiniMax(p) || len(Videomakers(p)) != 0 {
+		if media.FilmsMiniMax(p) || len(media.Videomakers(p)) != 0 {
 			t.Fatalf("%s makes MiniMax videos", p.ID)
 		}
 	}
@@ -392,7 +393,7 @@ func TestImageMCPMakesMiniMaxVideos(t *testing.T) {
 	fresh(t)
 	up := newFakeMiniMax(t)
 	minimaxProvider(t, "minimax-cn", "minimax-cn", up)
-	if m := AutoVideomaker(); m != "minimax-cn/MiniMax-H3" {
+	if m := media.AutoVideomaker(); m != "minimax-cn/MiniMax-H3" {
 		t.Fatalf("auto videomaker %q", m)
 	}
 	t.Setenv("OWL_PUBLIC_URL", "")
@@ -434,7 +435,7 @@ func TestMiniMaxComesAfterOtherVideomakers(t *testing.T) {
 	newGrokMedia(t)
 	up := newFakeMiniMax(t)
 	minimaxProvider(t, "minimax", "minimax", up)
-	if m := AutoVideomaker(); !strings.HasPrefix(m, "grok/") {
+	if m := media.AutoVideomaker(); !strings.HasPrefix(m, "grok/") {
 		t.Fatalf("auto videomaker %q", m)
 	}
 }
@@ -458,10 +459,10 @@ func TestMiniMaxVideoMovesPastATokenPlanKey(t *testing.T) {
 		io.WriteString(w, minimaxVideoCreateResponse)
 	}))
 	t.Cleanup(up.Close)
-	was := isMiniMaxHost
-	t.Cleanup(func() { isMiniMaxHost = was })
+	was := media.IsMiniMaxHost
+	t.Cleanup(func() { media.IsMiniMaxHost = was })
 	host := strings.TrimPrefix(up.URL, "http://")
-	isMiniMaxHost = func(h string) bool { return h == host }
+	media.IsMiniMaxHost = func(h string) bool { return h == host }
 	p, _ := provider.FromPreset("minimax")
 	p.ID, p.Key, p.Chat, p.Anthropic = "minimax", "plan-key", up.URL+"/v1", up.URL+"/anthropic"
 	p.Keys = []provider.KeyAccount{{Key: "plan-key"}, {Key: "payg-key"}}

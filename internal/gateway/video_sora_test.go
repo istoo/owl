@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -66,7 +67,7 @@ func TestOpenAIKeySoraMakesVideos(t *testing.T) {
 		}
 		return out
 	}
-	if got := ids(Videomakers(p)); !slices.Equal(got, []string{"sora-2", "sora-2-pro"}) {
+	if got := ids(media.Videomakers(p)); !slices.Equal(got, []string{"sora-2", "sora-2-pro"}) {
 		t.Fatalf("videomakers %v", got)
 	}
 	var chat []string
@@ -90,7 +91,7 @@ func TestOpenAIKeySoraMakesVideos(t *testing.T) {
 	if code, obj, raw = asKey(t, h, "", "GET", "/v1/videos/"+id, ""); code != 200 || obj["status"] != "completed" || obj["model"] != "studio/sora-2" {
 		t.Fatalf("poll: %d %s", code, raw)
 	}
-	if got := ids(Videomakers(p)); strings.Join(got, ",") != "sora-2,sora-2-pro" {
+	if got := ids(media.Videomakers(p)); strings.Join(got, ",") != "sora-2,sora-2-pro" {
 		t.Fatalf("videomakers changed: %v", got)
 	}
 }

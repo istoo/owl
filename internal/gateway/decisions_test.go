@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -215,7 +216,7 @@ func TestCanDecide(t *testing.T) {
 		{"a relay", provider.Provider{ID: "relay", Key: "k", Chat: "https://relay.example/v1"}, false},
 		{"openai with no key", provider.Provider{ID: "openai", Chat: "https://api.openai.com/v1"}, false},
 	} {
-		if got := canDecide(tc.p); got != tc.want {
+		if got := media.CanDecide(tc.p); got != tc.want {
 			t.Errorf("%s: %v", tc.name, got)
 		}
 	}

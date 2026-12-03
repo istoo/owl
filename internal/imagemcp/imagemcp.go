@@ -1,7 +1,7 @@
 // Package imagemcp is `owl mcp image`: a stdio MCP server an agent is
 // given, when it is picked for it in the Library, to make images with the
 // model the Settings' Image generation names, and videos with the first
-// video model the gateway has (gateway.AutoVideomaker), or with the model
+// video model the gateway has (media.AutoVideomaker), or with the model
 // a call names, among those the gateway lists for it. It asks the
 // gateway, which knows the providers, and saves what comes back in the
 // project.

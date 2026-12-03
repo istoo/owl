@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -61,7 +62,7 @@ func TestPluginMakesVideos(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ms := Videomakers(*p); len(ms) != 1 || ms[0].ID != "veo-3.1-generate-preview" || ms[0].Provider != pid {
+	if ms := media.Videomakers(*p); len(ms) != 1 || ms[0].ID != "veo-3.1-generate-preview" || ms[0].Provider != pid {
 		t.Fatalf("videomakers %v, want veo-3.1-generate-preview alone", ms)
 	}
 	accts := append([]provider.Provider{*p}, p.AlsoOn()...)

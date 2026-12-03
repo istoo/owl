@@ -14,6 +14,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/netproxy"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -106,7 +107,7 @@ func (s *Server) CheckPipeline(ctx context.Context, kind string) PipelineCheck {
 	start := time.Now()
 	switch kind {
 	case PipelineImage:
-		m, ok := drawer()
+		m, ok := media.DrawerChoice()
 		if !ok {
 			c.Unset, c.Error = true, "No model draws images"
 			return c

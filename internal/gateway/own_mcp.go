@@ -8,6 +8,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/gwtool"
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -47,7 +48,7 @@ func ownMCP() []OwnMCP {
 	if _, ok := seer(); ok {
 		out = append(out, OwnMCP{"owl-vision", "Owl Image Recognition", mcpwire.VisionMCPPath})
 	}
-	if _, ok := drawer(); ok {
+	if _, ok := media.DrawerChoice(); ok {
 		out = append(out, OwnMCP{imageServerName, "Owl Image", mcpwire.ImageMCPPath})
 	}
 	// memory is always there: it needs no model
@@ -133,7 +134,7 @@ func OwnUnready(name string) string {
 		}
 		return "No model that sees images is set up yet: it reads images once a provider with one is added, and says so until then"
 	case imageServerName:
-		if _, ok := drawer(); ok {
+		if _, ok := media.DrawerChoice(); ok {
 			return ""
 		}
 		if settings.Shared().ImageGen == "off" {

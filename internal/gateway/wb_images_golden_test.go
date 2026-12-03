@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -63,7 +64,7 @@ func wbAgeImages(d time.Duration) {
 
 func wbDrawerLines(p provider.Provider) []string {
 	var out []string
-	for _, m := range Drawers(p) {
+	for _, m := range media.Drawers(p) {
 		s := m.ID
 		if m.Images {
 			s += ":images"

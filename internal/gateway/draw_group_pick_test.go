@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -47,10 +48,10 @@ func TestImageGroupPickedInSettingsDraws(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if !GroupDraws("group/painters") || GroupDraws("group/talkers") || GroupDraws("group/nope") {
+	if !media.GroupDraws("group/painters") || media.GroupDraws("group/talkers") || media.GroupDraws("group/nope") {
 		t.Fatal("GroupDraws")
 	}
-	if ListedDrawer("group/painters") != "group/painters" || DrawerHidden("group/painters") {
+	if media.ListedDrawer("group/painters") != "group/painters" || media.DrawerHidden("group/painters") {
 		t.Fatal("a group pick is listed as it is, and never hidden")
 	}
 	pick := func(v string) {
@@ -63,8 +64,8 @@ func TestImageGroupPickedInSettingsDraws(t *testing.T) {
 	}
 
 	pick("group/painters")
-	if Drawer() != "group/painters" || DrawerMissing() != "" {
-		t.Fatalf("the group pick isn't what draws: %q missing %q", Drawer(), DrawerMissing())
+	if media.Drawer() != "group/painters" || media.DrawerMissing() != "" {
+		t.Fatalf("the group pick isn't what draws: %q missing %q", media.Drawer(), media.DrawerMissing())
 	}
 	code, a, raw := postImages(t, s, "/v1/images/generations", "application/json", `{"prompt":"a owl"}`)
 	if code != 200 || len(a.Data) != 1 || a.Model != "art/gpt-image-2.5-flare" || brokeAsked.Load() == 0 {
@@ -80,8 +81,8 @@ func TestImageGroupPickedInSettingsDraws(t *testing.T) {
 
 	// a group that draws nothing is said missing, and Automatic draws
 	pick("group/talkers")
-	if DrawerMissing() != "group/talkers" || Drawer() == "group/talkers" || Drawer() == "" {
-		t.Fatalf("chat-only group: drawer %q missing %q", Drawer(), DrawerMissing())
+	if media.DrawerMissing() != "group/talkers" || media.Drawer() == "group/talkers" || media.Drawer() == "" {
+		t.Fatalf("chat-only group: drawer %q missing %q", media.Drawer(), media.DrawerMissing())
 	}
 	// as is one whose drawing members are all gone
 	pick("group/painters")
@@ -93,7 +94,7 @@ func TestImageGroupPickedInSettingsDraws(t *testing.T) {
 	if err := provider.Save(*art); err != nil {
 		t.Fatal(err)
 	}
-	if DrawerMissing() != "group/painters" || Drawer() == "group/painters" {
-		t.Fatalf("group with no drawers left: drawer %q missing %q", Drawer(), DrawerMissing())
+	if media.DrawerMissing() != "group/painters" || media.Drawer() == "group/painters" {
+		t.Fatalf("group with no drawers left: drawer %q missing %q", media.Drawer(), media.DrawerMissing())
 	}
 }

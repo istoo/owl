@@ -16,6 +16,7 @@ import (
 
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -232,11 +233,11 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 		}
 	}
 	if v := strings.TrimSpace(in.ImageGen); v != "" && v != "off" && v != cur.ImageGen {
-		if gateway.DrawerMissingOf(v) != "" {
+		if media.DrawerMissingOf(v) != "" {
 			return in, fmt.Errorf("no model %s to generate images", v)
 		}
 	}
-	if v := strings.TrimSpace(in.VideoGen); v != "" && v != cur.VideoGen && gateway.VideomakerMissingOf(v) != "" {
+	if v := strings.TrimSpace(in.VideoGen); v != "" && v != cur.VideoGen && media.VideomakerMissingOf(v) != "" {
 		return in, fmt.Errorf("no model %s to make videos", v)
 	}
 	// the searchers after the one named, set in their own row: a save

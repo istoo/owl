@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -48,7 +49,7 @@ func TestResponsesOnlyProviderDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := []string{}
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		got = append(got, m.ID)
 	}
 	if len(got) != 1 || got[0] != "gpt-image-2.5-flare" {

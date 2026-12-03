@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -57,7 +58,7 @@ func TestImageGroupOfUnpickedImageModelsDraws(t *testing.T) {
 		}
 	}
 	for _, ref := range []string{"group/images", "group/pix-images"} {
-		if !GroupDraws(ref) {
+		if !media.GroupDraws(ref) {
 			t.Fatalf("%s doesn't draw", ref)
 		}
 	}
@@ -86,8 +87,8 @@ func TestImageGroupOfUnpickedImageModelsDraws(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if Drawer() != "group/pix-images" || DrawerMissing() != "" {
-		t.Fatalf("the group pick isn't what draws: %q missing %q", Drawer(), DrawerMissing())
+	if media.Drawer() != "group/pix-images" || media.DrawerMissing() != "" {
+		t.Fatalf("the group pick isn't what draws: %q missing %q", media.Drawer(), media.DrawerMissing())
 	}
 	code, a, raw = postImages(t, s, "/v1/images/generations", "application/json", `{"prompt":"a owl"}`)
 	if code != 200 || a.Model != "pix/gpt-image-2" {
@@ -98,7 +99,7 @@ func TestImageGroupOfUnpickedImageModelsDraws(t *testing.T) {
 	if err := catalog.SaveLive("pix", up.URL+"/v1", []catalog.Model{{ID: "gpt-5.5"}}); err != nil {
 		t.Fatal(err)
 	}
-	if GroupDraws("group/pix-images") || DrawerMissing() != "group/pix-images" {
-		t.Fatalf("a group whose image model is gone still draws: missing %q", DrawerMissing())
+	if media.GroupDraws("group/pix-images") || media.DrawerMissing() != "group/pix-images" {
+		t.Fatalf("a group whose image model is gone still draws: missing %q", media.DrawerMissing())
 	}
 }

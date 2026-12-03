@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -53,7 +54,7 @@ type groupsJSON struct {
 	// Deciders: the decision providers' models (Jev), which may only be a
 	// group's classifier
 	Deciders []modelRef `json:"deciders"`
-	// Drawers: the providers' image models (gateway.OfferedDrawers) not
+	// Drawers: the providers' image models (media.OfferedDrawers) not
 	// among Models, which a group may hold to draw with at the images API
 	// (jzw690 on X); agents are never offered them for a conversation
 	Drawers []modelRef `json:"drawers"`
@@ -425,13 +426,13 @@ func groupsState() groupsJSON {
 		if !p.On() || p.DecideOnly() {
 			continue
 		}
-		for _, m := range gateway.Drawers(p) {
+		for _, m := range media.Drawers(p) {
 			ref := p.ID + "/" + m.ID
 			draws[ref] = p
 			if chat[ref] || p.DrawerHidden(m.ID) && !named[ref] {
 				continue
 			}
-			out.Drawers = append(out.Drawers, modelRef{ID: ref, Name: cmp.Or(m.Name, m.ID), Provider: p.ID, PName: p.Name, Icon: p.Icon, VendorPicks: gateway.VendorPicksDrawer(p)})
+			out.Drawers = append(out.Drawers, modelRef{ID: ref, Name: cmp.Or(m.Name, m.ID), Provider: p.ID, PName: p.Name, Icon: p.Icon, VendorPicks: media.VendorPicksDrawer(p)})
 		}
 	}
 	// every provider's models read once for the groups, not once a group
@@ -522,7 +523,7 @@ func groupsState() groupsJSON {
 				gj.Ready = true
 			} else if p, ok := draws[of]; ok && effort == "" {
 				// an image model its provider's picks leave out: the group
-				// draws on it (gateway.drawingMembers)
+				// draws on it (media.DrawingMembers)
 				_, who := onOf(p)
 				_, model, _ := strings.Cut(of, "/")
 				m.Ready, m.Provider, m.Name, m.Icon, m.Model, m.On = true, p.ID, p.Name, p.Icon, model, max(len(who), 1)

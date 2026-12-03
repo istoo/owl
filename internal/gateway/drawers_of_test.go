@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -14,7 +15,7 @@ func TestDrawersOfTheCallersList(t *testing.T) {
 	t.Cleanup(provider.AntigravityBuiltinForTest()) // the retired built-in route
 	p := provider.Provider{ID: "antigravity", Account: &provider.Account{Agent: "antigravity"}}
 	calls := 0
-	got := DrawersOf(p, func() []catalog.Model {
+	got := media.DrawersOf(p, func() []catalog.Model {
 		calls++
 		return []catalog.Model{{ID: "gemini-3-pro"}, {ID: agDrawer}}
 	})

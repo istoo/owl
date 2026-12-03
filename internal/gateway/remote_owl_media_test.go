@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -29,7 +30,7 @@ func TestRemoteOwlMedia(t *testing.T) {
 	if _, err := p.Fetch(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if len(Drawers(*p)) == 0 || len(Videomakers(*p)) == 0 {
+	if len(media.Drawers(*p)) == 0 || len(media.Videomakers(*p)) == 0 {
 		t.Fatal("remote image or video models weren't discovered")
 	}
 	s := New()

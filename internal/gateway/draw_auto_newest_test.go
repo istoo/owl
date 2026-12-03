@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -37,7 +38,7 @@ func TestAutoDrawerTakesNewestGPTImage(t *testing.T) {
 		catalog.Model{ID: "gpt-image-2.6-sunburst"},
 		catalog.Model{ID: "gpt-image-2.5-sunburst-2026-09-08"},
 	)
-	if a := AutoDrawer(); a != "oa/gpt-image-2.6-sunburst" {
+	if a := media.AutoDrawer(); a != "oa/gpt-image-2.6-sunburst" {
 		t.Fatalf("automatic draws with %q, want oa/gpt-image-2.6-sunburst", a)
 	}
 
@@ -46,7 +47,7 @@ func TestAutoDrawerTakesNewestGPTImage(t *testing.T) {
 	if err := provider.Save(p); err != nil {
 		t.Fatal(err)
 	}
-	if a := AutoDrawer(); a != "oa/gpt-image-2.5-sunburst-2026-09-08" {
+	if a := media.AutoDrawer(); a != "oa/gpt-image-2.5-sunburst-2026-09-08" {
 		t.Fatalf("with 2.6 unticked automatic draws with %q", a)
 	}
 	p.HiddenDrawers = nil
@@ -61,7 +62,7 @@ func TestAutoDrawerTakesNewestGPTImage(t *testing.T) {
 	if err := catalog.SaveLive("fx", "http://127.0.0.1:9/v1", []catalog.Model{{ID: "flux-schnell", Draws: true, Price: priced(1, 2)}}); err != nil {
 		t.Fatal(err)
 	}
-	if a := AutoDrawer(); a != "fx/flux-schnell" {
+	if a := media.AutoDrawer(); a != "fx/flux-schnell" {
 		t.Fatalf("automatic draws with %q, want the cheaper fx/flux-schnell", a)
 	}
 }
@@ -77,7 +78,7 @@ func TestAutoDrawerKeepsChatGPTsOwnPick(t *testing.T) {
 	if err := catalog.SaveLive("oa", "http://127.0.0.1:9/v1", []catalog.Model{{ID: "gpt-image-2.6-sunburst", Draws: true}}); err != nil {
 		t.Fatal(err)
 	}
-	if a := AutoDrawer(); a != "codex/"+codexDrawer {
+	if a := media.AutoDrawer(); a != "codex/"+media.CodexDrawer {
 		t.Fatalf("automatic draws with %q, want the ChatGPT plan's", a)
 	}
 }
@@ -85,14 +86,14 @@ func TestAutoDrawerKeepsChatGPTsOwnPick(t *testing.T) {
 func TestGPTImageGenOrder(t *testing.T) {
 	order := []string{"dall-e-3", "gpt-image-1-mini", "gpt-image-1", "gpt-image-1.5", "gpt-image-2", "gpt-image-2.5-flare", "openai/gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst-2026-10-01"}
 	for i := 1; i < len(order); i++ {
-		a, ok1 := gptImageGenOf(order[i-1])
-		b, ok2 := gptImageGenOf(order[i])
-		if !ok1 || !ok2 || !a.less(b) {
+		a, ok1 := media.GPTImageGenOf(order[i-1])
+		b, ok2 := media.GPTImageGenOf(order[i])
+		if !ok1 || !ok2 || !a.Less(b) {
 			t.Errorf("%s (%v) should come before %s (%v)", order[i-1], a, order[i], b)
 		}
 	}
 	for _, id := range []string{"flux-schnell", "grok-imagine-image", "gemini-3.1-flash-image"} {
-		if _, ok := gptImageGenOf(id); ok {
+		if _, ok := media.GPTImageGenOf(id); ok {
 			t.Errorf("%s taken for a GPT Image", id)
 		}
 	}

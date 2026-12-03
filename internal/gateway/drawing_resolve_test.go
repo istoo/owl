@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -300,12 +301,12 @@ func TestDrawingResolutionUsesEnabledProvidersInOrder(t *testing.T) {
 		{"second/gpt-image-2", "second", "gpt-image-2"},
 		{"second/gpt-image-new", "second", "gpt-image-new"},
 	} {
-		p, model, ok := resolveDrawing(test.requested)
+		p, model, ok := media.ResolveDrawing(test.requested)
 		if !ok || p.ID != test.provider || model != test.model {
 			t.Fatalf("resolve %q = %s/%s, %v", test.requested, p.ID, model, ok)
 		}
 	}
-	if _, _, ok := resolveDrawing("off/gpt-image-2"); ok {
+	if _, _, ok := media.ResolveDrawing("off/gpt-image-2"); ok {
 		t.Fatal("resolved disabled provider")
 	}
 }

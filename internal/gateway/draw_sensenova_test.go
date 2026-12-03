@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -92,7 +93,7 @@ func TestSenseNovaU1Draws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var drawers []string
-	for _, m := range Drawers(p) {
+	for _, m := range media.Drawers(p) {
 		drawers = append(drawers, m.ID)
 	}
 	if !slices.Equal(drawers, []string{"sensenova-u1.5-lite"}) {
@@ -136,7 +137,7 @@ func TestSenseNovaPluginDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var drawers []string
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		if m.Provider != pid {
 			t.Fatalf("drawer %s of %q", m.ID, m.Provider)
 		}
@@ -183,7 +184,7 @@ func TestPluginDeclaredDrawerDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var drawers []string
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		drawers = append(drawers, m.ID)
 	}
 	if !slices.Equal(drawers, []string{"jimeng-4.0"}) {

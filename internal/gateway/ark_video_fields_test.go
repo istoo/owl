@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -21,9 +22,9 @@ func arkVideoProvider(t *testing.T) (*Server, *arkKeyVideos) {
 	t.Helper()
 	fresh(t)
 	a := newArkKeyVideos(t)
-	was := isArk
-	isArk = func(p provider.Provider) bool { return p.ID == "ark" }
-	t.Cleanup(func() { isArk = was })
+	was := media.IsArk
+	media.IsArk = func(p provider.Provider) bool { return p.ID == "ark" }
+	t.Cleanup(func() { media.IsArk = was })
 	if err := provider.Save(provider.Provider{ID: "ark", Name: "Volcengine Ark", Chat: a.URL + "/api/v3", Key: "key",
 		Models: []string{"doubao-seedance-2-0-260128", "doubao-seedream-4-5-251128"}}); err != nil {
 		t.Fatal(err)

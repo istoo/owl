@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -128,12 +129,12 @@ func TestVolcengineAgentPlanVideos(t *testing.T) {
 	}
 	pr := provider.Preset("volcengine")
 	p.Chat, p.Responses, p.Anthropic = pr.Regions[1].Chat, pr.Regions[1].Responses, pr.Regions[1].Anthropic
-	ms, want := Videomakers(p), p.PlanVideos()
+	ms, want := media.Videomakers(p), p.PlanVideos()
 	if len(ms) == 0 || !slices.EqualFunc(ms, want, func(a, b catalog.Model) bool { return a.ID == b.ID }) {
 		t.Fatalf("Agent Plan videos: %+v, want preset plan's %+v", ms, want)
 	}
 	p.Chat, p.Responses, p.Anthropic = pr.Regions[0].Chat, pr.Regions[0].Responses, pr.Regions[0].Anthropic
-	if ms := Videomakers(p); len(ms) != 0 {
+	if ms := media.Videomakers(p); len(ms) != 0 {
 		t.Fatalf("Coding Plan videos: %+v", ms)
 	}
 }
@@ -270,14 +271,14 @@ func TestVideomakersAreAGrokSubscriptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ms := Videomakers(*p)
+	ms := media.Videomakers(*p)
 	if len(ms) != 2 || ms[0].ID != "grok-imagine-video" || ms[1].ID != "grok-imagine-video-1.5" || ms[0].Provider != "grok" {
 		t.Fatalf("videomakers %v", ms)
 	}
-	if m := AutoVideomaker(); m != "grok/grok-imagine-video" {
+	if m := media.AutoVideomaker(); m != "grok/grok-imagine-video" {
 		t.Fatalf("AutoVideomaker = %q", m)
 	}
-	if ms := Videomakers(provider.Provider{ID: "x", Name: "X", Chat: "http://x/v1"}); len(ms) != 0 {
+	if ms := media.Videomakers(provider.Provider{ID: "x", Name: "X", Chat: "http://x/v1"}); len(ms) != 0 {
 		t.Fatalf("an API key vendor makes videos: %v", ms)
 	}
 }
@@ -528,7 +529,7 @@ func TestVideoFollowsImageGenOff(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if m, ok := videomaker(); ok || m != "" {
+	if m, ok := media.Videomaker(); ok || m != "" {
 		t.Fatalf("videomaker = %q %v", m, ok)
 	}
 	code, obj, raw, _ := request(t, s, "POST", "/v1/videos", "application/json", `{"prompt":"a kite"}`)
@@ -546,7 +547,7 @@ func TestVideoFollowsImageGenOff(t *testing.T) {
 	for _, v := range []string{"", "art/painter-image-preview"} {
 		st.ImageGen = v
 		settings.Save(st)
-		if m, ok := videomaker(); !ok || m != "grok/grok-imagine-video" {
+		if m, ok := media.Videomaker(); !ok || m != "grok/grok-imagine-video" {
 			t.Fatalf("ImageGen %q: videomaker = %q %v", v, m, ok)
 		}
 	}

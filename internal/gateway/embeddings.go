@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/usage"
 )
@@ -112,7 +113,7 @@ func (s *Server) serveRetrieval(w http.ResponseWriter, r *http.Request, path, op
 	}
 	kind := retrievalKind(operation)
 	p, model, ok := resolveRetrievalModel(asked, kind)
-	if _, _, isGroup := mediaMembers(asked, kind); ok && !isGroup {
+	if _, _, isGroup := media.MediaMembers(asked, kind); ok && !isGroup {
 		if msg, off := modelOff(p, model, asked); off {
 			call.Status, call.Error = 403, msg
 			writeError(w, provider.Chat, 403, msg)
@@ -130,7 +131,7 @@ func (s *Server) serveRetrieval(w http.ResponseWriter, r *http.Request, path, op
 		s.record(call)
 		return
 	}
-	g, ms, isGroup := mediaMembers(asked, kind)
+	g, ms, isGroup := media.MediaMembers(asked, kind)
 	if isGroup {
 		r = heldByGroup(r, g) // held to the group's accounts, if it is
 	}
@@ -389,7 +390,7 @@ func (s *Server) serveRetrieval(w http.ResponseWriter, r *http.Request, path, op
 // chat-model lists, so the general resolver does not otherwise see them
 // there.
 func resolveRetrievalModel(id, kind string) (provider.Provider, string, bool) {
-	if p, model, ok := mediaGroupFirst(id, kind); ok {
+	if p, model, ok := media.MediaGroupFirst(id, kind); ok {
 		return p, model, true
 	}
 	if p, model, ok := provider.Resolve(id); ok {

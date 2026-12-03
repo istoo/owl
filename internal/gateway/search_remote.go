@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -57,7 +58,7 @@ func remoteSearchesAny(p provider.Provider) bool {
 // provider's.
 func searchableModel(p provider.Provider, model string) bool {
 	switch {
-	case googleAccount(p), geminiKeySearches(p):
+	case media.GoogleAccount(p), geminiKeySearches(p):
 		return searchModel(model)
 	case p.IsRemoteOwl():
 		return remoteSearch(p, model) == searchNative

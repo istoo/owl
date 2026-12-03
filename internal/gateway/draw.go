@@ -25,6 +25,7 @@ import (
 	"github.com/istoo/owl/internal/apierror"
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/textcut"
@@ -82,540 +83,13 @@ func givenTo(ctx context.Context, start time.Time) time.Duration {
 // maxDrawings is how many images one request may ask for.
 const maxDrawings = 4
 
-// drawer is the model a request that names none draws with: the Settings'
-// ImageGen while it resolves, else AutoDrawer's. None when it is off or no
-// provider draws.
-func drawer() (string, bool) {
-	switch v := settings.Shared().ImageGen; v {
-	case "off":
-		return "", false
-	case "":
-	default:
-		if drawerMissing(v) == "" {
-			return v, true
-		}
-	}
-	m := AutoDrawer()
-	return m, m != ""
-}
-
-// Drawer is the model a request that names none draws with (drawer), as
-// provider/model: "" when image generation is off or no provider draws.
-func Drawer() string {
-	m, _ := drawer()
-	return m
-}
-
-// DrawerMissing is the model Settings › Models › Image generation names
-// when owl can't find it any more, so that AutoDrawer's draws in its
-// place, as VisionMissing is Image recognition's. "" when none is named,
-// it is off, or it resolves.
-func DrawerMissing() string { return drawerMissing(settings.Shared().ImageGen) }
-
-// drawerMissing is v, an Image generation pick, when owl can't draw
-// with it: pickedMissing's, and a routing group ("group/<id>", 7up6666 on
-// X) none of whose members draws any more.
-// DrawerMissingOf is drawerMissing: what Settings checks an Image
-// generation pick with before it saves it.
-func DrawerMissingOf(v string) string { return drawerMissing(v) }
-
-func drawerMissing(v string) string {
-	if !provider.IsGroupRef(v) {
-		if v == "" || v == "off" {
-			return ""
-		}
-		if _, _, ok := resolveDrawing(v); ok {
-			return ""
-		}
-		return v
-	}
-	// a group of image models only is no model agents are offered, so
-	// Resolve doesn't take it: it is missing when none of it draws
-	if !GroupDraws(v) {
-		return v
-	}
-	return ""
-}
-
-// GroupDraws is whether the routing group ref ("group/<id>") has a member
-// that draws: a model among its provider's Drawers. Such a group may be
-// picked in Settings › Models › Images, and draws on those members in its routing's
-// order, moving on while one fails (drawingGroup, #2005).
-func GroupDraws(ref string) bool {
-	_, ms, ok := drawingMembers(ref)
-	if !ok {
-		return false
-	}
-	for _, m := range ms {
-		if drawsModel(m.Provider, m.Model) {
-			return true
-		}
-	}
-	return false
-}
-
-// drawingMembers is the routing group ref with its members ready now to
-// draw on: FindGroup's, and also an image model of a provider whose picks
-// leave it out among them, as the group's editor offers one beside the
-// chat models (jzw690 on X).
-func drawingMembers(ref string) (provider.Group, []provider.Member, bool) {
-	return provider.FindDrawingGroup(ref, drawsModel)
-}
-
-// drawsModel is whether model is one of p's Drawers, a ChatGPT account's
-// other GPT Image names as its one (ListedDrawer).
-func drawsModel(p provider.Provider, model string) bool {
-	_, id, _ := strings.Cut(ListedDrawer(p.ID+"/"+model), "/")
-	return slices.ContainsFunc(Drawers(p), func(m catalog.Model) bool { return m.ID == id })
-}
-
-func resolveDrawing(id string) (provider.Provider, string, bool) {
-	if provider.IsGroupRef(id) {
-		// its first member that draws: a group of image models only
-		// isn't among the models agents are offered, which Resolve reads
-		if _, ms, ok := drawingMembers(id); ok {
-			for _, m := range ms {
-				if drawsModel(m.Provider, m.Model) {
-					return m.Provider, m.Model, true
-				}
-			}
-		}
-		return provider.Resolve(id)
-	}
-	if strings.Contains(id, "/") {
-		if p, m, ok := provider.Resolve(id); ok {
-			return p, m, true
-		}
-		// an image model of a key kept for them: Select none serves no
-		// chat model, yet the key still draws (netube99 on X, minimax-cn)
-		pid, model, _ := strings.Cut(id, "/")
-		if p, err := provider.Find(pid); err == nil && p.On() && !p.DecideOnly() && drawsModel(*p, model) {
-			return *p, model, true
-		}
-		return provider.Resolve(id)
-	}
-	for _, p := range provider.All() {
-		if !p.On() || p.DecideOnly() {
-			continue
-		}
-		for _, m := range Drawers(p) {
-			if m.ID == id {
-				return p, m.ID, true
-			}
-		}
-	}
-	// a subscription's newer image model, named before owl lists it
-	// (grok-imagine-image-2.0, #1857): its vendor draws it, or says why not
-	for _, p := range provider.All() {
-		if p.On() && !p.DecideOnly() && drawsFamily(p, id) {
-			return p, drawnAs(p, id), true
-		}
-	}
-	return provider.Resolve(id)
-}
-
-// drawnAs is the id p is asked to draw id, a bare name of the family
-// (drawsFamily), by: the one p's own list names it by under a namespace
-// (openai/gpt-image-2 for gpt-image-2, loscoy's relay, #4432), as p
-// serves it, else id as asked.
-func drawnAs(p provider.Provider, id string) string {
-	for _, m := range Drawers(p) {
-		if m.ID != id && strings.HasSuffix(m.ID, "/"+id) {
-			return m.ID
-		}
-	}
-	return id
-}
-
-// drawsFamily is whether a subscription whose image models owl lists
-// itself (codexDrawers, grokDrawers) draws id, a model of the family those
-// are of: any grok-imagine-image* on a Grok subscription, any gpt-image-*
-// on a ChatGPT account, and any gpt-image-* on a keyed relay at a Responses
-// base (a Codex backend relay such as sub2api) whose own list draws one of
-// that family already (#4432), by the name past the namespace its list may
-// carry (openai/gpt-image-2, loscoy's). The vendor's newer ones work before
-// owl names them, as grok-imagine-video* do for videos; one it doesn't
-// serve is refused by the vendor, in its own words. A relay whose list
-// draws no GPT Image isn't taken to: a Codex turn on it draws with the
-// Settings pick, as it did (TestCodexDrawingFallsBackToImageSetting).
-func drawsFamily(p provider.Provider, id string) bool {
-	switch {
-	case drawsGrok(p):
-		return strings.HasPrefix(id, grokDrawerFamily)
-	case drawsCodex(p):
-		return strings.HasPrefix(id, codexDrawerFamily)
-	case drawsMuse(p):
-		return strings.HasPrefix(id, "muse-image")
-	case p.Account == nil && p.Base(provider.Responses) != "" && strings.HasPrefix(id, codexDrawerFamily):
-		return slices.ContainsFunc(Drawers(p), func(m catalog.Model) bool {
-			return strings.HasPrefix(m.ID[strings.LastIndexByte(m.ID, '/')+1:], codexDrawerFamily)
-		})
-	}
-	return false
-}
-
-// The families of the image models a ChatGPT account and a Grok
-// subscription draw with (drawsFamily).
-const (
-	codexDrawerFamily = "gpt-image-"
-	grokDrawerFamily  = "grok-imagine-image"
-)
-
-// codexDrawers is the image model a ChatGPT account draws with, at its
-// Codex backend's images API, as Codex CLI does (gpt-image-2 is the one it
-// asks for). It is one: the backend picks the model itself, and answers
-// gpt-image-2, gpt-image-2.5 and a made-up name alike with the same image
-// (#1865), so listing 2.5 apart said there was a choice where there is
-// none. A gpt-image-2.5 saved when it was listed still draws there
-// (drawsFamily) and shows as this one (ListedDrawer).
-var codexDrawers = []catalog.Model{
-	{ID: "gpt-image-2", Name: "GPT Image", Released: "2026-01-01"},
-}
-
-// VendorPicksDrawer is whether p's vendor picks the image model itself,
-// whichever is named: a ChatGPT account's images backend (#1865).
-func VendorPicksDrawer(p provider.Provider) bool { return drawsCodex(p) }
-
-// ListedDrawer is the listed image model a picked one (provider/model)
-// stands for: a ChatGPT account's gpt-image-2.5, or any other GPT Image
-// name, is its one GPT Image, as its backend draws the same for any name
-// (#1865). ref itself otherwise, and when its provider isn't found. The
-// pick itself is kept as it was saved, and draws as before.
-func ListedDrawer(ref string) string {
-	pid, id, ok := strings.Cut(ref, "/")
-	if !ok || !strings.HasPrefix(id, codexDrawerFamily) || id == codexDrawer {
-		return ref
-	}
-	p, err := provider.Find(pid)
-	if err != nil || !drawsCodex(*p) {
-		return ref
-	}
-	return pid + "/" + codexDrawer
-}
-
 // listsCantName is whether p's image models are ones owl names itself
 // (a ChatGPT account's GPT Image, a Grok subscription's Grok Imagine, a
 // WorkBuddy plan's those its config lists), apart from its chat models:
 // an account's own list of models (#474), picked in the editor from the
 // chat models, can't name them, so it never bars one (heyiwei5 on X).
 func listsCantName(p provider.Provider) bool {
-	return drawsCodex(p) || drawsGrok(p) || drawsMuse(p) || drawsWorkBuddy(p)
-}
-
-// codexDrawer is the image model Codex CLI asks a ChatGPT account for, the
-// one Automatic picks there.
-const codexDrawer = "gpt-image-2"
-
-// grokDrawers are the image models a Grok subscription (SuperGrok, X Premium+)
-// draws with, at the Imagine API of the backend Grok Build's image_gen tool
-// calls: cli-chat-proxy.grok.com/v1/images/generations.
-var grokDrawers = []catalog.Model{
-	{ID: "grok-imagine-image", Name: "Grok Imagine"},
-	{ID: "grok-imagine-image-quality", Name: "Grok Imagine Quality"},
-}
-
-// drawsGrok is whether p is a Grok subscription, which draws at the Imagine
-// API of the backend Grok Build talks to: the built-in's, or the Grok
-// plugin's, which signs what it is sent there as the built-in does.
-func drawsGrok(p provider.Provider) bool {
-	return p.Account != nil && (p.Account.Agent == "grok" || p.PluginProvider() == "grok") && p.Base(provider.Responses) != ""
-}
-
-// drawsCopilot is whether p is a GitHub Copilot account, whose image models
-// (its /models entries that make images) draw at {api}/images/generations
-// and /images/edits, as Copilot CLI's image_generation tool does.
-func drawsCopilot(p provider.Provider) bool {
-	return p.Account != nil && p.Account.Agent == "copilot"
-}
-
-// museDrawer is Meta's image model (Muse Image), which the Muse Code
-// subscription's plans include and which draws on the Responses API, as
-// Meta's image generation page shows: model muse-image-1.0, the picture in
-// the answer's image_generation_call.
-const museDrawer = "muse-image-1.0"
-
-// drawsMuse is whether p is a Muse (Meta) subscription, a plugin's. The
-// plugin signs POST /responses only, so it draws on that, not on the
-// images endpoints.
-func drawsMuse(p provider.Provider) bool {
-	return p.Account != nil && p.PluginProvider() == "muse" && p.Base(provider.Responses) != ""
-}
-
-// drawsCodex is whether p is a ChatGPT account, which draws at its Codex
-// backend's images API.
-func drawsCodex(p provider.Provider) bool {
-	return p.Account != nil && p.Account.Agent == "codex" && p.Base(provider.Responses) != ""
-}
-
-// Drawers are the models a provider can draw with: its catalogs' models
-// that make images, those its own model list names that do, those of its
-// own picks named for images, and those the user said draw (#1399), less
-// those they said make videos; a ChatGPT account's GPT Image, a Grok
-// subscription's Grok Imagine, a WorkBuddy plan's those its config lists.
-func Drawers(p provider.Provider) []catalog.Model { return DrawersOf(p, p.Available) }
-
-// DrawersOf is Drawers with p's model list from avail, called only when
-// it is wanted: the Providers page has each provider's list at hand, and
-// reading it again for each was 15 MB of what twenty window polls
-// allocated. What avail gives is only read.
-func DrawersOf(p provider.Provider, avail func() []catalog.Model) []catalog.Model {
-	if drawsWorkBuddy(p) {
-		return wbDrawers(p)
-	}
-	if drawsMuse(p) {
-		return []catalog.Model{{ID: museDrawer, Name: "Muse Image", Provider: p.ID}}
-	}
-	if drawsCodex(p) || drawsGrok(p) {
-		out := slices.Clone(codexDrawers)
-		if drawsGrok(p) {
-			out = slices.Clone(grokDrawers)
-		}
-		for i := range out {
-			out[i].Provider = p.ID
-		}
-		return out
-	}
-	if drawsCopilot(p) {
-		// the image models the account's /models lists (Copilot CLI's GPT
-		// Image 2.5 Flare), drawn at its /images API
-		var out []catalog.Model
-		for _, m := range catalog.LiveDrawers(p.ID) {
-			m.Provider = p.ID
-			out = append(out, m)
-		}
-		return out
-	}
-	if googleAccount(p) {
-		// the image models a Google sign-in lists (Antigravity's
-		// gemini-3.1-flash-image), which draw on Code Assist (#757)
-		var out []catalog.Model
-		for _, m := range avail() {
-			if catalog.DrawsID(m.ID) {
-				m.Provider = p.ID
-				out = append(out, m)
-			}
-		}
-		return out
-	}
-	if p.IsPlugin() {
-		// a plugin in front of an OpenAI-compatible API: the image models
-		// its list names that draw on the images API, sent through its
-		// fetch under the base its chat goes to (01huadalang on Discord:
-		// the SenseNova plugin's sensenova-u1.5-lite)
-		// A model the plugin speaks Gemini's API to (@ai-sdk/google) draws
-		// as a Google sign-in's do, on generateContent asking for images,
-		// when it says it gives images or is named for them (XYenon's
-		// Google AI Studio plugin).
-		var out []catalog.Model
-		for _, m := range avail() {
-			if p.ModelKind(m.ID) == provider.KindVideo {
-				continue
-			}
-			// or one the plugin says gives images alone, whatever its name
-			// (maonekone on Discord)
-			if (catalog.DrawsID(m.ID) && catalog.ImagesAPI(m.ID) || imagesOnly(m.OutputModalities)) && p.PluginOpenAICompatible(m.ID) ||
-				pluginDrawsGemini(p, m.ID) && (catalog.DrawsID(m.ID) || slices.Contains(m.OutputModalities, "image")) {
-				m.Provider = p.ID
-				out = append(out, m)
-			}
-		}
-		return out
-	}
-	// any other subscription is asked through its agent's own API, which
-	// draws nothing owl can ask for yet. A Responses-only relay (a Codex
-	// backend such as sub2api) has no chat base but serves the images API
-	// under the same root as its Responses endpoint, so it draws all the same.
-	if p.Account != nil || (p.Base(provider.Chat) == "" && p.Base(provider.Responses) == "") {
-		return nil
-	}
-	out := p.PlanDrawers()
-	if filmsMiniMax(p) {
-		// a MiniMax key's image-01 models, which no list names
-		out = append(out, minimaxDrawers(p)...)
-	}
-	have := make(map[string]bool, len(out))
-	for _, m := range out {
-		have[m.ID] = true
-	}
-	for _, c := range p.Catalogs() {
-		for _, m := range catalog.Drawers(c) {
-			if !have[m.ID] {
-				have[m.ID] = true
-				out = append(out, m)
-			}
-		}
-	}
-	for _, m := range catalog.LiveDrawers(p.ID) {
-		if !have[m.ID] {
-			have[m.ID] = true
-			m.Provider = p.ID
-			out = append(out, m)
-		}
-	}
-	for _, id := range p.Models {
-		if !have[id] && catalog.DrawsID(id) {
-			have[id] = true
-			out = append(out, catalog.Model{ID: id, Provider: p.ID})
-		}
-	}
-	// those the user said draw, whatever their list or name says, and
-	// none they said makes videos (#1399)
-	for _, id := range p.KindModels(provider.KindImage) {
-		if !have[id] {
-			have[id] = true
-			out = append(out, kindModel(p, id))
-		}
-	}
-	return slices.DeleteFunc(out, func(m catalog.Model) bool { return p.ModelKind(m.ID) == provider.KindVideo })
-}
-
-// OfferedDrawers are Drawers less those the user unticked in p's editor
-// (provider.HiddenDrawers, 321sssrt on X): the image models a list offers
-// to pick from and Automatic picks among. A request that names a hidden
-// one still draws with it (resolveDrawing reads Drawers), as does a
-// Settings › Models › Images pick of one made before it was hidden.
-func OfferedDrawers(p provider.Provider) []catalog.Model {
-	ms := Drawers(p)
-	if len(p.HiddenDrawers) == 0 {
-		return ms
-	}
-	return slices.DeleteFunc(slices.Clone(ms), func(m catalog.Model) bool { return p.DrawerHidden(m.ID) })
-}
-
-// DrawerHidden is whether ref (provider/model), a model Settings › Models › Images
-// names, is one the user unticked in its provider's editor: it still draws,
-// and the Settings row says it is hidden. A ChatGPT account's other GPT
-// Image names stand for its one (ListedDrawer).
-func DrawerHidden(ref string) bool {
-	pid, id, ok := strings.Cut(ListedDrawer(ref), "/")
-	if !ok {
-		return false
-	}
-	p, err := provider.Find(pid)
-	return err == nil && p.DrawerHidden(id)
-}
-
-// kindModel is p's model id, one the user said makes images or videos
-// (provider.SetModelKind), as its list names it.
-func kindModel(p provider.Provider, id string) catalog.Model {
-	all, _ := catalog.LiveAll(p.ID)
-	for _, m := range append(p.Available(), all...) {
-		if m.ID == id {
-			m.Provider = p.ID
-			return m
-		}
-	}
-	return catalog.Model{ID: id, Provider: p.ID}
-}
-
-// AutoDrawer is the model owl draws with when the Settings name none:
-// a ChatGPT account's, which its plan pays for, else the cheapest of the
-// models the API keys set up can draw with, the newest of those whose price
-// isn't known. A GPT Image that a newer one set up supersedes is never its
-// choice (StarBits on X): an OpenAI key lists gpt-image-2.6-sunburst with no
-// price, so cost alone left Automatic on the priced gpt-image-2. A GPT Image
-// with no price is costed as the newest priced one, as OpenAI has priced each
-// alike (gpt-image-2 to 2.6: $5 in, $30 out). "" when none can.
-func AutoDrawer() string {
-	type cand struct {
-		ref, released string
-		cost          float64
-		priced, gen   bool
-		key           gptImageGen
-	}
-	var cands []cand
-	newest, newestPriced := gptImageGen{}, gptImageGen{}
-	familyCost, haveFamilyCost := 0.0, false
-	for _, p := range provider.All() {
-		if !p.On() || p.DecideOnly() || drawsWorkBuddy(p) {
-			// WorkBuddy's images cost the plan's credits: it draws only
-			// with its model picked or named
-			continue
-		}
-		// one unticked in its editor isn't Automatic's choice
-		for _, m := range OfferedDrawers(p) {
-			if drawsCodex(p) && m.ID != codexDrawer {
-				// Codex CLI draws with gpt-image-2 only; a plan may be
-				// refused the others (chatgpt.com: 403, #545)
-				continue
-			}
-			c := cand{ref: p.ID + "/" + m.ID, released: m.Released, cost: 1e9}
-			switch {
-			case drawsCodex(p), drawsGrok(p), drawsMuse(p):
-				c.cost, c.priced = 0, true // a ChatGPT, Grok or Muse plan's images come with it
-			case m.Price != nil:
-				c.cost, c.priced = m.Price.Input+m.Price.Output, true
-			}
-			// a ChatGPT account's name says nothing of the model its
-			// backend draws with (#1865), so it is never one superseded
-			if k, ok := gptImageGenOf(m.ID); ok && !drawsCodex(p) {
-				c.gen, c.key = true, k
-				if newest.less(k) {
-					newest = k
-				}
-				if c.priced && (!haveFamilyCost || newestPriced.less(k)) {
-					newestPriced, familyCost, haveFamilyCost = k, c.cost, true
-				}
-			}
-			cands = append(cands, c)
-		}
-	}
-	best, bestCost, bestDate := "", 0.0, ""
-	for _, c := range cands {
-		if c.gen && c.key.less(newest) {
-			continue
-		}
-		if c.gen && !c.priced && haveFamilyCost {
-			c.cost = familyCost
-		}
-		if best == "" || c.cost < bestCost || c.cost == bestCost && c.released > bestDate {
-			best, bestCost, bestDate = c.ref, c.cost, c.released
-		}
-	}
-	return best
-}
-
-// gptImageGen orders OpenAI's image models: by version (gpt-image-2.6 over
-// 2.5 over 2 over 1.5; dall-e and chatgpt-image-latest, unversioned, under
-// every gpt-image), then by variant (the base or Sunburst, the most capable,
-// over Flare over mini). A dated snapshot is its model's version.
-type gptImageGen struct {
-	version float64
-	variant int
-}
-
-func (g gptImageGen) less(o gptImageGen) bool {
-	return g.version < o.version || g.version == o.version && g.variant < o.variant
-}
-
-// gptImageGenOf is id's place among OpenAI's image models, a namespace
-// (openai/gpt-image-2) aside; false for any other model.
-func gptImageGenOf(id string) (gptImageGen, bool) {
-	id = strings.ToLower(id[strings.LastIndexByte(id, '/')+1:])
-	g := gptImageGen{variant: 2}
-	switch {
-	case strings.Contains(id, "mini"):
-		g.variant = 0
-	case strings.Contains(id, "flare"):
-		g.variant = 1
-	}
-	rest, ok := strings.CutPrefix(id, "gpt-image-")
-	if !ok {
-		if strings.HasPrefix(id, "dall-e") || strings.HasPrefix(id, "chatgpt-image") {
-			return gptImageGen{}, true
-		}
-		return gptImageGen{}, false
-	}
-	n := 0
-	for n < len(rest) && (rest[n] >= '0' && rest[n] <= '9' || rest[n] == '.') {
-		n++
-	}
-	v, err := strconv.ParseFloat(rest[:n], 64)
-	if err != nil {
-		return gptImageGen{}, false
-	}
-	g.version = v
-	return g, true
+	return media.DrawsCodex(p) || media.DrawsGrok(p) || media.DrawsMuse(p) || media.DrawsWorkBuddy(p)
 }
 
 // picture is an image sent along to draw from, or one drawn.
@@ -711,9 +185,9 @@ func (s *Server) images(edit bool) http.HandlerFunc {
 			s.record(call)
 		}
 		if d.Model == "" {
-			m, ok := drawer()
+			m, ok := media.DrawerChoice()
 			if !ok {
-				if v := DrawerMissing(); v != "" {
+				if v := media.DrawerMissing(); v != "" {
 					fail(400, fmt.Sprintf("no model to draw with: the Image generation model picked in owl's Settings, %q, isn't set up any more: pick another in Settings → Models → Image generation, or name one", v))
 					return
 				}
@@ -768,7 +242,7 @@ func (s *Server) images(edit bool) http.HandlerFunc {
 			if keyHeld {
 				keeps = groupKeeps(keyWho, g, ms)
 			}
-			t := s.drawingTries(g, ms, keeps, drawsModel)
+			t := s.drawingTries(g, ms, keeps, media.DrawsModel)
 			if len(t) == 0 && keeps != nil {
 				fail(keyGroupRefusal(w, keyWho, d.Model, ms))
 				return
@@ -909,7 +383,7 @@ func urlForLog(raw string) string {
 // goes by (provider.GroupFor) that resolved to one of its members. Any
 // other names a model on its own.
 func drawingGroup(asked string, p provider.Provider, model string) (provider.Group, []provider.Member, bool) {
-	return groupToMake(asked, p, model, drawingMembers)
+	return groupToMake(asked, p, model, media.DrawingMembers)
 }
 
 // groupToMake is drawingGroup with the group's members found by find:
@@ -1198,7 +672,7 @@ func viaFor(p provider.Provider, model string) drawVia {
 		// another owl's images API asks the model's vendor the way
 		// that model draws there
 		return viaImages
-	case drawsMiniMax(p, model):
+	case media.DrawsMiniMax(p, model):
 		// MiniMax's image_generation, which drawImages asks (rocbomb123 on X)
 		return viaImages
 	case isGoogle(p) && strings.Contains(strings.ToLower(model), "gemini"):
@@ -1220,15 +694,10 @@ func viaFor(p provider.Provider, model string) drawVia {
 	return viaChat
 }
 
-// imagesOnly is whether a model's output modalities are images and no text.
-func imagesOnly(out []string) bool {
-	return slices.Contains(out, "image") && !slices.Contains(out, "text")
-}
-
 // pluginImagesOnly is whether p, a plugin, lists model as giving images
 // alone: it draws at the images API, as one named for it does.
 func pluginImagesOnly(p provider.Provider, model string) bool {
-	return slices.ContainsFunc(p.Available(), func(m catalog.Model) bool { return m.ID == model && imagesOnly(m.OutputModalities) })
+	return slices.ContainsFunc(p.Available(), func(m catalog.Model) bool { return m.ID == model && media.ImagesOnly(m.OutputModalities) })
 }
 
 // answersInImages is whether p's fetched list says model answers with images
@@ -1348,7 +817,7 @@ func restDrawer(c candidate, code int, msg string) {
 	agent, user := c.p.Account.UsageAgent(), c.p.Account.User
 	// the image window a ChatGPT account's reply told (#6412)
 	heard, told := imageHeardOf(agent, user, now)
-	told = told && strings.HasPrefix(c.model, codexDrawerFamily)
+	told = told && strings.HasPrefix(c.model, media.CodexDrawerFamily)
 	if failure(code, []byte(msg)) != failQuota && (code != http.StatusTooManyRequests || !told || heard.Used < 100) {
 		// a 429 whose words read as a short rate limit ("image limit
 		// reached") is the allowance's when the headers said it is full
@@ -1420,19 +889,19 @@ func accountRefusedDrawing(code int) bool {
 func (s *Server) draw(ctx context.Context, p provider.Provider, model string, d drawing) (drawn, int, error) {
 	// the headers the user gave the image model
 	ctx = provider.WithModel(ctx, p.ID, model)
-	if drawsWorkBuddy(p) {
+	if media.DrawsWorkBuddy(p) {
 		return s.drawWorkBuddy(ctx, p, model, d)
 	}
-	if drawsMuse(p) {
+	if media.DrawsMuse(p) {
 		return s.drawMuse(ctx, p, model, d)
 	}
-	if drawsCodex(p) || drawsGrok(p) {
+	if media.DrawsCodex(p) || media.DrawsGrok(p) {
 		return s.drawImages(ctx, p, model, d)
 	}
-	if drawsCopilot(p) {
+	if media.DrawsCopilot(p) {
 		return s.drawImages(ctx, p, model, d)
 	}
-	if googleAccount(p) || pluginDrawsGemini(p, model) {
+	if media.GoogleAccount(p) || media.PluginDrawsGemini(p, model) {
 		return s.drawCodeAssist(ctx, p, model, d)
 	}
 	if p.Base(provider.Chat) == "" && p.Base(provider.Responses) == "" {
@@ -1511,7 +980,7 @@ func (s *Server) sendWith(ctx context.Context, p provider.Provider, method, url,
 		if err := p.Sign(ctx, req, provider.Chat, body); err != nil {
 			return nil, 502, err
 		}
-		if drawsCodex(p) {
+		if media.DrawsCodex(p) {
 			// the images API answers in JSON, not the stream Codex's
 			// signing asks of its Responses; the id is Codex CLI's own
 			req.Header.Set("Accept", "application/json")
@@ -1537,7 +1006,7 @@ func (s *Server) sendWith(ctx context.Context, p provider.Provider, method, url,
 		return nil, 502, err
 	}
 	defer res.Body.Close()
-	if drawsCodex(p) {
+	if media.DrawsCodex(p) {
 		// the image window a ChatGPT account's reply tells, a 200's too,
 		// for its card and a refusal's rest (#6412)
 		heardCodexImage(p, res.Header)
@@ -1555,8 +1024,8 @@ func (s *Server) sendWith(ctx context.Context, p provider.Provider, method, url,
 	}
 	if res.StatusCode >= 300 {
 		hint := ""
-		if drawsCodex(p) && res.StatusCode == http.StatusForbidden {
-			hint = fmt.Sprintf(" — ChatGPT turned %s's images away: its plan or workspace may not draw, or not with this model (Codex CLI draws with %s)", p.Name, codexDrawer)
+		if media.DrawsCodex(p) && res.StatusCode == http.StatusForbidden {
+			hint = fmt.Sprintf(" — ChatGPT turned %s's images away: its plan or workspace may not draw, or not with this model (Codex CLI draws with %s)", p.Name, media.CodexDrawer)
 		}
 		return b, res.StatusCode, fmt.Errorf("%s: %d %s%s%s", provider.HostOf(url), res.StatusCode, http.StatusText(res.StatusCode), errorSaid(b), hint)
 	}
@@ -1693,13 +1162,13 @@ func (s *Server) drawImages(ctx context.Context, p provider.Provider, model stri
 	if isModelScope(p) {
 		return s.drawModelScope(ctx, p, model, d)
 	}
-	if isArk(p) {
+	if media.IsArk(p) {
 		return s.drawArk(ctx, p, model, d)
 	}
 	if dashScopeDraws(p, model) {
 		return s.drawDashScope(ctx, p, model, d)
 	}
-	if drawsMiniMax(p, model) {
+	if media.DrawsMiniMax(p, model) {
 		return s.drawMiniMax(ctx, p, model, d)
 	}
 	base := strings.TrimRight(p.Base(provider.Chat), "/")
@@ -1708,13 +1177,13 @@ func (s *Server) drawImages(ctx context.Context, p provider.Provider, model stri
 		// as its Responses endpoint
 		base = strings.TrimRight(p.Base(provider.Responses), "/")
 	}
-	if drawsCodex(p) || drawsGrok(p) {
+	if media.DrawsCodex(p) || media.DrawsGrok(p) {
 		base = strings.TrimRight(p.Base(provider.Responses), "/")
 	}
 	var body []byte
 	var ct, url string
 	m := strings.ToLower(model)
-	if drawsGrok(p) {
+	if media.DrawsGrok(p) {
 		// Grok's Imagine API takes an aspect ratio, not a size or a quality
 		req := map[string]any{"model": model, "prompt": d.Prompt, "n": d.N, "response_format": "b64_json"}
 		if ar := aspectAmong(d.Size, grokAspects); ar != "" {
@@ -1734,10 +1203,10 @@ func (s *Server) drawImages(ctx context.Context, p provider.Provider, model stri
 	} else if len(d.Images) == 0 {
 		req := map[string]any{"model": model, "prompt": d.Prompt, "n": d.N}
 		fields := map[string]string{"size": d.Size, "quality": d.Quality, "background": d.Background, "output_format": d.Format}
-		if drawsCopilot(p) {
+		if media.DrawsCopilot(p) {
 			// Copilot CLI sends model, prompt, size and quality
 			fields = map[string]string{"size": d.Size, "quality": d.Quality}
-		} else if !drawsCodex(p) {
+		} else if !media.DrawsCodex(p) {
 			fields["complexity"] = d.Complexity
 		}
 		for k, v := range fields {
@@ -1751,7 +1220,7 @@ func (s *Server) drawImages(ctx context.Context, p provider.Provider, model stri
 		}
 		body, _ = json.Marshal(req)
 		ct, url = "application/json", base+"/images/generations"
-	} else if drawsCodex(p) || senseNovaDrawer(m) {
+	} else if media.DrawsCodex(p) || senseNovaDrawer(m) {
 		// ChatGPT's backend takes an edit only as JSON, each image a data URL;
 		// so does SenseNova's for its U1 models, which answer in a URL unless
 		// asked for base64
@@ -2246,14 +1715,6 @@ func (s *Server) drawGemini(ctx context.Context, p provider.Provider, model stri
 		out.Text = strings.TrimSpace(out.Text)
 		return out, code, nil
 	})
-}
-
-// pluginDrawsGemini is whether model is one p, a plugin, speaks Gemini's
-// generateContent to (its npm @ai-sdk/google) and isn't an Imagen, which
-// draws on :predict: such a model draws through the plugin's fetch as a
-// Google sign-in's draws, on drawCodeAssist.
-func pluginDrawsGemini(p provider.Provider, model string) bool {
-	return p.IsPlugin() && !catalog.ImagesAPI(model) && slices.Equal(p.APIs(model), []provider.Protocol{provider.CodeAssist})
 }
 
 // drawCodeAssist asks an image model on a Google sign-in to draw, as it is

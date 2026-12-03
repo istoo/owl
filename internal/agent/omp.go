@@ -21,9 +21,9 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/dirent"
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/lazyre"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"gopkg.in/yaml.v3"
 )
@@ -789,7 +789,7 @@ func ompImageModels(version string, chat []ompModel) []ompModel {
 		return nil
 	}
 	var out []ompModel
-	for _, m := range gateway.ImageModels() {
+	for _, m := range media.ImageModels() {
 		if slices.ContainsFunc(chat, func(c ompModel) bool { return c.ID == m.ID }) {
 			continue
 		}

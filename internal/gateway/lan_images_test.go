@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -70,7 +71,7 @@ func TestLANDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var draws []string
-	for _, m := range Drawers(*office) {
+	for _, m := range media.Drawers(*office) {
 		draws = append(draws, m.ID)
 	}
 	if !slices.Contains(draws, "art/gpt-image-1") {
@@ -111,10 +112,10 @@ func TestRemoteOwlVideos(t *testing.T) {
 		t.Fatal(err)
 	}
 	var films, draws []string
-	for _, m := range Videomakers(*office) {
+	for _, m := range media.Videomakers(*office) {
 		films = append(films, m.ID)
 	}
-	for _, m := range Drawers(*office) {
+	for _, m := range media.Drawers(*office) {
 		draws = append(draws, m.ID)
 	}
 	if !slices.Contains(films, "grok/grok-imagine-video") {

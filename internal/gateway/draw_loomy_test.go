@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -59,7 +60,7 @@ func TestLoomyPluginDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var drawers []string
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		if m.Provider != pid {
 			t.Fatalf("drawer %s of %q", m.ID, m.Provider)
 		}

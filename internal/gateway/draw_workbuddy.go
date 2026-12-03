@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -28,12 +27,6 @@ import (
 // plugin (@magpie-community/opencode-workbuddy-auth): owl shapes the
 // request, the plugin's fetch signs and sends it.
 
-// drawsWorkBuddy is whether p is a WorkBuddy plan, the China build's or
-// WorkBuddy AI's: the built-in's, or the WorkBuddy plugin's.
-func drawsWorkBuddy(p provider.Provider) bool {
-	return isWorkBuddy(p) && p.Base(provider.Chat) != ""
-}
-
 // wbConfigSaid words a WorkBuddy config's HTTP error with the gateway's one
 // reader of vendor error bodies: the fetch keeps the status and body, which
 // a lower package can't say in the gateway's words.
@@ -43,22 +36,6 @@ func wbConfigSaid(err error) error {
 		return fmt.Errorf("%s's config: %d%s", ce.Provider, ce.Status, errorSaid(ce.Body))
 	}
 	return err
-}
-
-// wbDrawers are the models a WorkBuddy plan draws with: those its config
-// tags text-to-image, as last asked (asked again in the background when
-// that's old). One that edits too, itself or by the model beside it, takes
-// images.
-func wbDrawers(p provider.Provider) []catalog.Model {
-	ms, _ := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, p, false)
-	var out []catalog.Model
-	for _, m := range ms {
-		if !m.Tagged("text-to-image") {
-			continue
-		}
-		out = append(out, catalog.Model{ID: m.ID, Name: cmp.Or(m.Name, m.ID), Provider: p.ID, Images: provider.WBEditor(ms, m.ID) != ""})
-	}
-	return out
 }
 
 // drawWorkBuddy asks WorkBuddy's images API as its CLI does: GPT Image with

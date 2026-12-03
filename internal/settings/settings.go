@@ -624,13 +624,13 @@ type Settings struct {
 	VisionEffort string `json:"visionEffort,omitempty"`
 	// ImageGen is the model owl's generate_image tool draws with (the
 	// gateway's /v1/images/generations when a request names no model): a
-	// model's id, "off", or empty for one owl picks (gateway.drawer).
+	// model's id, "off", or empty for one owl picks (media.DrawerChoice).
 	// "off" turns the video a request that names no model gets off too
-	// (gateway.videomaker).
+	// (media.Videomaker).
 	ImageGen string `json:"imageGen,omitempty"`
 	// VideoGen is the model a video request that names none is made with
 	// (generate_video, the gateway's /v1/videos): a model's id, or empty
-	// for one owl picks (gateway.videomaker). ImageGen's "off" turns it
+	// for one owl picks (media.Videomaker). ImageGen's "off" turns it
 	// off too.
 	VideoGen string `json:"videoGen,omitempty"`
 	// ImageTimeout is how long, in minutes, a vendor is given to draw an

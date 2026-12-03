@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -77,10 +78,10 @@ func minimaxDrawing(t *testing.T, preset string) (*Server, *minimaxImages, provi
 	f := &minimaxImages{}
 	up := httptest.NewServer(f)
 	t.Cleanup(up.Close)
-	was := isMiniMaxHost
-	t.Cleanup(func() { isMiniMaxHost = was })
+	was := media.IsMiniMaxHost
+	t.Cleanup(func() { media.IsMiniMaxHost = was })
 	host := strings.TrimPrefix(up.URL, "http://")
-	isMiniMaxHost = func(h string) bool { return h == host || was(h) }
+	media.IsMiniMaxHost = func(h string) bool { return h == host || was(h) }
 	p, err := provider.FromPreset(preset)
 	if err != nil {
 		t.Fatal(err)
@@ -102,13 +103,13 @@ func TestMiniMaxDrawsOnImageGeneration(t *testing.T) {
 		t.Run(preset, func(t *testing.T) {
 			s, f, p := minimaxDrawing(t, preset)
 			var ids []string
-			for _, m := range Drawers(p) {
+			for _, m := range media.Drawers(p) {
 				ids = append(ids, m.ID)
 			}
 			if !strings.Contains(","+strings.Join(ids, ",")+",", ",image-01,image-01-live,") {
 				t.Fatalf("%s draws with %v", preset, ids)
 			}
-			if len(catalog.Chat(minimaxDrawers(p))) != 0 {
+			if len(catalog.Chat(media.MinimaxDrawers(p))) != 0 {
 				t.Fatal("image-01 is a chat model")
 			}
 			code, a, raw := postImages(t, s, "/v1/images/generations", "application/json", `{"model":"`+preset+`/image-01","prompt":"a cat","n":1,"size":"1024x1024"}`)
@@ -197,12 +198,12 @@ func TestMiniMaxDrawingErrors(t *testing.T) {
 // API: image-01 there is asked as before.
 func TestMiniMaxDrawingOnlyAtMiniMax(t *testing.T) {
 	p := provider.Provider{ID: "relay", Chat: "https://relay.example.com/minimax/v1", Key: "k"}
-	if drawsMiniMax(p, "image-01") {
+	if media.DrawsMiniMax(p, "image-01") {
 		t.Fatal("a relay draws on MiniMax's API")
 	}
-	if !drawsMiniMax(provider.Provider{ID: "minimax-cn", Chat: "https://api.minimaxi.com/v1", Key: "k"}, "image-01") ||
-		!drawsMiniMax(provider.Provider{ID: "mm", Chat: "https://api.minimax.cn/v1", Key: "k"}, "image-01-live") ||
-		drawsMiniMax(provider.Provider{ID: "minimax", Chat: "https://api.minimax.io/v1", Key: "k"}, "MiniMax-M3") {
+	if !media.DrawsMiniMax(provider.Provider{ID: "minimax-cn", Chat: "https://api.minimaxi.com/v1", Key: "k"}, "image-01") ||
+		!media.DrawsMiniMax(provider.Provider{ID: "mm", Chat: "https://api.minimax.cn/v1", Key: "k"}, "image-01-live") ||
+		media.DrawsMiniMax(provider.Provider{ID: "minimax", Chat: "https://api.minimax.io/v1", Key: "k"}, "MiniMax-M3") {
 		t.Fatal("drawsMiniMax")
 	}
 }
@@ -216,7 +217,7 @@ func TestMiniMaxH3ImageDraws(t *testing.T) {
 		t.Run(preset, func(t *testing.T) {
 			s, f, p := minimaxDrawing(t, preset)
 			have := map[string]bool{}
-			for _, m := range OfferedDrawers(p) {
+			for _, m := range media.OfferedDrawers(p) {
 				have[m.ID] = true
 			}
 			if !have["MiniMax-H3-Image"] || !have["MiniMax-H3-Image-Highspeed"] || !have["image-01"] {

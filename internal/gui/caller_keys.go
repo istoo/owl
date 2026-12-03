@@ -14,6 +14,7 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/library"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -158,10 +159,10 @@ func callerKeyRoutes(mux *http.ServeMux) {
 			if !p.On() {
 				continue
 			}
-			var media []catalog.Model
-			media = append(media, gateway.Drawers(p)...)
-			media = append(media, gateway.Videomakers(p)...)
-			for _, e := range media {
+			var ms []catalog.Model
+			ms = append(ms, media.Drawers(p)...)
+			ms = append(ms, media.Videomakers(p)...)
+			for _, e := range ms {
 				id := p.ID + "/" + e.ID
 				if slices.ContainsFunc(out, func(m keyModelJSON) bool { return strings.EqualFold(m.ID, id) }) {
 					continue

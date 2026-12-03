@@ -25,6 +25,7 @@ import (
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/library"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
@@ -475,21 +476,21 @@ type providerJSON struct {
 	PriceRate float64     `json:"priceRate,omitempty"`
 	Models    []modelJSON `json:"models"`            // everything the vendor lists, exposed ones flagged
 	Exposed   int         `json:"exposed"`           // how many reach the agents
-	Draws     int         `json:"draws,omitempty"`   // how many of its models draw images (gateway.Drawers)
+	Draws     int         `json:"draws,omitempty"`   // how many of its models draw images (media.Drawers)
 	DrawIDs   []string    `json:"drawIds,omitempty"` // those models' ids, listed apart in its editor
 	// the names those are shown by where one isn't its id: a ChatGPT
 	// account's gpt-image-2 is its one GPT Image, whichever model its
 	// backend draws with (StarBits on X read the id as an old model)
 	DrawNames map[string]string `json:"drawNames,omitempty"`
 	// its vendor draws with the model it picks, whichever is named: a
-	// ChatGPT account's one GPT Image (gateway.VendorPicksDrawer)
+	// ChatGPT account's one GPT Image (media.VendorPicksDrawer)
 	DrawPicks bool `json:"drawPicks,omitempty"`
 	// those of them unticked in its editor (provider.HiddenDrawers)
 	HiddenDrawers []string `json:"hiddenDrawers,omitempty"`
 	// with none listed to chat with, how many embedding and rerank models
 	// it lists: served on /v1/embeddings and /v1/rerank, with no pick
 	Retrieval int `json:"retrieval,omitempty"`
-	// its video models (gateway.Videomakers), listed apart in its editor
+	// its video models (media.Videomakers), listed apart in its editor
 	// as its image models are, and those unticked there
 	// (provider.HiddenVideomakers)
 	FilmIDs           []string `json:"filmIds,omitempty"`
@@ -1389,7 +1390,7 @@ func providerInfoWith(p provider.Provider, ls provider.Listing, agents []agentUs
 	}
 	// its image models aren't among those agents chat with; the editor
 	// lists them apart, as Settings → Models → Images is where one is picked
-	for _, m := range gateway.DrawersOf(p, func() []catalog.Model { return ls.Available }) {
+	for _, m := range media.DrawersOf(p, func() []catalog.Model { return ls.Available }) {
 		out.DrawIDs = append(out.DrawIDs, m.ID)
 		if m.Name != "" && m.Name != m.ID {
 			if out.DrawNames == nil {
@@ -1399,7 +1400,7 @@ func providerInfoWith(p provider.Provider, ls provider.Listing, agents []agentUs
 		}
 	}
 	out.Draws = len(out.DrawIDs)
-	out.DrawPicks = out.Draws > 0 && gateway.VendorPicksDrawer(p)
+	out.DrawPicks = out.Draws > 0 && media.VendorPicksDrawer(p)
 	for _, id := range out.DrawIDs {
 		if p.DrawerHidden(id) {
 			out.HiddenDrawers = append(out.HiddenDrawers, id)
@@ -1407,7 +1408,7 @@ func providerInfoWith(p provider.Provider, ls provider.Listing, agents []agentUs
 	}
 	// its video models likewise (axelburks on Discord: an Ark key's
 	// Seedance had nowhere to be ticked)
-	for _, m := range gateway.VideomakersOf(p, func() []catalog.Model { return ls.Available }) {
+	for _, m := range media.VideomakersOf(p, func() []catalog.Model { return ls.Available }) {
 		out.FilmIDs = append(out.FilmIDs, m.ID)
 		if p.VideomakerHidden(m.ID) {
 			out.HiddenVideomakers = append(out.HiddenVideomakers, m.ID)

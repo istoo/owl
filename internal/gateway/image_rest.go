@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -21,7 +22,7 @@ func imageRestOf(agent, user string, now time.Time) (time.Time, bool) {
 	defer restingUntil.Unlock()
 	var last time.Time
 	for k, r := range restingUntil.note {
-		if r.agent != agent || !strings.EqualFold(r.user, user) || !strings.HasPrefix(r.Model, codexDrawerFamily) {
+		if r.agent != agent || !strings.EqualFold(r.user, user) || !strings.HasPrefix(r.Model, media.CodexDrawerFamily) {
 			continue
 		}
 		if until := restingUntil.m[k]; until.After(now) && until.After(last) {

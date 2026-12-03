@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -37,7 +38,7 @@ func TestMusePluginDraws(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if ds := Drawers(*p); len(ds) != 1 || ds[0].ID != "muse-image-1.0" || ds[0].Provider != pid {
+			if ds := media.Drawers(*p); len(ds) != 1 || ds[0].ID != "muse-image-1.0" || ds[0].Provider != pid {
 				t.Fatalf("drawers %v", ds)
 			}
 			code, a, raw := postImages(t, New(), "/v1/images/generations", "application/json", `{"model":"`+pid+`/muse-image-1.0","prompt":"a owl"}`)

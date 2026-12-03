@@ -310,7 +310,7 @@ func TestBothToolsAreListed(t *testing.T) {
 }
 
 // generate_video's description names every kind of video model the
-// gateway makes videos with (gateway.Videomakers), so an agent given the
+// gateway makes videos with (media.Videomakers), so an agent given the
 // tool with Seedance or a custom provider set up doesn't tell its user it
 // needs a Grok subscription (#1399).
 func TestVideoToolSaysEveryVideoModel(t *testing.T) {

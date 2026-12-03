@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/tidwall/gjson"
 )
@@ -221,7 +222,7 @@ func valuesType(vals []gjson.Result) string {
 // kimi-k2-thinking, kimi-latest — keep what the user set, as does anyone
 // not served by Moonshot or Ark.
 func kimiLockedSampling(p provider.Provider, to provider.Protocol, body []byte) []byte {
-	if !isKimi(p, to) && !isArk(p) {
+	if !isKimi(p, to) && !media.IsArk(p) {
 		return body
 	}
 	if !kimiLockedSamplingModel(gjson.GetBytes(body, "model").String()) {

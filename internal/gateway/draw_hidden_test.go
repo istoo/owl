@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -34,13 +35,13 @@ func TestHiddenDrawerLeavesListsButStillDraws(t *testing.T) {
 		}
 		return
 	}
-	if got := ids(OfferedDrawers(p)); !slices.Equal(got, []string{"gpt-image-shown"}) {
+	if got := ids(media.OfferedDrawers(p)); !slices.Equal(got, []string{"gpt-image-shown"}) {
 		t.Fatalf("offered %v", got)
 	}
-	if got := ids(Drawers(p)); !slices.Contains(got, "gpt-image-hidden") {
+	if got := ids(media.Drawers(p)); !slices.Contains(got, "gpt-image-hidden") {
 		t.Fatalf("drawers lost the hidden one: %v", got)
 	}
-	if !DrawerHidden("hd/gpt-image-hidden") || DrawerHidden("hd/gpt-image-shown") || DrawerHidden("nope/gpt-image-hidden") {
+	if !media.DrawerHidden("hd/gpt-image-hidden") || media.DrawerHidden("hd/gpt-image-shown") || media.DrawerHidden("nope/gpt-image-hidden") {
 		t.Fatal("DrawerHidden")
 	}
 
@@ -54,7 +55,7 @@ func TestHiddenDrawerLeavesListsButStillDraws(t *testing.T) {
 
 	// Automatic never lands on the hidden one, whichever order it reads
 	for range 3 {
-		if a := AutoDrawer(); a == "hd/gpt-image-hidden" {
+		if a := media.AutoDrawer(); a == "hd/gpt-image-hidden" {
 			t.Fatalf("automatic picked the hidden model")
 		}
 	}
@@ -62,15 +63,15 @@ func TestHiddenDrawerLeavesListsButStillDraws(t *testing.T) {
 	if err := provider.Save(p); err != nil {
 		t.Fatal(err)
 	}
-	if a := AutoDrawer(); a != "" {
+	if a := media.AutoDrawer(); a != "" {
 		t.Fatalf("automatic with every model hidden: %q", a)
 	}
 
 	// named, or picked in Settings, it still draws
-	if _, id, ok := resolveDrawing("hd/gpt-image-hidden"); !ok || id != "gpt-image-hidden" {
+	if _, id, ok := media.ResolveDrawing("hd/gpt-image-hidden"); !ok || id != "gpt-image-hidden" {
 		t.Fatalf("resolve named hidden: %q %v", id, ok)
 	}
-	if _, id, ok := resolveDrawing("gpt-image-hidden"); !ok || id != "gpt-image-hidden" {
+	if _, id, ok := media.ResolveDrawing("gpt-image-hidden"); !ok || id != "gpt-image-hidden" {
 		t.Fatalf("resolve bare hidden: %q %v", id, ok)
 	}
 	st := settings.Load()
@@ -78,8 +79,8 @@ func TestHiddenDrawerLeavesListsButStillDraws(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if Drawer() != "hd/gpt-image-hidden" || DrawerMissing() != "" {
-		t.Fatalf("a hidden pick isn't what draws: %q missing %q", Drawer(), DrawerMissing())
+	if media.Drawer() != "hd/gpt-image-hidden" || media.DrawerMissing() != "" {
+		t.Fatalf("a hidden pick isn't what draws: %q missing %q", media.Drawer(), media.DrawerMissing())
 	}
 	s := New()
 	drawingMainTurn(t, s, "hd/text", "session", "turn", "", "owl-codex")

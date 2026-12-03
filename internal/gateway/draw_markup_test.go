@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -38,7 +39,7 @@ func TestCodexEditSendsTheMarkup(t *testing.T) {
 	t.Cleanup(up.Close)
 	p := provider.Provider{ID: "art", Name: "Art", Responses: up.URL + "/v1", Key: "key",
 		Account: &provider.Account{Agent: "codex", User: "u@example.com"}}
-	if !drawsCodex(p) {
+	if !media.DrawsCodex(p) {
 		t.Fatal("the provider is not a ChatGPT account")
 	}
 	s := New()

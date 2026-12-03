@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
@@ -413,9 +414,9 @@ func TestNativeAnyStreamsAsItComes(t *testing.T) {
 func TestNativeAnyArkHost(t *testing.T) {
 	fresh(t)
 	up := newVendorAPI(t)
-	was := isArk
-	isArk = func(p provider.Provider) bool { return p.ID == "ark" }
-	t.Cleanup(func() { isArk = was })
+	was := media.IsArk
+	media.IsArk = func(p provider.Provider) bool { return p.ID == "ark" }
+	t.Cleanup(func() { media.IsArk = was })
 	saveVendor(t, provider.Provider{ID: "ark", Name: "Volcengine Ark", Chat: up.URL + "/api/v3", Key: "key", Models: []string{"doubao"}})
 	h := arkNativeMux(New())
 	free := access.Identity{KeyID: "desk", KeyName: "Desk"}

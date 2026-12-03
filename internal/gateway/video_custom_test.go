@@ -13,6 +13,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -120,7 +121,7 @@ func TestCustomProviderMakesVideos(t *testing.T) {
 	fresh(t)
 	up := newOpenAIVideos(t)
 	p := saveFetched(t, provider.Provider{ID: "studio", Name: "Studio", Chat: up.URL + "/v1", Key: "sk-studio"})
-	ms := Videomakers(p)
+	ms := media.Videomakers(p)
 	if len(ms) != 1 || ms[0].ID != "vid-1" || ms[0].Provider != "studio" {
 		t.Fatalf("videomakers %v: the list marks vid-1 alone a video model", ms)
 	}
@@ -188,7 +189,7 @@ func TestCustomProviderVideoNeedsTheListsWord(t *testing.T) {
 			t.Fatalf("a video was asked for: %v", up.log())
 		}
 	}
-	if ms := Videomakers(provider.Provider{ID: "unlisted", Name: "Unlisted", Chat: up.URL + "/v1", Key: "k"}); len(ms) != 0 {
+	if ms := media.Videomakers(provider.Provider{ID: "unlisted", Name: "Unlisted", Chat: up.URL + "/v1", Key: "k"}); len(ms) != 0 {
 		t.Fatalf("a provider with no fetched list makes videos: %v", ms)
 	}
 }
@@ -354,10 +355,10 @@ func TestCustomProviderVideoTheUserMarks(t *testing.T) {
 		slices.Sort(out)
 		return out
 	}
-	if got := ids(Videomakers(p)); !slices.Equal(got, []string{"agnes-video-2.5-flash", "typed-video-1"}) {
+	if got := ids(media.Videomakers(p)); !slices.Equal(got, []string{"agnes-video-2.5-flash", "typed-video-1"}) {
 		t.Fatalf("videomakers %v", got)
 	}
-	if got := ids(Drawers(p)); !slices.Equal(got, []string{"gpt-5.5", "vid-1"}) {
+	if got := ids(media.Drawers(p)); !slices.Equal(got, []string{"gpt-5.5", "vid-1"}) {
 		t.Fatalf("drawers %v", got)
 	}
 	h := New().Handler()
@@ -387,10 +388,10 @@ func TestCustomProviderVideoTheUserMarks(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got := ids(Videomakers(p)); !slices.Equal(got, []string{"vid-1"}) {
+	if got := ids(media.Videomakers(p)); !slices.Equal(got, []string{"vid-1"}) {
 		t.Fatalf("videomakers after unmarking %v", got)
 	}
-	if got := ids(Drawers(p)); len(got) != 0 {
+	if got := ids(media.Drawers(p)); len(got) != 0 {
 		t.Fatalf("drawers after unmarking %v", got)
 	}
 }
@@ -462,7 +463,7 @@ func TestVideoGenPicksAMarkedModel(t *testing.T) {
 		json.Unmarshal([]byte(up.bodies[n]), &sent)
 		return "studio/" + sent["model"].(string)
 	}
-	if a := AutoVideomaker(); a != "studio/vid-1" {
+	if a := media.AutoVideomaker(); a != "studio/vid-1" {
 		t.Fatalf("automatic %q", a)
 	}
 	if m := made(); m != "studio/vid-1" {
@@ -477,17 +478,17 @@ func TestVideoGenPicksAMarkedModel(t *testing.T) {
 	if m := made(); m != pick {
 		t.Fatalf("picked %s, made with %s", pick, m)
 	}
-	if _, def := mediaModels(true); def != pick {
+	if _, def := media.MediaModels(true); def != pick {
 		t.Fatalf("generate_video's default %q", def)
 	}
-	if v := VideomakerMissing(); v != "" {
+	if v := media.VideomakerMissing(); v != "" {
 		t.Fatalf("a marked pick said missing: %q", v)
 	}
 
 	if err := provider.SetModelKind(pick, ""); err != nil {
 		t.Fatal(err)
 	}
-	if v := VideomakerMissing(); v != pick {
+	if v := media.VideomakerMissing(); v != pick {
 		t.Fatalf("unmarked, missing %q", v)
 	}
 	if m := made(); m != "studio/vid-1" {
@@ -498,7 +499,7 @@ func TestVideoGenPicksAMarkedModel(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if m, ok := videomaker(); ok || m != "" {
+	if m, ok := media.Videomaker(); ok || m != "" {
 		t.Fatalf("image generation off, videomaker %q", m)
 	}
 }

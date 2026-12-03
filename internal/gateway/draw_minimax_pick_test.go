@@ -3,6 +3,7 @@ package gateway
 import (
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -31,10 +32,10 @@ func TestMiniMaxImageModelPickable(t *testing.T) {
 				}
 				for _, m := range []string{"image-01", "image-01-live", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"} {
 					ref := preset + "/" + m
-					if got := DrawerMissingOf(ref); got != "" {
+					if got := media.DrawerMissingOf(ref); got != "" {
 						t.Errorf("%s is missing", got)
 					}
-					if _, id, ok := resolveDrawing(ref); !ok || id != m {
+					if _, id, ok := media.ResolveDrawing(ref); !ok || id != m {
 						t.Errorf("%s doesn't resolve for drawing: %q %v", ref, id, ok)
 					}
 				}

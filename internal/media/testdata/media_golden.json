@@ -782,7 +782,7 @@
   "videoBase/inert": "",
   "videoBase/muse": "plugin://muse/v1",
   "videoBase/sensenova-plugin": "plugin://sensenova/v1",
-  "videoBase/wb": "http://127.0.0.1:54938/v1",
+  "videoBase/wb": "https://workbuddy.example/v1",
   "videoSettings///AutoVideomaker": "relay/vid-1",
   "videoSettings///Videomaker": [
     "relay/vid-1",

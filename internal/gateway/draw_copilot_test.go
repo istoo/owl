@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -68,7 +69,7 @@ func TestCopilotDrawsItsImageModel(t *testing.T) {
 	}
 	p, _ = provider.Find("copilot")
 	var drawers []string
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		drawers = append(drawers, m.ID)
 	}
 	if strings.Join(drawers, ",") != "gpt-image-2.5-flare" {

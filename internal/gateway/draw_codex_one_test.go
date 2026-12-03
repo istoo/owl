@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -47,11 +48,11 @@ func TestCodexListsOneGPTImage(t *testing.T) {
 		if !p.On() {
 			continue
 		}
-		for _, m := range Drawers(p) {
+		for _, m := range media.Drawers(p) {
 			listed[p.ID] = append(listed[p.ID], m.ID)
 		}
-		if VendorPicksDrawer(p) != (p.ID == "codex") {
-			t.Errorf("VendorPicksDrawer(%s) = %v", p.ID, VendorPicksDrawer(p))
+		if media.VendorPicksDrawer(p) != (p.ID == "codex") {
+			t.Errorf("VendorPicksDrawer(%s) = %v", p.ID, media.VendorPicksDrawer(p))
 		}
 	}
 	if strings.Join(listed["codex"], ",") != "gpt-image-2" {
@@ -69,7 +70,7 @@ func TestCodexListsOneGPTImage(t *testing.T) {
 		"off":                  "off",
 		"":                     "",
 	} {
-		if got := ListedDrawer(ref); got != want {
+		if got := media.ListedDrawer(ref); got != want {
 			t.Errorf("ListedDrawer(%q) = %q, want %q", ref, got, want)
 		}
 	}
@@ -79,10 +80,10 @@ func TestCodexListsOneGPTImage(t *testing.T) {
 	if err := settings.Save(st); err != nil {
 		t.Fatal(err)
 	}
-	if m := DrawerMissing(); m != "" {
+	if m := media.DrawerMissing(); m != "" {
 		t.Fatalf("DrawerMissing = %q", m)
 	}
-	if m, ok := drawer(); !ok || m != "codex/gpt-image-2.5" {
+	if m, ok := media.DrawerChoice(); !ok || m != "codex/gpt-image-2.5" {
 		t.Fatalf("drawer = %q %v", m, ok)
 	}
 	code, _, raw := postImages(t, New(), "/v1/images/generations", "application/json", `{"prompt":"a owl"}`)

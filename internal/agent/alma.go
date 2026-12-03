@@ -40,8 +40,8 @@ import (
 
 	"github.com/istoo/owl/internal/appdir"
 	"github.com/istoo/owl/internal/catalog"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/proc"
 )
 
@@ -325,7 +325,7 @@ func almaModels() (ids []string, known []map[string]any) {
 	// generation, said to make images (Settings › Image Generation lists
 	// a provider's models that make images, and shows one it doesn't list
 	// as unavailable)
-	if d := gateway.Drawer(); d != "" {
+	if d := media.Drawer(); d != "" {
 		if i := slices.Index(ids, d); i >= 0 {
 			caps, _ := known[i]["capabilityOverrides"].(map[string]any)
 			if caps == nil {
@@ -626,7 +626,7 @@ func almaImage(s map[string]any) string {
 // the user may have gone back to. One the user picked, theirs or owl's,
 // is left as it is. Nothing when owl draws with none.
 func almaSetImage(pid string, fill bool) error {
-	d := gateway.Drawer()
+	d := media.Drawer()
 	if d == "" {
 		return nil
 	}

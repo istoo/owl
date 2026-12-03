@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -512,7 +512,7 @@ func TestAlmaImageGen(t *testing.T) {
 		t.Fatal(err)
 	}
 	const drawn = "img/gpt-image-1"
-	if d := gateway.Drawer(); d != drawn {
+	if d := media.Drawer(); d != drawn {
 		t.Fatalf("owl draws with %q", d)
 	}
 	f := startAlma(t)

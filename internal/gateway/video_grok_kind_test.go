@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -36,10 +37,10 @@ func TestGrokChannelVideoIsMarkable(t *testing.T) {
 	}))
 	t.Cleanup(up.Close)
 	p := saveFetched(t, provider.Provider{ID: "relay", Name: "Relay", Chat: up.URL + "/v1", Key: "sk-relay"})
-	if got := modelIDs(Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
+	if got := modelIDs(media.Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
 		t.Errorf("drawers %v", got)
 	}
-	if got := modelIDs(Videomakers(p)); len(got) != 0 {
+	if got := modelIDs(media.Videomakers(p)); len(got) != 0 {
 		t.Errorf("videomakers %v on the name alone", got)
 	}
 	if chat := modelIDs(p.Available()); !slices.Contains(chat, "grok-imagine-video") || !slices.Contains(chat, "grok-imagine-video-1.5") {
@@ -49,10 +50,10 @@ func TestGrokChannelVideoIsMarkable(t *testing.T) {
 		t.Fatal(err)
 	}
 	p = mustFind(t, "relay")
-	if got := modelIDs(Videomakers(p)); !slices.Equal(got, []string{"grok-imagine-video"}) {
+	if got := modelIDs(media.Videomakers(p)); !slices.Equal(got, []string{"grok-imagine-video"}) {
 		t.Errorf("videomakers %v after marking", got)
 	}
-	if got := modelIDs(Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
+	if got := modelIDs(media.Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
 		t.Errorf("drawers %v after marking", got)
 	}
 }
@@ -74,10 +75,10 @@ func TestXAIKeyMakesGrokVideo(t *testing.T) {
 		t.Fatal(err)
 	}
 	p = mustFind(t, "xai")
-	if got := modelIDs(Videomakers(p)); !slices.Equal(got, []string{"grok-imagine-video"}) {
+	if got := modelIDs(media.Videomakers(p)); !slices.Equal(got, []string{"grok-imagine-video"}) {
 		t.Fatalf("videomakers %v", got)
 	}
-	if got := modelIDs(Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
+	if got := modelIDs(media.Drawers(p)); !slices.Equal(got, []string{"grok-imagine-image"}) {
 		t.Fatalf("drawers %v", got)
 	}
 	s := New()

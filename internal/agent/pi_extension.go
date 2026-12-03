@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/istoo/owl/internal/edit"
-	"github.com/istoo/owl/internal/gateway"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -60,7 +60,7 @@ func piExtensionFor(baseURL, key string) string {
 		classifiers = append(classifiers, piExtensionModel{ID: e.ID, Name: labels[i]})
 	}
 	images := []piExtensionModel{}
-	for _, m := range gateway.ImageModels() {
+	for _, m := range media.ImageModels() {
 		in := []string{"text"}
 		if m.Images {
 			in = append(in, "image")

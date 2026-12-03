@@ -15,8 +15,8 @@ import (
 	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/edit"
 	"github.com/istoo/owl/internal/filememo"
-	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/proc"
 	"github.com/istoo/owl/internal/provider"
 )
@@ -416,7 +416,7 @@ func (c *asideConnection) state() NativeState {
 
 // asideImageOptions are the image models Aside is offered: those unticked
 // in their provider's editor left out (provider.HiddenDrawers).
-func asideImageOptions() []Option { return asideImages(gateway.OfferedDrawers) }
+func asideImageOptions() []Option { return asideImages(media.OfferedDrawers) }
 
 func asideImages(drawers func(provider.Provider) []catalog.Model) []Option {
 	var out []Option
@@ -436,10 +436,10 @@ func asideImageOffered(value string) bool {
 	// a ChatGPT account's gpt-image-2.5, offered before #1865, is its one
 	// GPT Image, which draws the same
 	if ref, ok := strings.CutPrefix(value, "owl/"); ok {
-		value = "owl/" + gateway.ListedDrawer(ref)
+		value = "owl/" + media.ListedDrawer(ref)
 	}
 	// one unticked in its editor still draws: Aside set to it keeps it
-	for _, o := range asideImages(gateway.Drawers) {
+	for _, o := range asideImages(media.Drawers) {
 		if o.Value == value {
 			return true
 		}

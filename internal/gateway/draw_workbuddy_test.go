@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -123,12 +124,12 @@ func TestWorkBuddyDrawsWithItsConfigsModels(t *testing.T) {
 	p := wbSignedIn(t, "workbuddy", st)
 
 	// the first look asks the config in the background; the next has it
-	Drawers(p)
+	media.Drawers(p)
 	deadline := time.Now().Add(5 * time.Second)
 	var ds []string
 	for time.Now().Before(deadline) {
 		ds = ds[:0]
-		for _, m := range Drawers(p) {
+		for _, m := range media.Drawers(p) {
 			ds = append(ds, m.ID)
 		}
 		if len(ds) > 0 {
@@ -139,16 +140,16 @@ func TestWorkBuddyDrawsWithItsConfigsModels(t *testing.T) {
 	if strings.Join(ds, ",") != "hunyuan-image-alpha,hunyuan-image-v3.0-art" {
 		t.Fatalf("drawers %v", ds)
 	}
-	for _, m := range Drawers(p) {
+	for _, m := range media.Drawers(p) {
 		if m.Images != (m.ID == "hunyuan-image-alpha") || m.Provider != "workbuddy" {
 			t.Fatalf("drawer %+v", m)
 		}
 	}
-	Drawers(p)
+	media.Drawers(p)
 	if n := st.count("GET /v3/config"); n != 1 {
 		t.Fatalf("the config was asked %d times", n)
 	}
-	if a := AutoDrawer(); a != "" {
+	if a := media.AutoDrawer(); a != "" {
 		t.Fatalf("AutoDrawer picks %q", a)
 	}
 
@@ -200,7 +201,7 @@ func TestWorkBuddyAIDrawsGPTImage(t *testing.T) {
 	if _, err := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, p, true); err != nil {
 		t.Fatal(err)
 	}
-	ds := Drawers(p)
+	ds := media.Drawers(p)
 	if len(ds) != 1 || ds[0].ID != "gpt-image-2.5-sunburst" || ds[0].Name != "GPT-Image-2.5-Sunburst" || !ds[0].Images {
 		t.Fatalf("drawers %+v", ds)
 	}
@@ -241,13 +242,13 @@ func TestWorkBuddyPluginDraws(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !drawsWorkBuddy(*p) {
+	if !media.DrawsWorkBuddy(*p) {
 		t.Fatal("the WorkBuddy plugin doesn't draw")
 	}
 	if _, err := provider.WBImageModelsOf(context.Background(), provider.WBConfigClient, *p, true); err != nil {
 		t.Fatal(err)
 	}
-	if ds := Drawers(*p); len(ds) != 2 || ds[0].ID != "hunyuan-image-alpha" || ds[0].Provider != pid {
+	if ds := media.Drawers(*p); len(ds) != 2 || ds[0].ID != "hunyuan-image-alpha" || ds[0].Provider != pid {
 		t.Fatalf("drawers %+v", ds)
 	}
 	code, a, raw := postImages(t, New(), "/v1/images/generations", "application/json", `{"model":"`+pid+`/hunyuan-image-alpha","prompt":"a owl"}`)

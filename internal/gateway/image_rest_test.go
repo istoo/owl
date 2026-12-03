@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -13,7 +14,7 @@ import (
 // chat windows around it are as they were.
 func TestCodexImageRowIsTheRefusalsResetTime(t *testing.T) {
 	user := "Image.Lane@example.com"
-	c := candidate{p: provider.Provider{ID: "codex", Account: &provider.Account{Agent: "codex", User: user}}, model: codexDrawer}
+	c := candidate{p: provider.Provider{ID: "codex", Account: &provider.Account{Agent: "codex", User: user}}, model: media.CodexDrawer}
 	t.Cleanup(func() { clearRest(c.restID()) })
 	card := func() provider.SubscriptionQuota {
 		in := []provider.SubscriptionQuota{{Provider: "codex", User: user, Windows: []provider.QuotaWindow{{Name: "5 hours", Used: 40}, {Name: "7 days", Used: 10}}}}
@@ -41,7 +42,7 @@ func TestCodexImageRowIsTheRefusalsResetTime(t *testing.T) {
 		t.Fatalf("after the refusal the row = %+v, want used up until %v and no share", w, at)
 	}
 	// another account's refusal is not this one's
-	other := candidate{p: provider.Provider{ID: "codex", Account: &provider.Account{Agent: "codex", User: "other@example.com"}}, model: codexDrawer}
+	other := candidate{p: provider.Provider{ID: "codex", Account: &provider.Account{Agent: "codex", User: "other@example.com"}}, model: media.CodexDrawer}
 	t.Cleanup(func() { clearRest(other.restID()) })
 	restDrawer(other, http.StatusTooManyRequests, string(body))
 	clearRest(c.restID())

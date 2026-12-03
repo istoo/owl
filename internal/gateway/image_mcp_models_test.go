@@ -11,6 +11,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/mcpwire"
+	"github.com/istoo/owl/internal/media"
 )
 
 // mcpModelProp is the model argument tools/list gives tool, for the key
@@ -55,10 +56,10 @@ func TestImageMCPDrawsWithTheModelAsked(t *testing.T) {
 	h := lanGuard(s.Handler())
 	const here = "127.0.0.1:5000"
 	enum, desc := mcpModelProp(t, h, here, mcpwire.GenerateImageTool)
-	if !slices.Contains(enum, "art/gpt-image-1") || !slices.Contains(enum, "art/painter-image-preview") || slices.Contains(enum, "art/text") || enum[0] != Drawer() {
-		t.Fatalf("enum %v (default %s)", enum, Drawer())
+	if !slices.Contains(enum, "art/gpt-image-1") || !slices.Contains(enum, "art/painter-image-preview") || slices.Contains(enum, "art/text") || enum[0] != media.Drawer() {
+		t.Fatalf("enum %v (default %s)", enum, media.Drawer())
 	}
-	if !strings.Contains(desc, "now "+Drawer()) {
+	if !strings.Contains(desc, "now "+media.Drawer()) {
 		t.Fatalf("description %q", desc)
 	}
 	// left out: the default, at the images API
@@ -125,13 +126,13 @@ func TestImageMCPModelHeldToTheKey(t *testing.T) {
 	s, e := easeled(t)
 	t.Cleanup(s.imageStore.running.Wait)
 	keys, secrets := newCaller(t, "Narrow")
-	if _, err := access.Update("models-key", access.Change{Key: keys[0].ID, Models: []string{Drawer()}}); err != nil {
+	if _, err := access.Update("models-key", access.Change{Key: keys[0].ID, Models: []string{media.Drawer()}}); err != nil {
 		t.Fatal(err)
 	}
 	h := lanGuard(s.Handler())
 	const there = "192.0.2.7:4000"
 	auth := []string{"Authorization", "Bearer " + secrets[0]}
-	if enum, _ := mcpModelProp(t, h, there, mcpwire.GenerateImageTool, auth...); len(enum) != 1 || enum[0] != Drawer() {
+	if enum, _ := mcpModelProp(t, h, there, mcpwire.GenerateImageTool, auth...); len(enum) != 1 || enum[0] != media.Drawer() {
 		t.Fatalf("the key's enum %v", enum)
 	}
 	m := readImageReply(t, imagePost(h, there, imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl", "model": "art/painter-image-preview"}), auth...))
@@ -139,14 +140,14 @@ func TestImageMCPModelHeldToTheKey(t *testing.T) {
 		t.Fatalf("a model the key may not use: %+v", m)
 	}
 	m = readImageReply(t, imagePost(h, there, imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl", "model": "art/nope"}), auth...))
-	if txt := m.Result.Content[0].Text; !m.Result.IsError || !strings.Contains(txt, Drawer()) || strings.Contains(txt, "painter") {
+	if txt := m.Result.Content[0].Text; !m.Result.IsError || !strings.Contains(txt, media.Drawer()) || strings.Contains(txt, "painter") {
 		t.Fatalf("unknown, for the key: %+v", m)
 	}
 	if n := len(e.got("/v1/chat/completions")) + len(e.got("/v1/images/generations")); n != 0 {
 		t.Fatalf("drew %d times", n)
 	}
 	// the one it may use draws
-	m = readImageReply(t, imagePost(h, there, imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl", "model": Drawer()}), auth...))
+	m = readImageReply(t, imagePost(h, there, imageToolCall(mcpwire.GenerateImageTool, map[string]any{"prompt": "a owl", "model": media.Drawer()}), auth...))
 	if m.Result.IsError || len(e.got("/v1/images/generations")) != 1 {
 		t.Fatalf("the key's model: %+v", m)
 	}

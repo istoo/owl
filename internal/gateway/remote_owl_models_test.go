@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -81,7 +82,7 @@ func TestRemoteOwlModels(t *testing.T) {
 
 	// the image models are listed as such, never as models to chat with
 	var draws []string
-	for _, m := range Drawers(*office) {
+	for _, m := range media.Drawers(*office) {
 		draws = append(draws, m.ID)
 	}
 	for _, want := range []string{"relay-a/seedream-4", "relay-a/nano-banana-pro"} {
@@ -161,7 +162,7 @@ func TestRemoteOwlOldList(t *testing.T) {
 	if len(live) != 1 || live[0].Name != "Claude Sonnet 5" || !slices.Equal(live[0].APIs, []string{"anthropic"}) {
 		t.Errorf("old list read as %+v", live)
 	}
-	if d := Drawers(*office); len(d) != 0 {
+	if d := media.Drawers(*office); len(d) != 0 {
 		t.Errorf("image models from a list with none: %+v", d)
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -40,7 +41,7 @@ func TestGeminiPluginDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	var drawers []string
-	for _, m := range Drawers(*p) {
+	for _, m := range media.Drawers(*p) {
 		drawers = append(drawers, m.ID)
 	}
 	slices.Sort(drawers)

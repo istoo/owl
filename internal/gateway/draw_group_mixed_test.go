@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/istoo/owl/internal/catalog"
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
@@ -58,7 +59,7 @@ func TestMixedGroupDrawsOnItsImageMemberOnly(t *testing.T) {
 	}}); err != nil {
 		t.Fatal(err)
 	}
-	if !GroupDraws("group/smart-split") {
+	if !media.GroupDraws("group/smart-split") {
 		t.Fatal("the group doesn't draw")
 	}
 

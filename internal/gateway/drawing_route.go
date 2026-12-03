@@ -5,35 +5,36 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/provider"
 )
 
 func (server *Server) drawingModel(request *http.Request, id string) (provider.Provider, string, bool) {
 	if agentOf(request) != "codex" || strings.Contains(id, "/") {
-		return resolveDrawing(id)
+		return media.ResolveDrawing(id)
 	}
 	preferred, group := server.codexDrawingProvider(request)
-	if group != "" && GroupDraws(group) {
+	if group != "" && media.GroupDraws(group) {
 		// the turn's routing group has an image model of its own: Codex
 		// draws on it, on the provider the user put it there with, not on
 		// a chat member's provider or Settings' pick (changqiu4890 on
 		// Discord)
-		return resolveDrawing(group)
+		return media.ResolveDrawing(group)
 	}
 	if preferred != "" {
 		if matched, err := provider.Find(preferred); err == nil && matched.On() && !matched.DecideOnly() {
-			for _, model := range Drawers(*matched) {
+			for _, model := range media.Drawers(*matched) {
 				if model.ID == id {
 					return *matched, id, true
 				}
 			}
-			if drawsFamily(*matched, id) {
-				return *matched, drawnAs(*matched, id), true
+			if media.DrawsFamily(*matched, id) {
+				return *matched, media.DrawnAs(*matched, id), true
 			}
 		}
 	}
-	if selected, ok := drawer(); ok {
-		return resolveDrawing(selected)
+	if selected, ok := media.DrawerChoice(); ok {
+		return media.ResolveDrawing(selected)
 	}
 	return provider.Provider{}, "", false
 }

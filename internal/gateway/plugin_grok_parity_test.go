@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/media"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/testenv"
@@ -68,10 +69,10 @@ func TestGrokPluginDraws(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ds := Drawers(*p); len(ds) != 2 || ds[0].ID != "grok-imagine-image" || ds[0].Provider != pid {
+	if ds := media.Drawers(*p); len(ds) != 2 || ds[0].ID != "grok-imagine-image" || ds[0].Provider != pid {
 		t.Fatalf("drawers %v", ds)
 	}
-	if vs := Videomakers(*p); len(vs) == 0 {
+	if vs := media.Videomakers(*p); len(vs) == 0 {
 		t.Fatal("the Grok plugin makes no videos")
 	}
 	code, a, raw := postImages(t, New(), "/v1/images/generations", "application/json", `{"model":"`+pid+`/grok-imagine-image","prompt":"a owl","size":"1792x1024"}`)
