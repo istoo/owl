@@ -12,10 +12,11 @@ import (
 // TestGatewayExportsNoContractNames keeps the address, token, version and
 // path contract in internal/gwaddr, the MCP hub, server paths, headers and
 // _meta keys in internal/mcpwire, Claude Desktop's alias, tier and list
-// rules in internal/claudedesk, the WSL contract and state in
-// internal/wslrun, and the model-thinking knowledge (which model thinks
-// how, and an effort's budget) in internal/catalog. A name added back here,
-// even as a forwarding alias,
+// rules in internal/claudedesk, Claude Science's id in internal/claudedesk too,
+// the WSL contract and state in internal/wslrun, the model-thinking knowledge
+// (which model thinks how, and an effort's budget) in internal/catalog, and
+// the auto-mode review knowledge and Antigravity's model-level rules in
+// internal/provider. A name added back here, even as a forwarding alias,
 // would let callers keep importing the whole gateway for it (ADR 0003: no
 // old and new side by side).
 func TestGatewayExportsNoContractNames(t *testing.T) {
@@ -58,6 +59,11 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		"noXhigh": true, "claudeVersionOf": true, "glmOutputEffort": true,
 		"geminiVersion": true, "geminiGeneration": true, "effortRank": true,
 		"budgetOf": true, "effortOf": true, "effortOfBudget": true, "fitEffort": true,
+
+		"AutoModeReviewed": true, "AutoModeReviewable": true, "AutoModeAnswered": true,
+		"AntigravityFormat": true, "AntigravityModel": true,
+		"antigravityLevels": true, "antigravityLevelNames": true,
+		"ScienceID": true,
 	}
 	ents, err := os.ReadDir(".")
 	if err != nil {
@@ -104,6 +110,6 @@ func TestGatewayExportsNoContractNames(t *testing.T) {
 		})
 	}
 	if len(found) > 0 {
-		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun and internal/catalog", strings.Join(found, ", "))
+		t.Errorf("gateway exports the moved contract again: %s\ncallers use internal/gwaddr, internal/mcpwire, internal/claudedesk, internal/wslrun, internal/catalog and internal/provider", strings.Join(found, ", "))
 	}
 }
