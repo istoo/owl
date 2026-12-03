@@ -1,0 +1,810 @@
+{
+  "DrawerHidden": [
+    true,
+    false,
+    false,
+    false
+  ],
+  "Drawers/agy": null,
+  "Drawers/codex": [
+    "gpt-image-2|codex|draws=false|images=false|films=false|name=GPT Image"
+  ],
+  "Drawers/copilot": null,
+  "Drawers/grok": [
+    "grok-imagine-image|grok|draws=false|images=false|films=false|name=Grok Imagine",
+    "grok-imagine-image-quality|grok|draws=false|images=false|films=false|name=Grok Imagine Quality"
+  ],
+  "Drawers/hd": [
+    "gpt-image-hidden|hd|draws=true|images=false|films=false|name=Hidden Drawer",
+    "gpt-image-shown|hd|draws=true|images=false|films=false|name=Shown Drawer"
+  ],
+  "Drawers/inert": null,
+  "Drawers/muse": [
+    "muse-image-1.0|muse|draws=false|images=false|films=false|name=Muse Image"
+  ],
+  "Drawers/sensenova-plugin": null,
+  "Drawers/wb": [
+    "hunyuan-image-alpha|wb|draws=false|images=true|films=false|name=Hunyuan Image Alpha",
+    "gpt-image-2.5-sunburst|wb|draws=false|images=true|films=false|name=GPT Image 2.5 Sunburst"
+  ],
+  "DrawersOf/google-avail": [
+    "gemini-3.1-flash-image|agy|draws=true|images=false|films=false|name="
+  ],
+  "DrawersOf/offered-list": [
+    "gpt-image-2|codex|draws=false|images=false|films=false|name=GPT Image"
+  ],
+  "DrawersOf/plugin-avail": null,
+  "GroupDraws": {
+    "group/nope": false,
+    "group/painters": true,
+    "group/talkers": false
+  },
+  "ImageModels": [
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "ListedDrawer": {
+    "": "",
+    "codex/gpt-6.1-sol": "codex/gpt-6.1-sol",
+    "codex/gpt-image-2": "codex/gpt-image-2",
+    "codex/gpt-image-2.5": "codex/gpt-image-2.5",
+    "gone/gpt-image-2.5": "gone/gpt-image-2.5",
+    "group/painters": "group/painters",
+    "oa/gpt-image-2.5": "oa/gpt-image-2.5",
+    "off": "off"
+  },
+  "OffChatList": {
+    "oa/gpt-image-2": true,
+    "oa/text-oa": false
+  },
+  "OfferedDrawers/hd": [
+    "gpt-image-shown|hd|draws=true|images=false|films=false|name=Shown Drawer"
+  ],
+  "OfferedVideomakers/mx": [
+    "MiniMax-H3|mx|draws=false|images=false|films=true|name=MiniMax H3",
+    "MiniMax-H3-Highspeed|mx|draws=false|images=false|films=true|name=MiniMax H3 Highspeed",
+    "MiniMax-H3-Lite|mx|draws=false|images=false|films=true|name=MiniMax H3 Lite",
+    "MiniMax-H3-Max|mx|draws=false|images=false|films=true|name=MiniMax H3 Max"
+  ],
+  "ServesDecision": {
+    "codex/gpt-6-luna": false,
+    "oa/text-oa": false
+  },
+  "VendorPicksDrawer/agy": false,
+  "VendorPicksDrawer/codex": true,
+  "VendorPicksDrawer/copilot": false,
+  "VendorPicksDrawer/grok": false,
+  "VendorPicksDrawer/inert": false,
+  "VendorPicksDrawer/muse": false,
+  "VendorPicksDrawer/sensenova-plugin": false,
+  "VendorPicksDrawer/wb": false,
+  "VideomakerMissingOf": {
+    "": "",
+    "group/painters": "",
+    "group/talkers": "",
+    "missing/x": "missing/x",
+    "mx/MiniMax-H3": "",
+    "mx/nope": "mx/nope"
+  },
+  "Videomakers/agy": null,
+  "Videomakers/codex": null,
+  "Videomakers/copilot": null,
+  "Videomakers/grok": [
+    "grok-imagine-video|grok|draws=false|images=false|films=false|name=Grok Imagine Video",
+    "grok-imagine-video-1.5|grok|draws=false|images=false|films=false|name=Grok Imagine Video 1.5"
+  ],
+  "Videomakers/inert": null,
+  "Videomakers/muse": null,
+  "Videomakers/sensenova-plugin": null,
+  "Videomakers/wb": null,
+  "VideomakersOf/relay": null,
+  "arkVideoModel": {
+    "doubao-seedance-1-0-pro-250528": true,
+    "gpt-image-2": false
+  },
+  "bareRef": {
+    "BAAI/bge-m3": true,
+    "embed-1": true,
+    "oa/text-oa": false
+  },
+  "canDecide/agy": false,
+  "canDecide/codex": false,
+  "canDecide/copilot": false,
+  "canDecide/grok": false,
+  "canDecide/inert": false,
+  "canDecide/muse": false,
+  "canDecide/sensenova-plugin": false,
+  "canDecide/wb": false,
+  "drawingMembers/painters": [
+    "oa/gpt-image-2",
+    "relay/seedream-4"
+  ],
+  "drawnAs": "gpt-image-2",
+  "drawsCodex/agy": false,
+  "drawsCodex/codex": true,
+  "drawsCodex/copilot": false,
+  "drawsCodex/grok": false,
+  "drawsCodex/inert": false,
+  "drawsCodex/muse": false,
+  "drawsCodex/sensenova-plugin": false,
+  "drawsCodex/wb": false,
+  "drawsCopilot/agy": false,
+  "drawsCopilot/codex": false,
+  "drawsCopilot/copilot": true,
+  "drawsCopilot/grok": false,
+  "drawsCopilot/inert": false,
+  "drawsCopilot/muse": false,
+  "drawsCopilot/sensenova-plugin": false,
+  "drawsCopilot/wb": false,
+  "drawsFamily": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "drawsGrok/agy": false,
+  "drawsGrok/codex": false,
+  "drawsGrok/copilot": false,
+  "drawsGrok/grok": true,
+  "drawsGrok/inert": false,
+  "drawsGrok/muse": false,
+  "drawsGrok/sensenova-plugin": false,
+  "drawsGrok/wb": false,
+  "drawsModel": [
+    true,
+    false
+  ],
+  "drawsMuse/agy": false,
+  "drawsMuse/codex": false,
+  "drawsMuse/copilot": false,
+  "drawsMuse/grok": false,
+  "drawsMuse/inert": false,
+  "drawsMuse/muse": true,
+  "drawsMuse/sensenova-plugin": false,
+  "drawsMuse/wb": false,
+  "drawsWorkBuddy/agy": false,
+  "drawsWorkBuddy/codex": false,
+  "drawsWorkBuddy/copilot": false,
+  "drawsWorkBuddy/grok": false,
+  "drawsWorkBuddy/inert": false,
+  "drawsWorkBuddy/muse": false,
+  "drawsWorkBuddy/sensenova-plugin": false,
+  "drawsWorkBuddy/wb": true,
+  "filmsMiniMax/agy": false,
+  "filmsMiniMax/codex": false,
+  "filmsMiniMax/copilot": false,
+  "filmsMiniMax/grok": false,
+  "filmsMiniMax/inert": false,
+  "filmsMiniMax/muse": false,
+  "filmsMiniMax/sensenova-plugin": false,
+  "filmsMiniMax/wb": false,
+  "googleAccount/agy": true,
+  "googleAccount/codex": false,
+  "googleAccount/copilot": false,
+  "googleAccount/grok": false,
+  "googleAccount/inert": false,
+  "googleAccount/muse": false,
+  "googleAccount/sensenova-plugin": false,
+  "googleAccount/wb": false,
+  "imagesOnly": [
+    true,
+    false,
+    false
+  ],
+  "isArk/agy": false,
+  "isArk/codex": false,
+  "isArk/copilot": false,
+  "isArk/grok": false,
+  "isArk/inert": false,
+  "isArk/muse": false,
+  "isArk/sensenova-plugin": false,
+  "isArk/wb": false,
+  "isWorkBuddy/agy": false,
+  "isWorkBuddy/codex": false,
+  "isWorkBuddy/copilot": false,
+  "isWorkBuddy/grok": false,
+  "isWorkBuddy/inert": false,
+  "isWorkBuddy/muse": false,
+  "isWorkBuddy/sensenova-plugin": false,
+  "isWorkBuddy/wb": true,
+  "kindModel": [
+    "gpt-image-2|oa|draws=true|images=false|films=false|name=GPT Image 2"
+  ],
+  "mediaGroupFirst": [
+    [
+      "oa",
+      "gpt-image-2",
+      true
+    ],
+    [
+      "oa",
+      "gpt-image-2",
+      true
+    ],
+    [
+      "relay",
+      "text-1",
+      true
+    ],
+    [
+      "",
+      "",
+      false
+    ]
+  ],
+  "mediaMembers/painters-embedding": [
+    "painters",
+    [
+      "oa/gpt-image-2",
+      "relay/seedream-4"
+    ],
+    true
+  ],
+  "mediaMembers/painters-video": [
+    "painters",
+    [
+      "oa/gpt-image-2",
+      "relay/seedream-4"
+    ],
+    true
+  ],
+  "mediaModels/false": [
+    "def=relay/seedream-4",
+    "relay/seedream-4",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "mediaModels/true": [
+    "def=relay/vid-1",
+    "relay/vid-1",
+    "mx/MiniMax-H3",
+    "mx/MiniMax-H3-Highspeed",
+    "mx/MiniMax-H3-Lite",
+    "mx/MiniMax-H3-Max",
+    "ark/doubao-seedance-1-0-pro-250528"
+  ],
+  "minimaxDrawers/mx": [
+    "image-01|mx|draws=true|images=true|films=false|name=MiniMax Image-01",
+    "image-01-live|mx|draws=true|images=true|films=false|name=MiniMax Image-01 Live",
+    "MiniMax-H3-Image|mx|draws=true|images=true|films=false|name=MiniMax H3 Image",
+    "MiniMax-H3-Image-Highspeed|mx|draws=true|images=true|films=false|name=MiniMax H3 Image Highspeed"
+  ],
+  "minimaxHost/agy": "",
+  "minimaxHost/codex": "",
+  "minimaxHost/copilot": "",
+  "minimaxHost/grok": "",
+  "minimaxHost/inert": "",
+  "minimaxHost/muse": "",
+  "minimaxHost/sensenova-plugin": "",
+  "minimaxHost/wb": "",
+  "minimaxVideomakers/mx": [
+    "MiniMax-H3|mx|draws=false|images=false|films=true|name=MiniMax H3",
+    "MiniMax-H3-Highspeed|mx|draws=false|images=false|films=true|name=MiniMax H3 Highspeed",
+    "MiniMax-H3-Lite|mx|draws=false|images=false|films=true|name=MiniMax H3 Lite",
+    "MiniMax-H3-Max|mx|draws=false|images=false|films=true|name=MiniMax H3 Max"
+  ],
+  "pluginDrawsGemini": {
+    "p/gemini-3-pro-image": false,
+    "p/plain": false
+  },
+  "resolveDrawing": [
+    [
+      "oa",
+      "gpt-image-2",
+      true
+    ],
+    [
+      "oa",
+      "gpt-image-2",
+      true
+    ],
+    [
+      "oa",
+      "gpt-image-2",
+      true
+    ],
+    [
+      "relay",
+      "text-1",
+      true
+    ],
+    [
+      "relay",
+      "seedream-4",
+      true
+    ],
+    [
+      "",
+      "",
+      false
+    ]
+  ],
+  "servesKind/decision": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": false,
+    "relay/vid-1": false
+  },
+  "servesKind/embedding": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": false,
+    "relay/vid-1": false
+  },
+  "servesKind/rerank": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": false,
+    "relay/vid-1": false
+  },
+  "servesKind/speech": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": false,
+    "relay/vid-1": false
+  },
+  "servesKind/transcription": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": false,
+    "relay/vid-1": false
+  },
+  "servesKind/video": {
+    "codex/gpt-6-luna": false,
+    "codex/gpt-image-2": false,
+    "grok/grok-imagine-image": false,
+    "mx/MiniMax-H3": true,
+    "relay/vid-1": true
+  },
+  "settings//AutoDrawer": "relay/seedream-4",
+  "settings//Drawer": "relay/seedream-4",
+  "settings//DrawerMissing": "",
+  "settings//DrawerMissingOf": "",
+  "settings//ImageModels": [
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "settings//mediaModels": [
+    "def=relay/seedream-4",
+    "relay/seedream-4",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "settings/group/painters/AutoDrawer": "relay/seedream-4",
+  "settings/group/painters/Drawer": "group/painters",
+  "settings/group/painters/DrawerMissing": "",
+  "settings/group/painters/DrawerMissingOf": "",
+  "settings/group/painters/ImageModels": [
+    {
+      "ID": "group/painters",
+      "Name": "group/painters",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "settings/group/painters/mediaModels": [
+    "def=group/painters",
+    "group/painters",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "relay/seedream-4",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "settings/group/talkers/AutoDrawer": "relay/seedream-4",
+  "settings/group/talkers/Drawer": "relay/seedream-4",
+  "settings/group/talkers/DrawerMissing": "group/talkers",
+  "settings/group/talkers/DrawerMissingOf": "group/talkers",
+  "settings/group/talkers/ImageModels": [
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "settings/group/talkers/mediaModels": [
+    "def=relay/seedream-4",
+    "relay/seedream-4",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "settings/missing/gpt-image-9/AutoDrawer": "relay/seedream-4",
+  "settings/missing/gpt-image-9/Drawer": "relay/seedream-4",
+  "settings/missing/gpt-image-9/DrawerMissing": "missing/gpt-image-9",
+  "settings/missing/gpt-image-9/DrawerMissingOf": "missing/gpt-image-9",
+  "settings/missing/gpt-image-9/ImageModels": [
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "settings/missing/gpt-image-9/mediaModels": [
+    "def=relay/seedream-4",
+    "relay/seedream-4",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "settings/oa/gpt-image-2/AutoDrawer": "relay/seedream-4",
+  "settings/oa/gpt-image-2/Drawer": "oa/gpt-image-2",
+  "settings/oa/gpt-image-2/DrawerMissing": "",
+  "settings/oa/gpt-image-2/DrawerMissingOf": "",
+  "settings/oa/gpt-image-2/ImageModels": [
+    {
+      "ID": "oa/gpt-image-2",
+      "Name": "GPT Image 2 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.5",
+      "Name": "GPT Image 2.5 · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "oa/gpt-image-2.6-sunburst",
+      "Name": "GPT Image 2.6 Sunburst · OpenAI Key",
+      "Images": false
+    },
+    {
+      "ID": "mx/image-01",
+      "Name": "MiniMax Image-01 · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/image-01-live",
+      "Name": "MiniMax Image-01 Live · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image",
+      "Name": "MiniMax H3 Image · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "mx/MiniMax-H3-Image-Highspeed",
+      "Name": "MiniMax H3 Image Highspeed · MiniMax",
+      "Images": true
+    },
+    {
+      "ID": "relay/seedream-4",
+      "Name": "Seedream 4 · Relay",
+      "Images": false
+    },
+    {
+      "ID": "ark/doubao-seedream-5-0-260628",
+      "Name": "Seedream 5 · Ark",
+      "Images": false
+    },
+    {
+      "ID": "hd/gpt-image-shown",
+      "Name": "Shown Drawer · Hidden",
+      "Images": false
+    }
+  ],
+  "settings/oa/gpt-image-2/mediaModels": [
+    "def=oa/gpt-image-2",
+    "oa/gpt-image-2",
+    "oa/gpt-image-2.5",
+    "oa/gpt-image-2.6-sunburst",
+    "mx/image-01",
+    "mx/image-01-live",
+    "mx/MiniMax-H3-Image",
+    "mx/MiniMax-H3-Image-Highspeed",
+    "relay/seedream-4",
+    "ark/doubao-seedream-5-0-260628",
+    "hd/gpt-image-shown"
+  ],
+  "settings/off/AutoDrawer": "relay/seedream-4",
+  "settings/off/Drawer": "",
+  "settings/off/DrawerMissing": "",
+  "settings/off/DrawerMissingOf": "",
+  "settings/off/ImageModels": null,
+  "settings/off/mediaModels": [
+    "def="
+  ],
+  "videoBase/agy": "",
+  "videoBase/codex": "https://chatgpt.com/backend-api/codex",
+  "videoBase/copilot": "",
+  "videoBase/grok": "https://cli-chat-proxy.grok.com/v1",
+  "videoBase/inert": "",
+  "videoBase/muse": "plugin://muse/v1",
+  "videoBase/sensenova-plugin": "plugin://sensenova/v1",
+  "videoBase/wb": "http://127.0.0.1:54938/v1",
+  "videoSettings///AutoVideomaker": "relay/vid-1",
+  "videoSettings///Videomaker": [
+    "relay/vid-1",
+    true
+  ],
+  "videoSettings///VideomakerMissing": "",
+  "videoSettings//group/painters/AutoVideomaker": "relay/vid-1",
+  "videoSettings//group/painters/Videomaker": [
+    "group/painters",
+    true
+  ],
+  "videoSettings//group/painters/VideomakerMissing": "",
+  "videoSettings//mx/MiniMax-H3/AutoVideomaker": "relay/vid-1",
+  "videoSettings//mx/MiniMax-H3/Videomaker": [
+    "mx/MiniMax-H3",
+    true
+  ],
+  "videoSettings//mx/MiniMax-H3/VideomakerMissing": "",
+  "videoSettings/off//AutoVideomaker": "relay/vid-1",
+  "videoSettings/off//Videomaker": [
+    "",
+    false
+  ],
+  "videoSettings/off//VideomakerMissing": ""
+}
