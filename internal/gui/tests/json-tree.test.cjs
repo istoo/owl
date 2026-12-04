@@ -123,16 +123,41 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           await page.mouse.move(x, y);
           await page.mouse.wheel(0, dy);
           let b = await loc.boundingBox();
-          for (let i = 0; i < 20; i++) {
+          // the wheel's coast runs past its last step (the app's 250ms
+          // fling): a place is taken for settled only after three looks in a
+          // row with no move, so a click is never made while it still coasts
+          let still = 0;
+          for (let i = 0; i < 30; i++) {
             await page.waitForTimeout(120);
-            const n = await loc.boundingBox();
-            if (n.y === b.y) break;
+            const n = await loc.boundingBox().catch(() => null);
+            if (!n) { still = 0; continue; }
+            still = n.x === b?.x && n.y === b?.y ? still + 1 : 0;
             b = n;
+            if (still >= 3) break;
           }
           return b;
         };
         const press = async (loc) => {
-          const b = await reach(loc);
+          let b = await reach(loc);
+          // the view can move a frame after the wheel looks settled (the
+          // app gives a late scroll of its own back under load): click where
+          // the control is now, and bring it back into sight first when it
+          // moved or what is there is not it (#46). Centred again, a click
+          // that changes the page below it doesn't make the app scroll it
+          // into sight.
+          let settled = false;
+          for (let i = 0; i < 10 && !settled; i++) {
+            const now = await loc.boundingBox().catch(() => null);
+            const stayed = b && now && Math.abs(now.x - b.x) < 0.5 && Math.abs(now.y - b.y) < 0.5
+              && now.width === b.width && now.height === b.height;
+            settled = stayed && await loc.evaluate((e, [x, y]) => {
+              const hit = document.elementFromPoint(x, y);
+              return !!hit && (e === hit || e.contains(hit));
+            }, [now.x + now.width / 2, now.y + now.height / 2]);
+            if (settled) b = now;
+            else b = await reach(loc);
+          }
+          assert(settled, "the control stayed where it could be clicked");
           const at = await page.locator(view).evaluate((v) => v.scrollTop);
           await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
           await page.waitForTimeout(150);
