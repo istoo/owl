@@ -10744,7 +10744,7 @@ Run owl on a server or a NAS that has no desktop: its gateway serves your models
 
 | **Image** | `ghcr.io/istoo/owl`, for `linux/amd64` and `linux/arm64` |
 | --- | --- |
-| **Tags** | `latest` (the newest release), `daily` (the desktop app's Daily channel: once a day at 20:00 UTC, the newest release whose CI run passed, or an urgent one at once), `stable` (the desktop app's Stable channel: a release a week, out three days first, or an urgent one at once), `0.1.1150` (one release), `0.1`, `edge` (every change on `main`) |
+| **Tags** | `latest` (the newest release), `stable` (the desktop app's Stable channel: a release a week, out three days first, or an urgent one at once), `0.1.1150` (one release), `0.1`, `edge` (every change on `main`) |
 | **Ports** | `3425` the gateway agents call; `3430` the browser UI, when the container runs `owl web`; it answers the gateway’s `/v1` routes too, so a reverse proxy needs only this port |
 | **Volume** | `/config`: providers, keys, sign-ins, plugins and usage |
 | **User** | nonroot (uid 65532) |
@@ -10885,7 +10885,7 @@ Then: `sudo chown -R 65532:65532 ./config`, `docker compose up -d`, open `http:/
 
 - **Health..** The image has a `HEALTHCHECK`: `owl healthcheck` exits 0 while the gateway answers, under `serve` and `web` alike, so `docker ps` shows the container as healthy and Compose can wait for it with `depends_on: condition: service_healthy`.
 - **Terminal..** `docker exec -it owl bash`, or a NAS panel’s terminal, opens a shell with `owl` on its PATH: `owl providers`, `owl models`, `owl usage`, `owl quota` and the rest of the [CLI](https://github.com/istoo/owl/blob/main/docs/reference.md).
-- **Updates..** Pull the new image and recreate the container on the same volume: `docker pull ghcr.io/istoo/owl:latest`, then `docker rm -f owl` and the same `docker run`, or `docker compose pull && docker compose up -d`. owl releases several times a day; for one update a day with Renovate or Watchtower, follow `daily` (with Renovate, pin its digest), or `stable` for one a week.
+- **Updates..** Pull the new image and recreate the container on the same volume: `docker pull ghcr.io/istoo/owl:latest`, then `docker rm -f owl` and the same `docker run`, or `docker compose pull && docker compose up -d`. owl releases several times a day; follow `stable` for one update a week.
 - **Build it yourself..** `docker build -t owl .` in a checkout of [the repository](https://github.com/istoo/owl) makes the same image.
 
 Questions or a setup worth sharing? Open an issue on [GitHub](https://github.com/istoo/owl/issues). The [reference](https://github.com/istoo/owl/blob/main/docs/reference.md#docker) has the details.
