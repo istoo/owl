@@ -10,6 +10,7 @@ import (
 	"net/http/httptrace"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -50,14 +51,17 @@ func (e errUploadStalled) Error() string {
 type stallGuard struct{ next http.RoundTripper }
 
 func (g stallGuard) RoundTrip(r *http.Request) (*http.Response, error) {
-	res, err := g.try(r)
+	res, err, _ := g.try(r)
 	stalled, ok := err.(errUploadStalled)
 	if !ok || r.GetBody == nil {
 		return res, err
 	}
 	// once more, on a new connection. The one just closed can still be
-	// the pool's for a moment, and a request put on it fails as closed:
-	// that is asked again, a few times, not counted as the vendor's
+	// the pool's for a moment, and a request put on it ends as closed or
+	// as a read's end (Go's "unexpected EOF" on a stream whose connection
+	// went): that is asked again, a few times, not counted as the
+	// vendor's. A try whose whole request went out (wrote) is never made
+	// again here: the vendor may have it.
 	for n := 0; r.Context().Err() == nil; n++ {
 		body, gerr := r.GetBody()
 		if gerr != nil {
@@ -65,8 +69,8 @@ func (g stallGuard) RoundTrip(r *http.Request) (*http.Response, error) {
 		}
 		again := r.Clone(r.Context())
 		again.Body = body
-		res, err = g.try(again)
-		if err == nil || n >= 3 || !errors.Is(err, net.ErrClosed) && !strings.Contains(err.Error(), "use of closed network connection") {
+		res, err, wrote := g.try(again)
+		if err == nil || n >= 3 || !droppedConn(err, wrote) {
 			return res, err
 		}
 		select {
@@ -77,9 +81,29 @@ func (g stallGuard) RoundTrip(r *http.Request) (*http.Response, error) {
 	return nil, stalled
 }
 
-func (g stallGuard) try(r *http.Request) (*http.Response, error) {
+// droppedConn says err is a try that ended on a connection already closed
+// under it: the one a stall just dropped, which the transport may still
+// hand out until its read loop notices. wrote is whether the request went
+// out whole; one that did is no re-send, as the vendor may have it.
+func droppedConn(err error, wrote bool) bool {
+	if errors.Is(err, net.ErrClosed) || strings.Contains(err.Error(), "use of closed network connection") {
+		return true
+	}
+	if wrote {
+		return false
+	}
+	// the stream's own end once its connection went: Go's read loop turns
+	// a clean end into io.ErrUnexpectedEOF, and the HTTP/2 transport names
+	// a connection it closed itself
+	return errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.ErrClosedPipe) ||
+		strings.Contains(err.Error(), "http2: client connection lost") ||
+		strings.Contains(err.Error(), "http2: client connection closed")
+}
+
+func (g stallGuard) try(r *http.Request) (res *http.Response, err error, wrote bool) {
 	if r.Body == nil || r.Body == http.NoBody {
-		return g.next.RoundTrip(r)
+		res, err = g.next.RoundTrip(r)
+		return res, err, true
 	}
 	ctx, cancel := context.WithCancelCause(r.Context())
 	// Go's transports send a request again on another connection (a kept
@@ -91,7 +115,10 @@ func (g stallGuard) try(r *http.Request) (*http.Response, error) {
 		st.dropConn()
 	}
 	sb := st.watch(r.Body)
-	trace := &httptrace.ClientTrace{GotConn: func(i httptrace.GotConnInfo) { st.setConn(i.Conn) }}
+	trace := &httptrace.ClientTrace{
+		GotConn:      func(i httptrace.GotConnInfo) { st.setConn(i.Conn) },
+		WroteRequest: func(i httptrace.WroteRequestInfo) { st.wrote.Store(i.Err == nil) },
+	}
 	out := r.WithContext(httptrace.WithClientTrace(ctx, trace))
 	out.Body = sb
 	if r.GetBody != nil {
@@ -103,22 +130,22 @@ func (g stallGuard) try(r *http.Request) (*http.Response, error) {
 			return st.watch(rc), nil
 		}
 	}
-	res, err := g.next.RoundTrip(out)
+	res, err = g.next.RoundTrip(out)
 	if err != nil {
 		st.stop()
 		cause := context.Cause(ctx)
 		cancel(nil)
 		if s, ok := cause.(errUploadStalled); ok {
-			return nil, s
+			return nil, s, st.wrote.Load()
 		}
-		return nil, err
+		return nil, err, st.wrote.Load()
 	}
 	if res.StatusCode == http.StatusSwitchingProtocols {
-		return res, nil
+		return res, nil, st.wrote.Load()
 	}
 	// the reply's body outlives this call: its context ends with it
 	res.Body = &cancelOnClose{ReadCloser: res.Body, cancel: func() { st.stop(); cancel(nil) }}
-	return res, nil
+	return res, nil, st.wrote.Load()
 }
 
 type cancelOnClose struct {
@@ -136,6 +163,9 @@ func (c *cancelOnClose) Close() error {
 // may take a new one from GetBody, and over the connection it is on.
 type stallTry struct {
 	onStall func()
+	// wrote is whether the request went out whole (WroteRequest with no
+	// error): a try that did is never sent again after a stall
+	wrote atomic.Bool
 
 	mu   sync.Mutex
 	cur  *stallBody
