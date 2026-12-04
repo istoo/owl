@@ -919,6 +919,9 @@ function renderAgents() {
   // the same control, found again in the row drawn anew (or nothing when
   // the state took it away); a dialog the draw opened keeps its own focus
   if (focusWas && document.activeElement === document.body) agentFocusBack(focusWas);
+  // a picker open over the rows drawn anew keeps the field drawn here, or
+  // goes with the field the state took away
+  if (pick) { const b = pickAnchorNow(); if (b) placePop(b, ...pickSize(pick)); else closePicker(); }
   fit(0, agentsGlide);
   agentsGlide = null;
 }
@@ -4932,11 +4935,39 @@ function toggleFold() {
   filter((o) => o.fold);
 }
 
+// pickFinder says where a picker's control is once the list it is in is
+// drawn again: the nearest element with an id, the control's tag and
+// data-key (or classes), and which of the same it is there. renderAgents
+// (agentlive landing late, a state answer) takes that control out of the
+// document, and a picker that wrote to it decorated a field nobody sees.
+function pickFinder(a) {
+  const home = a.closest("[id]"), row = a.closest("[data-id]");
+  const root = row && home?.contains(row) ? row : home;
+  const sel = a.tagName.toLowerCase() + (a.dataset.key ? `[data-key="${CSS.escape(a.dataset.key)}"]` : [...a.classList].sort().map((c) => "." + CSS.escape(c)).join(""));
+  return { home: home?.id || "", row: root !== home && row ? row.dataset.id : "", sel, idx: root ? [...root.querySelectorAll(sel)].indexOf(a) : -1 };
+}
+// pickAnchorNow is the control a picker opened on, found again after the
+// rows were drawn anew under it; null when the rows no longer show it.
+function pickAnchorNow() {
+  if (!pick) return null;
+  if (pick.anchor?.isConnected) return pick.anchor;
+  const f = pick.finder, home = f && document.getElementById(f.home);
+  const root = f?.row ? home?.querySelector(`[data-id="${CSS.escape(f.row)}"]`) : home;
+  const b = root && [...root.querySelectorAll(f.sel)][f.idx < 0 ? 0 : f.idx];
+  if (!b || !b.isConnected) return null;
+  pick.anchor = b;
+  const key = pick.field?.key;
+  const now = key && state.agents.find((a) => a.id === pick.agent?.id)?.fields.find((x) => x.key === key);
+  if (now) pick.field = now;
+  b.classList.add("open");
+  return b;
+}
+
 // openPicker drops the option list under a field button. `only` narrows the
 // options (the providers page offers one vendor's models at a time).
 function openPicker(agent, field, anchor, ev, only) {
   ev.stopPropagation();
-  const again = pick?.anchor === anchor;
+  const again = pick?.anchor === anchor || pickAnchorNow() === anchor;
   closePicker();
   if (again) return;
   const cur = field.value;
@@ -4992,7 +5023,7 @@ function openPicker(agent, field, anchor, ev, only) {
     options.splice(at < 0 ? options.length : at, 0, { value: "\0disconnect", label: t("Disconnect from owl"), note: t("put back what {agent} had before owl", { agent: agent.name }), svg: UNPLUG, reset: true, run: () => askDisconnect(agent) });
   }
   const modelPicker = (["model", "small", "large", MEMORIES, SUB_MODEL, AUTO_MODE, "executor", "planner", ...ROLE_MODELS].includes(field.label) || hermesBot(field)) && !only;
-  pick = { agent, field, options, groups, anchor, cursor: 0, free: !only && !field.menu, modelPicker, effortPicker, groupFilter: "all" };
+  pick = { agent, field, options, groups, anchor, finder: pickFinder(anchor), cursor: 0, free: !only && !field.menu, modelPicker, effortPicker, groupFilter: "all" };
   if (modelPicker) { readSpeeds(); readLoads(); }
   anchor.classList.add("open");
   const pop = $("#pop");
@@ -5028,8 +5059,10 @@ function pickSize(p) {
 // touch keyboard only moves it
 function followPick(n, last) {
   if (!pick) return;
-  const a = pick.anchor, r = a.getBoundingClientRect(), k = r.left + " " + r.bottom;
-  if (!a.isConnected || (!matchMedia("(pointer: coarse)").matches && (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth))) return closePicker();
+  const a = pickAnchorNow();
+  if (!a) return closePicker();
+  const r = a.getBoundingClientRect(), k = r.left + " " + r.bottom;
+  if (!matchMedia("(pointer: coarse)").matches && (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth)) return closePicker();
   if (k != last) { placePop(a, ...pickSize(pick)); n = 0; }
   if (n < 9) followPick.f = requestAnimationFrame(() => followPick(n + 1, k));
 }
@@ -5207,31 +5240,34 @@ function renderEffortPicker() {
   range.onchange = () => {
     const opened = pick;
     const option = options[Number(range.value)];
+    // found again first: a redraw hands pick the state's field, which the
+    // value is then written to, not to the one the rows no longer hold
+    const anchor = pickAnchorNow();
     if (!opened || !option || option.value === opened.field.value) return;
     opened.field.value = option.value;
-    const value = opened.anchor.querySelector(".v");
+    const value = anchor?.querySelector(".v");
     if (value) {
       value.textContent = effortName(option);
       value.classList.toggle("empty", !option.value);
     }
-    opened.anchor.querySelector(".effort-ic")?.replaceWith(effortIcon(opened.field));
+    anchor?.querySelector(".effort-ic")?.replaceWith(effortIcon(opened.field));
     // a square (the subagents' effort) says it in its title, lit while set
-    if (opened.field.label === SUB_EFFORT && !opened.anchor.classList.contains("ag-eff")) {
-      opened.anchor.classList.toggle("set", !!option.value);
-      opened.anchor.title = subEffortTitle(opened.agent, opened.field, option);
-      opened.anchor.setAttribute("aria-label", opened.anchor.title);
+    if (anchor && opened.field.label === SUB_EFFORT && !anchor.classList.contains("ag-eff")) {
+      anchor.classList.toggle("set", !!option.value);
+      anchor.title = subEffortTitle(opened.agent, opened.field, option);
+      anchor.setAttribute("aria-label", anchor.title);
     }
     // a tier's effort, opened from the tiers' square: that square's title
     // and light follow the level
-    if ((roleLevel(opened.field.label) || opened.field.label === SUB_EFFORT) && opened.anchor.classList.contains("ag-eff")) {
-      opened.anchor.title = t("{label}: {value}", { label: t(opened.field.label), value: option.value ? effortName(option) : levelUnset(opened.agent) });
-      opened.anchor.setAttribute("aria-label", opened.anchor.title);
-    } else if (roleLevel(opened.field.label)) {
+    if (anchor && (roleLevel(opened.field.label) || opened.field.label === SUB_EFFORT) && anchor.classList.contains("ag-eff")) {
+      anchor.title = t("{label}: {value}", { label: t(opened.field.label), value: option.value ? effortName(option) : levelUnset(opened.agent) });
+      anchor.setAttribute("aria-label", anchor.title);
+    } else if (anchor && roleLevel(opened.field.label)) {
       const menu = tierMenu(opened.agent);
       if (menu) {
-        opened.anchor.classList.toggle("set", menu.custom);
-        opened.anchor.title = menuTitle(menu);
-        opened.anchor.setAttribute("aria-label", opened.anchor.title);
+        anchor.classList.toggle("set", menu.custom);
+        anchor.title = menuTitle(menu);
+        anchor.setAttribute("aria-label", anchor.title);
       }
     }
     // Persist every settled slider value, but keep the compact control open so
@@ -5676,7 +5712,7 @@ function setFast(o, fast, ultra = false) {
   o.fast = fast;
   o.ultra = ultra;
   // the field's button says it of the model it has
-  const anchor = pick?.anchor;
+  const anchor = pickAnchorNow();
   if (anchor?.classList.contains("field") && optionFor(pick.field, pick.field.value)?.ref === o.ref) {
     anchor.querySelector(".fast-tag")?.remove();
     if (fast) anchor.querySelector(".v")?.after(fastTag(ultra));
@@ -5934,7 +5970,7 @@ function closePicker() {
   hideRailTip();
   pick.groupAnimation?.cancel();
   popGhost($("#pop"));
-  pick.anchor.classList.remove("open");
+  pickAnchorNow()?.classList.remove("open");
   $("#pop").hidden = true;
   $("#pop").classList.remove("model-picker", "effort-picker", "explained");
   $("#pop .search").hidden = false;
@@ -5951,7 +5987,7 @@ $("#q").addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePicker(); }
 });
 document.addEventListener("mousedown", (e) => {
-    if (pick && !$("#pop").contains(e.target) && !pick.anchor.contains(e.target)) closePicker();
+    if (pick && !$("#pop").contains(e.target) && !(pickAnchorNow() || pick.anchor).contains(e.target)) closePicker();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || pick) return;

@@ -33,12 +33,17 @@ function fixtures() {
   return { agents, providers };
 }
 
-function server(lang, posts, refuse) {
+function server(lang, posts, refuse, gate) {
   const { agents, providers } = fixtures();
   return async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const json = (data) => route.fulfill({ json: data });
+    // agentlive.js lands after the rows are drawn; late, it draws them again
+    // under whatever the reader opened meanwhile (a deferred import, so the
+    // page's load event does not wait on it)
+    if (url.pathname === "/agentlive.js" && gate) return route.fulfill({ contentType: "text/javascript", body: 'setTimeout(() => import("./agentlive.impl.js").then((m) => m.start()), 800);' });
+    if (url.pathname === "/agentlive.impl.js") return route.fulfill({ contentType: "text/javascript", body: await fs.readFile(path.join(assets, "agentlive.js")) });
     if (url.pathname === "/boot.js") return route.fulfill({ contentType: "text/javascript", body: `window.bootPrefs = {lang:"${lang}",theme:"light",web:true};` });
     if (url.pathname === "/wails/runtime.js") return route.fulfill({ contentType: "text/javascript", body: "export const Window = {};" });
     // the panel fitting its window is no setting
@@ -157,5 +162,31 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       });
     }
     assert.deepEqual(errors, []);
+  });
+
+  // agentlive.js landing while a picker is open draws the agent rows again.
+  // The fast switch must then mark the field drawn in their place, not the
+  // one it opened on, which this draw took out of the page.
+  test(engine + ": the field the picker opened on is found again once the rows are drawn anew", async (t) => {
+    const browser = await (engine === "webkit" ? webkit.launch() : chromium.launch({ channel: "chromium" }));
+    t.after(() => browser.close());
+    const posts = [], gate = true;
+    const page = await (await browser.newContext({ viewport: { width: 980, height: 600 }, reducedMotion: "reduce" })).newPage();
+    page.setDefaultTimeout(5000);
+    page.setDefaultNavigationTimeout(60000);
+    await page.route("**/*", server("en", posts, () => false, gate));
+    await page.goto("http://owl.test/?view=agents");
+    await page.locator(row).waitFor();
+    const field = `${row} > .field.ag-start[data-key="model"]`;
+    await page.locator(field).click();
+    await page.locator(pop).first().waitFor();
+    // the rows are drawn again under the open picker
+    const was = await page.locator(field).elementHandle();
+    await page.waitForFunction(() => !!window.agentLive);
+    await page.waitForFunction((e) => !e.isConnected, was);
+    await page.locator(pop).filter({ hasText: "GPT-5.5" }).first().locator("button.fast").click();
+    await page.waitForTimeout(150);
+    assert.deepEqual(posts, [{ path: "/api/agent-fast", body: { for: "codex", ref: "codex/gpt-5.5", fast: true } }], "the fast switch is posted");
+    assert.equal(await page.locator(`${field} .fast-tag`).count(), 1, "the field drawn anew says the model goes fast");
   });
 }
