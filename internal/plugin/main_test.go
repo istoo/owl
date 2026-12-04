@@ -15,7 +15,12 @@ import (
 // up to 30s, and on a runner where it didn't answer two starts spent a
 // test's whole minute (#1922).
 func TestMain(m *testing.M) {
-	os.Exit(testenv.RunIn(m, func(string) { testenv.Offline() }))
+	os.Exit(testenv.RunIn(m, func(string) {
+		testenv.Offline()
+		// a start that outlives its deadline names the host it gave up
+		// on, and where that host stuck (#53)
+		WatchStartTimeoutsForTest(os.Stderr)
+	}))
 }
 
 // A host start's models.dev fetch is refused at once, never sent: the

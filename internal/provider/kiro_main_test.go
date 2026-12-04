@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/testenv"
 )
 
@@ -20,6 +21,9 @@ import (
 func TestMain(m *testing.M) {
 	os.Exit(testenv.RunIn(m, func(home string) {
 		testenv.Offline()
+		// a host start that outlives its deadline names the host it gave
+		// up on, and where that host stuck (#53)
+		plugin.WatchStartTimeoutsForTest(os.Stderr)
 		kiroCLIDB = func() string { return filepath.Join(home, "kiro-test", "kiro-cli", "data.sqlite3") }
 		kiroIDEDir = func() string { return filepath.Join(home, "kiro-test", "sso") }
 		askKiroIdentity = func(string, string) (string, string) { return "", "" }

@@ -1251,6 +1251,10 @@ func startOn(ctx context.Context, bun string) (*host, bool, error) {
 	}, &res)
 	if err != nil {
 		crashed := !h.alive()
+		// before the host goes, so a test's ps and sample still name it
+		if onStartTimeout != nil && errors.Is(err, context.DeadlineExceeded) && h.cmd.Process != nil {
+			onStartTimeout(h.cmd.Process.Pid)
+		}
 		h.stop()
 		return nil, crashed, fmt.Errorf("starting plugins: %w", err)
 	}
