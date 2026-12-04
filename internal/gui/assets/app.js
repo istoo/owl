@@ -21989,6 +21989,13 @@ function savePrefs(body) {
 // shows that with the reader's event: scrollOnPurpose(e). Called without one
 // it is refused, and whatever scroll follows is put back.
 let purposeUntil = 0, held = null, lastScrollInput = -Infinity;
+// A wheel's scroll can reach the page after the wheel itself: WebKit scrolls
+// off the main thread, and a loaded one tells the page frames later. What the
+// view did since the last place the page took for the reader, while a wheel
+// come in after that place is still unaccounted for, is the wheel's when it
+// goes the way the wheel goes (backAfterLoad). wheelAt and wheelWay are that
+// last wheel, placeAt when the page last took a place for the view.
+const wheelAt = new WeakMap(), wheelWay = new WeakMap(), placeAt = new WeakMap();
 // guardUntil: the click guard's own window (backToReader): its scroll
 // stands but is no reader's, so a menu the click opens stays open.
 let guardUntil = 0;
@@ -22076,7 +22083,12 @@ function givesBack(e, dir) {
 const holds = (e) => { for (let b = e.target; b instanceof Element && !b.matches(".view,body"); b = b.parentNode) b.classList.toggle("holds", b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY)); };
 addEventListener("pointerover", holds, { capture: true, passive: true });
 let touchY = null;
-addEventListener("wheel", (e) => { lastScrollInput = performance.now(); holds(e); flings(); givesBack(e, Math.sign(e.deltaY)); }, { capture: true, passive: true });
+addEventListener("wheel", (e) => {
+  lastScrollInput = performance.now();
+  const v = e.target instanceof Element ? e.target.closest(".view") : null;
+  if (v) { wheelAt.set(v, lastScrollInput); wheelWay.set(v, Math.sign(e.deltaY)); }
+  holds(e); flings(); givesBack(e, Math.sign(e.deltaY));
+}, { capture: true, passive: true });
 addEventListener("touchstart", (e) => { touchY = e.touches[0]?.clientY ?? null; }, { capture: true, passive: true });
 addEventListener("touchmove", (e) => {
   lastScrollInput = performance.now();
@@ -22179,6 +22191,7 @@ function keepInView(v, part) {
 }
 function readerLeaves(v) {
   readerAt.set(v, v.scrollTop);
+  placeAt.set(v, performance.now());
   // a view at its top stays at its top: nothing in it is kept in place
   const p = pinOf.has(v) && v.scrollTop >= 1 ? pinOf.get(v)() : null;
   pinAt.set(v, p ? [p, onScreen(p, v)] : null);
@@ -22217,7 +22230,19 @@ function backToReader(v) {
 const readerWay = new WeakMap();
 function backAfterLoad(v) {
   const at = readerAt.get(v);
-  if (!v.hidden && (barDrag === v || performance.now() < purposeUntil && at != null && readerWay.get(v) === Math.sign(Math.round(v.scrollTop - at)))) readerLeaves(v);
+  // no place taken yet (a page opened and wheeled before the page heard of a
+  // scroll at all): the move since its top is the one to weigh
+  const moved = Math.sign(Math.round(v.scrollTop - (at ?? 0)));
+  // A wheel come in after the last place the page took for the reader has
+  // not been heard of yet: what the view did since, the way the wheel goes,
+  // is the wheel's. This outlasts the 250ms window (purposeUntil) when a
+  // loaded runner tells the page of the scroll 400ms late, and the data of a
+  // page opened under the wheel lands first (#36: the step was put back
+  // under the wheel). A redraw's pull goes the other way, and a click's hold
+  // reads its own place, so neither is kept here.
+  const wheel = wheelAt.get(v);
+  const unheard = wheel != null && moved !== 0 && wheel > (placeAt.get(v) ?? -Infinity) && moved === wheelWay.get(v);
+  if (!v.hidden && (barDrag === v || unheard || performance.now() < purposeUntil && moved === readerWay.get(v))) readerLeaves(v);
   else backToReader(v);
 }
 // Where an element is on the screen in its view. What's held is the element
