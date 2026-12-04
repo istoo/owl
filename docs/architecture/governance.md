@@ -239,13 +239,13 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 待确认（需要用户决定）
 
-- 仓库里的上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、git remote `upstream`）是否删除（[ADR 0007](decisions/0007-owl-independent.md)）。
+- ~~仓库里的上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、git remote `upstream`）是否删除~~：2026-12-04 已删除，兼容边界清单移入 [ADR 0007](decisions/0007-owl-independent.md)。
 
 2026-11-30 用户授权"自行决定，给最优方案"，原四项曾按 [ADR 0006](decisions/0006-upstream-first.md)（上游优先）定案；2026-12-03 owl 独立于上游，ADR 0006 由 [ADR 0007](decisions/0007-owl-independent.md) 取代，P3 阶段 A、D 与 P20 重新开放：
 
 | 项 | 决定 | 依据 |
 | --- | --- | --- |
-| P3 拆 gateway 契约包 | ~~不做~~ → 重新开放（ADR 0007）；阶段 A 完成（批次 71），B/C/D 待评估 | 分层方向已强制且无违规；原理由是同步冲突，已不成立；地址与凭据契约已移入第 1 层 `internal/gwaddr` |
+| P3 拆 gateway 契约包 | ~~不做~~ → 重新开放（ADR 0007）；完成（批次 71–82，agent 导入 gateway 降为 0，守卫 `TestAgentImportsNoGateway`） | 分层方向已强制且无违规；原理由是同步冲突，已不成立；地址与凭据契约已移入第 1 层 `internal/gwaddr` |
 | P8 计数格式 | 做（批次 38） | 5 处计数无视用户的"中文单位"设置，用户可见缺陷；`ctxShort`（上下文窗口规格）按惯例保留 K/M |
 | P20 i18n 按语言拆分 | ~~不做~~ → 重新开放，低优先级（ADR 0007） | 实测 V8 编译 4.9ms、执行 0.7ms，本地内嵌资源；收益主要是 1.6MB 多余字节 |
 | P44 站点 worker 测试 | 不改 | 本 fork 不部署该 worker，test.yml 已有意排除；改动只会与上游冲突 |

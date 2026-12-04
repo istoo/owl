@@ -21,7 +21,23 @@
    - 家目录读取 157 处、P11 localStorage 写法、P30 文件状态戳：原先"不做"的理由之一是同步冲突；
      其余理由（语义各异、无缺陷）仍在，维持不做，除非新证据表明有缺陷。
    - P44 站点 worker 测试：owl 不部署该 worker，维持不改。
-4. 仓库里的同步机制（`UPSTREAM` 文件、`scripts/upstream-sync/`、git remote `upstream`）暂不删除，等用户确认。
+4. 仓库里的同步机制（`UPSTREAM` 文件、`scripts/upstream-sync/`、git remote `upstream`）已删除（2026-12-04，用户："继续，把未做完的工作做完"）。
+   不再同步，这些只会让人以为还要合并上游。同步时记下的"兼容边界"仍然有效，搬到下面一节。
+
+## 兼容边界：保留上游拼写的名字
+
+这些名字属于社区插件与已有安装，不是 owl 自己的名字，不改成 owl：
+
+| 名字 | 是什么 |
+| --- | --- |
+| `@magpie-community/...` | 社区插件的 npm scope |
+| `magpie-community/...` | 社区插件仓库 |
+| `X-Magpie-*`、`x-magpie-*` | 网关请求头 |
+| `json:"magpie"`、JSON 里的 `"magpie":` 键，插件代码里的 `?.magpie?`、`["magpie"]` | 插件 package.json 的清单键 |
+| `magpie_label` `magpie_by` `magpie_price` `magpie_via` `magpie_cache_unknown` `magpie_deferred` | 目录与网关读取的旧 JSON 字段 |
+| `"magpie":"routing-group"` | 共享路由组的格式标记 |
+
+owl 自己的标识是 `com.istoo.owl.*`（Info.plist、daemon）。按项目名 grep 的守卫要匹配词边界：`owl` 三个字母会出现在普通单词里（knowledge）。
 
 ## 后果
 
