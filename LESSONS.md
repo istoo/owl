@@ -1920,3 +1920,23 @@ v0.2.43's predecessor. The non-race bound (3x) still holds at 2.29x, and
 that is what guards the cost; the -race number is pool drops and regex
 backtracking. Raising it to 100x is recorded with all three measurements,
 and adding a 30 MB allocation to MaskJSON still fails the test (111.21x).
+
+## 2026-12-04
+
+**A test helper is still owl's code to the guards that read every file.**
+
+281aee20d and 1f250cab5 added hang diagnostics: a plugin host start that
+runs out of time runs ps and sample, and a long test binary writes its
+goroutines to a temp file and renames it. Both live in non-test files
+(internal/plugin/starttimeout.go, internal/testenv/hang.go). The push ran
+`.`, internal/testenv and internal/plugin; internal/proc's
+TestNoCommandBypassesProc (os/exec outside proc) and internal/steady's
+TestNoPlainWholeFileWrite and TestNoHandRolledAtomicWrite (a write or
+rename by hand) read every file in the tree, and went red on ubuntu and
+macOS CI at 1f250cab5. 7bcbeec11 runs the commands through
+proc.CommandContext and names writeGoroutines in steady's lists (testenv
+can't import steady: steady's tests import testenv).
+- A change that adds `os/exec`, `os.WriteFile` or `os.Rename` anywhere
+  outside `_test.go`, a test helper package included, runs
+  `go test ./internal/proc ./internal/steady` before the push.
+- Seen 1× (2026-12-04).
