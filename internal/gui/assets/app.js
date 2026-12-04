@@ -7160,11 +7160,18 @@ addEventListener("pointerup", (e) => {
     b = p.b;
   } else {
     b = document.elementFromPoint(e.clientX, e.clientY)?.closest(".segs > .opt");
-    if (!b || segsWho(b.parentElement) !== p.who || optAt(b) !== p.i) return;
+    // a draw can move the control from under a pointer that did not move (a
+    // row above it grew as an answer came in): the press is still that
+    // control's, wherever the page put it. A pointer that moved off it is a
+    // drag-off, as before.
+    if (!b || segsWho(b.parentElement) !== p.who || optAt(b) !== p.i) {
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) >= 12) return;
+      b = null;
+    }
   }
   // after the browser's own click, should one come to it after all
   let clicked = false;
-  const seen = (c) => { if (b.contains(c.target)) clicked = true; };
+  const seen = (c) => { if (b?.contains(c.target)) clicked = true; };
   addEventListener("click", seen, true);
   setTimeout(() => {
     removeEventListener("click", seen, true);

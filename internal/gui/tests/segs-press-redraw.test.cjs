@@ -210,6 +210,38 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.deepEqual(errors, []);
       });
 
+      // the draw moved the control from under the pointer that pressed it,
+      // as an answer's draw does when a row above it grows: the pointer did
+      // not move, so the release picks that option and is not a drag-off
+      test(`${engine} ${lang} ${width}px: an option the page moved under a still pointer is still picked`, async (t) => {
+        const posted = [], st = { keepAwake: false };
+        const { page, errors } = await open(engine, lang, width, "general", posted, st, t);
+        const opt = page.locator("#keepAwakeSegs .opt", { hasText: new RegExp(`^${w.on}$`) });
+        const b = await reveal(page, opt);
+        const [x, y] = mid(b);
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        const moved = await page.evaluate(([x, y]) => {
+          const was = document.querySelector("#keepAwakeSegs .opt:nth-of-type(2)");
+          renderSettings();
+          // a row above grew as the answer came in: the pressed option is
+          // no longer under the pointer, which has not moved
+          const gap = document.createElement("div");
+          gap.style.height = "40px";
+          document.querySelector("#setPage-general").prepend(gap);
+          const under = document.elementFromPoint(x, y)?.closest?.(".segs > .opt");
+          return { swapped: !was.isConnected, under: under ? under.textContent : null };
+        }, [x, y]);
+        assert(moved.swapped, "the redraw left the pressed button in place, so this tested nothing");
+        assert.notEqual(moved.under, w.on, "the draw did not move the option from under the pointer");
+        await page.mouse.up();
+        const saves = () => posted.filter((x) => "keepAwake" in x).map((x) => x.keepAwake);
+        for (let i = 0; i < 40 && !saves().length; i++) await page.waitForTimeout(50);
+        assert.deepEqual(saves(), [true], `posted ${JSON.stringify(posted)}`);
+        assert.equal(await page.locator("#keepAwakeSegs .opt.on").innerText(), w.on);
+        assert.deepEqual(errors, []);
+      });
+
       test(`${engine} ${lang} ${width}px: every Settings option pressed through a redraw clicks its new self once`, async (t) => {
         const posted = [];
         // the warm-up and check-in tabs, two Codex accounts' own warm-up
@@ -258,6 +290,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             const swapped = await box.evaluate((x) => { renderSettings(); if (x.closest("#maskDock")) { maskDrawAll(); drawMaskAlert(); } return !x.isConnected; });
             if (!swapped) { await page.mouse.up(); missed.push(place); continue; }
             await page.mouse.up();
+            // the browser's click, or the page's own for a press whose button
+            // was drawn again (segsPress), comes a task later; under a full
+            // suite's load that can be past any fixed wait
+            await page.waitForFunction(() => window.optClicks.length > 0, null, { timeout: 3000 }).catch(() => {});
             await settle(page);
             assert.deepEqual(await page.evaluate(() => optClicks), [{ place, i, live: true }], `${tab}: ${place} option ${i}`);
           }
