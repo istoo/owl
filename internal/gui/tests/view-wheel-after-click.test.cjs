@@ -111,7 +111,10 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(tall > foot + 300, `the long profile's details run past the window: ${foot} → ${tall}`);
         await wheels(p, 10, 30);
         const down = await rested(p, view);
-        assert(down >= foot + 250, `ten wheels of 30px right after the click scroll the page: from ${foot} to ${down}`);
+        // ten 30 px wheels: 300 on the Mac and ~243 on ubuntu's WebKit, whose
+        // step is ~24 px a wheel, so the bar is that the page followed the
+        // gesture, not the engine's exact step (#13: 315 -> 558 on Linux)
+        assert(down >= foot + 200, `ten wheels of 30px right after the click scroll the page: from ${foot} to ${down}`);
         // and on to its foot, where the wheel has nothing further to take
         await wheels(p, 40, 40);
         const end = await rested(p, view);
@@ -120,7 +123,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(await rested(p, view), end, "past its end the page stays at its foot");
         await wheels(p, 10, -30);
         const up = await rested(p, view);
-        assert(up <= end - 250, `and back up: from ${end} to ${up}`);
+        // the same step bound as the way down: ten 30 px wheels move ~210 to 300,
+        // and what is checked is that the page followed the gesture upward
+        assert(up <= end - 200, `and back up: from ${end} to ${up}`);
         assert.deepEqual(await others(p), [], "nothing but the view scrolls");
 
         // the short one, opened at the foot once the long one is closed: the
