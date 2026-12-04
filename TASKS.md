@@ -753,8 +753,10 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 
 ## 2026-12-04 收尾：清掉未完成项（用户："继续，把未做完的工作做完"）
 
-- [ ] 删除上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、remote `upstream`），兼容边界清单移入 ADR 0007；governance 待确认与 P3 定案表更新
-- [ ] #41 站点测试（usemagpie.ai）、#38 UI preview 缺 secret、#21 apt、#12 GUI 工作流：核实现状，能关的带证据关
+- [x] 删除上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、remote `upstream`），兼容边界清单移入 ADR 0007；governance 待确认与 P3 定案表更新
+- [x] #41 站点测试修复（121/121，CI 跑全部 site 测试）；#38 停用 UI preview 并关闭；#21 GUI 工作流的 Playwright 系统库改走 ci-apt（`97cf59b5a`）
+- [ ] #12、#21：等新的 GUI 夜间全量跑过后带证据关闭
+- [ ] 待用户定：Stable/Daily 更新通道在 GitHub 上是空操作（feed 是 GitHub 的 latest.json，`?channel=` 被忽略），docker-stable 每小时读不存在的 feed；删通道还是在 GitHub 上实现
 - [ ] 组 A（gui 包 Go 测试的假 owl 提前退出）：#54 #40 #42
 - [ ] 组 B（Go 定时红）：#52 #47 #22 #20 #16
 - [ ] 组 C（真实 UI 缺陷）：#44 路由模板未翻译、#43 导航滑块、#45 点击滚动 9px
