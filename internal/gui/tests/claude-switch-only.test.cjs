@@ -79,6 +79,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await row.waitFor({ timeout: 60000 });
         await row.click();
         await page.locator(".editor .acc").first().waitFor();
+        // a signed-in provider's editor is drawn at once and again when its
+        // accounts' allowances come in (loginUsageOf), which replaces every
+        // row; a row held from the first draw is gone by then (#4468)
+        await page.waitForFunction(() => {
+          const agent = providers?.providers.find((p) => p.id === editing)?.account?.agent;
+          return !agent || (loginUsage[agent]?.at && !loginUsage[agent].loading);
+        });
         return { page, errors, posts };
       };
 
