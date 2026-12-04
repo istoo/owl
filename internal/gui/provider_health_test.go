@@ -14,9 +14,24 @@ import (
 	"github.com/istoo/owl/internal/provider"
 )
 
+// noNewFetches waits for a model-list fetch an earlier test started to
+// finish before this one saves a provider. The fetch reads the providers
+// of whatever HOME is set when it runs, so one still to pick its accounts
+// asks this test's vendor too: its list was asked twice and the test's
+// fake vendor closed a channel twice (#42).
+func noNewFetches(t *testing.T) {
+	t.Helper()
+	for deadline := time.Now().Add(30 * time.Second); provider.FetchingNew(); time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("a model-list fetch an earlier test started is still running")
+		}
+	}
+}
+
 // The Providers list's Check all asks one model list with the saved key,
 // and writes nothing: the check is a look, not a setting.
 func TestProviderHealthChecksTheListAndWritesNothing(t *testing.T) {
+	noNewFetches(t)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("USERPROFILE", os.Getenv("HOME"))
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
@@ -99,17 +114,29 @@ func TestProviderHealthChecksTheListAndWritesNothing(t *testing.T) {
 // Stop ends a check under way: its request is cancelled on the server, so
 // no vendor keeps being asked after the page stopped listening.
 func TestProviderHealthStopEndsTheRequest(t *testing.T) {
+	noNewFetches(t)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("USERPROFILE", os.Getenv("HOME"))
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	got, ended := make(chan struct{}), make(chan struct{})
-	var gotOnce, endedOnce sync.Once // a retry reaches the handler twice
+	var gotOnce, endedOnce sync.Once
+	// checking is set once the save's own list fetch (a new key asks its
+	// vendor) has been answered: only the check's request is held from
+	// there, so the save doesn't wait on it and it is the one close says
+	// ended (#42: the save's fetch closed got before the check even began)
+	var checking atomic.Bool
+	var held atomic.Int32
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/models" {
 			http.NotFound(w, r)
 			return
 		}
+		if !checking.Load() {
+			w.Write([]byte(`{"data":[{"id":"m1"}]}`))
+			return
+		}
+		held.Add(1)
 		gotOnce.Do(func() { close(got) })
 		<-r.Context().Done()
 		endedOnce.Do(func() { close(ended) })
@@ -126,6 +153,13 @@ func TestProviderHealthStopEndsTheRequest(t *testing.T) {
 	if w := post("save", `{"id":"relay","name":"Relay","key":"sk-saved","chat":"`+up.URL+`/v1","models":["m1"],"new":true}`); w.Code != http.StatusOK {
 		t.Fatalf("save: %d %s", w.Code, w.Body)
 	}
+	// the save asks the vendor for the new key's list; answering it is the
+	// save's, and only the check's request is held (this fails when the
+	// save's fetch is taken for the check, as it was, #42)
+	if n := held.Load(); n != 0 {
+		t.Fatalf("the save's own list fetch was held: %d", n)
+	}
+	checking.Store(true)
 	done := make(chan provider.Health, 1)
 	go func() {
 		w := post("test", `{"id":"relay","health":true,"run":"r1"}`)
@@ -134,6 +168,9 @@ func TestProviderHealthStopEndsTheRequest(t *testing.T) {
 		done <- h
 	}()
 	<-got
+	if n := held.Load(); n != 1 {
+		t.Fatalf("the check's request was held %d times", n)
+	}
 	if w := post("teststop", `{"run":"r1"}`); w.Code != http.StatusNoContent {
 		t.Fatalf("teststop: %d %s", w.Code, w.Body)
 	}
