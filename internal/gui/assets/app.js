@@ -22285,6 +22285,14 @@ function backToReader(v) {
 // having pulled it up; under a wheel the place last heard is late, and a
 // move the way the reader goes (readerWay) is theirs (gui-shell.md)
 const readerWay = new WeakMap();
+// A wheel's scroll can be heard of before the wheel's own event, a loaded
+// runner's long task queuing it behind: what the view did since the last
+// place taken, the way the wheel goes, is that wheel's, however late the
+// page is told of the scroll (backAfterLoad, and a scroll at rest, below).
+function wheelLate(v) {
+  const at = readerAt.get(v), moved = Math.sign(Math.round(v.scrollTop - (at ?? 0))), wheel = wheelAt.get(v);
+  return moved !== 0 && wheel != null && wheel > (placeAt.get(v) ?? -Infinity) && moved === wheelWay.get(v);
+}
 function backAfterLoad(v) {
   const at = readerAt.get(v);
   // no place taken yet (a page opened and wheeled before the page heard of a
@@ -22297,9 +22305,14 @@ function backAfterLoad(v) {
   // page opened under the wheel lands first (#36: the step was put back
   // under the wheel). A redraw's pull goes the other way, and a click's hold
   // reads its own place, so neither is kept here.
-  const wheel = wheelAt.get(v);
-  const unheard = wheel != null && moved !== 0 && wheel > (placeAt.get(v) ?? -Infinity) && moved === wheelWay.get(v);
-  if (!v.hidden && (barDrag === v || unheard || performance.now() < purposeUntil && moved === readerWay.get(v))) readerLeaves(v);
+  const unheard = wheelLate(v);
+  // A move down since that place is the reader's, or the anchor keeping
+  // their screen still, never a redraw's: a redraw's pull goes up, the
+  // browser clamping the view to a page shorter for a moment. It is kept
+  // however late the page is told of it: a loaded machine draws a page's
+  // data on one thread with the wheel's events still queued, and the data's
+  // back runs before them (#67: 375px, Chromium).
+  if (!v.hidden && (barDrag === v || moved > 0 || unheard || performance.now() < purposeUntil && moved === readerWay.get(v))) readerLeaves(v);
   else backToReader(v);
 }
 // Where an element is on the screen in its view. What's held is the element
@@ -22510,6 +22523,7 @@ for (const v of document.querySelectorAll(".view")) {
     const h = held?.v === v && redrawn(held);
     if (held?.v === v) hold(held);
     else if (deaf && waitsBack(v)) return;
+    else if (wheelLate(v)) { fitRoom(v); readerLeaves(v); scrolledFrom.set(v, document.activeElement); }
     else backToReader(v);
     puttingBack(v, from, h);
   }, { passive: true });
