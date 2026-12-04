@@ -57,6 +57,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         page.on("pageerror", (e) => errors.push(e.message));
         await page.route("**/*", f.route);
         await page.goto(`http://owl.test/?view=agents&mode=${mode}`);
+        // the panel opens on its home: the agents list is behind the card that
+        // opens it (and ?view= is the window's), as every panel file here does
+        if (mode === "panel") await page.locator('#pHome [data-open="agents"]').click();
         await page.locator("#agents > .row.agent").nth(2).waitFor();
         await page.mouse.move(1, 1);
         const box = await page.locator("#agents > .row.agent").nth(1).locator(".ag-handle").boundingBox();
