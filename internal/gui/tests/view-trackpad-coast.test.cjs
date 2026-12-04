@@ -52,18 +52,27 @@ async function rested(p, view, ms = 3000) {
   return last;
 }
 
-// the browser's coast after the lift: a scroll each frame, 6px slowing to 1px,
-// for `ms` after the last wheel, with no wheel of its own. It counts what it
-// asked for, and stops at the page's foot or when told to.
+// the browser's coast after the lift: 6px per 16ms at the lift, slowing by
+// 0.97 each 16ms, for `ms` after the last wheel, with no wheel of its own.
+// Its distance is asked by elapsed time, not by frame: a loaded runner
+// paints a dozen frames in a second, a per-frame step then asked 61px, and
+// the test failed where the page was right (#13). It counts what it asked
+// for, and stops at the page's foot or when told to.
 const coast = (v, ms) => new Promise((done) => {
-  const end = performance.now() + ms;
-  let d = 6, asked = 0;
+  const t0 = performance.now();
+  let asked = 0, last = t0;
   window.__coastStop = false;
-  const step = () => {
-    if (window.__coastStop || performance.now() > end || v.scrollTop + v.clientHeight >= v.scrollHeight - 1) return done(asked);
-    v.scrollTop += Math.max(1, Math.round(d));
-    asked += Math.max(1, Math.round(d));
-    d *= 0.97;
+  // the distance a coast of 6px/16ms, easing by 0.97 each 16ms, covers
+  // between two moments: its distance is asked by elapsed time, not by frame
+  const travelled = (a, b) => 6 * (Math.pow(0.97, a / 16) - Math.pow(0.97, b / 16)) / Math.log(1 / 0.97);
+  const step = (now) => {
+    if (window.__coastStop || v.scrollTop + v.clientHeight >= v.scrollHeight - 1) return done(asked);
+    const a = Math.max(0, Math.min(ms, last - t0)), b = Math.max(0, Math.min(ms, now - t0));
+    last = now;
+    const by = Math.max(1, Math.round(travelled(a, b)));
+    v.scrollTop += by;
+    asked += by;
+    if (b >= ms) return done(asked);
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
