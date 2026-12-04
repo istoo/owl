@@ -145,7 +145,7 @@ export function start() {
   window.agentLive = { mark, line, say: sayOf, full, paint, readSpend };
   // the rows may have been drawn before this module landed
   if (state?.agents?.length) {
-    renderAgents();
+    renderAgents?.(true);
     window.panelHomeRefresh?.();
   }
   // coming back is the reader asking for it: a fresh answer, at most once

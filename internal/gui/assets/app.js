@@ -527,10 +527,22 @@ function renderAgentsError(e) {
   list.append(card);
 }
 let agentArranging = false, agentRenderPending = false;
-function renderAgents() {
+// the panel's own motion — a row opening or closing, the folded agents
+// unrolling — is a CSS transition on the nodes a draw replaces; a draw
+// while it plays drops the rest of it and moves the rows under the reader
+// at once. A draw asked for meanwhile waits for the motion to end.
+let agentMotionUntil = 0, agentMotionTimer = null;
+// wait: a draw no click asked for (a state read, agentlive landing, the
+// timer's read) may wait for the motion; one a click did shows at once.
+function renderAgents(wait) {
   renderCodexMemories(); // the Codex sheet's row is the same field
   renderCodexSubagentModel(); // and this one
   if (agentArranging) { agentRenderPending = true; return; }
+  if (wait && performance.now() < agentMotionUntil) {
+    clearTimeout(agentMotionTimer);
+    agentMotionTimer = setTimeout(() => { agentMotionTimer = null; renderAgents(true); }, agentMotionUntil - performance.now() + 30);
+    return;
+  }
   if (unhideCleared()) return; // it renders again with the hiding dropped
   const page = $("#view-agents");
   page.classList.remove("loading");
@@ -705,6 +717,7 @@ function renderAgents() {
         }
         row.classList.toggle("open", open);
         row.setAttribute("aria-expanded", String(open));
+        agentMotionUntil = performance.now() + (open ? ROW_OPEN.ms : ROW_CLOSE.ms) + 40;
         fit(grow, open ? ROW_OPEN : ROW_CLOSE);
         const settle = (ev) => {
           if (ev.target !== openBox || ev.propertyName !== "grid-template-rows") return;
@@ -892,6 +905,7 @@ function renderAgents() {
       if (!unset.length) showHiddenAgents = showAllAgents;
       // the panel's edge moves with the scroll, on the same beat and curve
       const room = inner.scrollHeight;
+      agentMotionUntil = performance.now() + (showAllAgents ? UNROLL.ms : ROLLUP.ms) + 40;
       fit(showAllAgents ? room : -room, showAllAgents ? UNROLL : ROLLUP);
       clearTimeout(settle);
       settle = setTimeout(settled, 900);
@@ -1418,7 +1432,7 @@ function newModels(a) {
   const keep = () => { try { seen[a.id] = now; localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* not kept */ } };
   if (was === undefined || now <= was) { if (was !== now) keep(); return 0; }
   clearTimeout(seenTimer);
-  seenTimer = setTimeout(() => { keep(); renderAgents(); }, 12000);
+  seenTimer = setTimeout(() => { keep(); renderAgents(true); }, 12000);
   return now - was;
 }
 
@@ -4488,7 +4502,7 @@ async function load(again) {
     else if (view === "library" && hiddenIds().join() !== hid) owl.call("library", "redraw");
     tintPanel();
     tintTitleBar();
-    renderAgents();
+    renderAgents(true);
     readLoads(true);
     redrawSuffix();
     redrawNoNames();
@@ -19578,7 +19592,7 @@ function askUpload(f) {
 // pages, leaving this one (and what it says was done) as it is.
 function refreshAfterSync() {
   providers = null;
-  api("state").then((s) => { state = s; renderAgents(); }).catch(() => {});
+  api("state").then((s) => { state = s; renderAgents(true); }).catch(() => {});
 }
 
 // hhmm: a time's hours and minutes, in the user's language

@@ -115,10 +115,28 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // the current model's bolt shows without hover, and fits in its row
         await page.mouse.move(2, 2);
         assert(await bolt.isVisible(), "the current row shows its bolt");
-        const fits = await gpt.evaluate((li) => {
-          const r = li.getBoundingClientRect(), b = li.querySelector("button.fast").getBoundingClientRect();
-          return b.width > 0 && b.left >= r.left && b.right <= r.right + 0.5;
-        });
+        // the row is read inside the page and only once the same box is
+        // there two frames in turn: a draw of the list under a full suite's
+        // load can replace the row between finding it and reading it, and a
+        // closed picker leaves its last rows attached but drawn at nothing
+        let fits = false, was = "";
+        for (let i = 0; i < 60; i++) {
+          const now = await page.evaluate(() => {
+            const pop = document.querySelector("#pop");
+            if (!pop || pop.hidden) return "closed";
+            const li = [...pop.querySelectorAll("#list > li")].find((x) => x.textContent.includes("GPT-5.5"));
+            if (!li) return "none";
+            const r = li.getBoundingClientRect(), b = li.querySelector("button.fast")?.getBoundingClientRect();
+            return b ? [r.left, r.right, b.left, b.right, b.width].join(" ") : "none";
+          });
+          if (now !== "closed" && now !== "none" && now === was) {
+            const [rl, rr, bl, br, bw] = now.split(" ").map(Number);
+            fits = bw > 0 && bl >= rl && br <= rr + 0.5;
+            break;
+          }
+          was = now === "closed" || now === "none" ? "" : now;
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        }
         assert(fits, "the bolt fits in its row");
         assert.equal(await bolt.getAttribute("aria-pressed"), "false");
         assert.equal(await bolt.getAttribute("title"), said[lang].off);
