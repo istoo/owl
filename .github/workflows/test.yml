@@ -251,12 +251,13 @@ jobs:
         if: matrix.goos == 'linux'
         with:
           node-version: 22
-      # The installer and the credits page are still used; the Cloudflare
-      # worker that served the old site is not deployed for this fork,
-      # which updates and installs from GitHub Releases (worker.test.mjs
-      # and stable.test.mjs cover it, and are left as they are).
+      # The installer, the credits page and the docs generators are owl's;
+      # the Cloudflare worker that served the old site is kept as the docs'
+      # source (docs/reference.md, provider-plugins.md) but not deployed,
+      # and this fork updates and installs from GitHub Releases. Its tests
+      # run too, against this fork's release repository (istoo/owl-releases).
       - name: Test the site and installer
         if: matrix.goos == 'linux'
         run: |
           sh -n site/public/install.sh
-          node --test site/install.test.mjs site/credits.test.mjs
+          node --test site/*.test.mjs
