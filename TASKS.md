@@ -767,4 +767,6 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [ ] P20 i18n 按语言拆分
 - [ ] 账户列表额度读回后整表重绘吞点击（#5310 设计的改进）
 - [x] v0.2.65 发布（`7bcbeec11`，11 资产、Latest、latest.json 核对）；#14、#32 余项（menu-scroll、ledger-swipe、view-trackpad-coast）由 F2 修复并合入（至 `9b7d7b20e`）；组 E `08eed1786` 合入为 `3f9614dcc`
-- [ ] #67 view-open-wheel 在 macOS Chromium 视图被拉回约 375px（组 E 进行中），合入后发 v0.2.66
+- [x] v0.2.66 发布（`e108f4b32`，含 #66 #26 #65 claude-switch-only）
+- [x] #67 加载回调与滚动守卫把迟到的滚轮当重画拉回（产品缺陷，Chromium/WebView2）：`a7d3065b6` `487c68c00`；macOS 两引擎 180/180，Linux CI run 47389028678 186/186；发 v0.2.67
+- [ ] #68 click-scroll 高负载偶发红（点击时 purposeUntil 未过期），未领
