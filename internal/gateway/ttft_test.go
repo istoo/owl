@@ -408,15 +408,21 @@ func burstChunks(proto provider.Protocol, words, per, out int) [][]string {
 	return chunks
 }
 
+// burstEvents is how many content events a burst's text comes in, in one
+// write (TestBurstTellsNoSpeed).
+const burstEvents = 20
+
 // A reply whose first word came at once and the rest only after a wait,
 // all in one burst, wrote nothing over the wait, and tells no speed (John
 // on Discord: a Kimi Code reply to OpenCode read 1,367 tok/s): before,
 // its 5,000 tokens over the 600 ms from its first word to its end read
-// about 8,300 tok/s. The burst is 5,000 tokens so that the time owl
-// takes to pass it on (138 ms on a busy macOS runner at 8db24fd6) reads
-// faster than any real stream (MaxDecodeSpeed), as a real burst does;
-// 1,000 read 7,246 tok/s. One that streamed steadily keeps its speed, over
-// nearly all of its time from its first word.
+// about 8,300 tok/s. The 5,000 are the vendor's output count; the content
+// is burstEvents' events in one write, so passing it on stays small against
+// the wait. With 199 events a loaded macOS CI runner spent 1 s passing them
+// on, and 5,000 tokens over 1,628 ms with a flow of 636 read 3,071 tok/s
+// (#16): the test measured the runner, not the held burst. One that
+// streamed steadily keeps its speed, over nearly all of its time from its
+// first word.
 func TestBurstTellsNoSpeed(t *testing.T) {
 	for _, c := range []struct {
 		name  string
@@ -429,7 +435,7 @@ func TestBurstTellsNoSpeed(t *testing.T) {
 	} {
 		for _, steady := range []bool{false, true} {
 			name := c.name + " burst"
-			chunks, g := burstChunks(c.proto, 200, 199, 5000), burstGap()
+			chunks, g := burstChunks(c.proto, burstEvents, burstEvents-1, 5000), burstGap()
 			gap := g // the wait from the first word to the end
 			if steady {
 				name = c.name + " steady"
@@ -481,7 +487,7 @@ func TestBurstTellsNoSpeed(t *testing.T) {
 // speed for a burst either.
 func TestCodexBackendBurstTellsNoSpeed(t *testing.T) {
 	setup(t, provider.Chat, &fake{t: t})
-	b := &bursty{chunks: burstChunks(provider.Responses, 200, 199, 5000), gap: burstGap(), header: true}
+	b := &bursty{chunks: burstChunks(provider.Responses, burstEvents, burstEvents-1, 5000), gap: burstGap(), header: true}
 	chatgpt(t, b.ServeHTTP)
 	if code, body := codexPost(t, `{"model":"gpt-5.5","stream":true,"input":"hi"}`); code != 200 {
 		t.Fatalf("%d %s", code, body)
