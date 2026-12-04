@@ -750,3 +750,16 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - GUI 工作流红在 `click-scroll.test.cjs:287/352`（webkit），与 11-27 04:30 那次失败的同一行，主干既有 CI 抖动。
 - v0.2.42（竞争修复 + realtime 原子化）、v0.2.43（redact -race 上限按实测调整，非 -race 上限不变）、v0.2.44（新 socket 队列测试的假上游在临时目录移除前释放）均已合入 main、打 tag、发布（各 11 个资产，Latest 正确）。v0.2.44 的 Test 与 Release 均为 success。CI 既有抖动 `TestBodyStalledByFlowControlIsGivenUp` 已建 issue #52（代码未变，本地 -race 100 次未复现）。
 - GUI CI 的 `click-scroll.test.cjs:287/352` 与 11-27 04:30 那次失败同一行，主干既有抖动。
+
+## 2026-12-04 收尾：清掉未完成项（用户："继续，把未做完的工作做完"）
+
+- [ ] 删除上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、remote `upstream`），兼容边界清单移入 ADR 0007；governance 待确认与 P3 定案表更新
+- [ ] #41 站点测试（usemagpie.ai）、#38 UI preview 缺 secret、#21 apt、#12 GUI 工作流：核实现状，能关的带证据关
+- [ ] 组 A（gui 包 Go 测试的假 owl 提前退出）：#54 #40 #42
+- [ ] 组 B（Go 定时红）：#52 #47 #22 #20 #16
+- [ ] 组 C（真实 UI 缺陷）：#44 路由模板未翻译、#43 导航滑块、#45 点击滚动 9px
+- [ ] 组 D（GUI 红，上游树起就红/WebKit/窄宽）：#28 #29 #30 #31 #32 #34 #35 #39 #46 #48 #26
+- [ ] 组 E（Linux WebKit，需 CI 探测）：#27 #14 #13 #36
+- [ ] 组 F（挂起无栈）：#53 #55；#61 等下次红的诊断
+- [ ] P20 i18n 按语言拆分
+- [ ] 账户列表额度读回后整表重绘吞点击（#5310 设计的改进）
