@@ -49,6 +49,19 @@ func order(t *testing.T, routing string, n int) []int {
 	return routes.Apply(s, "p1", seats(n))
 }
 
+// slowRunner lets a test about a strategy's order run on a loaded runner.
+// strategyLimit (20 ms) also covers the wait for the module's runtime and
+// the JSON around the call, and on CI it expired before a trivial reverse
+// ran, leaving the seats in their listed order (#47). The deadline's own
+// cases, TestStrategyFailsOpen and TestStrategyWithNoTimeLeftFailsOpen, set
+// it themselves.
+func slowRunner(t *testing.T) {
+	t.Helper()
+	was := strategyLimit
+	strategyLimit = 10 * time.Second
+	t.Cleanup(func() { strategyLimit = was })
+}
+
 // until waits for ok, a state, never a fixed time.
 func until(t *testing.T, what string, ok func() bool) {
 	t.Helper()
@@ -66,6 +79,7 @@ func until(t *testing.T, what string, ok func() bool) {
 // longer served, they are gone, and a pool routed by one is tried in its
 // listed order.
 func TestStrategiesServedWhileOn(t *testing.T) {
+	slowRunner(t)
 	e := file(t, `export const strategies = {
 		reverse: (pool, seats) => seats.map((_, i) => i).reverse(),
 		keyed: { order(pool, seats, options) {
@@ -204,6 +218,7 @@ func TestStrategyFailsOpen(t *testing.T) {
 // session, its request id or anything else not on the allow-list, and
 // shares its runtime with the module's strategies.
 func TestOnUsageRows(t *testing.T) {
+	slowRunner(t)
 	e := file(t, `
 		let seen = [];
 		export function onUsage(row, options) { seen.push([Object.keys(row).sort().join(","), row.provider, row.input, row.cost, options.o]); }
@@ -292,6 +307,7 @@ func TestOnUsageOnlyWhileServed(t *testing.T) {
 // A gateway module reaches no network and no file: there is no fetch,
 // XMLHttpRequest, WebSocket, require, process or Bun to call.
 func TestPointsHaveNoNetwork(t *testing.T) {
+	slowRunner(t)
 	e := file(t, `
 		const names = ["fetch", "XMLHttpRequest", "WebSocket", "require", "process", "Bun", "Deno", "navigator", "importScripts"];
 		export const strategies = { probe: () => { const has = names.filter(n => typeof globalThis[n] !== "undefined"); if (has.length) throw new Error("has " + has.join(",")); return [0, 1]; } };`)
@@ -350,6 +366,7 @@ func TestGatewayAlias(t *testing.T) {
 // The docs' example (testdata/spread.gateway.js) loads, orders by tokens
 // with resting seats last, and takes rows.
 func TestDocsExample(t *testing.T) {
+	slowRunner(t)
 	src, err := os.ReadFile(filepath.Join("testdata", "spread.gateway.js"))
 	if err != nil {
 		t.Fatal(err)
