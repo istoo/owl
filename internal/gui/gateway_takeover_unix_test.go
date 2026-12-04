@@ -5,7 +5,6 @@ package gui
 import (
 	"os"
 	"path/filepath"
-	"strconv"
 	"testing"
 	"time"
 
@@ -25,9 +24,6 @@ func TestGatewayFixQuitsAReplacedOwlReal(t *testing.T) {
 	t.Setenv("HOME", h)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(h, ".config"))
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(h, ".cache"))
-	port := freePort(t)
-	addr := "127.0.0.1:" + strconv.Itoa(port)
-	t.Setenv("OWL_ADDR", addr)
 	was := gwaddr.Version
 	gwaddr.Version = "0.1.630"
 	defer func() { gwaddr.Version = was }()
@@ -57,7 +53,8 @@ func TestGatewayFixQuitsAReplacedOwlReal(t *testing.T) {
 	if err := os.WriteFile(bin, b, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+	f, addr := launchFakeOwl(t, bin)
+	t.Setenv("OWL_ADDR", addr)
 	ended := f.ended
 	awaitFakeOwl(t, "the older owl", "0.1.550", f)
 	// the update replaced its file

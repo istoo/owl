@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -30,13 +31,6 @@ func TestGatewayHeldByAContainer(t *testing.T) {
 	t.Setenv("APPDATA", filepath.Join(h, "AppData", "Roaming"))
 	t.Setenv("LOCALAPPDATA", filepath.Join(h, "AppData", "Local"))
 	t.Setenv("OWL_ADDR", "")
-	from := freePort(t)
-	addr := "127.0.0.1:" + strconv.Itoa(from)
-	s := settings.Load()
-	s.Port = from
-	if err := settings.Save(s); err != nil {
-		t.Fatal(err)
-	}
 	was := gwaddr.Version
 	gwaddr.Version = "0.1.630"
 	defer func() { gwaddr.Version = was }()
@@ -56,7 +50,7 @@ func TestGatewayHeldByAContainer(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	start := func(name string) (*exec.Cmd, chan struct{}) {
+	start := func(name string) (*exec.Cmd, chan struct{}, int) {
 		if runtime.GOOS == "windows" {
 			name += ".exe"
 		}
@@ -70,20 +64,30 @@ func TestGatewayHeldByAContainer(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+		f, addr := launchFakeOwl(t, bin)
+		_, ps, _ := net.SplitHostPort(addr)
+		port, err := strconv.Atoi(ps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// the gateway's port is where the fake holds it, so the page,
+		// Settings and the take-over all look there
+		if _, err := settings.Update(func(s *settings.Settings) error { s.Port = port; return nil }); err != nil {
+			t.Fatal(err)
+		}
 		awaitFakeOwl(t, name, "0.1.550", f)
-		return f.cmd, f.ended
+		return f.cmd, f.ended, port
 	}
 
 	// a owl of this computer's on the port: its port is set there
-	local, localEnded := start("owl")
+	local, localEnded, from := start("owl")
 	if _, err := setPort(freePort(t)); err == nil || settings.Load().Port != from {
 		t.Fatalf("moved past a owl of this computer's: %v", err)
 	}
 	local.Process.Kill()
 	<-localEnded
 
-	helper, helperEnded := start("OrbStack Helper")
+	helper, helperEnded, _ := start("OrbStack Helper")
 	out := takeOverGateway()
 	if out.OK || out.Reason != "container" || out.PID != helper.Process.Pid {
 		t.Fatalf("a container's port: %+v", out)

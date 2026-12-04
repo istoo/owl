@@ -30,6 +30,14 @@ func fakeOlderGateway(addr string) {
 		fmt.Fprintln(os.Stderr, "the fake owl's listen:", err)
 		os.Exit(3)
 	}
+	// the address it really listened on (a :0 port), for the test that
+	// started it, written before it answers
+	if path := os.Getenv(fakeOwlAddrFile); path != "" {
+		if err := os.WriteFile(path, []byte(ln.Addr().String()), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, "the fake owl's address:", err)
+			os.Exit(4)
+		}
+	}
 	version, serves := os.Getenv("OWL_TEST_FAKE_VERSION"), os.Getenv("OWL_TEST_FAKE_SERVES")
 	var streams atomic.Int32
 	http.Serve(ln, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -66,9 +74,6 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 	t.Setenv("USERPROFILE", h)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(h, ".config"))
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(h, ".cache"))
-	port := freePort(t)
-	addr := "127.0.0.1:" + strconv.Itoa(port)
-	t.Setenv("OWL_ADDR", addr)
 	was := gwaddr.Version
 	gwaddr.Version = "0.1.630"
 	defer func() { gwaddr.Version = was }()
@@ -97,8 +102,9 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 	}
 	dir := t.TempDir()
 	// start runs the test binary under name, as the older owl holding
-	// the port; ended is closed once it has ended
-	start := func(name string) (*exec.Cmd, chan struct{}) {
+	// the port; ended is closed once it has ended, and the port is the
+	// one its fake picked
+	start := func(name string) (*exec.Cmd, chan struct{}, int) {
 		if runtime.GOOS == "windows" {
 			name += ".exe"
 		}
@@ -115,13 +121,19 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr)
+		f, addr := launchFakeOwl(t, bin)
+		t.Setenv("OWL_ADDR", addr)
 		awaitFakeOwl(t, name, "0.1.550", f)
-		return f.cmd, f.ended
+		_, ps, _ := net.SplitHostPort(addr)
+		port, err := strconv.Atoi(ps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.cmd, f.ended, port
 	}
 
 	// a program that isn't owl is never ended, however it answers
-	other, otherEnded := start("other-server")
+	other, otherEnded, _ := start("other-server")
 	out := takeOverGateway()
 	if out.OK || out.Reason != "not-owl" || out.PID != other.Process.Pid || filepath.Base(out.Path) != filepath.Base(other.Path) {
 		t.Fatalf("another program's port: %+v", out)
@@ -138,7 +150,7 @@ func TestGatewayFixQuitsOnlyAOwl(t *testing.T) {
 	<-otherEnded
 
 	// an older owl is quit, and this one serves at once
-	old, oldEnded := start("owl")
+	old, oldEnded, port := start("owl")
 	_ = old
 	if g := providersState().Gateway; !g.Older || g.Mine {
 		t.Fatalf("not seen as older: %+v", g)

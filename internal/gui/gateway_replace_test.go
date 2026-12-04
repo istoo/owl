@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -23,18 +24,17 @@ import (
 // serving the gateway (set by gateway_skew_test.go).
 var resetSkew = func() {}
 
-// skewHome gives the test a home and a gateway port of its own, this
-// owl the version mine and the app's handover host, and stops the
-// gateway it comes to serve when it ends.
-func skewHome(t *testing.T, mine string) string {
+// skewHome gives the test a home of its own, this owl the version mine
+// and the app's handover host, and stops the gateway it comes to serve
+// when it ends. The gateway's address is set by the test once its fake
+// owl has picked one (startFakeOwl).
+func skewHome(t *testing.T, mine string) {
 	t.Helper()
 	h := t.TempDir()
 	t.Setenv("HOME", h)
 	t.Setenv("USERPROFILE", h)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(h, ".config"))
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(h, ".cache"))
-	addr := "127.0.0.1:" + strconv.Itoa(freePort(t))
-	t.Setenv("OWL_ADDR", addr)
 	was, wasHost := gwaddr.Version, handoverHost.Load()
 	gwaddr.Version = mine
 	handoverHost.Store(true)
@@ -58,13 +58,13 @@ func skewHome(t *testing.T, mine string) string {
 		}
 		resetSkew()
 	})
-	return addr
 }
 
-// startFakeOwl runs the test binary, named owl, as another owl
-// of version v holding the gateway's port, started as serves says; ended
-// is closed once it has ended.
-func startFakeOwl(t *testing.T, addr, v, serves string) (ended chan struct{}) {
+// startFakeOwl runs the test binary, named owl, as another owl of version
+// v on a port the OS picks, started as serves says, and gives the address
+// it listened on. The caller sets OWL_ADDR to that address before
+// awaitFakeOwl, which asks it who serves the gateway.
+func startFakeOwl(t *testing.T, v, serves string) (fakeOwl, string) {
 	t.Helper()
 	self, err := os.Executable()
 	if err != nil {
@@ -84,9 +84,7 @@ func startFakeOwl(t *testing.T, addr, v, serves string) (ended chan struct{}) {
 			t.Fatal(err)
 		}
 	}
-	f := launchFakeOwl(t, bin, "OWL_TEST_FAKE_GATEWAY="+addr, "OWL_TEST_FAKE_VERSION="+v, "OWL_TEST_FAKE_SERVES="+serves)
-	awaitFakeOwl(t, "the fake owl "+v, v, f)
-	return f.ended
+	return launchFakeOwl(t, bin, "OWL_TEST_FAKE_VERSION="+v, "OWL_TEST_FAKE_SERVES="+serves)
 }
 
 // fakeOwl is a running copy of the test binary serving as another owl.
@@ -96,21 +94,50 @@ type fakeOwl struct {
 	out   *bytes.Buffer // what it wrote; read only after ended
 }
 
-// launchFakeOwl starts bin, a copy of the test binary, with env added, and
-// ends it with the test. What it writes is kept, so a copy that ends
-// before it answers says why (#54: its port taken in between, when
-// packages run in parallel, read only as "ended before it answered").
-func launchFakeOwl(t *testing.T, bin string, env ...string) fakeOwl {
+// fakeOwlAddrFile names the file a fake owl writes the address it
+// listened on to before it serves, so a test can give it :0 and learn the
+// port from there.
+const fakeOwlAddrFile = "OWL_TEST_FAKE_ADDR_FILE"
+
+// launchFakeOwl starts bin, a copy of the test binary, with env added, on
+// a port the OS picks, and ends it with the test. It returns the fake and
+// the address it listened on. The fake picks the port itself: one freed
+// by freePort and bound by the child later goes to another package's
+// listen on :0 in between, which made the fake end before it answered
+// (#54) and the second fake of a test end as well (#40). What it writes
+// is kept, so a copy that ends before it answers says why.
+func launchFakeOwl(t *testing.T, bin string, env ...string) (fakeOwl, string) {
 	t.Helper()
+	addrFile := filepath.Join(t.TempDir(), "addr")
 	f := fakeOwl{cmd: exec.Command(bin, "-test.run=^$"), ended: make(chan struct{}), out: new(bytes.Buffer)}
 	f.cmd.Env = append(os.Environ(), env...)
+	f.cmd.Env = append(f.cmd.Env, "OWL_TEST_FAKE_GATEWAY=127.0.0.1:0", fakeOwlAddrFile+"="+addrFile)
 	f.cmd.Stdout, f.cmd.Stderr = f.out, f.out
 	if err := f.cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
 	go func() { f.cmd.Wait(); close(f.ended) }()
 	t.Cleanup(func() { f.cmd.Process.Kill(); <-f.ended })
-	return f
+	return f, awaitFakeOwlAddr(t, f, addrFile)
+}
+
+// awaitFakeOwlAddr waits for a fake owl to write the address it listened
+// on, and fails with its output when it ends first.
+func awaitFakeOwlAddr(t *testing.T, f fakeOwl, path string) string {
+	t.Helper()
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(10 * time.Millisecond) {
+		if b, err := os.ReadFile(path); err == nil && len(bytes.TrimSpace(b)) > 0 {
+			return string(bytes.TrimSpace(b))
+		}
+		select {
+		case <-f.ended:
+			t.Fatalf("the fake owl ended before it listened (exit %d): %s", f.cmd.ProcessState.ExitCode(), f.out)
+		default:
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the fake owl didn't listen in a minute")
+		}
+	}
 }
 
 // awaitFakeOwl waits for a fake owl (a copy of the test binary) to serve the
@@ -131,6 +158,33 @@ func awaitFakeOwl(t *testing.T, name, v string, f fakeOwl) {
 	}
 }
 
+// A fake owl starts on a port the OS picks for it, so the port freePort
+// gave back being taken at once by another package's listen on :0 can't
+// stop it. A start that frees a port and binds it later loses it in
+// between: this takes every port freePort returns, and the fake that
+// would use one ends before it answers (#54, #40).
+func TestFakeOwlKeepsThePortItPicked(t *testing.T) {
+	var taken net.Listener
+	freePortTaken = func(port int) {
+		ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+		if err == nil {
+			taken = ln
+		}
+	}
+	t.Cleanup(func() {
+		freePortTaken = nil
+		if taken != nil {
+			taken.Close()
+		}
+	})
+	f, addr := startFakeOwl(t, "0.1.550", "app")
+	t.Setenv("OWL_ADDR", addr)
+	awaitFakeOwl(t, "the fake owl", "0.1.550", f)
+	if taken != nil {
+		t.Fatalf("freePort's %s was taken, and the fake owl still used it", taken.Addr())
+	}
+}
+
 // matrix0487 on Discord: after an update the app kept the gateway an older
 // copy of it served, said so nowhere but the Gateway page, and pi got 404
 // for a model the newer app had written it. Now the app takes the gateway
@@ -138,8 +192,11 @@ func awaitFakeOwl(t *testing.T, name, v string, f fakeOwl) {
 // flight: an agent's stream through it runs to its end, and then this one
 // serves the gateway.
 func TestAppReplacesItsOlderGatewayOnceIdle(t *testing.T) {
-	addr := skewHome(t, "0.1.2500")
-	ended := startFakeOwl(t, addr, "0.1.2400", "app")
+	skewHome(t, "0.1.2500")
+	f, addr := startFakeOwl(t, "0.1.2400", "app")
+	t.Setenv("OWL_ADDR", addr)
+	awaitFakeOwl(t, "the fake owl 0.1.2400", "0.1.2400", f)
+	ended := f.ended
 
 	// an agent's reply streaming through the older one
 	lines := make(chan int, 1)

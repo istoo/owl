@@ -30,8 +30,11 @@ func TestGatewaySkewOfAnotherIsSaidNotQuit(t *testing.T) {
 		{"own build", "0.1.2400-3-gabcdef1", "app", true, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			addr := skewHome(t, "0.1.2500")
-			ended := startFakeOwl(t, addr, c.v, c.serves)
+			skewHome(t, "0.1.2500")
+			f, addr := startFakeOwl(t, c.v, c.serves)
+			t.Setenv("OWL_ADDR", addr)
+			awaitFakeOwl(t, "the fake owl "+c.v, c.v, f)
+			ended := f.ended
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			go watchGateway(ctx, 50*time.Millisecond)

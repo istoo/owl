@@ -16,6 +16,11 @@ import (
 	"github.com/istoo/owl/internal/settings"
 )
 
+// freePortTaken is called with a port freePort just gave back. A test
+// takes it the way another package's listen on :0 can, to show a start
+// that frees the port and binds it later losing it in between (#54, #40).
+var freePortTaken func(port int)
+
 // freePort is a port nothing listens on now.
 func freePort(t *testing.T) int {
 	t.Helper()
@@ -23,8 +28,12 @@ func freePort(t *testing.T) int {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
-	return ln.Addr().(*net.TCPAddr).Port
+	port := ln.Addr().(*net.TCPAddr).Port
+	ln.Close()
+	if freePortTaken != nil {
+		freePortTaken(port)
+	}
+	return port
 }
 
 // answers says whether a owl gateway answers on port p. Keep-alive is
