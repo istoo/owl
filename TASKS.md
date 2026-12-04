@@ -760,9 +760,11 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] 组 A：#54 #40 #42（`979ea3602`、`d38bd948b`）
 - [x] 组 B：#52（产品：stall 重试容忍刚断开的连接）#47 #20 #16 已修，#22 早已修好（至 `1b3338164`）
 - [x] 组 C：#43 导航滑块收纳、#45 等行回答后再测、nav-timeout 守卫；#44 早已修好（至 `025651319`）
-- [ ] #65 segs-press-redraw（claudeWarmSegs，Chromium）主干既有红
+- [x] #65 segs-press-redraw：两个根因（重画把控件移出静止指针下 → 页面补点；测试按在视图回弹前一帧 → 连续三帧稳定再按），`6bd56fa1e` `dd6945613`；同批合入 #66（picker 重画后写旧控件，产品缺陷）、#26（后台重画等面板动画）、claude-switch-only（至 `dd6945613`）
 - [ ] 组 D（GUI 红，上游树起就红/WebKit/窄宽）：#28 #29 #30 #31 #34 #35 #39 #46 #48 已修；#32 剩余与 #26 交给 F2/F1
 - [ ] 组 E：#27 已修（`d45b13674`）；tap-click、view-wheel-after-click 门槛已推（至 `1f250cab5`）；`08eed1786`（backAfterLoad 改 app.js）在 macOS chromium 上 view-open-wheel 19 红，扣在 hold/e-appjs，等旧资源对照；#14 交给 F2
 - [ ] 组 F（挂起无栈）：#53 #55 已加诊断（plugin 启动超时说明卡在哪、testenv 长跑写 goroutine，`281aee20d` `1f250cab5`），等下次复现；#61 等下次红的诊断
 - [ ] P20 i18n 按语言拆分
 - [ ] 账户列表额度读回后整表重绘吞点击（#5310 设计的改进）
+- [x] v0.2.65 发布（`7bcbeec11`，11 资产、Latest、latest.json 核对）；#14、#32 余项（menu-scroll、ledger-swipe、view-trackpad-coast）由 F2 修复并合入（至 `9b7d7b20e`）；组 E `08eed1786` 合入为 `3f9614dcc`
+- [ ] #67 view-open-wheel 在 macOS Chromium 视图被拉回约 375px（组 E 进行中），合入后发 v0.2.66
