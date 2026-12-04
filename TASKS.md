@@ -757,11 +757,12 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] #41 站点测试修复（121/121，CI 跑全部 site 测试）；#38 停用 UI preview 并关闭；#21 GUI 工作流的 Playwright 系统库改走 ci-apt（`97cf59b5a`）
 - [ ] #12、#21：等新的 GUI 夜间全量跑过后带证据关闭
 - [ ] 待用户定：Stable/Daily 更新通道在 GitHub 上是空操作（feed 是 GitHub 的 latest.json，`?channel=` 被忽略），docker-stable 每小时读不存在的 feed；删通道还是在 GitHub 上实现
-- [ ] 组 A（gui 包 Go 测试的假 owl 提前退出）：#54 #40 #42
-- [ ] 组 B（Go 定时红）：#52 #47 #22 #20 #16
-- [ ] 组 C（真实 UI 缺陷）：#44 路由模板未翻译、#43 导航滑块、#45 点击滚动 9px
+- [x] 组 A：#54 #40 #42（`979ea3602`、`d38bd948b`）
+- [x] 组 B：#52（产品：stall 重试容忍刚断开的连接）#47 #20 #16 已修，#22 早已修好（至 `1b3338164`）
+- [x] 组 C：#43 导航滑块收纳、#45 等行回答后再测、nav-timeout 守卫；#44 早已修好（至 `025651319`）
+- [ ] #65 segs-press-redraw（claudeWarmSegs，Chromium）主干既有红
 - [ ] 组 D（GUI 红，上游树起就红/WebKit/窄宽）：#28 #29 #30 #31 #32 #34 #35 #39 #46 #48 #26
-- [ ] 组 E（Linux WebKit，需 CI 探测）：#27 #14 #13 #36
+- [ ] 组 E：#27 已修（`d45b13674`，Linux WebKit 6 轮全绿）；#14 #13 #36 进行中
 - [ ] 组 F（挂起无栈）：#53 #55；#61 等下次红的诊断
 - [ ] P20 i18n 按语言拆分
 - [ ] 账户列表额度读回后整表重绘吞点击（#5310 设计的改进）
