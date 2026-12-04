@@ -79,8 +79,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.route("**/*", serve(lang));
       t.after(async () => { await browser.close(); });
       await page.goto("http://owl.test/?view=routing");
-      await page.locator(".rt-day").first().waitFor(); // the view is drawn
-      await page.locator(".rt-day:visible").nth(1).click(); // Live, then the day with the requests
+      // the day bar's own pills: the group-by buttons ("By request",
+      // "By session") are .rt-day too, and a click on any .rt-day visible
+      // could land on one of them before the day bar is drawn (#48)
+      await page.locator(".rt-days .rt-day").first().waitFor();
+      const dayPill = page.locator(".rt-days .rt-day").nth(1); // Live, then the day with the requests
+      await dayPill.waitFor();
+      await dayPill.click();
       const first = page.locator(".rt-req").nth(1); // the broken-off one, under the newer noted 200
       await first.waitFor();
       // the row is bad, not a green dot that answered (the old rule said "ok": status 200)
@@ -118,8 +123,11 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.route("**/*", serve(lang));
       t.after(async () => { await browser.close(); });
       await page.goto("http://owl.test/?view=routing");
-      await page.locator(".rt-day").first().waitFor(); // the view is drawn
-      await page.locator(".rt-day:visible").nth(1).click();
+      // the day bar's own pills, not the group-by buttons that are .rt-day too (#48)
+      await page.locator(".rt-days .rt-day").first().waitFor();
+      const dayPill = page.locator(".rt-days .rt-day").nth(1);
+      await dayPill.waitFor();
+      await dayPill.click();
       const first = page.locator(".rt-req").first(); // the noted 200, newer than the broken-off one
       await first.waitFor();
       const cls = await first.getAttribute("class");
