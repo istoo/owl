@@ -14,8 +14,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
-const { watchSettingsReads, agentRow, openAgentSettings } = require("./reader.cjs");
-const { wheelRest } = require("./fixtures/wheel-rest.cjs");
+const { watchSettingsReads, agentRow, openAgentSettings, wheelTo, clickAt } = require("./reader.cjs");
 
 const assets = path.resolve(__dirname, "../assets");
 
@@ -118,25 +117,20 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         });
         assert(fit.inRow && fit.inWindow, JSON.stringify(fit));
 
-        // scrolled by a wheel till the row is mid-view, so a click that
-        // moved the page would show
-        const box = await page.locator("#view-agents").boundingBox();
-        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-        const top = () => pick.evaluate((e) => e.getBoundingClientRect().top);
-        for (let i = 0; i < 80 && (await top()) > 200; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(30); }
-        // the wheel's coast ends after its last step: the place is taken at
-        // rest, not between two of its scrolls (a loaded Linux runner, #13)
-        await wheelRest(page, "#view-agents");
+        // scrolled by a wheel till the row is mid-view and clear of the
+        // window's head and foot, so a click that moved the page would show;
+        // the place is taken at rest, after the wheel's coast (#13)
+        await wheelTo(page, pick, 200);
         const before = await view(page);
         assert(before > 0, "the agents list must scroll to the row");
         const pickItem = async (s) => {
-          await pick.click();
+          await clickAt(page, pick);
           await page.locator("#pop:not([hidden]) #list li").first().waitFor();
-          await page.locator("#list li:not(.group)").filter({ hasText: s }).first().click();
+          await clickAt(page, page.locator("#list li:not(.group)").filter({ hasText: s }).first());
         };
 
         // the app's menu: the session's, Off and owl's models
-        await pick.click();
+        await clickAt(page, pick);
         await page.locator("#pop:not([hidden]) #list li").first().waitFor();
         const items = (await page.locator("#list li:not(.group)").allTextContents()).join("|");
         for (const s of [want[lang].own, want[lang].off, "DeepSeek V4 Flash", "cheap"]) assert(items.includes(s), `${s} in ${items}`);

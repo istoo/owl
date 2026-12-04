@@ -17,7 +17,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
-const { watchSettingsReads, settingsDrawn, wheelTo, openAdvanced } = require("./reader.cjs");
+const { watchSettingsReads, settingsDrawn, wheelTo, openAdvanced, clickAt } = require("./reader.cjs");
 
 const assets = path.resolve(__dirname, "../assets");
 const fetched = new Date(Date.now() - 3600e3).toISOString();
@@ -171,12 +171,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
         await wheelTo(page, segs.nth(3), 200);
         const before = await view(page);
-        await segs.nth(3).click();
+        await clickAt(page, segs.nth(3));
         await page.locator("#busyLoadSegs .opt.on", { hasText: w.over(80) }).waitFor();
         await page.waitForTimeout(400);
         assert.equal(await view(page), before, "the click scrolled the page");
         assert.deepEqual(posted, [["busy-load", { at: 80 }]]);
-        await segs.nth(0).click();
+        await clickAt(page, segs.nth(0));
         await page.locator("#busyLoadSegs .opt.on", { hasText: w.off }).waitFor();
         assert.deepEqual(posted, [["busy-load", { at: 80 }], ["busy-load", { at: 0 }]]);
         assert.equal(await view(page), before, "the click scrolled the page");

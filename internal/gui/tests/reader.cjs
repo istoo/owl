@@ -223,6 +223,38 @@ async function settled(page) {
   await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)));
 }
 
+// clickAt presses a control where it is drawn, by coordinate, as the
+// reader's pointer does. A locator's click scrolls what it clicks into view
+// from Playwright's isolated world first, and under a click's hold that
+// scroll is kept but not recorded as the reader's place, so a later redraw
+// restores a place from before the wheel (#14, Linux WebKit: codex-predictions
+// and model-load moved 240 to 271px). The control's box and the point
+// elementFromPoint returns are read in one call, and the point must be the
+// control or inside it; a control drawn again between two looks is looked at
+// again until its box is the same twice, as pickItem does.
+async function clickAt(page, locator) {
+  await locator.waitFor({ state: "visible" });
+  let last = "";
+  for (let i = 0; i < 200; i++) {
+    const at = await locator.evaluateAll((es) => {
+      const e = es.length === 1 ? es[0] : null;
+      if (!e) return null;
+      const b = e.getBoundingClientRect();
+      if (!b.width || !b.height) return null;
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return { x, y, clear: !!hit && (e === hit || e.contains(hit)), box: [b.left, b.top, b.width, b.height], hit: hit ? hit.tagName + "#" + (hit.id || "") + "." + (typeof hit.className === "string" ? hit.className : "") : "" };
+    });
+    if (at?.clear) {
+      const now = JSON.stringify(at.box);
+      if (now === last) { await page.mouse.click(at.x, at.y); return; }
+      last = now;
+    } else last = at ? at.box + " under " + at.hit : "";
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+  throw new Error("the control never came clear to press: " + last);
+}
+
 // pickItem presses an item of an open picker where the reader sees it.
 // A model picker is drawn again when its first read of /api/model-speeds
 // answers (readSpeeds, once a minute and after every load), so an item
@@ -300,4 +332,4 @@ async function openPage(page, view) {
   await page.locator(`#view-${view}`).waitFor();
 }
 
-module.exports = { footTop, openPage, settled, inView, reach, wheelTo, click, openPart, openAdvanced, watchSettingsReads, settingsDrawn, agentRow, openAgentSettings, pickItem, navTo };
+module.exports = { footTop, openPage, settled, inView, reach, wheelTo, click, clickAt, openPart, openAdvanced, watchSettingsReads, settingsDrawn, agentRow, openAgentSettings, pickItem, navTo };
