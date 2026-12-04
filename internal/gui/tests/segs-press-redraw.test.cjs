@@ -78,7 +78,15 @@ async function reveal(page, loc) {
   for (let i = 0; i < 40; i++) {
     const b = await loc.boundingBox();
     const h = page.viewportSize().height;
-    if (b && await loc.evaluate((o, [x, y]) => o.contains(document.elementFromPoint(x, y)), mid(b))) return b;
+    if (b && await loc.evaluate((o, [x, y]) => o.contains(document.elementFromPoint(x, y)), mid(b))) {
+      // the option stays under that point three frames in turn before the
+      // press: a click that leaves the page shorter at its foot (a warm
+      // tab's own pane drawn in place of a taller one) has the view put back
+      // a frame or two after it, and a box measured in that frame is where
+      // the option no longer is (the sweep's claudeWarmSegs, #65)
+      if (await steady(page, loc, mid(b))) return b;
+      continue;
+    }
     await page.mouse.move(page.viewportSize().width / 2, h / 2);
     const was = await page.evaluate(() => document.getElementById("view-settings").scrollTop);
     await page.mouse.wheel(0, b && b.y < h / 2 ? -150 : 150);
@@ -86,6 +94,25 @@ async function reveal(page, loc) {
   }
   throw new Error("could not bring the option into view");
 }
+// steady: the option is what the press would land on and it has not moved on
+// the screen for three frames; false the moment it is drawn again or leaves
+// the point for two frames, so reveal measures where it is now
+const steady = (page, loc, [x, y]) => loc.evaluate((o, [x, y]) => new Promise((ok) => {
+  let still = 0, away = 0, last = null;
+  const t0 = performance.now();
+  const frame = () => {
+    if (!o.isConnected) return ok(false);
+    const r = o.getBoundingClientRect(), at = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
+    const here = document.elementFromPoint(x, y)?.closest?.(".segs > .opt") === o;
+    away = here ? 0 : away + 1;
+    still = here && last && at[0] === last[0] && at[1] === last[1] ? still + 1 : 0;
+    last = at;
+    if (still >= 3) return ok(true);
+    if (away >= 2 || performance.now() - t0 > 1000) return ok(false);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}), [x, y]);
 // landed: Settings' view moved from where it was and then held still for
 // three frames in turn, or didn't move in a second (it is at its end)
 const landed = (page, was) => page.evaluate((was) => new Promise((ok) => {
