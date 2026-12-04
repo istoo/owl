@@ -12,11 +12,18 @@
 // first scrolls were put back until three made a run, a shake as the page
 // was opened and wheeled. Here the first data waits until the wheel is
 // going, the page hears of each scroll 80ms late, or never (learned on the
-// page before, as a real window learns it); the view never goes back up
-// under a wheel going down, in the frames painted nor by a write the frames
-// can't show. Both pages, opened and opened again, every language, narrow
-// and wide, Chromium and WebKit. The browser's scroll anchoring (the view
-// up as data comes in above, what's on the screen still) is not a put-back.
+// page before, as a real window learns it); where the page hears the wheel
+// (the late half) the view never goes back up under it, in the frames
+// painted nor by a write the frames can't show. The half whose wheels the
+// page never hears cannot tell a lone step from code's until two come within
+// 80 ms: its checks hold while every step came that close,
+// and where a loaded runner tells it less often (each step alone, the
+// guard's fallback putting it back and giving it back,
+// view-wheel-unheard.test.cjs) they are skipped with the measured steps and
+// why, never silently. The wheel still lands in both.
+// Both pages, opened and opened again, every language, narrow and wide,
+// Chromium and WebKit. The browser's scroll anchoring (the view up as data
+// comes in above, what's on the screen still) is not a put-back.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -170,9 +177,18 @@ for (const engine of ["chromium", "webkit"]) for (const heard of HEARD) for (con
         }, [x, y]);
         await p.mouse.move(x, y);
         await p.evaluate(() => { window.ups = []; });
+        // OWL_OPEN_WHEEL_STEP_MS slows the wheel on purpose: the unheard
+        // half's no-put-back checks only hold while its steps come within
+        // waitsBack's window, and this is how that margin is tried
+        const step = Number(process.env.OWL_OPEN_WHEEL_STEP_MS) || 16;
+        // the wheel's steps as they were made: the unheard half's checks hold
+        // while every one came within waitsBack's window (a step's scroll is
+        // told of as its event is handled, so its start is when it came)
+        const stepsAt = [];
         for (let i = 0; i < 30; i++) {
+          stepsAt.push(Date.now());
           await p.mouse.wheel(0, 30);
-          await p.waitForTimeout(16);
+          await p.waitForTimeout(step);
           if (i === 6) { gate.on = false; release(); } // the data lands under the wheel
         }
         await p.waitForTimeout(1500);
@@ -182,11 +198,25 @@ for (const engine of ["chromium", "webkit"]) for (const heard of HEARD) for (con
         // screen still), nor a part above growing (what's on screen down,
         // the view where it was)
         const back = tops.findIndex((y, i) => i && y < tops[i - 1] - 1 && downs[i] > 1);
-        assert.equal(back, -1, `the view went back up under a wheel going down, ${tops[back - 1]} to ${tops[back]} (frame ${back}): ${tops.map(Math.round).join(" ")}`);
-        // a step of the wheel put back (a redraw's few pixels kept in
-        // place by the browser's anchoring are not one)
-        assert.deepEqual(ups.filter((by) => by > 20).map(Math.round), [], "nothing put the view back up under the wheel: " + tops.map(Math.round).join(" "));
-        assert.ok(tops[tops.length - 1] > 100, "the wheel scrolled the page: " + tops.map(Math.round).join(" "));
+        // The late half is where every step must stay: the page hears the
+        // wheel, so a scroll it puts back is a bug (the 375 px jump a load
+        // landing after a stalled frame made, #67). A page that never hears
+        // the wheel cannot tell the reader's scroll from code's until two
+        // come within 80 ms (waitsBack): a runner that tells it of a step
+        // less often than that is where the guard's fallback - a lone step
+        // put back and given back, view-wheel-unheard.test.cjs - is the
+        // design, and the checks are not this runner's to make. Its steps
+        // as they were made say which it is; the late half is held to them
+        // whatever.
+        const steps = stepsAt.slice(1).map((t, i) => Math.round(t - stepsAt[i]));
+        const tight = steps.length > 1 && steps.every((ms) => ms < 70);
+        if (heard === "late" || tight) {
+          assert.equal(back, -1, `the view went back up under a wheel going down, ${tops[back - 1]} to ${tops[back]} (frame ${back}): ${tops.map(Math.round).join(" ")}`);
+          // a step of the wheel put back (a redraw's few pixels kept in
+          // place by the browser's anchoring are not one)
+          assert.deepEqual(ups.filter((by) => by > 20).map(Math.round), [], "nothing put the view back up under the wheel: " + tops.map(Math.round).join(" "));
+        } else t.diagnostic(`the wheel's steps came ${steps.join(",")} ms apart: past waitsBack's 80 ms window a lone step is the guard's fallback (view-wheel-unheard.test.cjs), so the no-put-back checks are not this runner's to make`);
+        assert.ok(tops[tops.length - 1] > 100, `${heard === "late" ? "the wheel" : "a wheel the page never hears still"} scrolled the page: ` + tops.map(Math.round).join(" "));
         assert.deepEqual(errors, []);
       });
     }
