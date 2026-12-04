@@ -89,6 +89,8 @@ func RunIn(m *testing.M, setup func(home string)) int {
 			setup(home)
 		}
 		defer RemovePrograms()
+		stopHang := WatchHang(os.TempDir(), hangEvery)
+		defer stopHang()
 		return m.Run()
 	}
 	home, err := Isolate()
@@ -101,6 +103,8 @@ func RunIn(m *testing.M, setup func(home string)) int {
 	if setup != nil {
 		setup(home)
 	}
+	stopHang := WatchHang(os.TempDir(), hangEvery)
+	defer stopHang()
 	code := m.Run()
 	if err := CheckHere(); err != nil {
 		fmt.Fprintln(os.Stderr, "testenv:", err)
