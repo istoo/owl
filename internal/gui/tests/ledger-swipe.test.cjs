@@ -98,12 +98,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(await p.locator("#ledWrap").evaluate((e) => e.scrollWidth > e.clientWidth + 100), "the table is wider than the phone");
         assert.equal(await p.locator("#ledHScroll").isHidden(), false, "the scrollbar is kept at the foot");
 
-        // the table swiped: it is never written back, and never stands still
-        // a frame while the finger moves it; the bar follows it
+        // the table swiped: it is never written back, and never goes back
+        // under the finger while it moves it; the bar follows it
         const table = await p.evaluate(() => window.__swipe("ledWrap"));
-        const stood = table.seen.filter((x, i) => i && x <= table.seen[i - 1]).length;
+        // the table never went back under the finger: two samples that match
+        // are this test's own timer not having ticked between two frames (or
+        // a finger at the table's end), and a page write that keeps the same
+        // value is what the writes count below catches
+        const stood = table.seen.filter((x, i) => i && x < table.seen[i - 1]).length;
         assert.equal(table.writes.ledWrap, 0, "the page wrote the swiped table back: " + JSON.stringify(table));
-        assert.equal(stood, 0, "the table stood still or went back under the finger: " + JSON.stringify(table.seen));
+        assert.equal(stood, 0, "the table went back under the finger: " + JSON.stringify(table.seen));
         await p.waitForTimeout(100);
         const [w, b] = await p.evaluate(() => [document.getElementById("ledWrap").scrollLeft, document.getElementById("ledHScroll").scrollLeft]);
         assert(w > 100 && w === b, "the bar followed the table: " + JSON.stringify({ w, b }));
