@@ -363,6 +363,22 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // traced from here: the code's scroll above went to 0 and was put
       // back, which says nothing of the wheel (#27, run 46433697944)
       await page.evaluate(() => { window.__trail = []; });
+      // The wheel goes over the view itself. The click moved the pointer to a
+      // day pill, and after what it redrew the request list's top sits a few
+      // pixels from that point: when the list wins the hit test, the wheel
+      // lands on a `.rt-reqs.holds` box at its top, whose kept wheel
+      // (overscroll-behavior-y: contain) is by design the list's, not the
+      // view's, and no scroll of the view comes (#27 on ubuntu's WebKit:
+      // `PROBE27 main webkit` at was 158, the target `BUTTON .rt-req` under
+      // `DIV .list.rt-reqs.holds ... st=0/378>214`, no scroll). The view's
+      // own padding is the one place in it no part covers.
+      const own = await page.locator(view).evaluate((v) => {
+        const r = v.getBoundingClientRect();
+        const x = r.left + 4, y = r.top + r.height / 2;
+        return [x, y, document.elementFromPoint(x, y) === v];
+      });
+      assert(own[2], "the wheel must go over the view itself");
+      await page.mouse.move(own[0], own[1]);
       await wheel(-40);
       // its own step, not the 200 px put back before it: a step is 40 px on
       // this Mac and 15 on ubuntu's WebKit, so what is checked is that the
