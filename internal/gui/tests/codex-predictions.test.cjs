@@ -14,7 +14,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
-const { watchSettingsReads, agentRow, openAgentSettings, wheelTo, clickAt } = require("./reader.cjs");
+const { watchSettingsReads, agentRow, openAgentSettings, wheelTo, clickAt, pressHere } = require("./reader.cjs");
 
 const assets = path.resolve(__dirname, "../assets");
 
@@ -117,20 +117,21 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         });
         assert(fit.inRow && fit.inWindow, JSON.stringify(fit));
 
-        // scrolled by a wheel till the row is mid-view and clear of the
-        // window's head and foot, so a click that moved the page would show;
-        // the place is taken at rest, after the wheel's coast (#13)
+        // scrolled by a wheel till the row is mid-view, so a click that moved
+        // the page would show; each press below wheels it clear again if a
+        // redraw moved it under the window's head or foot, as a reader does
+        // (Linux WebKit, #14), and says the place the press was made from
         await wheelTo(page, pick, 200);
-        const before = await view(page);
-        assert(before > 0, "the agents list must scroll to the row");
+        assert((await view(page)) > 0, "the agents list must scroll to the row");
         const pickItem = async (s) => {
-          await clickAt(page, pick);
+          const place = await pressHere(page, pick);
           await page.locator("#pop:not([hidden]) #list li").first().waitFor();
           await clickAt(page, page.locator("#list li:not(.group)").filter({ hasText: s }).first());
+          return place;
         };
 
         // the app's menu: the session's, Off and owl's models
-        await clickAt(page, pick);
+        await pressHere(page, pick);
         await page.locator("#pop:not([hidden]) #list li").first().waitFor();
         const items = (await page.locator("#list li:not(.group)").allTextContents()).join("|");
         for (const s of [want[lang].own, want[lang].off, "DeepSeek V4 Flash", "cheap"]) assert(items.includes(s), `${s} in ${items}`);
@@ -138,26 +139,28 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.locator("#pop:not([hidden])").waitFor({ state: "hidden" });
 
         // off: answered by owl with no prediction
-        await pickItem(want[lang].off);
+        const offAt = await pickItem(want[lang].off);
         await shows(want[lang].off);
         assert.deepEqual(posted, [["codex-predictions", { model: "off" }]]);
+        await page.waitForTimeout(300);
+        assert.equal(await view(page), offAt, "picking a model scrolled the page");
 
         // a model of owl's
-        await pickItem("DeepSeek V4 Flash");
+        const modelAt = await pickItem("DeepSeek V4 Flash");
         await shows("DeepSeek V4 Flash");
         assert.deepEqual(posted.at(-1), ["codex-predictions", { model: "deepseek/deepseek-v4-flash" }]);
         for (const other of ["#codexTitlesPick button", "#codexDescriptionsPick button"])
           assert.equal((await page.locator(other).textContent()).trim(), want[lang].own, `${other} is its own setting`);
         await page.waitForTimeout(300);
-        assert.equal(await view(page), before, "picking a model scrolled the page");
+        assert.equal(await view(page), modelAt, "picking a model scrolled the page");
         assert.equal(await row.locator(".sub").count(), 0);
 
         // and back to the session's
-        await pickItem(want[lang].own);
+        const ownAt = await pickItem(want[lang].own);
         await shows(want[lang].own);
         assert.deepEqual(posted.at(-1), ["codex-predictions", { model: "" }]);
         await page.waitForTimeout(300);
-        assert.equal(await view(page), before, "the picks scrolled the page");
+        assert.equal(await view(page), ownAt, "the picks scrolled the page");
         assert(!posted.some(([k]) => k === "settings"), "set on its own, not with the other preferences");
         assert.deepEqual(errors, []);
       });

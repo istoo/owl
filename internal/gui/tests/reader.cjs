@@ -233,9 +233,16 @@ async function settled(page) {
 // control or inside it; a control drawn again between two looks is looked at
 // again until its box is the same twice, as pickItem does.
 async function clickAt(page, locator) {
+  const r = await clickAtOnce(page, locator, 200);
+  if (!r.done) throw new Error("the control never came clear to press: " + r.why);
+}
+
+// clickAtOnce is the look-and-press above, for a few frames: done when it
+// pressed, else why the last look could not.
+async function clickAtOnce(page, locator, frames) {
   await locator.waitFor({ state: "visible" });
   let last = "";
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < frames; i++) {
     const at = await locator.evaluateAll((es) => {
       const e = es.length === 1 ? es[0] : null;
       if (!e) return null;
@@ -247,12 +254,28 @@ async function clickAt(page, locator) {
     });
     if (at?.clear) {
       const now = JSON.stringify(at.box);
-      if (now === last) { await page.mouse.click(at.x, at.y); return; }
+      if (now === last) { await page.mouse.click(at.x, at.y); return { done: true }; }
       last = now;
     } else last = at ? at.box + " under " + at.hit : "";
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   }
-  throw new Error("the control never came clear to press: " + last);
+  return { done: false, why: last };
+}
+
+// pressHere presses a control the reader has to wheel into sight: a redraw
+// of the page can move it under the head or the foot a moment after a wheel
+// brought it clear (Linux WebKit, #14), and a press by coordinate must land
+// on it. reach wheels the view until the control is clear, the view's place
+// is read, and the press is made; one covered again between the two is
+// reached again, its place read again. Returns the place the press was made
+// from, so a test can say the click itself moved nothing.
+async function pressHere(page, locator) {
+  for (let i = 0; i < 4; i++) {
+    await reach(page, locator);
+    const place = await locator.evaluateAll((es) => (es.length === 1 ? es[0].closest(".view")?.scrollTop ?? 0 : null));
+    if (place != null && (await clickAtOnce(page, locator, 8)).done) return place;
+  }
+  throw new Error("the control stayed covered by a redraw: " + locator);
 }
 
 // pickItem presses an item of an open picker where the reader sees it.
@@ -332,4 +355,4 @@ async function openPage(page, view) {
   await page.locator(`#view-${view}`).waitFor();
 }
 
-module.exports = { footTop, openPage, settled, inView, reach, wheelTo, click, clickAt, openPart, openAdvanced, watchSettingsReads, settingsDrawn, agentRow, openAgentSettings, pickItem, navTo };
+module.exports = { footTop, openPage, settled, inView, reach, wheelTo, click, clickAt, pressHere, openPart, openAdvanced, watchSettingsReads, settingsDrawn, agentRow, openAgentSettings, pickItem, navTo };

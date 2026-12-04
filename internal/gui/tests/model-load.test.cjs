@@ -17,7 +17,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
-const { watchSettingsReads, settingsDrawn, wheelTo, openAdvanced, clickAt } = require("./reader.cjs");
+const { watchSettingsReads, settingsDrawn, wheelTo, openAdvanced, pressHere } = require("./reader.cjs");
 
 const assets = path.resolve(__dirname, "../assets");
 const fetched = new Date(Date.now() - 3600e3).toISOString();
@@ -169,17 +169,17 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert(who.width >= Math.min(220, rb.width - 30), `the words are squeezed to ${Math.round(who.width)}px`);
         assert(rb.height < 200, `the row is ${Math.round(rb.height)}px tall`);
 
-        await wheelTo(page, segs.nth(3), 200);
-        const before = await view(page);
-        await clickAt(page, segs.nth(3));
+        // wheeled clear of the window's head and foot just before the press: a
+        // redraw can move the row under them (Linux WebKit, #14)
+        const before = await pressHere(page, segs.nth(3));
         await page.locator("#busyLoadSegs .opt.on", { hasText: w.over(80) }).waitFor();
         await page.waitForTimeout(400);
         assert.equal(await view(page), before, "the click scrolled the page");
         assert.deepEqual(posted, [["busy-load", { at: 80 }]]);
-        await clickAt(page, segs.nth(0));
+        const offAt = await pressHere(page, segs.nth(0));
         await page.locator("#busyLoadSegs .opt.on", { hasText: w.off }).waitFor();
         assert.deepEqual(posted, [["busy-load", { at: 80 }], ["busy-load", { at: 0 }]]);
-        assert.equal(await view(page), before, "the click scrolled the page");
+        assert.equal(await view(page), offAt, "the click scrolled the page");
         assert.deepEqual(errors, []);
       });
 
