@@ -45,6 +45,9 @@ async function serve(route) {
   if (url.pathname === "/api/upstream") return json({ vendors: [], providers: {} });
   // the Agents cards' calls today (pagehead.js): none
   if (url.pathname === "/api/usage") return json({ agents: [] });
+  // the Agents page's live line reads today's spend when no page at its
+  // width reads it (agentlive.js, under 1200px): one light read of today
+  if (url.pathname === "/api/usage/requests") return json({ period: "today", rows: [], offset: 0, total: 0, calls: 0, errors: 0, input: 0, output: 0, cost: 0, unpriced: 0, bucket: "day", series: [], by: { provider: [], agent: [], model: [] }, agents: [], providers: [] });
   // the sidebar's plugin pages, and plugin panels in owl's pages: none
   if (url.pathname === "/api/plugin-pages" || url.pathname === "/api/plugin-panels") return json([]);
   // the sidebar's gateway line, when no page has read the providers
