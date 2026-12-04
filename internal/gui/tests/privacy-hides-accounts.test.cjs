@@ -41,8 +41,8 @@ function serve(lang, settings, saved) {
 }
 
 const words = {
-  en: { personal: "Mask personal data", hide: "Hide accounts", on: "On", off: "Off" },
-  zh: { personal: "脱敏个人信息", hide: "账号打码", on: "开启", off: "关闭" },
+  en: { personal: "Mask personal data", hide: "Hide accounts", on: "On", off: "Off", none: "Not available on this system yet" },
+  zh: { personal: "脱敏个人信息", hide: "账号打码", on: "开启", off: "关闭", none: "此系统暂不支持" },
 };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
@@ -114,7 +114,15 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // the switch here says so, and turns it off again
       await page.waitForFunction((on) => [...document.querySelectorAll("#setPage-privacy .list .row")].some((r) => r.querySelector(".name")?.textContent === on.hide && r.querySelector(".opt.on")?.textContent === on.on), w);
       await page.waitForFunction(() => !document.querySelector("#privacyModelRow.pm-wait"));
-      await page.waitForTimeout(400); // the model row's own answer, if it is still to come
+      // The row above Hide accounts asks for the local model's state, and
+      // its answer changes the row's height: from the line saying what the
+      // model finds to "not available" here. Waiting a fixed 400ms assumed
+      // the answer arrived in time; when it did not, it landed between the
+      // click below and the read of the page, and the row's own change on
+      // the held switch read as the click scrolling 9px (issue #45). Wait
+      // for the answer itself.
+      await page.waitForFunction((none) => document.querySelector("#privacyModelRow")?.textContent.includes(none), w.none);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       // to the pixel: WebKit's scrollTop is a whole number and the layout above it
       // is not, so the switch can sit a fraction off (#1804)
       const near = (a, b, msg) => assert(Math.abs(a - b) < 1, `${msg}: ${a} against ${b}`);
