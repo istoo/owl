@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bufio"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -85,10 +86,17 @@ func quietFor(t *testing.T, quiet time.Duration) {
 //
 // Room on both sides: the quiet bound is at 400ms and a pause at 200ms,
 // so the first retry begins well inside the bound (40ms plus 200ms) and
-// the second can't. Claude Code's error is read before its own watchdog's
-// share of the bound, a fifth past it as its 300s is a fifth past owl's
-// 240s (500ms here), where the other client's three tries and two pauses
-// run past 700ms.
+// the second can't. Claude Code's error event is read before its own
+// watchdog's share of the bound, a fifth past it as its 300s is a fifth
+// past owl's 240s (500ms here), where the other client's three tries and
+// two pauses run past 700ms.
+//
+// The clock is stopped at the error event, not when the body ends: owl
+// writes the event, then records the call and lets the handler return,
+// and that teardown can outlast the watchdog on a loaded runner though the
+// agent had the error long before (the CI red at c56739f42: the try ended
+// at 286ms, the body closed at 648ms). Claude Code acts on the event as it
+// arrives, so the event's arrival is what its watchdog bounds.
 func TestClaudeCodeHeardWithinItsIdleTimeout(t *testing.T) {
 	const quiet = 400 * time.Millisecond
 	for _, c := range []struct {
@@ -125,23 +133,30 @@ func TestClaudeCodeHeardWithinItsIdleTimeout(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer res.Body.Close()
-			b, err := io.ReadAll(res.Body)
-			if err != nil {
-				t.Fatal(err)
+			var out strings.Builder
+			var heard time.Duration // when the error's event reached the client
+			rd := bufio.NewReader(res.Body)
+			for {
+				ln, rerr := rd.ReadString('\n')
+				out.WriteString(ln)
+				if heard == 0 && strings.Contains(out.String(), "event: error") && strings.Contains(out.String(), "upstream is down") {
+					heard = time.Since(start)
+				}
+				if rerr != nil {
+					break
+				}
 			}
-			took := time.Since(start)
-			out := string(b)
-			if !strings.Contains(out, ": keepalive") {
-				t.Fatalf("the stream's 200 never went out ahead of the try:\n%s", out)
+			if !strings.Contains(out.String(), ": keepalive") {
+				t.Fatalf("the stream's 200 never went out ahead of the try:\n%s", out.String())
 			}
-			if !strings.Contains(out, "event: error") || !strings.Contains(out, "upstream is down") {
-				t.Fatalf("the upstream's error never reached the client:\n%s", out)
+			if heard == 0 {
+				t.Fatalf("the upstream's error never reached the client:\n%s", out.String())
 			}
 			if got := up.asked(); got != c.tries {
-				t.Fatalf("the upstream was asked %d times, want %d:\n%s", got, c.tries, out)
+				t.Fatalf("the upstream was asked %d times, want %d:\n%s", got, c.tries, out.String())
 			}
-			if c.bound && took >= quiet*5/4 {
-				t.Fatalf("the error took %s, past the client's own watchdog (%s)", took, quiet*5/4)
+			if c.bound && heard >= quiet*5/4 {
+				t.Fatalf("the error was read %s after the ask, past the client's own watchdog (%s)", heard, quiet*5/4)
 			}
 		})
 	}
