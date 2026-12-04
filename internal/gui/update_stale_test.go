@@ -53,6 +53,11 @@ func TestStaleLatestIsNotUpToDate(t *testing.T) {
 		u.mu.Unlock()
 	}
 
+	// A check is asked in the page's language (the POST route calls inLang
+	// first), and so is the Version row below: a check left in the system's
+	// language (CI's English) made jsonIn start a relang for zh, whose own
+	// GET of the feed counted as a second ask on a loaded runner (#20).
+	u.inLang("zh")
 	u.check()
 	if j := get("/api/update?fresh=1&lang=zh"); j.State != "latest" {
 		t.Fatalf("just checked: %+v", j)
