@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os/exec"
 	"runtime"
 	"runtime/pprof"
 	"strconv"
 	"time"
+
+	"github.com/istoo/owl/internal/proc"
 )
 
 // onStartTimeout runs with the host child's pid when a start runs out of
@@ -33,11 +34,11 @@ func WatchStartTimeoutsForTest(w io.Writer) (restore func()) {
 		if runtime.GOOS == "darwin" {
 			p := strconv.Itoa(pid)
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-			out, err := exec.CommandContext(ctx, "ps", "-o", "pid,stat,wchan,etime,command", "-p", p).CombinedOutput()
+			out, err := proc.CommandContext(ctx, "ps", "-o", "pid,stat,wchan,etime,command", "-p", p).CombinedOutput()
 			cancel()
 			fmt.Fprintf(w, "plugin: host %s stuck, ps (%v):\n%s", p, err, out)
 			ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
-			out, err = exec.CommandContext(ctx, "sample", p, "1").CombinedOutput()
+			out, err = proc.CommandContext(ctx, "sample", p, "1").CombinedOutput()
 			cancel()
 			fmt.Fprintf(w, "plugin: host %s stuck, sample (%v):\n%s", p, err, out)
 		}
