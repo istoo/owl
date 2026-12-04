@@ -77,14 +77,28 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+      #
+      # The system libraries go through scripts/ci-apt.sh, as the Test
+      # workflow's GTK does: `playwright install-deps` runs apt once with no
+      # retry, and a slow runner mirror ran the nightly's shard 3 out of this
+      # step's time on 12-01 and 12-03 (#21). Playwright's own list is read
+      # by a stand-in apt-get its --dry-run asks (`apt-get install -s <pkg>...`),
+      # so the packages stay the ones this Playwright version names.
       - name: Install Playwright
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
           npm init -y >/dev/null
           npm i --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install chromium webkit
-          npx playwright install-deps chromium webkit
+          fake="$RUNNER_TEMP/pw-apt" && mkdir -p "$fake"
+          printf '#!/bin/sh\nshift 3\necho "$@" > "%s/pkgs"\n' "$fake" > "$fake/apt-get"
+          chmod +x "$fake/apt-get"
+          PATH="$fake:$PATH" npx playwright install-deps --dry-run chromium webkit
+          pkgs=$(cat "$fake/pkgs")
+          [ -n "$pkgs" ] || { echo "Playwright named no system packages" >&2; exit 1; }
+          echo "Playwright's system packages: $pkgs"
+          "$GITHUB_WORKSPACE/scripts/ci-apt.sh" $pkgs
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
       # The smoke set is what every GUI change passes through: translations
