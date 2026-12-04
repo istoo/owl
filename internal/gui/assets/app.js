@@ -9279,7 +9279,10 @@ function slide(box, key) {
   thumbKeys.set(box, key);
   thumbFit.observe(box);
   const on = box.querySelector(":scope > .on");
-  if (!on) { th.style.opacity = "0"; return; }
+  // a page with no tab of its own (Settings): parked at no width, it keeps
+  // no room in the layout; its last place used to stick out of the nav once
+  // the window narrowed
+  if (!on) { th.style.opacity = "0"; thumbPut(th, { x: 0, w: 0 }); return; }
   th.style.opacity = "";
   const to = thumbTo(box, on);
   if (!to) return; // hidden: thumbFit puts it once it is shown
