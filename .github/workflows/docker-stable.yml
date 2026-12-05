@@ -1,18 +1,14 @@
 name: Docker stable
 
-# ghcr.io/istoo/owl:stable is the image of the desktop app's Stable
-# release (Settings › Update channel › Stable; jorbenzhu on Discord). Which
-# release that is, is decided in one place only, site/worker.js's stableOf
-# (a weekly pick out three days, or an urgent release at once), and served
-# at /api/latest?channel=stable. This only reads that answer and points
-# :stable at the image already built for that version (docker.yml); it
-# never builds, and never touches latest, edge or a version's tags. While
-# the feed can't be read the tag stays where it was.
+# ghcr.io/istoo/owl:stable is the weekly-soak Docker tag matching the Stable
+# release rule: the newest non-draft, non-prerelease GitHub release of
+# istoo/owl published at least 3 days before Monday 00:00 UTC of the current
+# week (or the newest release marked urgent). Computed directly from the
+# GitHub Releases API without requiring an external feed server.
 
 on:
   schedule:
     - cron: '23 * * * *'
-  # a release's image is pushed: an urgent one is Stable at once
   workflow_run:
     workflows: [Docker]
     types: [completed]
@@ -24,7 +20,6 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/owl
-  FEED: https://github.com/istoo/owl/api/latest?channel=stable
 
 jobs:
   stable:
@@ -34,8 +29,8 @@ jobs:
       contents: read
       packages: write
     steps:
+      - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v4
-
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -43,21 +38,31 @@ jobs:
           password: ${{ github.token }}
 
       - name: Point stable at the Stable release's image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if ! BODY=$(curl -fsS --retry 3 --max-time 30 "$FEED"); then
-            echo "::warning::the Stable feed couldn't be read; $IMAGE:stable stays where it was"
-            exit 0
-          fi
-          V=$(jq -r '.version // empty' <<<"$BODY")
+          V=$(gh api --paginate "repos/$REPO/releases?per_page=100" | node --input-type=module -e '
+            import fs from "node:fs";
+            import { stableOf } from "./site/worker.js";
+            const raw = JSON.parse(fs.readFileSync(0, "utf8"));
+            const list = raw
+              .filter((r) => !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name || ""))
+              .map((r) => ({
+                version: r.tag_name.slice(1),
+                published: r.published_at || "",
+                urgent: /\burgent\b/i.test(r.body || ""),
+              }));
+            const pick = stableOf(list, Date.now());
+            if (pick && pick.version) process.stdout.write(pick.version);
+          ')
           if [[ ! "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::warning::the Stable feed named no release ($V); $IMAGE:stable stays where it was"
+            echo "::warning::no qualifying Stable release yet ($V); $IMAGE:stable stays where it was"
             exit 0
           fi
-          # an image is the platforms' manifests in it, however its index
-          # is written
           digest() { docker buildx imagetools inspect "$1" --format '{{json .}}' | jq -er '[.manifest.manifests[]?.digest] | sort | join(",") | select(. != "")'; }
-          WANT=$(digest "$IMAGE:$V") # no image for the Stable release is a red run
+          WANT=$(digest "$IMAGE:$V")
           HAVE=$(digest "$IMAGE:stable" 2>/dev/null || true)
           if [[ "$HAVE" == "$WANT" ]]; then
             echo "$IMAGE:stable is $V already ($WANT)"

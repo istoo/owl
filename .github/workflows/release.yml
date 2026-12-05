@@ -220,6 +220,7 @@ jobs:
             owl-darwin-arm64.zip dist/owl-cli-* dist/owl-linux-*
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
 
       - name: Publish
         env:
@@ -243,12 +244,15 @@ jobs:
             latest=false
             echo "$top is newer: $TAG is released here without the Latest mark"
           fi
+          extra=()
+          [ -f dist/SHA256SUMS ] && extra+=(dist/SHA256SUMS)
+          [ -f dist/SHA256SUMS.sig ] && extra+=(dist/SHA256SUMS.sig)
           gh release create "$TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Owl $TAG" \
             --notes-file NOTES.md \
             --latest="$latest" \
-            owl-darwin-arm64.zip dist/owl-cli-* dist/owl-linux-* dist/latest.json dist/notes.json dist/install.sh
+            owl-darwin-arm64.zip dist/owl-cli-* dist/owl-linux-* dist/latest.json dist/notes.json dist/install.sh "${extra[@]}"
           # two copies at once can each decide before the other is out
           top=$(newest)
           now=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" -q .tag_name 2>/dev/null || true)
