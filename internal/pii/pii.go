@@ -270,7 +270,7 @@ func Of(id string) Model {
 
 // Choose is the model masking uses: the one the user picked (name);
 // with none picked, AstrLink Guard, a 38 MB download that runs on every
-// CPU and, measured on code (docs/subsystems), masks far fewer ordinary
+// CPU and, measured on code and docs, masks far fewer ordinary
 // values. Only while the model is on (on) and Privacy Filter is on disk
 // but AstrLink Guard isn't is it Privacy Filter, so a user who had it on
 // before there was a choice isn't held back while AstrLink Guard

@@ -1,5 +1,5 @@
-// A community plugin's own page in the window (docs/subsystems/
-// plugin-runtime.md, P4): package.json's owl.page, in a tab of the
+// A community plugin's own page in the window:
+// package.json's owl.page, in a tab of the
 // sidebar's Plugins group, after the built-in pages. The page runs in a
 // frame sandboxed to scripts alone, in an origin of its own: it has no
 // way to the window, to owl's API (apiFramed) or to the network (its

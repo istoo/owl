@@ -1,5 +1,5 @@
-// Package gwmw is the gateway's middleware point (P3 of
-// docs/subsystems/plugin-runtime.md): what changes a request on its way
+// Package gwmw is the gateway's middleware point:
+// what changes a request on its way
 // through the gateway and its reply on the way back. It has two places,
 // each with its own failure policy:
 //

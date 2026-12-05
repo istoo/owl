@@ -34,9 +34,3 @@ offer it to no one new.
 
 owl is independent of yetone/magpie: send it nothing (no issues, PRs or
 reports).
-
-## References
-
-- Subsystem design references: [docs/subsystems/README.md](docs/subsystems/README.md).
-- [Code standards](docs/code-standards.md), [community PRs](docs/contributors.md),
-  [lessons](LESSONS.md).

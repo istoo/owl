@@ -2,8 +2,8 @@
 // each request sent to the right one and on to the next when one fails.
 // While the user has a group, it stays on.
 //
-// It serves the user's own groups on the gateway's router strategy point
-// (P3 of docs/subsystems/plugin-runtime.md): Apply holds
+// It serves the user's own groups on the gateway's router strategy point:
+// Apply holds
 // provider.ServeGroups, and off, the gateway neither lists nor routes them.
 // The groups owl finds (one model several providers serve) are the
 // core's, on or off.

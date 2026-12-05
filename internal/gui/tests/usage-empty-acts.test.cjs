@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// Usage with no calls in the period says what to do (docs/owl-design.md): the
+// Usage with no calls in the period says what to do: the
 // period's own line, why the page is empty, and the two ways to fill it —
 // Connect an agent opens Agents, Add a provider opens Providers. The words
 // are one line of text and a button each, never one run-on paragraph, in

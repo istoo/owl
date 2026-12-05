@@ -118,7 +118,7 @@ func liveTurns(t *testing.T, n int) []liveTurn {
 		return nil
 	})
 	sort.Strings(files)
-	doc, err := os.ReadFile(filepath.Join(root, "docs", "subsystems", "gateway-routing.md"))
+	doc, err := os.ReadFile(filepath.Join(root, "docs", "reference.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

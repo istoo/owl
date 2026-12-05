@@ -29,8 +29,8 @@ func TestReadRTKDetectsTheAgentsOnce(t *testing.T) {
 	// rtk installed on the machine running the test. ReadRTK runs `rtk gain`
 	// and `rtk --version` on one it finds, and rtk writes its own history
 	// (rtk/history.db) under the working directory — a test would leave that
-	// behind, and would be reading the real machine besides (see
-	// docs/code-standards.md: Tests stay out of the real machine).
+	// behind, and would be reading the real machine besides
+	// (tests stay out of the real machine).
 	t.Setenv("PATH", "")
 	// agents that are here, so both passes have something to look at
 	for _, d := range []string{".claude", ".codex", ".gemini", ".config/opencode", ".dsh"} {

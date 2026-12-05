@@ -76,7 +76,7 @@ func TestUUIDSetHolds16BytesAUUID(t *testing.T) {
 
 // A set of 600k uuids is measured in a process of its own: the package's
 // earlier tests leave allocations a whole-heap reading can't tell from
-// the set's (tasks/lessons.md, 11-14). A map of 16-byte keys was ~31
+// the set's. A map of 16-byte keys was ~31
 // bytes a uuid; the sorted keys are 16, so 22 is the bar.
 func TestUUIDSetMemory(t *testing.T) {
 	const child = "OWL_TEST_UUID_SET_HEAP"

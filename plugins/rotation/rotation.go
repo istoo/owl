@@ -4,8 +4,8 @@
 // group's). While a provider or group is routed by one, it
 // stays on.
 //
-// It is the first consumer of the gateway's router strategy point (P3 of
-// docs/subsystems/plugin-runtime.md): Apply registers internal/routes'
+// It is the first consumer of the gateway's router strategy point:
+// Apply registers internal/routes'
 // strategies, and off, a pool set to one of them is tried in its listed
 // order and the window offers Smart alone.
 package rotation

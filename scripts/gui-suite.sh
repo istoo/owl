@@ -6,7 +6,7 @@
 # 3 to 5 cores and 4 to 5GB for an hour a half, and it was started at
 # normal priority whatever else the machine was doing (another project's
 # vitest had the load at 40 on 18 cores), and by more than one session at
-# once. LESSONS.md asked for "a lock every suite goes through": it is
+# once. A lock every suite goes through is
 # scripts/heavy.sh, which every heavy run uses (one per machine, a load
 # gate, low priority, its own process tree ended); see its notes.
 #   - --test-concurrency defaults to min(2, cores/4) (GUI_SUITE_CONCURRENCY)

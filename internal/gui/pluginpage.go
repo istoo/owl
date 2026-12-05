@@ -28,8 +28,8 @@ import (
 	"github.com/istoo/owl/internal/usage"
 )
 
-// A community plugin's own page in owl's window (P4 of
-// docs/subsystems/plugin-runtime.md): package.json's owl.page, shown in
+// A community plugin's own page in owl's window:
+// package.json's owl.page, shown in
 // a sandboxed frame (pluginpages.js), and its panels in owl's own pages
 // (owl.panels, P5), each in a frame of its own shut in the same way.
 // Their files are served under

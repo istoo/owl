@@ -3,8 +3,8 @@
 // gateway itself is core and serves agents with the page off; while a
 // gateway key is there, the page that lists and changes them stays on.
 //
-// It is the first part of the window a plugin draws itself (P1 of
-// docs/subsystems/plugin-runtime.md): its scripts register the page with
+// It is the first part of the window a plugin draws itself:
+// its scripts register the page with
 // the window's kernel, and its one setting's form is drawn from Settings.
 package gateway
 

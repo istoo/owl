@@ -1,7 +1,7 @@
 // pagehead.js — the Agents and Providers pages' head in the window's
 // sidebar layout: the page's name, a line on where it stands and its own
-// actions at the right, in place of the title bar's crumb
-// (docs/owl-design.md, 11-11). The other pages have a toolbar of their own
+// actions at the right, in place of the title bar's crumb.
+// The other pages have a toolbar of their own
 // and keep the crumb. Loaded by navkeys.js, so the tray panel has none; the
 // top tabs' layout (a narrow window, owl web on a phone) names the page in
 // its tabs and draws none.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when a commit pushed to main carries a placeholder instead of the
-# record of what was run. LESSONS.md names the placeholders that reached
-# main anyway: "wip" subjects, "Full suite: SUITE_LINE", "body rewritten at
+# record of what was run. Placeholders that reached
+# main before: "wip" subjects, "Full suite: SUITE_LINE", "body rewritten at
 # ship", "TODO: record". A commit's body is the only record of what a push
 # ran, and a placeholder says nothing.
 #

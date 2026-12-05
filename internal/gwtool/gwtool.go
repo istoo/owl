@@ -1,5 +1,5 @@
-// Package gwtool is the gateway's tool point (P3 of
-// docs/subsystems/plugin-runtime.md): the tools owl answers itself for
+// Package gwtool is the gateway's tool point:
+// the tools owl answers itself for
 // an agent, in place of the vendor. A plugin serves a tool by its name
 // while it is on (Serve). In the process serving the gateway (Gate), a
 // tool no plugin serves is neither offered nor answered; a process not

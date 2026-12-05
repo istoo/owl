@@ -3,8 +3,8 @@
 // search or a search API set up in Settings. While a search API is set up
 // or a searcher is picked, it stays on.
 //
-// It serves gwtool.WebSearch on the gateway's tool point (P3 of
-// docs/subsystems/plugin-runtime.md). Off, owl offers and answers no
+// It serves gwtool.WebSearch on the gateway's tool point.
+// Off, owl offers and answers no
 // search of its own: the stand-in tool, the search MCP server and Codex's
 // search in ChatGPT's place say there is no searcher, and a vendor that
 // searches by itself still does.

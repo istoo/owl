@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// The sidebar's Search (docs/owl-design.md): a button at its top opens the
+// The sidebar's Search: a button at its top opens the
 // command palette, its shortcut shown beside the word; ⌘1 to ⌘9 (Ctrl off
 // the Mac) open the pages in the sidebar's order, each page's tooltip
 // saying its own; a browser tab (owl web) leaves the digits to the browser.

@@ -1,7 +1,7 @@
 package middleware
 
 // A gateway module may serve two more of the gateway's points besides its
-// hooks (P4 of docs/subsystems/plugin-runtime.md):
+// hooks:
 //
 //   - strategies: routings a provider or group can be routed by, each a
 //     function (pool, seats, options) → the order to try the seats in, or

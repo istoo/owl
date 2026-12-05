@@ -2,8 +2,8 @@
 // (#585): the tokens or estimated cost it may use in a window. While a key
 // has a limit, it stays on.
 //
-// It is the limiter of the gateway's budget point (P3 of
-// docs/subsystems/plugin-runtime.md): Apply serves internal/budget's, and
+// It is the limiter of the gateway's budget point:
+// Apply serves internal/budget's, and
 // the point fails closed: a request of a key held to a limit is not sent
 // while no limiter serves it. What a key has used is the core's, read
 // from the usage records, so the Settings page, `owl keys` and

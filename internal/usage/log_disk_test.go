@@ -238,7 +238,7 @@ func TestKeptLogBlocksStayAsTheirSnapshotReadThem(t *testing.T) {
 // the heap than the file's size: before the write's blocks went to its
 // pages, a long history's ~50 MB stayed until the next start. Measured in
 // a process of its own, so the package's earlier tests aren't counted
-// (tasks/lessons.md, 11-14).
+// (11-14).
 func TestLogBlocksMemory(t *testing.T) {
 	if !mapsFiles {
 		t.Skip("this system maps no file")

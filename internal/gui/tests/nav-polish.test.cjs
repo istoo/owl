@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// The window's polish (docs/owl-design.md, 2026-11-11), in both engines and
+// The window's polish (2026-11-11), in both engines and
 // every language:
 // - the rail's icons are one set: a 20 grid, a 1.6 stroke, drawn at 21px
 //   over their names, Settings' gear too, at 16px in the status bar (it was

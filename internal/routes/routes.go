@@ -1,5 +1,5 @@
-// Package routes is the gateway's router strategy point (P3 of
-// docs/subsystems/plugin-runtime.md): how one pool of routes — a
+// Package routes is the gateway's router strategy point:
+// how one pool of routes — a
 // provider's accounts or keys, or the heads of a group's members — is
 // ordered for a request. The gateway lists the pool, rests, affinity and
 // failover itself; a Strategy only says the order.

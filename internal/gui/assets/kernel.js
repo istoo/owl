@@ -1,4 +1,4 @@
-// The window's plugin kernel (docs/subsystems/plugin-runtime.md, P1). A
+// The window's plugin kernel. A
 // plugin's page is a part it adds to the "page" slot: its markup, put in the
 // page where index.html's <template data-slot="page"> is, and its hooks,
 // which the shell calls through owl.call. A hook that throws breaks only

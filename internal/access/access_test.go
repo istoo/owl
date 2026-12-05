@@ -517,8 +517,7 @@ func TestOwnSecretsRereadSameSizeAndTime(t *testing.T) {
 // keys its bytes happen to hold: every key is refused, a revocation and an
 // addition both fail, and the file is left as it is. A .bak holding the
 // generation from before the revocation is not read either, or the key
-// removed in the last good write would come back with it
-// (docs/subsystems/providers-accounts.md).
+// removed in the last good write would come back with it.
 func TestCorruptKeyStoreRefusesAndIsNotOverwritten(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	goneSecret, err := Update("add-key", Change{Name: "Old"})

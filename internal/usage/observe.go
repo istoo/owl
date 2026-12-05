@@ -6,8 +6,8 @@ import (
 	"sync"
 )
 
-// Observer is the gateway's observer point (P3 of
-// docs/subsystems/plugin-runtime.md): it watches what the gateway serves
+// Observer is the gateway's observer point:
+// it watches what the gateway serves
 // and what the ledger is written, and never changes either. A plugin
 // registers one with Observe while it is on (plugins/otel registers
 // internal/otlp's exporter); with none registered the gateway does no

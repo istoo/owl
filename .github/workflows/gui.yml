@@ -2,8 +2,8 @@ name: GUI
 
 # The browser regressions under internal/gui/tests, which the Test workflow
 # doesn't run: a GUI change used to be checked only on the machine that made
-# it, and reds an unrelated page's file held went unseen for days (LESSONS.md,
-# 10-14 to 10-16). A push that touches the GUI runs a smoke subset, the pages
+# it, and reds an unrelated page's file held went unseen for days
+# (10-14 to 10-16). A push that touches the GUI runs a smoke subset, the pages
 # and mechanisms every GUI change goes through; the whole suite runs nightly
 # and on demand, since 1,182 files over 4 shards is hours of runners.
 on:
@@ -164,7 +164,7 @@ jobs:
             [ -n "$fails" ] || echo "the log has no totals: the step was cut off before the suite ended"
             # A red is named with its file, in the summary the run leaves: the
             # log is an artifact of four shards, and a count nobody can act on
-            # (LESSONS.md: a suite's log is kept whole until its reds are named)
+            # (a suite's log is kept whole until its reds are named)
             if [ -n "$fails" ] && [ "$fails" != 0 ]; then
               echo ""
               echo "<details><summary>the tests that failed</summary>"
@@ -185,10 +185,10 @@ jobs:
           exit 0
 
       # A shard that fails keeps its whole log: a red is named with its file
-      # and its output, never a tail of the run (LESSONS.md).
+      # and its output, never a tail of the run.
       # A full run exits 0 by design, so `failure()` alone would never keep
       # its log: the summary names up to 40 reds, and the assertion each one
-      # gave lives here (LESSONS.md, 10-17 and 10-28).
+      # gave lives here (10-17 and 10-28).
       - uses: actions/upload-artifact@v4
         if: failure() || steps.files.outputs.mode == 'full'
         with:

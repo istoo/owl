@@ -1,5 +1,5 @@
-// The page's side of a plugin page's messages to owl's window
-// (docs/subsystems/plugin-runtime.md, P4). A plugin's page loads it with
+// The page's side of a plugin page's messages to owl's window.
+// A plugin's page loads it with
 // <script src="_owl/bridge.js"></script>; it is served beside every
 // page's own files.
 //

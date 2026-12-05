@@ -8,8 +8,8 @@ import (
 )
 
 // The user's own routing groups — those not Auto, made on the Routing page
-// or with `owl group` — are plugins/groups' to serve (P3 of
-// docs/subsystems/plugin-runtime.md). In the process serving the gateway
+// or with `owl group` — are plugins/groups' to serve.
+// In the process serving the gateway
 // (GateGroups), while that plugin is off (no ServeGroups held), they are
 // neither listed nor routed: Groups, FindGroup, GroupFor and the catalog
 // leave them out. The groups owl finds (Auto) are the core's either

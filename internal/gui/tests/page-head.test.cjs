@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// A page's head (pagehead.js, docs/owl-design.md 11-11), in both engines and
+// A page's head (pagehead.js, 11-11), in both engines and
 // every language:
 // - in the sidebar's layout the Agents and Providers pages open under their
 //   name and a line on where they stand, and the title bar's crumb gives

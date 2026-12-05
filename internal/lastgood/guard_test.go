@@ -16,7 +16,7 @@ import (
 // os.ReadFile or steady.ReadFile and then drop the error of the
 // json.Unmarshal that parses them, keyed "path:function" from the repo
 // root, each with the reason the failure isn't unknown there. A read,
-// parse or hash that fails means unknown, never empty (docs/code-standards.md);
+// parse or hash that fails means unknown, never empty;
 // a writer that takes a file it can't parse as empty keeps it aside with
 // lastgood.KeepUnparsed before writing over it. Anything else that drops
 // the error is a bug the next write makes final.

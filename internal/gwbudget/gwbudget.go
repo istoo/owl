@@ -1,5 +1,5 @@
-// Package gwbudget is the gateway's budget point (P3 of
-// docs/subsystems/plugin-runtime.md): what holds a gateway key to the
+// Package gwbudget is the gateway's budget point:
+// what holds a gateway key to the
 // limits its owner set (#585). The gateway asks it before a key's request
 // goes to any provider; plugins/budget serves internal/budget's limiter
 // while it is on.

@@ -643,7 +643,7 @@ A plugin whose `auth` hook has `checkin` checks its own accounts in the same
 way: once a day while its switch under **Settings → Usage → Plugins** is on,
 with the result on each account's Usage card. A check-in the vendor wants a
 captcha for is shown as such (check in in the vendor's app); owl never
-solves captchas. See [provider-plugins.md](subsystems/provider-plugins.md#a-plugins-daily-check-in).
+solves captchas. See provider-plugins.md.
 
 A plugin can also declare its own switches for its provider (`auth.options`).
 They are listed under **Plugin options** in the provider's editor, an Off/On
@@ -655,7 +655,7 @@ leaves models out (`filtersModels`) is on,
 the Models field says the list is filtered. The values are
 kept in `pluginOptions` in `settings.json`, and the plugin reads them as it
 works. Changing one starts nothing by itself. See
-[provider-plugins.md](subsystems/provider-plugins.md#a-plugins-own-options).
+provider-plugins.md.
 
 The gateway issues **gateway keys** for clients, separate from a provider's
 upstream API keys. Turn on **Settings → Network and sharing → Share on local network**, then open
@@ -1272,7 +1272,7 @@ on the Agent Platform API (`aiplatform.googleapis.com`) in the project (billing
 has to be on there), then sign in with `gcloud auth application-default login`
 or have a service account's key file
 ([Google's guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/gcp-auth)).
-[Where owl looks for the credentials, and the kinds it reads](subsystems/providers-accounts.md#responsibilities-and-sources-of-truth).
+Where owl looks for the credentials, and the kinds it reads.
 
 ```sh
 owl provider add google-vertex project=my-project
@@ -1355,8 +1355,8 @@ and [Flex PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/
 are asked for with request headers. The editor's **Headers** offers both,
 `X-Vertex-AI-LLM-Request-Type` and `X-Vertex-AI-LLM-Shared-Request-Type`, to
 add; their values are the ones Google's pages give. From the CLI:
-`owl provider set google-vertex header.<Name>=<value>`. [What was seen of
-Priority PayGo](subsystems/providers-accounts.md#constraints-and-failure-behavior).
+`owl provider set google-vertex header.<Name>=<value>`. What was seen of
+Priority PayGo.
 
 When a request fails:
 
@@ -2684,7 +2684,7 @@ says so. An agent in WSL or on another computer is given the address it
 reaches owl at, with its key. Turning the switch off gives every agent
 each server's own entry again. It is guarded as the gateway is: a local
 request, or one with a gateway key, and no other web page
-([MCP router](subsystems/mcp-router.md)).
+(MCP router).
 
 `/v1/owl/native/<provider>/<path>` reaches a provider's own API
 through owl, for what the OpenAI shape doesn't carry. `<provider>` is
@@ -3110,7 +3110,7 @@ prompt, reply or error text is in it. It answers as `/v1/owl/usage`
 does: this machine, another only with a gateway key while owl is
 shared, and never a held key. Give a display a read-only key,
 `owl gateway-key add Screen --read-only`, which can spend nothing. See
-the [route event contract](subsystems/gateway-routing.md#route-events-for-a-display).
+the route event contract.
 
 An app that calls its vendor itself, not through owl, can report those
 calls so the Usage page counts them: `POST /v1/owl/usage/requests` with
@@ -3830,7 +3830,7 @@ The Library has its MCP servers alone, with the MCP router: other
 computers' apps connect at the router's address with a gateway key.
 Sessions lists only the sessions of other computers' agents that came
 through this gateway, never this machine's agents' session files
-([gateway sessions](subsystems/gateway-sessions.md)). Settings leaves out what is written into this machine's agents (provider in
+(gateway sessions). Settings leaves out what is written into this machine's agents (provider in
 model names) and the desktop's alerts and tray. Codex's and Claude Code's own
 settings (Codex subagents, long conversations, Codex thread titles and the
 rest) are on the Agents page, in the agent's opened row, so a gateway has
@@ -4539,7 +4539,7 @@ What owl set on your agents:
 - `stash.json` — values owl replaced, restored on switch-back
 - `applied.json` — what owl last set on each agent, and when
 - `migrations.json` — which subscriptions moved to their plugin
-  ([Provider and plugin ownership](subsystems/provider-plugins.md#ownership-and-runtime-paths))
+  (Provider and plugin ownership)
 
 The gateway and usage:
 

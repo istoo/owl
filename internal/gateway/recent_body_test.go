@@ -51,7 +51,7 @@ func TestRecentCallsKeepBodiesCompressed(t *testing.T) {
 
 // Forty calls of 256 KiB each way, as captureRequestBody creates them,
 // are held compressed: 20 MB of strings were ~14 MB of an idle owl. The
-// reading is taken in a process of its own (tasks/lessons.md, 11-14).
+// reading is taken in a process of its own.
 func TestRecentCallsMemory(t *testing.T) {
 	const child = "OWL_TEST_RECENT_BODIES_HEAP"
 	if os.Getenv(child) != "" {

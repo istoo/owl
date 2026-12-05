@@ -1,7 +1,7 @@
 # 架构治理：进度与任务池
 
 本文件是架构降熵工作的唯一进度来源（上下文压缩后以此恢复）。结构总览见
-[README.md](README.md)，决策见 [decisions/](decisions/)。
+README.md，决策见 decisions/。
 
 ## 做法
 
@@ -240,9 +240,9 @@ commit），不留新旧两套并存。需要产品决策、破坏性迁移或�
 
 ## 待确认（需要用户决定）
 
-- ~~仓库里的上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、git remote `upstream`）是否删除~~：2026-12-04 已删除，兼容边界清单移入 [ADR 0007](decisions/0007-owl-independent.md)。
+- ~~仓库里的上游同步机制（`UPSTREAM`、`scripts/upstream-sync/`、git remote `upstream`）是否删除~~：2026-12-04 已删除，兼容边界清单移入 ADR 0007。
 
-2026-11-30 用户授权"自行决定，给最优方案"，原四项曾按 [ADR 0006](decisions/0006-upstream-first.md)（上游优先）定案；2026-12-03 owl 独立于上游，ADR 0006 由 [ADR 0007](decisions/0007-owl-independent.md) 取代，P3 阶段 A、D 与 P20 重新开放：
+2026-11-30 用户授权"自行决定，给最优方案"，原四项曾按 ADR 0006（上游优先）定案；2026-12-03 owl 独立于上游，ADR 0006 由 ADR 0007 取代，P3 阶段 A、D 与 P20 重新开放：
 
 | 项 | 决定 | 依据 |
 | --- | --- | --- |
