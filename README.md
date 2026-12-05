@@ -99,10 +99,10 @@ and gives the install command for the ones you don't have; Install runs it here 
   models, and every other agent can use them. Claude drives the real local
   `claude` binary and bridges your agent's tools over MCP; ChatGPT, GitHub
   Copilot, Gemini Code Assist and SuperGrok work the same way.
-  Add more accounts and owl moves between them. Antigravity runs through
-  your own agy CLI (the Antigravity (local agy CLI) plugin): Google
-  suspends accounts it sees on Code Assist through Antigravity's own
-  client, which owl's built-in route and its old plugin both were.
+  Add more accounts and owl moves between them. Antigravity subscription
+  proxies are blocked because they violate Google's Terms of Service; use a
+  Gemini API key, Vertex AI, or the official Antigravity app / `agy` CLI
+  instead.
 - **A plugin.** Any OpenCode auth plugin or pi package from npm signs in,
   lists models and makes requests in owl (see [Plugins](#plugins)).
 
@@ -237,7 +237,6 @@ export GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:3425 GEMINI_API_KEY=owl
 
 ```sh
 owl plugin add opencode-gemini-auth   # an OpenCode plugin from npm
-owl plugin add @magpie-community/opencode-agy-cli-auth  # Antigravity through your own agy CLI
 owl plugin login google-plugin        # its own sign-in, inside owl
 ```
 

@@ -2,6 +2,8 @@ package plugin
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -84,5 +86,42 @@ func TestMarketFiltersWithdrawnPackages(t *testing.T) {
 	}
 	if len(got) != 1 || got[0].Package != "@magpie-community/opencode-zed-auth" {
 		t.Fatalf("parseMarket = %+v, want only non-withdrawn packages", got)
+	}
+}
+
+// Public-facing guides and READMEs never instruct users to install a withdrawn
+// package (e.g. `owl plugin add @magpie-community/opencode-agy-cli-auth`).
+func TestDocsNeverRecommendWithdrawnPackages(t *testing.T) {
+	root := filepath.Join("..", "..")
+	var files []string
+	for _, name := range []string{"README.md", "README.zh-CN.md"} {
+		files = append(files, filepath.Join(root, name))
+	}
+	for _, dir := range []string{
+		filepath.Join(root, "site", "public", "docs"),
+		filepath.Join(root, "site", "public", "docs", "zh"),
+		filepath.Join(root, "site", "public", "docs", "ja"),
+	} {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range entries {
+			if !e.IsDir() && strings.HasSuffix(e.Name(), ".html") {
+				files = append(files, filepath.Join(dir, e.Name()))
+			}
+		}
+	}
+	for _, p := range files {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(b)
+		for pkg := range withdrawn {
+			if strings.Contains(text, pkg) {
+				t.Errorf("%s names withdrawn package %q; remove it and point to compliant alternatives", p, pkg)
+			}
+		}
 	}
 }
