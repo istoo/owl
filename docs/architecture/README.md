@@ -5,8 +5,7 @@
 同类事情用哪一个标准实现"。治理进度与任务池见 [governance.md](governance.md)，决策记录见
 [decisions/](decisions/)。
 
-数据取自 2026-11-29 的 main（`fffe354ff`）：127 个包，非测试 Go 约 60 万行，测试约 77 万行；
-前端 `internal/gui/assets`（`app.js` 约 1.25MB，另有约 60 个按需加载的脚本）。
+规模随时变，用 `go list ./... | wc -l` 现查；前端在 `internal/gui/assets`（`app.js` 加按需加载的脚本）。
 
 ## 分层
 
@@ -51,7 +50,7 @@
 | 解码 wsl.exe 的输出 | `proc.DecodeWSL` | 各自判断 UTF-16 | 评审 |
 | 出站 HTTP 代理 | `netproxy.Transport` / `Dispatch` | 包级变量里读 `http.DefaultClient.Transport` | `TestNoHandBuiltTransport` |
 | HTTP 网关路由的访问属性 | 注册时声明 `routeAccess`（只读、并发槽） | 事后在中间件里按路径猜 | 零值 panic；`TestKeySlotRoutesReachVendor` |
-| 前端可见文字 | `t()` + `i18n.js` | 硬编码 | GUI 测试 `i18n-keys` |
+| 前端可见文字 | `t()` + `i18n.js` | 硬编码 | 评审（`i18n-keys` 只查键的翻译齐全，不查硬编码） |
 | 前端下拉菜单 | `openProtoMenu` | 原生 `<select>` | 评审 |
 
 ## 状态的权威来源

@@ -28,8 +28,8 @@ with real accounts until the maintainer has cleared it.
 
 Close with a short reason, without running it, a PR that:
 
-- changes what the maintainer has ruled on (see "Don't reverse deliberate
-  decisions" in [code standards](code-standards.md)), such as the Codex
+- changes what the maintainer has ruled on (see "Product decisions" in
+  [code standards](code-standards.md#reviewing-a-pr)), such as the Codex
   prompt files, which are kept byte for byte;
 - is a resubmission of a PR closed for its idea, with nothing new to answer
   the reason it was closed;

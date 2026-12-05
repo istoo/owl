@@ -566,4 +566,4 @@ The package's tests use a home of their own (`testenv`). Never point them at
 real `~/.codex`, `~/.claude`, `~/.config/gcloud` or `~/.config/owl` files.
 Vertex AI's tests send Vertex AI, Google's token endpoint and IAM Credentials
 to a server of their own (`VertexForTest`). Check a change
-against real accounts in a sandbox HOME, as [Code standards](../code-standards.md#acceptance-criteria) describes.
+against real accounts in a sandbox HOME, as [Code standards](../code-standards.md#before-merging-or-releasing) describes.

@@ -14,7 +14,7 @@
 - 入口只保留取决于运行期或构建期的值：`Version`、命令行、S3 配置、窗口/面板钩子等，
   列在 `testenv.wiringAllowed` 并写理由。
 - 守卫：`testenv.wiringHere`（每个包的测试运行里检查）与根包 `TestWiringIsInInitOrListed`
-  （全树、白名单防腐）；`TestLowerPackageHooksAreWired` 断言真实二进制里 13 个钩子非 nil。
+  （全树、白名单防腐）；`TestLowerPackageHooksAreWired` 断言真实二进制里每个钩子非 nil。
 
 ## 考虑过的方案
 

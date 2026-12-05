@@ -4539,7 +4539,7 @@ What owl set on your agents:
 - `stash.json` — values owl replaced, restored on switch-back
 - `applied.json` — what owl last set on each agent, and when
 - `migrations.json` — which subscriptions moved to their plugin
-  ([Built-in subscriptions that a plugin serves](../AGENTS.md))
+  ([Provider and plugin ownership](subsystems/provider-plugins.md#ownership-and-runtime-paths))
 
 The gateway and usage:
 
