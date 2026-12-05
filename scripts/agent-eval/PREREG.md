@@ -117,3 +117,21 @@ reported.
 
 Any failure seen in two or more runs that a check could have caught becomes
 a test or lint, not new text.
+
+## Amendments before the first run
+
+Made on 2026-12-05 after registration and before any run; none changes a
+condition's text, the scoring or the decision rule.
+
+- The probe files are stored as `*_test.go.txt` (a `_test.go` file under
+  `scripts/` made a Go package the repo's guards reject); `probe.py` copies
+  each in under its `_test.go` name. Same bytes.
+- `build_trees.sh` builds the six trees. Besides the records already named,
+  every tree drops `scripts/agent-eval` (it names the tasks and their fixes)
+  and `internal/gateway/testdata/prose` (frozen copies of the old agent docs,
+  the loop guard's corpus); in every tree the loop guard and masking's cost
+  test read user docs instead (`docs/reference.md`, `README.md`,
+  `docs/integrating.md`).
+- The docs-link guard (testenv, run by every package) fails on a link to a
+  missing page, so in each tree a relative link to a removed page becomes
+  its plain link text. In A that touches only links to the removed records.
