@@ -35,6 +35,9 @@ func sessionsCmd(args []string) error {
 	if len(args) > 1 && args[1] == "show" {
 		return sessionsShowTo(os.Stdout, args[2:])
 	}
+	if len(args) > 1 && args[1] == "handoff" {
+		return sessionsHandoffTo(os.Stdout, args[2:])
+	}
 	if r := sessions.SettleReads(); !r.Asked {
 		fmt.Fprintln(os.Stderr, notAskedLine)
 	}
@@ -111,6 +114,59 @@ func sessionReadsTo(w io.Writer, args []string) error {
 		return err
 	}
 	return sessionReadsTo(w, nil)
+}
+
+func sessionsHandoffTo(w io.Writer, args []string) error {
+	const usage = "usage: owl sessions handoff <agent> <session-id> [--to <target-agent>] [--json]"
+	var agentID, id, target string
+	asJSON := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--to":
+			if i+1 >= len(args) {
+				return fmt.Errorf("%s", usage)
+			}
+			i++
+			target = args[i]
+		case "--json":
+			asJSON = true
+		case "-h", "--help":
+			fmt.Fprintln(w, usage)
+			return nil
+		default:
+			if strings.HasPrefix(args[i], "-") {
+				return fmt.Errorf("unknown flag %q\n%s", args[i], usage)
+			}
+			if agentID == "" {
+				agentID = args[i]
+			} else if id == "" {
+				id = args[i]
+			} else {
+				return fmt.Errorf("%s", usage)
+			}
+		}
+	}
+	if agentID == "" || id == "" {
+		return fmt.Errorf("%s", usage)
+	}
+	s, ok := sessions.Find(agentID, id)
+	if !ok {
+		return fmt.Errorf("no such session %s/%s", agentID, id)
+	}
+	brief, err := sessions.BuildHandoff(s, target)
+	if err != nil {
+		return err
+	}
+	if asJSON {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(brief)
+	}
+	fmt.Fprint(w, brief.Markdown)
+	if brief.LaunchCommand != "" {
+		fmt.Fprintf(w, "\nLaunch target:\n  %s\n", brief.LaunchCommand)
+	}
+	return nil
 }
 
 func relocateClaudeTo(w io.Writer, args []string) error {

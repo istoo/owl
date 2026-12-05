@@ -357,6 +357,29 @@ func sessionRoutes(mux *http.ServeMux, w Windows) {
 	// read from the agent's own file as transcript is: to the browser that
 	// asks (owl web), which saves it itself, and, in the app, to
 	// Downloads.
+	mux.HandleFunc("GET /api/sessions/handoff", func(rw http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		s, ok := sessions.Find(q.Get("agent"), q.Get("id"))
+		if !ok {
+			if _, found := usage.GatewaySessionByID(q.Get("agent"), q.Get("id"), nil); found {
+				tr, err := sessions.GatewayTranscript(q.Get("agent"), q.Get("id"))
+				if err != nil {
+					fail(rw, err)
+					return
+				}
+				writeJSON(rw, sessions.BuildHandoffFromTranscript(sessions.Session{Agent: q.Get("agent"), ID: q.Get("id")}, tr, q.Get("to")))
+				return
+			}
+			fail(rw, errors.New("no such session"))
+			return
+		}
+		brief, err := sessions.BuildHandoff(s, q.Get("to"))
+		if err != nil {
+			fail(rw, err)
+			return
+		}
+		writeJSON(rw, brief)
+	})
 	mux.HandleFunc("GET /api/sessions/markdown", func(rw http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		stem, md, err := sessionMarkdown(q.Get("agent"), q.Get("id"))
