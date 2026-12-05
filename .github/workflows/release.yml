@@ -32,9 +32,53 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  # A tag promises that its commit passed Test. Anyone can push a tag, and
+  # a tag pushed over a red or still-running Test run used to start a
+  # release. LESSONS' "a tag waits for a green run": the commit the tag
+  # names must have Test's latest run completed with success; a failure, a
+  # cancellation or a run still going does not count. A workflow_dispatch
+  # names its tag in the input, so the tag's commit is resolved there.
+  green:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag's commit passed Test
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            tag="v$INPUT_VERSION"
+            sha=$(git rev-parse --verify "$tag^{commit}")
+          else
+            tag="$REF_NAME"
+            sha="$SHA"
+          fi
+          echo "checking Test on $sha ($tag)"
+          # Only Test's runs count (test.yml). The latest run on the commit
+          # is the evidence: a success passes, a failure, a cancellation or
+          # a run still going does not. (An older cancelled run left by a
+          # rerun does not block a later green one.)
+          latest=$(gh api \
+            "repos/$REPO/actions/workflows/test.yml/runs?head_sha=$sha&per_page=100" \
+            -q '[.workflow_runs[]] | sort_by(.created_at) | last // {} | "\(.status // "none")/\(.conclusion // "none")"')
+          echo "latest Test run on $sha: $latest"
+          if [ "$latest" != "completed/success" ]; then
+            echo "::error::$sha's latest Test run is $latest, not completed/success; tag after Test is green"
+            exit 1
+          fi
+
   version:
+    needs: green
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
