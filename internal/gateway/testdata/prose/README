@@ -1,0 +1,3 @@
+Ordinary long prose for TestLoopGuardLeavesOrdinaryRepliesAlone: frozen
+copies of docs as they stood on 2026-12-05 (cut to 256K at a line end, as
+the test cuts them), so slimming the live docs never changes the corpus.
