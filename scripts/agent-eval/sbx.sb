@@ -1,0 +1,6 @@
+(version 1)
+(allow default)
+(deny file-write* (subpath "/private/tmp"))
+(allow file-write* (subpath (param "RUN")) (subpath (param "PROJ")))
+(allow file-write* (regex #"^/private/tmp/claude-[0-9a-f]+-cwd$"))
+(allow file-write* (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/fd/") (regex #"^/dev/ttys"))

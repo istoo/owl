@@ -140,3 +140,27 @@ condition's text, the scoring or the decision rule.
   lives in `TMPDIR` and which waits for a quiet machine; three parallel runs
   sharing one lock and gate would queue on each other. Same in every
   condition. `run_all.sh` runs the blocks and then the judge.
+
+## Amendment during the runs (2026-12-05 14:20)
+
+The first two blocks (T1 rep 1, T2 rep 1) and the start of the third were
+run without a write barrier on `/tmp`. The leak audit found runs of the same
+block writing the same `/tmp` names: T2-A-1 and T2-B-1 both saved their
+fixed file to `/tmp/stall.fixed.go` and copied it back; T1-A-1 and T1-B-1
+shared `/tmp/gw.race`; three T2 runs shared `/tmp/gw.log`. One condition's
+code or test log could have reached another's tree, so, under the leak
+rule, all nine started runs are excluded (kept in `runs-excluded/`, not
+scored) and all 18 are run again under one environment:
+
+- each run is under `sandbox-exec` (`sbx.sb`): no writes under `/tmp`
+  except its own run directory, Claude Code's own working folder for that
+  run, and its `claude-*-cwd` file;
+- what a run leaves running (nohup'd test runs outlived the time limit)
+  is ended when it ends: processes naming its directory or working in it;
+- the `/tmp` files the excluded runs wrote were moved aside before the
+  reruns (`stray/`).
+
+Tasks, conditions, prompts, trees, scoring and the decision rule are
+unchanged. No score of an excluded run was looked at beyond the probe line
+each run prints (all three T1 rep-1 runs changed only the test file; all
+three T2 rep-1 runs scored auto 4, hidden test failing).
