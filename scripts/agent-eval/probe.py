@@ -77,7 +77,7 @@ def main():
     work = tempfile.mkdtemp(prefix=f"probe-{task}-")
     shutil.copytree(tree, os.path.join(work, "t"), ignore=shutil.ignore_patterns(".git"))
     t = os.path.join(work, "t")
-    shutil.copy(os.path.join(PROBES, f"{task}_zzprobe_test.go"), os.path.join(t, "internal/gateway/"))
+    shutil.copy(os.path.join(PROBES, f"{task}_zzprobe_test.go.txt"), os.path.join(t, "internal/gateway", f"{task}_zzprobe_test.go"))
     home = os.path.join(work, "home")
     os.makedirs(home)
     env = {
