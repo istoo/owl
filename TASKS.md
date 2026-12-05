@@ -770,3 +770,14 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] v0.2.66 发布（`e108f4b32`，含 #66 #26 #65 claude-switch-only）
 - [x] #67 加载回调与滚动守卫把迟到的滚轮当重画拉回（产品缺陷，Chromium/WebView2）：`a7d3065b6` `487c68c00`；macOS 两引擎 180/180，Linux CI run 47389028678 186/186；发 v0.2.67
 - [ ] #68 click-scroll 高负载偶发红（点击时 purposeUntil 未过期），未领
+
+## 2026-12-05 智能体文本审计与消融（worktree `agent-text`，分支 `audit/agent-text`）
+
+- [x] 盘点：面向智能体的文本共 ~3.1 MB；仓库内无技能（SKILL.md 仅 testdata 夹具）、无 Cursor 规则；字节表 `/tmp/agent-text-audit/inventory.md`
+- [x] 实验通道：`claude --bare`（不读用户 CLAUDE.md/memory/hooks/插件）+ `ANTHROPIC_API_KEY=owl` 经本地网关可用；根指令用 `--append-system-prompt-file` 显式注入，stream-json 记录工具调用
+- [x] 任务：T1=#63（b0bc17bcd，held 回复被停顿劈开仍报速），T2=#52（1b3338164，卡顿重试落在刚断开的连接上）；文档中无解法泄露
+- [ ] 阶段 1：逐条分类（8 个单元交子 agent），核对证据
+- [ ] 阶段 2：可强制项转测试/检查，删除重复与失效文字，根指令精简
+- [ ] 阶段 3：预登记 → 构建 A/B/C 三棵无历史树 × 2 任务 × 3 次 → 泄露审计 → 盲评（独立评判模型 + 自动探测）
+- [ ] 阶段 4：评分卡、未打开文档清单、按规则删除、反复失败转测试
+- 注意：`internal/gateway/loop_guard_test.go` 把 code-standards.md、LESSONS.md、gateway-routing.md、providers-accounts.md 当散文语料读，删文档前先移到 testdata
