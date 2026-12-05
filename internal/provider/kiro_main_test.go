@@ -16,11 +16,11 @@ import (
 // gives the package a home of its own (testenv), so what a test leaves
 // behind it — a CLI's answer kept by refresh after the test is over —
 // never lands in the runner's owl, nor in APPDATA on Windows. And it
-// keeps them off the network (testenv.Offline): a test of a sign-in or a
-// key at a vendor's real address asks only what it serves on loopback.
+// keeps them off the network (testenv.RunIn installs testenv.Offline): a
+// test of a sign-in or a key at a vendor's real address asks only what it
+// serves on loopback.
 func TestMain(m *testing.M) {
 	os.Exit(testenv.RunIn(m, func(home string) {
-		testenv.Offline()
 		// a host start that outlives its deadline names the host it gave
 		// up on, and where that host stuck (#53)
 		plugin.WatchStartTimeoutsForTest(os.Stderr)

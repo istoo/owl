@@ -85,6 +85,8 @@ func RunIn(m *testing.M, setup func(home string)) int {
 			fmt.Fprintln(os.Stderr, "testenv:", err)
 			return 1
 		}
+		// a test started again by one of the tests is off the network too
+		defer Offline()()
 		if setup != nil {
 			setup(home)
 		}
@@ -100,6 +102,12 @@ func RunIn(m *testing.M, setup func(home string)) int {
 	}
 	defer remove(home)
 	defer RemovePrograms()
+	// The tests stay off the network unless setup asked otherwise with
+	// AllowNetwork (#57, #1922): every package that goes through testenv
+	// used to have to call Offline itself, and the ones that forgot asked
+	// real vendors. It is installed before setup, so an opt-out has
+	// something to take down.
+	defer Offline()()
 	if setup != nil {
 		setup(home)
 	}
