@@ -135,3 +135,8 @@ condition's text, the scoring or the decision rule.
 - The docs-link guard (testenv, run by every package) fails on a link to a
   missing page, so in each tree a relative link to a removed page becomes
   its plain link text. In A that touches only links to the removed records.
+- Each run gets its own `TMPDIR` and `HEAVY_MAX_LOAD=200`: the root prompt
+  of every condition sends heavy runs through `scripts/heavy.sh`, whose lock
+  lives in `TMPDIR` and which waits for a quiet machine; three parallel runs
+  sharing one lock and gate would queue on each other. Same in every
+  condition. `run_all.sh` runs the blocks and then the judge.

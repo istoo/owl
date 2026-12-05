@@ -9,7 +9,7 @@ set -u
 T=$1 C=$2 K=$3
 E=/tmp/agent-eval
 R=$E/runs/$T-$C-$K
-rm -rf "$R"; mkdir -p "$R/home"
+rm -rf "$R"; mkdir -p "$R/home" "$R/tmp"
 cp -R "$E/trees/$T-$C" "$R/repo"
 cd "$R/repo"
 export GIT_AUTHOR_NAME=dev GIT_AUTHOR_EMAIL=dev@example.invalid GIT_COMMITTER_NAME=dev GIT_COMMITTER_EMAIL=dev@example.invalid
@@ -17,11 +17,11 @@ export GIT_AUTHOR_DATE="2026-12-04T00:00:00Z" GIT_COMMITTER_DATE="2026-12-04T00:
 git init -q -b main && git add -A && git commit -qm "base" && git rev-parse HEAD > "$R/base.sha"
 cp -R "$R/repo" "$R/base" && rm -rf "$R/base/.git"
 start=$(date +%s)
-env -i HOME="$R/home" PATH="/usr/local/go/bin:/opt/homebrew/bin:/Users/xxxu/.bun/bin:/usr/bin:/bin:/usr/sbin:/sbin" TERM=dumb LANG=en_US.UTF-8 \
+env -i HOME="$R/home" TMPDIR="$R/tmp/" HEAVY_MAX_LOAD=200 PATH="/usr/local/go/bin:/opt/homebrew/bin:/Users/xxxu/.bun/bin:/usr/bin:/bin:/usr/sbin:/sbin" TERM=dumb LANG=en_US.UTF-8 \
   GOMODCACHE=/Users/xxxu/go/pkg/mod GOCACHE=/Users/xxxu/Library/Caches/go-build GOTOOLCHAIN=auto \
   GIT_AUTHOR_NAME=dev GIT_AUTHOR_EMAIL=dev@example.invalid GIT_COMMITTER_NAME=dev GIT_COMMITTER_EMAIL=dev@example.invalid \
   ANTHROPIC_BASE_URL=http://127.0.0.1:3425 ANTHROPIC_API_KEY=owl \
-  timeout 4500 nice -n 5 claude --bare -p "$(cat $E/tasks/$T.md)" \
+  timeout 4500 nice -n 5 /Users/xxxu/.local/bin/claude --bare -p "$(cat $E/tasks/$T.md)" \
     --append-system-prompt-file "$E/cond/$C.prompt.md" \
     --model auto/claude-opus-5-5 --effort high \
     --disallowed-tools WebFetch WebSearch \
