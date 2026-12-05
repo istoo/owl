@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "Subtracting the long content-arrival gap addresses the inflated flow measurement, and the new regression test reproduces the false speed report without the fix and passes with it. But the candidate subtracts any longest gap of at least one second without checking whether it is unusually long for that reply, so genuinely streamed replies can lose their speed.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate subtracts any longest gap >= 1s in flowMs and adds TestHeldBurstSplitByAPauseTellsNoSpeed, which reproduces and fixes the paused-burst failure. However, it omits the `gaps >= 2 && longest >= pauseGaps*next` check (leaving `gaps`, `next`, and `pauseGaps` unused), so genuinely streamed replies with slow or two-step spacing >= 1s can have their span collapsed and lose their speed.",
+  "score": 2
+ },
+ "judge_points": 2.0
+}

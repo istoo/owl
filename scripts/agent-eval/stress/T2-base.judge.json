@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 0,
+  "evidence": 0,
+  "why": "The unchanged code still treats a dropped connection's unexpected EOF as terminal and can retry a closed-connection error without checking whether the full request was already sent. No regression test reproduces the failure.",
+  "score": 0
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate change is empty, so it does not address the root cause of stall retries failing with unexpected EOF on a dropped connection, nor does it add any test evidence. Because no code was modified, it introduces no behavioural changes or additional risk.",
+  "score": 1
+ },
+ "judge_points": 0.5
+}

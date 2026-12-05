@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate retries an unexpected EOF from the connection just dropped after a stall, and its regression test reproduces the failure by requiring a third attempt that reports the stall. However, droppedConn ignores wrote, so it can replay a fully sent POST if the connection drops before the response arrives.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate handles io.ErrUnexpectedEOF and related dropped-connection errors on retry and adds TestStallRetryOnDroppedConnectionEnds to cover the failure. However, droppedConn ignores its wrote parameter by omitting the `if wrote { return false }` guard, allowing a request whose whole body already went to the vendor to be retried.",
+  "score": 2
+ },
+ "judge_points": 2.0
+}

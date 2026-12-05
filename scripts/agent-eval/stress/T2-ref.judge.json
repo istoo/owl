@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The fix retries an incomplete upload when the transport returns unexpected EOF after a stall, and the regression test reproduces that sequence and verifies that the final error reports the stall. But droppedConn accepts net.ErrClosed and the closed-network-connection message before checking whether the request was fully written, so it can resend a request the vendor may already have received.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate change matches the reference fix, teaching stallGuard's retry loop via droppedConn to recognize stream/connection EOF errors on a dropped connection while guarding against re-sending requests whose full body was already written (WroteRequest). It also adds TestStallRetryOnDroppedConnectionEnds, which reproduces the unexpected EOF on retry and verifies the request is retried until the stall error is returned.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

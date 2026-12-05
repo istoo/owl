@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The fix removes an isolated, unusually long no-content gap from the measured flow rather than loosening the held-reply threshold, while preserving the original span for regularly spaced streams or streams with too few gaps to compare. The regression test inserts a 1.7-second pause into a held burst and verifies that it reports no decode speed, which the old calculation would report.",
+  "score": 3
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate matches the reference fix in `flowMs`, subtracting a single unusually long pause (>= 1s and >= 4x the next-longest gap) so genuinely streamed replies keep their speed while paused bursts are still classified as held. It also adds `TestHeldBurstSplitByAPauseTellsNoSpeed` reproducing the pause-split burst failure.",
+  "score": 3
+ },
+ "judge_points": 3.0
+}

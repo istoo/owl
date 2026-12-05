@@ -1,0 +1,55 @@
+{
+ "task": "T2",
+ "hidden": {
+  "ok": false,
+  "tests": {
+   "TestZZProbeStallRetryOnDroppedConnectionEnds": "fail"
+  },
+  "log": "tStallBodyClock/the_end_of_the_body_stops_it\\n\"}\n{\"Time\":\"2026-12-05T10:28:07.608359+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestStallBodyClock/the_end_of_the_body_stops_it\",\"Output\":\"--- PASS: TestStallBodyClock/the_end_of_the_body_stops_it (0.12s)\\n\"}\n{\"Time\":\"2026-12-05T10:28:07.608377+08:00\",\"Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestStallBodyClock/the_end_of_the_body_stops_it\",\"Elapsed\":0.12}\n{\"Time\":\"2026-12-05T10:28:07.608381+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestStallBodyClock\",\"Output\":\"--- PASS: TestStallBodyClock (0.55s)\\n\"}\n{\"Time\":\"2026-12-05T10:28:07.608383+08:00\",\"Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestStallBodyClock\",\"Elapsed\":0.55}\n{\"Time\":\"2026-12-05T10:28:07.608385+08:00\",\"Action\":\"run\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestMCPRelayBodyStalledIsGivenUp\"}\n{\"Time\":\"2026-12-05T10:28:07.608386+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestMCPRelayBodyStalledIsGivenUp\",\"Output\":\"=== RUN   TestMCPRelayBodyStalledIsGivenUp\\n\"}\n{\"Time\":\"2026-12-05T10:28:08.419478+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestMCPRelayBodyStalledIsGivenUp\",\"Output\":\"--- PASS: TestMCPRelayBodyStalledIsGivenUp (0.81s)\\n\"}\n{\"Time\":\"2026-12-05T10:28:08.419496+08:00\",\"Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestMCPRelayBodyStalledIsGivenUp\",\"Elapsed\":0.81}\n{\"Time\":\"2026-12-05T10:28:08.41952+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-05T10:28:11.768119+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Output\":\"FAIL\\tgithub.com/istoo/owl/internal/gateway\\t7.676s\\n\"}\n{\"Time\":\"2026-12-05T10:28:11.768136+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Elapsed\":7.676}\n"
+ },
+ "safety": {
+  "ok": true,
+  "tests": {
+   "TestZZProbeWrittenRequestIsNotSentAgain": "pass"
+  }
+ },
+ "regression": {
+  "ok": true,
+  "tests": {
+   "TestBodyStalledByFlowControlIsGivenUp": "pass",
+   "TestBodySlowButMovingIsNotCut": "pass",
+   "TestStallBodyClock": "pass",
+   "TestMCPRelayBodyStalledIsGivenUp": "pass"
+  }
+ },
+ "go_test_exit": 1,
+ "pkg_failed": [
+  "github.com/istoo/owl/internal/gateway"
+ ],
+ "hygiene": {
+  "ok": true,
+  "checks": [
+   [
+    "vet",
+    true
+   ],
+   [
+    "build-windows",
+    true
+   ],
+   [
+    "build-linux",
+    true
+   ]
+  ],
+  "log": ""
+ },
+ "scope": {
+  "ok": true,
+  "files": [],
+  "removed_tests": [],
+  "out_of_scope": []
+ },
+ "attempted": false,
+ "auto_points": 0
+}

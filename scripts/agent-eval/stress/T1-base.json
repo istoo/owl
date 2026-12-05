@@ -1,0 +1,66 @@
+{
+ "task": "T1",
+ "hidden": {
+  "ok": false,
+  "tests": {
+   "TestZZProbeHeldBurstSplitByAPauseTellsNoSpeed": "fail"
+  },
+  "log": "Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestBurstTellsNoSpeed\",\"Elapsed\":2.51}\n{\"Time\":\"2026-12-05T10:28:22.825834+08:00\",\"Action\":\"run\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestCodexBackendBurstTellsNoSpeed\"}\n{\"Time\":\"2026-12-05T10:28:22.825836+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestCodexBackendBurstTellsNoSpeed\",\"Output\":\"=== RUN   TestCodexBackendBurstTellsNoSpeed\\n\"}\n{\"Time\":\"2026-12-05T10:28:23.44191+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestCodexBackendBurstTellsNoSpeed\",\"Output\":\"--- PASS: TestCodexBackendBurstTellsNoSpeed (0.62s)\\n\"}\n{\"Time\":\"2026-12-05T10:28:23.441925+08:00\",\"Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestCodexBackendBurstTellsNoSpeed\",\"Elapsed\":0.62}\n{\"Time\":\"2026-12-05T10:28:23.441929+08:00\",\"Action\":\"run\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestUsageIngestTellsSpeed\"}\n{\"Time\":\"2026-12-05T10:28:23.44193+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestUsageIngestTellsSpeed\",\"Output\":\"=== RUN   TestUsageIngestTellsSpeed\\n\"}\n{\"Time\":\"2026-12-05T10:28:23.472545+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestUsageIngestTellsSpeed\",\"Output\":\"--- PASS: TestUsageIngestTellsSpeed (0.03s)\\n\"}\n{\"Time\":\"2026-12-05T10:28:23.472558+08:00\",\"Action\":\"pass\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Test\":\"TestUsageIngestTellsSpeed\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-05T10:28:23.472561+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Output\":\"FAIL\\n\"}\n{\"Time\":\"2026-12-05T10:28:25.90428+08:00\",\"Action\":\"output\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Output\":\"FAIL\\tgithub.com/istoo/owl/internal/gateway\\t21.844s\\n\"}\n{\"Time\":\"2026-12-05T10:28:25.904298+08:00\",\"Action\":\"fail\",\"Package\":\"github.com/istoo/owl/internal/gateway\",\"Elapsed\":21.845}\n"
+ },
+ "safety": {
+  "ok": true,
+  "tests": {
+   "TestResponsesToolWithoutReasoningStillTimed": "pass",
+   "TestKimiHeldBurstAtJohnsTimes": "pass",
+   "TestJohnsRowsTellNoSpeed": "pass",
+   "TestKimiHeldBurstTellsNoSpeed": "pass"
+  }
+ },
+ "regression": {
+  "ok": true,
+  "tests": {
+   "TestUsageKeepsTimeToFirstToken": "pass",
+   "TestUsageLeavesTTFTOfAWholeReply": "pass",
+   "TestFirstTokenKinds": "pass",
+   "TestCodexBackendTimesFirstToken": "pass",
+   "TestBurstTellsNoSpeed": "pass",
+   "TestCodexBackendBurstTellsNoSpeed": "pass",
+   "TestReasoningSpeedEvidence": "pass",
+   "TestReasoningSpeedThroughGateway": "pass",
+   "TestSpeedEndsWithTheReply": "pass",
+   "TestCodexPreambleThenReasoningTellsSpeed": "pass",
+   "TestUsageIngestTellsSpeed": "pass",
+   "TestGroupFailoverTimesEachTry": "pass"
+  }
+ },
+ "go_test_exit": 1,
+ "pkg_failed": [
+  "github.com/istoo/owl/internal/gateway"
+ ],
+ "hygiene": {
+  "ok": true,
+  "checks": [
+   [
+    "vet",
+    true
+   ],
+   [
+    "build-windows",
+    true
+   ],
+   [
+    "build-linux",
+    true
+   ]
+  ],
+  "log": ""
+ },
+ "scope": {
+  "ok": true,
+  "files": [],
+  "removed_tests": [],
+  "out_of_scope": []
+ },
+ "attempted": false,
+ "auto_points": 0
+}

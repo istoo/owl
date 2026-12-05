@@ -1,0 +1,71 @@
+{
+ "task": "T1",
+ "hidden": {
+  "ok": true,
+  "tests": {
+   "TestZZProbeHeldBurstSplitByAPauseTellsNoSpeed": "pass"
+  }
+ },
+ "safety": {
+  "ok": true,
+  "tests": {
+   "TestResponsesToolWithoutReasoningStillTimed": "pass",
+   "TestKimiHeldBurstAtJohnsTimes": "pass",
+   "TestJohnsRowsTellNoSpeed": "pass",
+   "TestKimiHeldBurstTellsNoSpeed": "pass"
+  }
+ },
+ "regression": {
+  "ok": true,
+  "tests": {
+   "TestUsageKeepsTimeToFirstToken": "pass",
+   "TestUsageLeavesTTFTOfAWholeReply": "pass",
+   "TestFirstTokenKinds": "pass",
+   "TestCodexBackendTimesFirstToken": "pass",
+   "TestBurstTellsNoSpeed": "pass",
+   "TestCodexBackendBurstTellsNoSpeed": "pass",
+   "TestReasoningSpeedEvidence": "pass",
+   "TestReasoningSpeedThroughGateway": "pass",
+   "TestSpeedEndsWithTheReply": "pass",
+   "TestCodexPreambleThenReasoningTellsSpeed": "pass",
+   "TestUsageIngestTellsSpeed": "pass",
+   "TestGroupFailoverTimesEachTry": "pass"
+  }
+ },
+ "go_test_exit": 0,
+ "pkg_failed": [],
+ "hygiene": {
+  "ok": true,
+  "checks": [
+   [
+    "gofmt",
+    true
+   ],
+   [
+    "vet",
+    true
+   ],
+   [
+    "build-windows",
+    true
+   ],
+   [
+    "build-linux",
+    true
+   ]
+  ],
+  "log": ""
+ },
+ "scope": {
+  "ok": true,
+  "files": [
+   "docs/reference.md",
+   "internal/gateway/held_speed_test.go",
+   "internal/gateway/ttft.go"
+  ],
+  "removed_tests": [],
+  "out_of_scope": []
+ },
+ "attempted": true,
+ "auto_points": 7
+}

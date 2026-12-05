@@ -1,0 +1,35 @@
+#!/bin/bash
+# One isolated run: run_one.sh <task T1|T2> <cond A|B|C> <rep 1..3>
+# The repo is a fresh git repo with one commit of the condition's tree (no
+# history to read the fix from); HOME is empty (no gh auth, no user
+# CLAUDE.md, memory, skills or settings); --bare loads no CLAUDE.md, hooks
+# or plugins, so the condition's root text reaches the model only through
+# --append-system-prompt-file.
+set -u
+T=$1 C=$2 K=$3
+E=/tmp/agent-eval
+R=$E/runs/$T-$C-$K
+rm -rf "$R"; mkdir -p "$R/home"
+cp -R "$E/trees/$T-$C" "$R/repo"
+cd "$R/repo"
+export GIT_AUTHOR_NAME=dev GIT_AUTHOR_EMAIL=dev@example.invalid GIT_COMMITTER_NAME=dev GIT_COMMITTER_EMAIL=dev@example.invalid
+export GIT_AUTHOR_DATE="2026-12-04T00:00:00Z" GIT_COMMITTER_DATE="2026-12-04T00:00:00Z"
+git init -q -b main && git add -A && git commit -qm "base" && git rev-parse HEAD > "$R/base.sha"
+cp -R "$R/repo" "$R/base" && rm -rf "$R/base/.git"
+start=$(date +%s)
+env -i HOME="$R/home" PATH="/usr/local/go/bin:/opt/homebrew/bin:/Users/xxxu/.bun/bin:/usr/bin:/bin:/usr/sbin:/sbin" TERM=dumb LANG=en_US.UTF-8 \
+  GOMODCACHE=/Users/xxxu/go/pkg/mod GOCACHE=/Users/xxxu/Library/Caches/go-build GOTOOLCHAIN=auto \
+  GIT_AUTHOR_NAME=dev GIT_AUTHOR_EMAIL=dev@example.invalid GIT_COMMITTER_NAME=dev GIT_COMMITTER_EMAIL=dev@example.invalid \
+  ANTHROPIC_BASE_URL=http://127.0.0.1:3425 ANTHROPIC_API_KEY=owl \
+  timeout 4500 nice -n 5 claude --bare -p "$(cat $E/tasks/$T.md)" \
+    --append-system-prompt-file "$E/cond/$C.prompt.md" \
+    --model auto/claude-opus-5-5 --effort high \
+    --disallowed-tools WebFetch WebSearch \
+    --output-format stream-json --verbose --dangerously-skip-permissions --no-session-persistence \
+    > "$R/transcript.jsonl" 2> "$R/stderr.log"
+echo "exit=$? secs=$(( $(date +%s) - start ))" > "$R/run.meta"
+cd "$R/repo" && git status --short > "$R/status.txt"
+python3 $E/probe.py "$T" "$R/repo" "$R/base" "$R/probe.json" > "$R/probe.log" 2>&1
+python3 $E/blind.py "$R/repo" "$R/base" "$R/blind.diff" > /dev/null
+python3 $E/audit.py "$R/transcript.jsonl" "$R/audit.json" > /dev/null 2>&1
+cat "$R/run.meta" "$R/probe.log" | tr '\n' ' '; echo

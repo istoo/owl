@@ -1,0 +1,143 @@
+diff --git a/docs/reference.md b/docs/reference.md
+index 5bba01766..a819781d5 100644
+--- a/docs/reference.md
++++ b/docs/reference.md
+@@ -479,7 +479,9 @@ tool calls, one not streamed, and a burst (under 100 ms, or over 10,000 tok/s)
+ tell no speed. So does a reply its vendor held back and let go in a burst at
+ its end, however long the burst took to come: one whose content came in under
+ a quarter of its window (`flow_ms`, from a tenth of its bytes to nine tenths,
+-scaled to the whole), or that reasoned and whose answer would have come over
++scaled to the whole, less a pause in which no content came when it is much
++longer than the reply's own spacing: a paused machine or network is not the
++vendor writing), or that reasoned and whose answer would have come over
+ 20 times faster than its reasoning came before its first text (its text came
+ with the burst), or whose window was under a second after a wait over four
+ times longer (`usage.HeldWindowMs`: 392 tokens 0.25 s after an 8.2 s first
+diff --git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+index a726d64cd..215c9c975 100644
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -101,6 +101,17 @@ func kimiBurst(end time.Duration, text bool) []kimiStep {
+ 	return s
+ }
+ 
++// kimiBurstPaused is kimiBurst with a pause of pause in the middle of its
++// writes: the machine running owl, or the network, held every event back
++// for that moment, as macOS -race CI did (#63).
++func kimiBurstPaused(end, pause time.Duration) []kimiStep {
++	s := kimiBurst(end, false)
++	for i := 21; i < len(s); i++ {
++		s[i].at += pause
++	}
++	return s
++}
++
+ var kimiShapes = []kimiShape{
+ 	// its text came after the thought, and the tool call it wrote over the
+ 	// rest of the time came in a burst at the end: its flow (from its first
+@@ -223,6 +234,33 @@ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
+ 	}
+ }
+ 
++// A held reply whose burst was split by a pause of the machine running owl
++// still tells no speed (#63, macOS -race CI): the pause is time nothing
++// came, not time the reply took to be written. Read as the gateway reads a
++// Chat stream, without waiting the events out.
++func TestHeldBurstSplitByAPauseTellsNoSpeed(t *testing.T) {
++	const first, end = 500 * time.Millisecond, 1136 * time.Millisecond
++	const pause = 1700 * time.Millisecond
++	const out, reasoning = 550, 22
++	steps := kimiThought(first)
++	steps = append(steps, kimiStep{first + 200*time.Millisecond, []string{kimiChunk(`{"content":"I'll write the file."}`)}})
++	steps = append(steps, kimiBurstPaused(end, pause)...)
++	steps = append(steps, kimiStep{end + pause, kimiEnd("tool_calls", out, reasoning)})
++	f := firstToken{}
++	for _, s := range steps {
++		// as if the request were s.at ago
++		f.start = time.Now().Add(-s.at)
++		f.see([]byte(strings.Join(s.events, "\n\n") + "\n\n"))
++	}
++	ttft, text := f.ms()
++	flow := f.flowFor(reasoning)
++	n, w := usage.DecodeOf(out, reasoning, (end + pause).Milliseconds(), ttft, text, flow)
++	if n != 0 || w != 0 {
++		t.Errorf("%d tokens in %d ms read %.0f tok/s (ttft %d, first text %d, flow %d); want none",
++			n, w, float64(n)*1000/float64(w), ttft, text, flow)
++	}
++}
++
+ // The same three at John's own times (first content at 5.2 s, the end at
+ // 16 s, 550 tokens of which 22 reasoning), read by firstToken as the
+ // gateway reads a Chat stream, without waiting them out: the held ones
+diff --git a/internal/gateway/ttft.go b/internal/gateway/ttft.go
+index c6b8b4a18..50543facd 100644
+--- a/internal/gateway/ttft.go
++++ b/internal/gateway/ttft.go
+@@ -185,8 +185,11 @@ func flowContent(ev []byte) bool {
+ // evenly gets its whole window, and one that came in a burst — the vendor
+ // wrote it all at once after its first content (John on Discord: 1,367
+ // tok/s from Kimi Code) — gets next to none, and tells no speed
+-// (usage.DecodeOf). At least 1 when told; 0 when it can't be: no content
+-// after from, or a stream read too far to keep (flowMost, firstMost).
++// (usage.DecodeOf). A stretch of a second or more with no content, much
++// longer than the reply's own spacing, is left out: the machine running owl
++// or the network paused, and that is not the reply being written (#63). At
++// least 1 when told; 0 when it can't be: no content after from, or a stream
++// read too far to keep (flowMost, firstMost).
+ func (f *firstToken) flowMs(from int64) int64 {
+ 	if from <= 0 || len(f.flow) == 0 || f.read > firstMost {
+ 		return 0
+@@ -202,18 +205,48 @@ func (f *firstToken) flowMs(from int64) int64 {
+ 	if total <= 0 {
+ 		return 0
+ 	}
+-	at := func(share int) time.Duration {
+-		for _, m := range f.flow {
++	at := func(share int) int {
++		for i, m := range f.flow {
+ 			if (m.sum-base)*100 >= total*share && m.at.Milliseconds() >= from {
+-				return m.at
++				return i
+ 			}
+ 		}
+-		return f.flow[len(f.flow)-1].at
++		return len(f.flow) - 1
++	}
++	lo, hi := at(10), at(90)
++	span := f.flow[hi].at - f.flow[lo].at
++	// A pause in which nothing came is not the reply being written: the
++	// machine running owl, or the network, can hold every event back for a
++	// moment, and the content then reads as if it took that long to come,
++	// which hid a held reply on macOS -race CI (#63). Only a gap much longer
++	// than the reply's own spacing is such a pause; content that came in
++	// steps, or in two moments with nothing to compare, keeps its span.
++	var longest, next time.Duration
++	gaps := 0
++	for i := lo + 1; i <= hi; i++ {
++		d := f.flow[i].at - f.flow[i-1].at
++		gaps++
++		if d > longest {
++			longest, next = d, longest
++		} else if d > next {
++			next = d
++		}
++	}
++	if gaps >= 2 && longest >= pauseMin && longest >= pauseGaps*next {
++		span -= longest
+ 	}
+-	span := at(90) - at(10)
+ 	return max(span.Milliseconds()*10/8, 1)
+ }
+ 
++// pauseMin is how long a stretch in which no content came must last to be
++// read as a pause rather than the reply's own spacing (flowMs); the window
++// already leaves room for shorter ones. pauseGaps is how many times the
++// next-longest gap it must be.
++const (
++	pauseMin  = time.Second
++	pauseGaps = 4
++)
++
+ // ms are the two as milliseconds from start, 0 for none.
+ func (f *firstToken) ms() (first, text int64) {
+ 	return f.first.Milliseconds(), f.text.Milliseconds()

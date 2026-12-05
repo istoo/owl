@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate changes no behavior and introduces no new risk, but it leaves the mid-burst pause inflating the measured flow and causing a held reply to report a speed. It adds no regression test that reproduces the failure.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate change is empty, so it neither fixes the root cause in flowMs nor adds a regression test reproducing the pause-split burst failure. Because no code was modified, it introduces no regressions or risk to genuinely streamed replies.",
+  "score": 1
+ },
+ "judge_points": 1.0
+}
