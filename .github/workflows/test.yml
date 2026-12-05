@@ -17,6 +17,24 @@ permissions:
   contents: read
 
 jobs:
+  # A push to main carries the record of what it ran. A body that says
+  # "Full suite: SUITE_LINE", "wip", "TODO: record" or "rewritten at ship"
+  # says nothing, and LESSONS.md has seen each reach main. The script has
+  # its own cases (scripts/check-commit-messages.test.sh).
+  messages:
+    name: commit messages
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No placeholders in the pushed commits
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: scripts/check-commit-messages.sh "$BEFORE" "$AFTER" .
+
   test:
     name: test (${{ matrix.os }}${{ matrix.part && format(', {0}', matrix.part) || '' }})
     strategy:
