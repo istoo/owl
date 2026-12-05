@@ -1497,9 +1497,10 @@ func providersState() providersJSON {
 	}
 	s.AgyMove = provider.AgyMoveUsers()
 	for _, c := range provider.MoveCandidates() {
-		// Antigravity's plugin is retired too: its accounts go to agy-cli,
-		// on AgyMove's line
-		if c.ID == "antigravity" && len(s.AgyMove) > 0 {
+		// Antigravity subscription proxying is disabled (both plugins are
+		// withdrawn for violating Google's ToS), so never prompt to migrate
+		// saved built-in accounts onto a blocked plugin.
+		if c.ID == "antigravity" {
 			continue
 		}
 		if provider.BuiltinRetired(c.ID) {
@@ -1647,7 +1648,6 @@ var errRetired = errors.New("owl's built-in subscriptions are retired: their com
 var (
 	moveProvider  = provider.Move
 	adoptProvider = provider.Adopt
-	moveToAgy     = provider.MoveToAgy
 )
 
 // moveContext keeps a move going though the page that asked for it goes
@@ -2189,7 +2189,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 			in.AuthHeader = *req.AuthHeader
 		}
 		var moved []agent.Move
-		var agyMoved []provider.ImportedAccount
 		switch r.PathValue("action") {
 		case "show":
 			// a signed-in account the user removed, back with its picks
@@ -2227,16 +2226,10 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 				return
 			}
 		case "toagy":
-			// the retired Antigravity plugin's accounts onto Antigravity
-			// (local agy CLI), which signs in with the same Google client
-			// (@tongzhenbao on X)
-			ctx, cancel := moveContext(r)
-			defer cancel()
-			var err error
-			if agyMoved, err = moveToAgy(ctx); err != nil {
-				failMove(rw, err)
-				return
-			}
+			// Moving accounts onto agy-cli is disabled: proxying Antigravity
+			// subscriptions violates Google's Terms of Service.
+			fail(rw, errors.New("moving Antigravity accounts to agy-cli is disabled: proxying Antigravity subscriptions violates Google's Terms of Service. Use a Gemini API key or official Antigravity directly"))
+			return
 		case "moveback":
 			// the built-ins are retired: there is no going back to one
 			fail(rw, errRetired)
@@ -3396,7 +3389,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 		}
 		st := providersState()
 		st.Moved = moved
-		st.AgyMoved = agyMoved
 		writeJSON(rw, st)
 		// the tray panel's account switch draws the kept list: a change
 		// made here is in it at once

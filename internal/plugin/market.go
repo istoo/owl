@@ -198,7 +198,7 @@ func parseMarket(b []byte) ([]Listing, error) {
 		// community's (Community false): the page shows it to a search
 		// alone, and only the community's are browsed, suggested as
 		// agents or called by a short name (Community)
-		if l.Package != "" && pkgName.MatchString(l.Package) {
+		if l.Package != "" && pkgName.MatchString(l.Package) && !IsWithdrawn(l.Package) {
 			if l.Name == "" {
 				l.Name = l.Package
 			}

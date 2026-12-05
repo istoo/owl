@@ -184,7 +184,7 @@ func ImportGoogleAccounts(ctx context.Context, agent string, files []string) ([]
 	// is read and checked with Google as a sign-in is, so this comes before
 	// any of it.
 	if PluginServes(agent) {
-		return nil, fmt.Errorf("Antigravity is retired and imports nothing: use Antigravity (local agy CLI), install it with `owl plugin add %s`, then move the accounts from Providers", agyCLIPackage)
+		return nil, errors.New("Antigravity subscription proxying is disabled because it violates Google's Terms of Service: use a Gemini API key or official Antigravity directly")
 	}
 	app, ok := googleAppOf(agent)
 	if !ok || agent != "antigravity" {

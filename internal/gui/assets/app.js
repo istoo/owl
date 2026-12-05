@@ -6728,20 +6728,14 @@ function renderMovable() {
   try { hid = localStorage.getItem("owl.deprecatedHidden") || ""; } catch {}
   const ids = ps.map((p) => p.id).join(",");
   const unmoved = providers.unmoved || [], wd = providers.withdrawn || [];
-  // the line moving Antigravity's accounts to agy is in agymove.js,
-  // imported when there are any (@tongzhenbao on X); while it is drawn it
-  // says what the withdrawn plugin's line would, with the Move itself
-  const agy = providers.agyMove?.length && (window.agyMoveLine ? agyMoveLine() : void import("./agymove.js").then(renderMovable, () => {}));
-  box.hidden = (!ps.length || hid === ids) && !unmoved.length && !wd.length && !agy;
+  box.hidden = (!ps.length || hid === ids) && !unmoved.length && !wd.length;
   for (const p of unmoved) box.append(unmovedLine(p));
-  if (agy) box.append(agy);
-  // a plugin owl gives nobody new (plugin.WithdrawnKept): it still works,
-  // and its user is told the risk and what to use instead
+  // a plugin owl blocks for vendor ToS violations (plugin.WithdrawnKept):
+  // warn the user to remove it and open Plugins on the installed list
   for (const w of wd) {
-    if (agy && w.id === "antigravity") continue;
-    const go = el("button", "text action", t("Use {name}", { name: w.instead }));
-    go.onclick = () => openPlugins("agy");
-    box.append(depLine("withdrawn", t("{name}'s plugin can get your account suspended", { name: w.name }), t("Google suspends accounts it sees used outside its own app. Use {name} instead, which runs your own agy.", { name: w.instead }), go));
+    const go = el("button", "text action", t("Remove in Plugins"));
+    go.onclick = () => openPlugins();
+    box.append(depLine("withdrawn", t("{name}'s plugin can get your account suspended", { name: w.name }), t("Proxying Antigravity subscriptions violates Google's Terms of Service and can suspend Antigravity access. Remove this plugin and use a Gemini API key or official Antigravity directly."), go));
   }
   if (!ps.length || hid === ids) return;
   const names = ps.map((p) => p.name).join(t(", "));

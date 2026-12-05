@@ -701,6 +701,9 @@ func move(ctx context.Context, id string, mv *mover) (err error) {
 	if len(accts) == 0 {
 		return fmt.Errorf("no %s account to move", id)
 	}
+	if plugin.IsWithdrawn(mv.pkg) {
+		return fmt.Errorf("%s is blocked: its plugin %s was withdrawn due to vendor Terms of Service restrictions", id, mv.pkg)
+	}
 	had := pluginListed(mv.pkg)
 	// the user's own accounts: a package withdrawn for anyone new is
 	// still theirs (plugin.KeepWithdrawn)
@@ -1150,7 +1153,7 @@ func pluginReady(mv *mover) bool {
 func keepMovedCurrent(ctx context.Context) {
 	for _, id := range OnPlugins() {
 		mv := movers[id]
-		if mv.min == "" {
+		if mv.min == "" || plugin.IsWithdrawn(mv.pkg) {
 			continue
 		}
 		if err := installPlugin(plugin.KeepWithdrawn(ctx), mv.pkg, mv.min); err != nil {

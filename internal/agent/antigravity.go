@@ -326,9 +326,6 @@ func antigravity(home string) *Agent {
 			if !wired() {
 				return ""
 			}
-			if len(provider.Logins("antigravity")) == 0 {
-				return noticeAntigravity.String() + " " + noticeAntigravityOwn.String()
-			}
 			return noticeAntigravity.String()
 		},
 		Sync: func() error {
@@ -468,7 +465,6 @@ func antigravityTidy(path string) error {
 // what antigravity says after a change (notice.go)
 var (
 	noticeAntigravity      = newNotice("Antigravity reads its gateway at start-up — restart Antigravity to use owl's models. On a gateway it uses no Google sign-in, so what Google turns on for your account (its experiments, and commands such as /boost, /teamwork, /plugin and /generative_ui) is gone while it's on owl; turning it off here gives that back. An agy not connected on its own row follows it too.")
-	noticeAntigravityOwn   = newNotice("The models your own Google sign-in gives Antigravity leave its list too; sign that Google account in under owl's Antigravity subscription and they come back, on that account's quota.")
 	noticeAntigravityAdmin = newNotice("Antigravity's {path} sets a gateway of its own, which wins over ~/.antigravity/settings.json, so it doesn't reach owl")
 	noticeAntigravityEnv   = newNotice("AGY_LLM_GATEWAY_URL is set to {url}, which wins over ~/.antigravity/settings.json, so Antigravity started with it doesn't reach owl")
 )

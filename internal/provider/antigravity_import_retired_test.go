@@ -15,8 +15,8 @@ func TestRetiredAntigravityImportsNothing(t *testing.T) {
 	googleSandbox(t, f)
 	cockpit := `[{"email":"ag@example.com","refresh_token":"1//ag"}]`
 	_, err := ImportGoogleAccounts(context.Background(), "antigravity", []string{cockpit})
-	if err == nil || !strings.Contains(err.Error(), "@magpie-community/opencode-agy-cli-auth") {
-		t.Fatalf("import = %v, want it turned away pointing to agy-cli", err)
+	if err == nil || !strings.Contains(err.Error(), "Terms of Service") {
+		t.Fatalf("import = %v, want ToS refusal", err)
 	}
 	if ls := googleSavedLogins("antigravity"); len(ls) != 0 {
 		t.Fatalf("an import kept %d accounts, want none", len(ls))

@@ -822,7 +822,7 @@ func (g googleAccount) needsProject(why string) error {
 	if g.own {
 		msg += " or GOOGLE_CLOUD_PROJECT in ~/.gemini/.env"
 	}
-	msg += ". A personal Google account is served to Antigravity instead: add it under Antigravity in owl"
+	msg += ". Personal Google accounts are not served via Code Assist proxying: use a Gemini API key or official Antigravity directly"
 	if why != "" {
 		msg = why + " — " + msg
 	}

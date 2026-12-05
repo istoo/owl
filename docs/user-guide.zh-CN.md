@@ -90,7 +90,7 @@ owl models codex
 | **模型规格** | 在模型项里按需覆盖上下文、最大输出、推理档位、能力、价格或上游模型名。显示名不会改变厂商需要的模型 ID。供应商的全模型覆盖会影响客户端看到的窗口；不要拿它替代 Agent 的自动压缩阈值。 |
 | **价格** | 优先使用显式自定义价，再按供应商或模型目录的已知价格估算；中转倍率、厂商时段和上下文分档也可能影响金额。用厂商或中转的账单核对，不要拿菜单栏数字当发票。 |
 
-**已退役订阅**：旧内置接入迁到对应插件时，按供应商页的提示处理。Antigravity 新用户用 [Antigravity (local agy CLI)](https://github.com/magpie-community/plugins/tree/main/packages/agy-cli)：先在本机官方 `agy` CLI 完成登录，再按插件提示接入。它不是 Owl 里的多账号直连；旧插件已有用户可能仍可用，但旧路径有封号风险，不应作为新部署方案。Gemini CLI 与它是两条独立路径。
+**已退役订阅**：旧内置接入迁到对应插件时，按供应商页的提示处理。Antigravity 订阅反代（包括旧插件 `opencode-antigravity-auth` 及经 `agy acp` 反代给外部 Agent 的 `opencode-agy-cli-auth`）均违反 Google Antigravity 服务条款（(a)/(b) 项）并存在暂停访问权限的风险，Owl 已全面禁止安装这两类插件。如需合法调用 Gemini 模型，请在 Owl 中配置正规 **Google Gemini API Key / Vertex AI**；如需使用 Antigravity 个人订阅，请直接使用官方 Antigravity App / `agy` CLI（或在 Paseo 中以官方允许的界面包装方式运行未修改的 `agy`）。Gemini CLI 与它是两条独立路径。
 
 ## 4. Agent、模型可见性和方案
 
@@ -239,7 +239,7 @@ owl tool analyze_image ./screenshot.png --prompt "指出画面中的错误提示
 
 ```sh
 owl plugin list
-owl plugin add @magpie-community/opencode-agy-cli-auth
+owl plugin add @magpie-community/middleware-model-map
 owl plugin --help
 ```
 

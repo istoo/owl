@@ -6,24 +6,29 @@ import (
 	"slices"
 )
 
-// Withdrawal is an official package owl gives to nobody new: a user
-// who has it keeps it, updated as before, and is told the risk and what
-// to use instead; everyone else is turned away at Add.
+// Withdrawal is an official package owl no longer allows installing:
+// Antigravity subscription proxy packages violate Google's Terms of Service
+// (clauses (a) and (b)) and risk suspending Antigravity access.
+// Users who already have one listed see a warning to remove it; everyone
+// else (and any reinstall/migration) is turned away at Add/AddExact.
 type Withdrawal struct {
 	// ID and Name are the provider the package serves
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	// Instead is the provider to use in its place, and Package its plugin
-	Instead string `json:"instead"`
-	Package string `json:"package"`
+	// Instead is the compliant alternative to use in its place (optional)
+	Instead string `json:"instead,omitempty"`
+	// Package is an optional replacement plugin package (empty when none)
+	Package string `json:"package,omitempty"`
 }
 
 // withdrawn, by package name.
 var withdrawn = map[string]Withdrawal{
-	// Google suspends accounts it sees calling Code Assist through
-	// Antigravity's own client, as this plugin does (the owner, 11-15:
-	// 正在使用的继续正常，加个提示，新用户不让下载)
-	"@magpie-community/opencode-antigravity-auth": {ID: "antigravity", Name: "Antigravity", Instead: "Antigravity (local agy CLI)", Package: "@magpie-community/opencode-agy-cli-auth"},
+	// Google Antigravity ToS forbids using Antigravity OAuth credentials
+	// outside the official Antigravity runtime (clause (a)), and forbids
+	// repurposing the Antigravity harness (e.g. `agy acp`) as a raw model
+	// proxy for an external agent loop or inference backend (clause (b)).
+	"@magpie-community/opencode-antigravity-auth": {ID: "antigravity", Name: "Antigravity", Instead: "Gemini API key or official Antigravity"},
+	"@magpie-community/opencode-agy-cli-auth":     {ID: "agy-cli", Name: "Antigravity (local agy CLI)", Instead: "Gemini API key or official Antigravity"},
 }
 
 // WithdrawnKept are the withdrawn packages this owl still has listed,
@@ -38,19 +43,25 @@ func WithdrawnKept() []Withdrawal {
 	return out
 }
 
+// IsWithdrawn reports whether spec names a withdrawn package.
+func IsWithdrawn(spec string) bool {
+	_, ok := withdrawn[PackageName(spec)]
+	return ok
+}
+
 type keepWithdrawnKey struct{}
 
-// KeepWithdrawn lets an Add under ctx install a withdrawn package: the
-// move of the user's own accounts onto it, or keeping a moved user's
-// plugin current.
+// KeepWithdrawn is retained for API compatibility with non-Antigravity
+// movers; withdrawn packages are still refused unless explicitly allowed
+// by future policy.
 func KeepWithdrawn(ctx context.Context) context.Context {
 	return context.WithValue(ctx, keepWithdrawnKey{}, true)
 }
 
-// RefuseWithdrawn turns away an add of a withdrawn package that this
-// owl doesn't have listed already.
+// RefuseWithdrawn turns away any install of a withdrawn package, even if
+// requested via KeepWithdrawn or already listed in plugins.json.
 func RefuseWithdrawn(ctx context.Context, spec string) error {
-	if IsPath(spec) || ctx.Value(keepWithdrawnKey{}) != nil {
+	if IsPath(spec) {
 		return nil
 	}
 	name := PackageName(spec)
@@ -58,8 +69,8 @@ func RefuseWithdrawn(ctx context.Context, spec string) error {
 	if !ok {
 		return nil
 	}
-	if slices.ContainsFunc(Load().Plugins, func(e Entry) bool { return PackageName(e.Spec) == name }) {
-		return nil
+	if w.Package != "" {
+		return fmt.Errorf("%s is no longer installed: its vendor suspends accounts it sees used this way. Use %s instead: owl plugin add %s", name, w.Instead, w.Package)
 	}
-	return fmt.Errorf("%s is no longer installed: its vendor suspends accounts it sees used this way. Use %s instead: owl plugin add %s", name, w.Instead, w.Package)
+	return fmt.Errorf("%s is blocked: proxying Antigravity subscriptions violates Google's Terms of Service and risks suspending Antigravity access. Use a %s instead", name, w.Instead)
 }
