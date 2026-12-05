@@ -158,6 +158,9 @@ type groupJSON struct {
 	// group asked it, and why (gateway.GroupClassifierFailure), which its
 	// card says (#1929): otherwise only each request's details did
 	ClassifierFailed *classifierFailedJSON `json:"classifierFailed,omitempty"`
+	// CapabilityGaps lists static preflight mismatches (vision, context, output)
+	// across members of this routing group.
+	CapabilityGaps []provider.CapabilityGap `json:"capabilityGaps,omitempty"`
 }
 
 type classifierFailedJSON struct {
@@ -449,6 +452,7 @@ func groupsState() groupsJSON {
 		gj.Patterns = append(gj.Patterns, provider.PatternHits(g)...)
 		gj.Decides = g.Decides()
 		gj.Ref = g.Ref()
+		gj.CapabilityGaps = provider.GroupCapabilityGaps(g)
 		if g.Classifier != "" {
 			if why, at, ok := classifierFailure(g.ID, g.Classifier); ok {
 				gj.ClassifierFailed = &classifierFailedJSON{Error: why, At: at}

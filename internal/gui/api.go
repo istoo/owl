@@ -1239,6 +1239,9 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		if warmsSessions(r) {
 			warmSessions()
 		}
+		if serveI18N(rw, r) {
+			return
+		}
 		page.ServeHTTP(rw, r)
 	}))
 	devRoutes(mux)
