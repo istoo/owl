@@ -34,11 +34,11 @@ type ProjectPolicy struct {
 const LocalProjectFile = ".owl.json"
 
 // ProjectPolicyFor resolves the effective ProjectPolicy for dir:
-//   1. Longest-prefix match in Settings.ProjectPolicies (user-owned, full authority).
-//   2. Optional .owl.json found in dir or an ancestor (capped at git root / home),
-//      which can supply Model, tighten SessionCostCap (lower non-zero ceiling),
-//      and force Redact="on", but can never disable redaction ("off") or raise a
-//      user-configured SessionCostCap.
+//  1. Longest-prefix match in Settings.ProjectPolicies (user-owned, full authority).
+//  2. Optional .owl.json found in dir or an ancestor (capped at git root / home),
+//     which can supply Model, tighten SessionCostCap (lower non-zero ceiling),
+//     and force Redact="on", but can never disable redaction ("off") or raise a
+//     user-configured SessionCostCap.
 func (s Settings) ProjectPolicyFor(dir string) (ProjectPolicy, bool) {
 	dir = strings.TrimSpace(dir)
 	if dir == "" || !filepath.IsAbs(dir) {

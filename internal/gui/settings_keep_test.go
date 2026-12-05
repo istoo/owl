@@ -262,6 +262,10 @@ func TestSettingsSaveKeepsWhatItDoesNotSend(t *testing.T) {
 	was.BarkServer, was.BarkKey, was.BarkDaily = "https://bark.example.com", "kept", "21:30"
 	// the Routing groups page's defaults for every group (groups/defaults)
 	was.GroupSink, was.GroupFirstToken, was.GroupPatience = true, 30, 120
+	// session watchdog and project-scoped policies (CLI / settings.json)
+	was.SessionCostCap = 5.0
+	was.SessionCacheDropAlert = true
+	was.ProjectPolicies = []settings.ProjectPolicy{{Dir: filepath.Join(h, "work"), Model: "group/safe", SessionCostCap: 2.0, Redact: "on"}}
 	if err := settings.Save(was); err != nil {
 		t.Fatal(err)
 	}

@@ -37,16 +37,16 @@ const (
 
 // SessionWatchState summarizes a tracked session's spend and cache health.
 type SessionWatchState struct {
-	Session         string    `json:"session"`
-	Agent           string    `json:"agent,omitempty"`
-	Turns           int       `json:"turns"`
-	CostUSD         float64   `json:"costUSD"`
-	LastHitRate     float64   `json:"lastHitRate"`
-	PeakHitRate     float64   `json:"peakHitRate"`
-	CacheCollapsed  bool      `json:"cacheCollapsed,omitempty"`
-	CacheDrops      int       `json:"cacheDrops,omitempty"`
-	Capped          bool      `json:"capped,omitempty"`
-	UpdatedAt       time.Time `json:"updatedAt"`
+	Session        string    `json:"session"`
+	Agent          string    `json:"agent,omitempty"`
+	Turns          int       `json:"turns"`
+	CostUSD        float64   `json:"costUSD"`
+	LastHitRate    float64   `json:"lastHitRate"`
+	PeakHitRate    float64   `json:"peakHitRate"`
+	CacheCollapsed bool      `json:"cacheCollapsed,omitempty"`
+	CacheDrops     int       `json:"cacheDrops,omitempty"`
+	Capped         bool      `json:"capped,omitempty"`
+	UpdatedAt      time.Time `json:"updatedAt"`
 }
 
 type sessionWatchEntry struct {
