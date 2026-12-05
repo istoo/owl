@@ -13,7 +13,7 @@ Some built-in subscriptions are deprecated and have community plugins that provi
 | GUI | Present available subscriptions, migration state, and plugin sign-in | [`app.js`](../../internal/gui/assets/app.js) |
 | Community plugin | Implement the moved subscription's upstream behavior | [magpie-community/plugins](https://github.com/magpie-community/plugins), `packages/<name>` |
 
-The `movers` map assembled in `internal/provider/migrate*.go` is the authoritative subscription-to-plugin mapping. Each mover's `min` is the minimum plugin version required by owl. The list of moved subscriptions in [AGENTS.md](../../AGENTS.md#built-in-subscriptions-that-a-plugin-serves) is a contributor lookup; confirm the mapping in source when changing it.
+The `movers` map assembled in `internal/provider/migrate*.go` is the authoritative subscription-to-plugin mapping. Each mover's `min` is the minimum plugin version required by owl. The list of moved subscriptions in [AGENTS.md](../../AGENTS.md#retired-subscriptions) is a contributor lookup; confirm the mapping in source when changing it.
 
 ## Ownership and runtime paths
 

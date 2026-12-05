@@ -241,20 +241,7 @@ func wordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
 // landed, so the check could run before the page edits did. The value says
 // why it is still here. An entry must still fail: once the page is fixed
 // (or the file it names is gone), the check fails and the entry is removed.
-var docLinkPending = map[docLinkKey]string{
-	{"docs/agent-workflow.md", "../LESSONS.md#what-an-accepted-result-teaches"}:                   "LESSONS.md no longer has this heading; the page edit is pending",
-	{"docs/subsystems/sync-backup.md", "../../webdav_cli.go"}:                                     "the file moved out of the repository root; the page edit is pending",
-	{"docs/subsystems/gui-shell.md", "../../internal/gui/assets/setfeats.js"}:                     "the page is split into setfeats.js and other scripts, which do not exist under that name; pending",
-	{"docs/subsystems/gui-shell.md", "../../internal/gui/assets/pvpick.js"}:                       "pvpick.js was moved; the page edit is pending",
-	{"docs/subsystems/agent-wiring.md", "../../internal/gui/assets/agentcompact.js"}:              "agentcompact.js was moved; the page edit is pending",
-	{"docs/subsystems/agent-wiring.md", "../../internal/gui/assets/agentwindow.js"}:               "agentwindow.js was moved; the page edit is pending",
-	{"docs/subsystems/agent-wiring.md", "../../internal/gui/assets/kimisub.js"}:                   "kimisub.js was moved; the page edit is pending",
-	{"docs/subsystems/providers-accounts.md", "../../internal/gui/tests/key-price-rate.test.cjs"}: "the GUI test was renamed; the page edit is pending",
-	{"docs/subsystems/providers-accounts.md", "../../internal/gui/assets/modellimits.js"}:         "modellimits.js was moved; the page edit is pending",
-	{"docs/subsystems/providers-accounts.md", "../../internal/gui/assets/acctexport.js"}:          "acctexport.js was moved; the page edit is pending",
-	{"docs/subsystems/gateway-routing.md", "../../internal/gui/assets/routing.js"}:                "routing.js was moved; the page edit is pending",
-	{"docs/subsystems/gateway-routing.md", "../../internal/gateway/kiro.go"}:                      "kiro.go moved out of internal/gateway; the page edit is pending",
-}
+var docLinkPending = map[docLinkKey]string{}
 
 type docLinkKey struct{ source, target string }
 
@@ -300,7 +287,7 @@ func docLinksHere() error {
 	unexpected, stale := filterDocLinks(problems, docLinkPending)
 	var lines []string
 	if len(unexpected) > 0 {
-		lines = append(lines, "a relative link has no target or no such anchor; fix the link (docs are not edited by this change):\n\t"+strings.Join(unexpected, "\n\t"))
+		lines = append(lines, "a relative link has no target or no such anchor; fix the link:\n\t"+strings.Join(unexpected, "\n\t"))
 	}
 	if len(stale) > 0 {
 		lines = append(lines, "a pending broken link is no longer broken; drop its entry from docLinkPending:\n\t"+strings.Join(stale, "\n\t"))
