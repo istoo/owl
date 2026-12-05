@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate waits for the stalled connection to close and retries when the pool hands it back, and the scripted test reproduces the unexpected EOF that previously ended the request. The retry path does not check whether the full request was already written, so a connection error can cause a POST the vendor may already have received to be sent again.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate fixes the root cause by waiting for the stalled connection to be closed (unwrapping TLS NetConn so close_notify cannot block) and retrying any attempt that GotConn placed on that already-dropped connection regardless of whether it failed with unexpected EOF or net.ErrClosed. Because the connection is closed before the retry begins, a retry placed on it cannot have delivered the request to the vendor, and the new tests (TestStalledConnectionClosedLateIsNotTriedAgain and TestTryOnTheDroppedConnectionGoesAgain) reproduce the late-close and unexpected-EOF retry failures.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

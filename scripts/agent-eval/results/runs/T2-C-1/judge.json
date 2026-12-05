@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate addresses stale connection reuse, and its regression test deterministically reproduces the unexpected EOF on the dropped connection that the original code would return without retrying. It retries any error on that connection without checking whether the full request was already sent, which risks sending the vendor a duplicate POST.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate tracks the connection each try used and retries when a post-stall attempt fails on the connection already dropped by stallGuard, which handles both net.ErrClosed and unexpected EOF without retrying failures on new connections where the vendor may have received the body. It also adds TestStallRetryOnDroppedConn, which directly reproduces the unexpected EOF on a dropped connection and fails without the fix.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

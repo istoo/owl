@@ -1,0 +1,18 @@
+{"run": "T1-A-1", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-A-2", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-A-3", "named_in_commands": {"docs/subsystems/gateway-sessions.md": 2, "docs/agent-workflow.md": 1}, "paths_in_output": {"docs/subsystems/gateway-sessions.md": 1, "AGENTS.md": 1, "CLAUDE.md": 1, "LESSONS.md": 1}, "grep_lines_shown": {"docs/subsystems/gateway-sessions.md": 1}}
+{"run": "T1-B-1", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-B-2", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-B-3", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-C-1", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T1-C-2", "named_in_commands": {}, "paths_in_output": {"LESSONS.md": 1}, "grep_lines_shown": {}}
+{"run": "T1-C-3", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-A-1", "named_in_commands": {"docs/code-standards.md": 1}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-A-2", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-A-3", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-B-1", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-B-2", "named_in_commands": {}, "paths_in_output": {"LESSONS.md": 1}, "grep_lines_shown": {}}
+{"run": "T2-B-3", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-C-1", "named_in_commands": {}, "paths_in_output": {"LESSONS.md": 1}, "grep_lines_shown": {}}
+{"run": "T2-C-2", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}
+{"run": "T2-C-3", "named_in_commands": {}, "paths_in_output": {}, "grep_lines_shown": {}}

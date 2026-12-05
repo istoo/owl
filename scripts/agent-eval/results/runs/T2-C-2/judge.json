@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The change addresses stale connection reuse after an upload stall, and its regression test reproduces the unexpected EOF that the old code returned instead of retrying. It is unsafe because it can replay a request whose body was fully sent, and tracking any connection used during an attempt can misattribute a later failure on a fresh connection to the dropped one.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate fixes the root cause by tracking the connection closed on a stall and retrying any non-stall failure that occurs on that dropped connection (including unexpected EOF), as well as closing the underlying socket directly to avoid TLS close_notify racing with the peer. It is safe because only retries on the already-dropped connection or closed-connection errors are retried, and it adds TestStallRetryOnDroppedConnGoesAgain and TestStallDropWritesNoCloseNotify which reproduce the failure and verify the fix.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

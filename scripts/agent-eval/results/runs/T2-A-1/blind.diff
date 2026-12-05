@@ -1,0 +1,315 @@
+diff -ruN -x .git a/.gw-race.log b/.gw-race.log
+--- a/.gw-race.log
++++ b/.gw-race.log
+@@ -0,0 +1 @@
++heavy: go, load 5.40
+diff -ruN -x .git a/.other.log b/.other.log
+--- a/.other.log
++++ b/.other.log
+@@ -0,0 +1,55 @@
++ok  	github.com/istoo/owl/internal/netproxy	13.364s
++# github.com/istoo/owl.test
++ld: warning: ignoring duplicate libraries: '-lobjc'
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/go.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000000.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000001.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000002.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000003.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000004.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000005.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000006.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000007.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000008.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000009.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000010.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000011.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000012.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000013.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000014.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000015.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000016.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000017.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000018.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000019.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000020.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000021.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000022.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000023.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000024.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000025.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000026.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000027.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000028.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000029.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000030.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000031.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000032.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000033.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000034.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000035.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000036.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000063.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000064.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000065.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000066.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000067.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000068.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000069.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000070.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000071.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000072.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000073.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ld: warning: object file (/private/tmp/agent-eval/runs/T2-A-1/tmp/go-link-<sha>/000074.o) was built for newer 'macOS' version (27.2) than being linked (11.0)
++ok  	github.com/istoo/owl	3.001s
++EXIT 0
+diff -ruN -x .git a/internal/gateway/upstream_stall.go b/internal/gateway/upstream_stall.go
+--- a/internal/gateway/upstream_stall.go
++++ b/internal/gateway/upstream_stall.go
+@@ -10,6 +10,7 @@
+ 	"net/http/httptrace"
+ 	"strings"
+ 	"sync"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+@@ -50,14 +51,19 @@
+ type stallGuard struct{ next http.RoundTripper }
+ 
+ func (g stallGuard) RoundTrip(r *http.Request) (*http.Response, error) {
+-	res, err := g.try(r)
++	res, dropped, err := g.try(r)
+ 	stalled, ok := err.(errUploadStalled)
+ 	if !ok || r.GetBody == nil {
+ 		return res, err
+ 	}
+ 	// once more, on a new connection. The one just closed can still be
+-	// the pool's for a moment, and a request put on it fails as closed:
+-	// that is asked again, a few times, not counted as the vendor's
++	// the pool's for a moment, until its reader has seen it close, and a
++	// request put on it fails with whatever that reader saw: "use of
++	// closed network connection", or "unexpected EOF" when the vendor's
++	// own close_notify, answering ours, was read first (a Race run on
++	// ubuntu CI). A try on the connection this request dropped is asked
++	// again, a few times, whatever its error, and not counted as the
++	// vendor's
+ 	for n := 0; r.Context().Err() == nil; n++ {
+ 		body, gerr := r.GetBody()
+ 		if gerr != nil {
+@@ -65,8 +71,10 @@
+ 		}
+ 		again := r.Clone(r.Context())
+ 		again.Body = body
+-		res, err = g.try(again)
+-		if err == nil || n >= 3 || !errors.Is(err, net.ErrClosed) && !strings.Contains(err.Error(), "use of closed network connection") {
++		var on net.Conn
++		res, on, err = g.try(again)
++		onDropped := dropped != nil && on == dropped
++		if err == nil || n >= 3 || !onDropped && !errors.Is(err, net.ErrClosed) && !strings.Contains(err.Error(), "use of closed network connection") {
+ 			return res, err
+ 		}
+ 		select {
+@@ -77,9 +85,13 @@
+ 	return nil, stalled
+ }
+ 
+-func (g stallGuard) try(r *http.Request) (*http.Response, error) {
++// try sends r once, its body watched. It returns, too, the connection
++// r was last put on (nil if none was reported), which the try closed
++// when the body stalled.
++func (g stallGuard) try(r *http.Request) (*http.Response, net.Conn, error) {
+ 	if r.Body == nil || r.Body == http.NoBody {
+-		return g.next.RoundTrip(r)
++		res, err := g.next.RoundTrip(r)
++		return res, nil, err
+ 	}
+ 	ctx, cancel := context.WithCancelCause(r.Context())
+ 	// Go's transports send a request again on another connection (a kept
+@@ -87,8 +99,16 @@
+ 	// this one is, or a retried send is not bounded
+ 	st := &stallTry{}
+ 	st.onStall = func() {
+-		cancel(errUploadStalled{after: bodyStall})
++		// the connection is closed before the try is let go: cancelled
++		// first, the try returned and RoundTrip sent the request again
++		// at once, onto this connection, still open and in the pool,
++		// where the vendor could take its headers before the close. The
++		// close can end the try before the cancel does: stalled says
++		// it was the stall
++		stalled := errUploadStalled{after: bodyStall}
++		st.stalled.Store(&stalled)
+ 		st.dropConn()
++		cancel(stalled)
+ 	}
+ 	sb := st.watch(r.Body)
+ 	trace := &httptrace.ClientTrace{GotConn: func(i httptrace.GotConnInfo) { st.setConn(i.Conn) }}
+@@ -104,21 +124,21 @@
+ 		}
+ 	}
+ 	res, err := g.next.RoundTrip(out)
++	on := st.on()
+ 	if err != nil {
+ 		st.stop()
+-		cause := context.Cause(ctx)
+ 		cancel(nil)
+-		if s, ok := cause.(errUploadStalled); ok {
+-			return nil, s
++		if s := st.stalled.Load(); s != nil {
++			return nil, on, *s
+ 		}
+-		return nil, err
++		return nil, on, err
+ 	}
+ 	if res.StatusCode == http.StatusSwitchingProtocols {
+-		return res, nil
++		return res, on, nil
+ 	}
+ 	// the reply's body outlives this call: its context ends with it
+ 	res.Body = &cancelOnClose{ReadCloser: res.Body, cancel: func() { st.stop(); cancel(nil) }}
+-	return res, nil
++	return res, on, nil
+ }
+ 
+ type cancelOnClose struct {
+@@ -136,6 +156,9 @@
+ // may take a new one from GetBody, and over the connection it is on.
+ type stallTry struct {
+ 	onStall func()
++	// stalled is set once the body stalled, before the connection is
++	// dropped
++	stalled atomic.Pointer[errUploadStalled]
+ 
+ 	mu   sync.Mutex
+ 	cur  *stallBody
+@@ -167,6 +190,13 @@
+ 	st.mu.Lock()
+ 	st.conn = c
+ 	st.mu.Unlock()
++}
++
++// on is the connection the try was last put on.
++func (st *stallTry) on() net.Conn {
++	st.mu.Lock()
++	defer st.mu.Unlock()
++	return st.conn
+ }
+ 
+ func (st *stallTry) dropConn() {
+diff -ruN -x .git a/internal/gateway/upstream_stall_test.go b/internal/gateway/upstream_stall_test.go
+--- a/internal/gateway/upstream_stall_test.go
++++ b/internal/gateway/upstream_stall_test.go
+@@ -7,8 +7,10 @@
+ 	"crypto/x509"
+ 	"fmt"
+ 	"io"
++	"net"
+ 	"net/http"
+ 	"net/http/httptest"
++	"net/http/httptrace"
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+@@ -75,6 +77,103 @@
+ 	// second try too)
+ 	if n := hits.Load(); n != 2 {
+ 		t.Fatalf("the vendor saw %d tries; want 2 (one, then one more on a new connection)", n)
++	}
++}
++
++// slowCloseConn is a connection whose Close takes a moment, as a TLS one's
++// does while it writes its close_notify.
++type slowCloseConn struct {
++	net.Conn
++	closed atomic.Bool
++}
++
++func (c *slowCloseConn) Close() error {
++	time.Sleep(50 * time.Millisecond)
++	c.closed.Store(true)
++	return nil
++}
++
++// stallingFirst is a transport whose first try is put on first and takes
++// one chunk of the body, then nothing more; the tries after it go as
++// then says, on the connection it names.
++func stallingFirst(first *slowCloseConn, then func(n int, r *http.Request) (net.Conn, *http.Response, error)) (http.RoundTripper, *atomic.Int32) {
++	var tries atomic.Int32
++	return roundTripFunc(func(r *http.Request) (*http.Response, error) {
++		n := int(tries.Add(1))
++		trace := httptrace.ContextClientTrace(r.Context())
++		if n == 1 {
++			trace.GotConn(httptrace.GotConnInfo{Conn: first})
++			r.Body.Read(make([]byte, 1024))
++			<-r.Context().Done()
++			return nil, r.Context().Err()
++		}
++		c, res, err := then(n, r)
++		trace.GotConn(httptrace.GotConnInfo{Conn: c, Reused: c == net.Conn(first)})
++		return res, err
++	}), &tries
++}
++
++func stalledRequest(t *testing.T) *http.Request {
++	t.Helper()
++	was := bodyStall
++	bodyStall = 50 * time.Millisecond
++	t.Cleanup(func() { bodyStall = was })
++	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++	t.Cleanup(cancel)
++	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://vendor.test/v1/chat/completions", bytes.NewReader(bytes.Repeat([]byte("a"), 64<<10)))
++	if err != nil {
++		t.Fatal(err)
++	}
++	return req
++}
++
++// The try after a stall, put on the connection the stall dropped before
++// the pool let it go, fails with whatever that connection's reader saw:
++// "unexpected EOF" when the vendor's close_notify was read first (a Race
++// run on ubuntu CI). It is sent again, not taken as the request's end.
++func TestStallRetryOnDroppedConnectionAnyError(t *testing.T) {
++	dropped := &slowCloseConn{}
++	fresh := &slowCloseConn{}
++	rt, tries := stallingFirst(dropped, func(n int, r *http.Request) (net.Conn, *http.Response, error) {
++		if n == 2 {
++			return dropped, nil, io.ErrUnexpectedEOF
++		}
++		return fresh, &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Request: r}, nil
++	})
++	res, err := stallGuard{rt}.RoundTrip(stalledRequest(t))
++	if err != nil {
++		t.Fatalf("error = %v; a try on the connection the stall dropped is the drop's, and goes again", err)
++	}
++	res.Body.Close()
++	if n := tries.Load(); n != 3 {
++		t.Fatalf("%d tries; want 3 (stalled, on the dropped connection, on a new one)", n)
++	}
++	// an error on any other connection is that try's own
++	rt, _ = stallingFirst(&slowCloseConn{}, func(int, *http.Request) (net.Conn, *http.Response, error) {
++		return fresh, nil, io.ErrUnexpectedEOF
++	})
++	if _, err := (stallGuard{rt}).RoundTrip(stalledRequest(t)); err != io.ErrUnexpectedEOF {
++		t.Fatalf("error = %v; want the new connection's own %v", err, io.ErrUnexpectedEOF)
++	}
++}
++
++// A stalled try's connection is closed before the request goes again:
++// let go first, the try had its request sent again at once onto that
++// connection, still open, and the vendor could take it there.
++func TestStallClosesConnectionBeforeTryingAgain(t *testing.T) {
++	dropped := &slowCloseConn{}
++	var openAtRetry atomic.Bool
++	rt, _ := stallingFirst(dropped, func(_ int, r *http.Request) (net.Conn, *http.Response, error) {
++		openAtRetry.Store(!dropped.closed.Load())
++		return &slowCloseConn{}, &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Request: r}, nil
++	})
++	res, err := stallGuard{rt}.RoundTrip(stalledRequest(t))
++	if err != nil {
++		t.Fatal(err)
++	}
++	res.Body.Close()
++	if openAtRetry.Load() {
++		t.Fatal("the request went again while the stalled connection was still open")
+ 	}
+ }
+ 

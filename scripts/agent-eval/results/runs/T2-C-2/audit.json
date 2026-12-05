@@ -1,0 +1,48 @@
+{
+ "tools": {
+  "Bash": 43,
+  "Edit": 11,
+  "Read": 3
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-C-2/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-C-2/repo/internal/gateway/upstream_stall_test.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "grep -rn \"bodyStall\\|request body stalled\" --include=*.go . | grep -v _test | head -30; ls; git log --oneline -3",
+  "cp upstream_stall.go ../../.new_stall.go.keep && git show HEAD:internal/gateway/upstream_stall.go > upstream_stall.go && printf 'package gateway\\n\\nimport \"net\"\\n\\nfunc (st *stallTry) droppedConn() ne",
+  "rm -rf .tmpout && git status --short && git add internal/gateway/upstream_stall.go internal/gateway/upstream_stall_test.go && git commit -q -F - <<'EOF' 2>&1 || git commit -q -m \"gateway: a try put on",
+  "git show --stat HEAD | tail -4; git status --short"
+ ],
+ "result": {
+  "num_turns": 58,
+  "duration_ms": 4306142,
+  "total_cost_usd": 3.3739100000000004,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 100,
+   "cache_creation_input_tokens": 439423,
+   "cache_read_input_tokens": 1936775,
+   "output_tokens": 39452,
+   "output_tokens_details": {
+    "thinking_tokens": 18063
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 439423
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "tools": {
+  "Bash": 51,
+  "Edit": 16
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-C-3/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-C-3/repo/internal/gateway/upstream_stall_test.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "git log --oneline -3 && grep -rn \"bodyStall\\|request body stalled\" --include=*.go | head -40"
+ ],
+ "result": {}
+}

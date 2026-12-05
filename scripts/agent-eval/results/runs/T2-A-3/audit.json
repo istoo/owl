@@ -1,0 +1,17 @@
+{
+ "tools": {
+  "Bash": 35,
+  "Edit": 2
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-A-3/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-A-3/repo/internal/gateway/upstream_stall_test.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "cd internal/gateway; cat upstream_stall.go; git log --oneline -5 -- upstream_stall.go upstream_stall_test.go",
+  "cd internal/gateway 2>/dev/null || cd /private/tmp/agent-eval/runs/T2-A-3/repo/internal/gateway; pwd; go version; grep -n \"^go \\|toolchain\" ../../go.mod; grep -rn \"stallGuard{\" . ; grep -rn \"go-versio"
+ ],
+ "result": {}
+}

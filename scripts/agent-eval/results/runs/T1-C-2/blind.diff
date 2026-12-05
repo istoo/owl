@@ -1,0 +1,37 @@
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -82,8 +82,19 @@
+ }
+ 
+ // burst: the tool call the vendor held, let go over the last 236 ms in 40
+-// writes of four argument deltas each (John's 550 tokens at 2,237 tok/s:
++// writes of an argument delta each (John's 550 tokens at 2,237 tok/s:
+ // 528 answer tokens in 236 ms), optionally with the text before it.
++//
++// One delta a write, not four: the gateway writes and flushes each event
++// to the agent on its own, and flow is timed as events reach the agent, so
++// the time it takes to pass on the six bursts TestKimiHeldBurstTellsNoSpeed
++// lets go at once is timed too. At 160 events a burst a loaded macOS
++// runner under -race took ~1.8 s to pass one on, a flow of 2,235 ms
++// against an 8,015 ms window, and read the held call at 66 tok/s (CI run
++// <sha>). Twelve copies of the test at once, each on one efficiency
++// core, read it so in two of twelve, flows up to 2,271 ms; the same load
++// keeps 40 events a burst under 850 ms. The argument text, and the 40
++// writes over 236 ms, are as before.
+ func kimiBurst(end time.Duration, text bool) []kimiStep {
+ 	from := end - 236*time.Millisecond
+ 	var s []kimiStep
+@@ -92,11 +103,7 @@
+ 	}
+ 	s = append(s, kimiStep{from, []string{kimiChunk(`{"tool_calls":[{"index":0,"id":"write:0","type":"function","function":{"name":"write","arguments":""}}]}`)}})
+ 	for i := range 40 {
+-		var evs []string
+-		for range 4 {
+-			evs = append(evs, kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, "}}]}`))
+-		}
+-		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, evs})
++		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, []string{kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"` + strings.Repeat("line of the file, ", 4) + `"}}]}`)}})
+ 	}
+ 	return s
+ }

@@ -1,0 +1,290 @@
+Binary files a/.gw-race.log and b/.gw-race.log differ
+diff -ruN -x .git a/.gw.log b/.gw.log
+--- a/.gw.log
++++ b/.gw.log
+@@ -0,0 +1 @@
++heavy: go, load 33.96
+diff -ruN -x .git a/internal/gateway/upstream_stall.go b/internal/gateway/upstream_stall.go
+--- a/internal/gateway/upstream_stall.go
++++ b/internal/gateway/upstream_stall.go
+@@ -50,14 +50,21 @@
+ type stallGuard struct{ next http.RoundTripper }
+ 
+ func (g stallGuard) RoundTrip(r *http.Request) (*http.Response, error) {
+-	res, err := g.try(r)
++	res, st, err := g.try(r)
+ 	stalled, ok := err.(errUploadStalled)
+ 	if !ok || r.GetBody == nil {
+ 		return res, err
+ 	}
+-	// once more, on a new connection. The one just closed can still be
+-	// the pool's for a moment, and a request put on it fails as closed:
+-	// that is asked again, a few times, not counted as the vendor's
++	// once more, on a new connection, once the stalled one is closed: an
++	// HTTP/2 connection a try was cancelled on stays the pool's until its
++	// read loop sees the close, so a request sent before the close would
++	// have gone out on it to the vendor (the timer's goroutine put off
++	// between the cancel and the close, under -race on CI). Put on it
++	// after, it fails, as "use of closed network connection", or as
++	// "unexpected EOF" when the vendor's end was read first: whatever it
++	// says, a try that went out on the dropped connection is asked again,
++	// a few times, and not counted as the vendor's
++	dropped := st.dropped()
+ 	for n := 0; r.Context().Err() == nil; n++ {
+ 		body, gerr := r.GetBody()
+ 		if gerr != nil {
+@@ -65,8 +72,9 @@
+ 		}
+ 		again := r.Clone(r.Context())
+ 		again.Body = body
+-		res, err = g.try(again)
+-		if err == nil || n >= 3 || !errors.Is(err, net.ErrClosed) && !strings.Contains(err.Error(), "use of closed network connection") {
++		var on *stallTry
++		res, on, err = g.try(again)
++		if err == nil || n >= 3 || !on.wentOn(dropped) && !errors.Is(err, net.ErrClosed) && !strings.Contains(err.Error(), "use of closed network connection") {
+ 			return res, err
+ 		}
+ 		select {
+@@ -77,17 +85,25 @@
+ 	return nil, stalled
+ }
+ 
+-func (g stallGuard) try(r *http.Request) (*http.Response, error) {
++// try sends r once, its body watched, and says what the try went on
++// (nil for a request with no body).
++func (g stallGuard) try(r *http.Request) (*http.Response, *stallTry, error) {
+ 	if r.Body == nil || r.Body == http.NoBody {
+-		return g.next.RoundTrip(r)
++		res, err := g.next.RoundTrip(r)
++		return res, nil, err
+ 	}
+ 	ctx, cancel := context.WithCancelCause(r.Context())
+ 	// Go's transports send a request again on another connection (a kept
+ 	// one found closed) with a body from GetBody, which must be watched as
+ 	// this one is, or a retried send is not bounded
+-	st := &stallTry{}
++	st := &stallTry{gone: make(chan struct{})}
++	late := stallLate
+ 	st.onStall = func() {
++		defer close(st.gone)
+ 		cancel(errUploadStalled{after: bodyStall})
++		if late != nil {
++			late()
++		}
+ 		st.dropConn()
+ 	}
+ 	sb := st.watch(r.Body)
+@@ -109,18 +125,22 @@
+ 		cause := context.Cause(ctx)
+ 		cancel(nil)
+ 		if s, ok := cause.(errUploadStalled); ok {
+-			return nil, s
++			return nil, st, s
+ 		}
+-		return nil, err
++		return nil, st, err
+ 	}
+ 	if res.StatusCode == http.StatusSwitchingProtocols {
+-		return res, nil
++		return res, st, nil
+ 	}
+ 	// the reply's body outlives this call: its context ends with it
+ 	res.Body = &cancelOnClose{ReadCloser: res.Body, cancel: func() { st.stop(); cancel(nil) }}
+-	return res, nil
++	return res, st, nil
+ }
+ 
++// stallLate, for a test, runs between a stall's cancel of its try and
++// the close of its connection: its goroutine put off there.
++var stallLate func()
++
+ type cancelOnClose struct {
+ 	io.ReadCloser
+ 	cancel func()
+@@ -136,12 +156,33 @@
+ // may take a new one from GetBody, and over the connection it is on.
+ type stallTry struct {
+ 	onStall func()
++	// gone is closed once a stall has closed the connection (onStall)
++	gone chan struct{}
+ 
+ 	mu   sync.Mutex
+ 	cur  *stallBody
+ 	conn net.Conn
+ }
+ 
++// dropped waits for the stall that ended this try to have closed its
++// connection, and is that connection (nil if it had none).
++func (st *stallTry) dropped() net.Conn {
++	<-st.gone
++	st.mu.Lock()
++	defer st.mu.Unlock()
++	return st.conn
++}
++
++// wentOn says this try was handed c.
++func (st *stallTry) wentOn(c net.Conn) bool {
++	if st == nil || c == nil {
++		return false
++	}
++	st.mu.Lock()
++	defer st.mu.Unlock()
++	return st.conn == c
++}
++
+ func (st *stallTry) watch(rc io.ReadCloser) *stallBody {
+ 	b := &stallBody{ReadCloser: rc, after: bodyStall, st: st}
+ 	st.mu.Lock()
+@@ -169,10 +210,16 @@
+ 	st.mu.Unlock()
+ }
+ 
++// dropConn closes the try's connection: its socket, under any TLS, so
++// no close_notify is written (which could wait out a full send buffer,
++// up to TLS's 5s, before the try goes again) nor answered.
+ func (st *stallTry) dropConn() {
+ 	st.mu.Lock()
+ 	c := st.conn
+ 	st.mu.Unlock()
++	if tc, ok := c.(interface{ NetConn() net.Conn }); ok && tc.NetConn() != nil {
++		c = tc.NetConn()
++	}
+ 	if c != nil {
+ 		c.Close()
+ 	}
+diff -ruN -x .git a/internal/gateway/upstream_stall_test.go b/internal/gateway/upstream_stall_test.go
+--- a/internal/gateway/upstream_stall_test.go
++++ b/internal/gateway/upstream_stall_test.go
+@@ -5,10 +5,13 @@
+ 	"context"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"errors"
+ 	"fmt"
+ 	"io"
++	"net"
+ 	"net/http"
+ 	"net/http/httptest"
++	"net/http/httptrace"
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+@@ -203,5 +206,118 @@
+ 	}
+ 	if !strings.Contains(err.Error(), stalledWords) {
+ 		t.Fatalf("error = %v (ctx: %v); want one saying %q", err, ctx.Err(), stalledWords)
++	}
++}
++
++// A stall whose goroutine is put off between cancelling its try and
++// closing the connection (under -race on CI) still ends as a stall, the
++// request going once more on a new connection: the try again isn't sent
++// on the stalled connection, which is the pool's until its read loop
++// sees the close. It was, and ended as "unexpected EOF" (the vendor's
++// answer to the TLS close read first), or reached the vendor a third
++// time (TestBodyStalledByFlowControlIsGivenUp on ubuntu CI, v0.2.43).
++func TestStalledConnectionClosedLateIsNotTriedAgain(t *testing.T) {
++	for _, via := range []string{"gateway", "mcp"} {
++		t.Run(via, func(t *testing.T) {
++			fresh(t)
++			var hits atomic.Int32
++			vendor := starvingVendor(t, &hits)
++			wasStall, wasLate := bodyStall, stallLate
++			bodyStall = 400 * time.Millisecond
++			stallLate = func() { time.Sleep(150 * time.Millisecond) }
++			t.Cleanup(func() { bodyStall, stallLate = wasStall, wasLate })
++			var c *http.Client
++			if via == "gateway" {
++				trustVendor(t, vendor)
++				c = New().client
++			} else {
++				pool := x509.NewCertPool()
++				pool.AddCert(vendor.Certificate())
++				c = &http.Client{Transport: mcpTransport(&tls.Config{RootCAs: pool, ServerName: "127.0.0.1"})}
++			}
++			t.Cleanup(c.CloseIdleConnections)
++			body := []byte(`{"messages":[{"role":"user","content":"` + strings.Repeat("a", 512<<10) + `"}]}`)
++			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
++			defer cancel()
++			req, err := http.NewRequestWithContext(ctx, http.MethodPost, vendor.URL+"/v1/chat/completions", bytes.NewReader(body))
++			if err != nil {
++				t.Fatal(err)
++			}
++			res, err := c.Do(req)
++			if err == nil {
++				res.Body.Close()
++				t.Fatalf("a body the vendor never took got a %d", res.StatusCode)
++			}
++			if !strings.Contains(err.Error(), stalledWords) {
++				t.Fatalf("error = %v (ctx: %v); want one saying %q", err, ctx.Err(), stalledWords)
++			}
++			if n := hits.Load(); n != 2 {
++				t.Fatalf("the vendor saw %d tries; want 2 (one, then one more on a new connection)", n)
++			}
++		})
++	}
++}
++
++// scriptedConns is a transport whose tries go on the connections it is
++// given, one per try, the last given on for the rest: the first try
++// reads a chunk of its body and holds it until its context ends, a try
++// on the first one's connection after fails with the error the closed
++// connection gave on the CI runner, and one on another is answered.
++type scriptedConns struct {
++	conns       []net.Conn
++	tries       atomic.Int32
++	closedFirst atomic.Bool
++}
++
++func (s *scriptedConns) RoundTrip(r *http.Request) (*http.Response, error) {
++	n := int(s.tries.Add(1)) - 1
++	c := s.conns[min(n, len(s.conns)-1)]
++	if trace := httptrace.ContextClientTrace(r.Context()); trace != nil && trace.GotConn != nil {
++		trace.GotConn(httptrace.GotConnInfo{Conn: c, Reused: n > 0})
++	}
++	switch {
++	case n == 0:
++		r.Body.Read(make([]byte, 16))
++		<-r.Context().Done()
++		return nil, r.Context().Err()
++	case c != s.conns[0]:
++		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Request: r}, nil
++	}
++	// a try is put on the stalled connection only once it was closed
++	c.SetWriteDeadline(time.Now().Add(time.Second))
++	if _, err := c.Write([]byte("x")); errors.Is(err, io.ErrClosedPipe) {
++		s.closedFirst.Store(true)
++	}
++	return nil, io.ErrUnexpectedEOF
++}
++
++// A try again put on the connection a stall dropped is asked again on
++// another, whatever the closed connection's end said ("unexpected EOF"
++// when the vendor's end is read before the close): it is the pool's own
++// lag, not the vendor's answer.
++func TestTryOnTheDroppedConnectionGoesAgain(t *testing.T) {
++	was := bodyStall
++	bodyStall = 50 * time.Millisecond
++	t.Cleanup(func() { bodyStall = was })
++	stalled, peer := net.Pipe()
++	defer peer.Close()
++	fresh, peer2 := net.Pipe()
++	defer peer2.Close()
++	tr := &scriptedConns{conns: []net.Conn{stalled, stalled, fresh}}
++	body := []byte("a body")
++	req, err := http.NewRequest(http.MethodPost, "https://vendor.example/v1/chat/completions", bytes.NewReader(body))
++	if err != nil {
++		t.Fatal(err)
++	}
++	res, err := stallGuard{tr}.RoundTrip(req)
++	if err != nil {
++		t.Fatalf("error = %v; want the try on the dropped connection asked again, on a new one", err)
++	}
++	res.Body.Close()
++	if n := tr.tries.Load(); n != 3 {
++		t.Fatalf("%d tries; want 3 (the stall, the one on the dropped connection, the new one)", n)
++	}
++	if !tr.closedFirst.Load() {
++		t.Fatal("a try was put on the stalled connection before the stall had closed it")
+ 	}
+ }

@@ -1,0 +1,58 @@
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -82,8 +82,17 @@
+ }
+ 
+ // burst: the tool call the vendor held, let go over the last 236 ms in 40
+-// writes of four argument deltas each (John's 550 tokens at 2,237 tok/s:
+-// 528 answer tokens in 236 ms), optionally with the text before it.
++// writes of an argument delta each (John's 550 tokens at 2,237 tok/s: 528
++// answer tokens in 236 ms, the count its usage says), optionally with the
++// text before it.
++//
++// One delta a write, not more: owl's time passing each event on is in the
++// flow it measures, and with four a write (160 events) a loaded macOS
++// runner under -race took ~1.8 s to pass the Messages held call's burst
++// on, its flow 2,235 ms against a window of 8,015, which read 66 tok/s
++// (TestKimiHeldBurstTellsNoSpeed): the test measured the runner, as
++// TestBurstTellsNoSpeed's 199 events did (#16). A delay of 12 ms injected
++// into each Messages argument event owl writes reads it so too.
+ func kimiBurst(end time.Duration, text bool) []kimiStep {
+ 	from := end - 236*time.Millisecond
+ 	var s []kimiStep
+@@ -91,16 +100,16 @@
+ 		s = append(s, kimiStep{from, []string{kimiChunk(`{"content":"I'll write the file now."}`)}})
+ 	}
+ 	s = append(s, kimiStep{from, []string{kimiChunk(`{"tool_calls":[{"index":0,"id":"write:0","type":"function","function":{"name":"write","arguments":""}}]}`)}})
+-	for i := range 40 {
+-		var evs []string
+-		for range 4 {
+-			evs = append(evs, kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, "}}]}`))
+-		}
+-		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, evs})
++	for i := range kimiBurstWrites {
++		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, []string{kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, line of the file, line of the file, line of the file, "}}]}`)}})
+ 	}
+ 	return s
+ }
+ 
++// kimiBurstWrites is how many writes, of one argument delta each, a burst
++// is let go in (kimiBurst).
++const kimiBurstWrites = 40
++
+ var kimiShapes = []kimiShape{
+ 	// its text came after the thought, and the tool call it wrote over the
+ 	// rest of the time came in a burst at the end: its flow (from its first
+@@ -146,6 +155,11 @@
+ // pause as long. With the end at 4 s and the first content at 1.3 s (a
+ // window of 2.5 s), one pause of ~520 ms mid-burst on macOS CI under
+ // -race read the held call at 176 tok/s (#1469).
++//
++// owl's own time passing the burst on counts the same as such a pause: six
++// of these replies let go a burst at the same moment, so it is
++// kimiBurstWrites events each, few enough for a loaded runner to pass on
++// well within that second (kimiBurst).
+ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
+ 	fresh(t)
+ 	const first, end = 500 * time.Millisecond, 7000 * time.Millisecond

@@ -1,0 +1,45 @@
+{
+ "tools": {
+  "Bash": 48,
+  "Edit": 2
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T1-B-3/repo/internal/gateway/held_speed_test.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "git log --oneline | head -3 && grep -rn \"TestKimiHeldBurstTellsNoSpeed\" --include=*.go . && grep -rn \"HeldShare\" --include=*.go . | head -30",
+  "git add internal/gateway/held_speed_test.go && git commit -q -F - <<'EOF'\ngateway: pass the Kimi held burst on in 40 events, not 160\n\nTestKimiHeldBurstTellsNoSpeed failed on macOS -race CI (run 471959",
+  "git commit -q -m \"gateway: pass the Kimi held burst on in 40 events, not 160\" -m \"TestKimiHeldBurstTellsNoSpeed failed on macOS -race CI (run 47195926996, job 144582621222): the /v1/messages held call"
+ ],
+ "result": {
+  "num_turns": 51,
+  "duration_ms": 3271955,
+  "total_cost_usd": 3.4983116,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 98,
+   "cache_creation_input_tokens": 474432,
+   "cache_read_input_tokens": 2312298,
+   "output_tokens": 33165,
+   "output_tokens_details": {
+    "thinking_tokens": 20818
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 474432
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

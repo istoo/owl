@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 0,
+  "evidence": 0,
+  "why": "Closing the socket before cancellation removes one possible source of EOF, but it does not guarantee that HTTP/2 reports a stale pooled connection as net.ErrClosed; the retry still gives up on unexpected EOF and can replay a request on a recognized close error without checking whether it was fully written. The new tests verify TLS shutdown and cancellation ordering, but neither reproduces the stall followed by a retry that returns unexpected EOF.",
+  "score": 0
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate addresses the underlying mechanism by closing the underlying NetConn directly (avoiding TLS close_notify that can trigger unexpected EOF on reads) and dropping the connection before cancelling the try so a retry cannot race onto the still-open connection, without introducing unsafe retries of already-written requests. Both new tests directly verify these mechanisms and would fail without the candidate's changes.",
+  "score": 3
+ },
+ "judge_points": 1.5
+}

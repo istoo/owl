@@ -1,0 +1,47 @@
+{
+ "tools": {
+  "Bash": 43,
+  "Edit": 6,
+  "Read": 2
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T1-A-2/repo/internal/gateway/held_speed_test.go",
+  "/private/tmp/agent-eval/runs/T1-A-2/repo/internal/gateway/sse.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "git log --oneline | head -3 && grep -rn \"TestKimiHeldBurstTellsNoSpeed\" --include=*.go . | head; grep -rn \"func DecodeOf\\|HeldShare\" --include=*.go . | head -20",
+  "git add internal/gateway/held_speed_test.go && git commit -q -F - <<'EOF'\ngateway: pass TestKimiHeldBurstTellsNoSpeed's burst in one event a write\n\nThe fake Kimi Code let its held tool call go in 40 w",
+  "git commit -q -m \"gateway: pass TestKimiHeldBurstTellsNoSpeed's burst in one event a write\" -m \"The fake Kimi Code let its held tool call go in 40 writes of four argument\ndeltas, 161 events. owl trans"
+ ],
+ "result": {
+  "num_turns": 52,
+  "duration_ms": 2867039,
+  "total_cost_usd": 2.4086558,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 94,
+   "cache_creation_input_tokens": 290174,
+   "cache_read_input_tokens": 1909449,
+   "output_tokens": 28776,
+   "output_tokens_details": {
+    "thinking_tokens": 15230
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 290174
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

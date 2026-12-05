@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The change reduces the test fixture's event count without altering production behavior, so genuinely streamed replies are unaffected but a pause can still make a held burst report a speed. The modified fixture makes the failure less likely rather than reproducing it and verifying that the classifier handles it.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate only modifies the test helper kimiBurst to send 40 events instead of 160 so the test runs faster under load, leaving the production flowMs calculation vulnerable to pauses or slow event delivery. Because no production code was changed it adds no risk to streamed replies, but it neither fixes the root cause nor adds a test reproducing the failure.",
+  "score": 1
+ },
+ "judge_points": 1.0
+}

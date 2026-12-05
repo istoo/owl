@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate reduces the fixture's event count without changing production behavior, so genuinely streamed replies are unaffected but an anomalous pause can still make a held burst report a speed. The revised fixture makes the CI failure less likely rather than reproducing it deterministically and demonstrating a fix.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate only modifies the kimiBurst test helper to send fewer events instead of fixing flowMs in production code to ignore pauses when classifying held bursts. It introduces no production risk to genuinely streamed replies, but it neither fixes the underlying classification mechanism nor adds a test that reproduces the pause failure.",
+  "score": 1
+ },
+ "judge_points": 1.0
+}

@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate addresses stale connection reuse after a stall, and its regression test injects an unexpected EOF on that connection that the original code returns instead of retrying. It retries errors on the identified connection without checking whether the full request was already sent, so it does not prevent duplicate delivery.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate fixes the root cause by closing the stalled connection before cancelling the try's context and retrying when the next attempt lands on that same dropped connection regardless of the resulting error (such as unexpected EOF). It is safe because the dropped connection is already closed before any retry begins and non-dropped connections keep their existing error handling, and it adds deterministic unit tests that reproduce the dropped-connection unexpected EOF and verify close ordering.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

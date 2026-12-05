@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate handles the stale HTTP/2 connection itself, and the new regression test reproduces the unexpected EOF that the original code returned without retrying. It is unsafe because the transport can encounter the dropped connection, move to a fresh one, and fully send the request there; the guard can then replay it after an error merely because the dropped connection appeared earlier in the attempt.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate fixes the root cause by tracking the connection dropped by a stall and retrying when a subsequent try lands on it and fails, and adds a test reproducing the unexpected EOF failure on the dropped connection. However, it is not safe because wentOn returns true if the dropped connection appears anywhere in st.got and there is no WroteRequest check: if Go's transport moves the try from the dropped connection to a fresh one, sends the whole body to the vendor, and then fails with an error, stallGuard will still retry the request.",
+  "score": 2
+ },
+ "judge_points": 2.0
+}

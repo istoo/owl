@@ -1,0 +1,38 @@
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -82,8 +82,19 @@
+ }
+ 
+ // burst: the tool call the vendor held, let go over the last 236 ms in 40
+-// writes of four argument deltas each (John's 550 tokens at 2,237 tok/s:
+-// 528 answer tokens in 236 ms), optionally with the text before it.
++// writes of an argument delta each (John's 550 tokens at 2,237 tok/s: 528
++// answer tokens in 236 ms), optionally with the text before it.
++//
++// The burst is timed as owl writes it to the agent, so the time owl takes
++// to pass it on is in its flow, and the test's six bursts come at the same
++// moment. With four deltas a write, ~970 events at once, a gateway shard
++// under -race on a 3-core macOS runner (one shard a core) fell ~1.7 s
++// behind passing them on as Messages: the held call's flow read 2,235 ms
++// against an 8,015 ms window, and 66 tok/s (run <sha>). A sleep of
++// 12 ms an argument delta in the Messages encoder gives that red here;
++// with one delta a write the same sleep keeps its flow a quarter as long.
++// What the test is of, the vendor's burst over a couple of hundred
++// milliseconds in many writes, is the same: the tokens are its usage's.
+ func kimiBurst(end time.Duration, text bool) []kimiStep {
+ 	from := end - 236*time.Millisecond
+ 	var s []kimiStep
+@@ -92,11 +103,7 @@
+ 	}
+ 	s = append(s, kimiStep{from, []string{kimiChunk(`{"tool_calls":[{"index":0,"id":"write:0","type":"function","function":{"name":"write","arguments":""}}]}`)}})
+ 	for i := range 40 {
+-		var evs []string
+-		for range 4 {
+-			evs = append(evs, kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, "}}]}`))
+-		}
+-		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, evs})
++		s = append(s, kimiStep{from + time.Duration(i)*6*time.Millisecond, []string{kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, "}}]}`)}})
+ 	}
+ 	return s
+ }

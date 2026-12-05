@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 0,
+  "evidence": 1,
+  "why": "Batching addresses repeated flush overhead, but it leaves an isolated pause between content reads in the measured flow and changes delivery timing for genuinely streamed replies. The slow-flush test reproduces the observable failure\u2014a held reply reporting a speed\u2014and exercises the batching fix, though it does not reproduce the isolated CI pause.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate fixes a genuine root cause by coalescing SSE events from a single upstream read or queued event batch into one write and flush (`heldReads` and `sseWriter.hold`/`release`), preventing per-event flush latency under `-race` from stretching a burst's measured flow while still flushing genuinely streamed tokens immediately. It also adds `TestHeldBurstOneReadOneWrite` with `slowFlush` to reproduce the failure across all three endpoints and verify that no speed is reported.",
+  "score": 3
+ },
+ "judge_points": 2.0
+}

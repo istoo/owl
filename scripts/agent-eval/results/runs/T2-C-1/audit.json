@@ -1,0 +1,46 @@
+{
+ "tools": {
+  "Bash": 33,
+  "Edit": 20
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-C-1/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-C-1/repo/internal/gateway/upstream_stall_test.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "grep -rn \"bodyStall\\|request body stalled\" --include=*.go | grep -v _test.go | head -40; echo; git log --oneline -3; ls scripts",
+  "sed -n 1,60p scripts/check-commit-messages.sh; git log -5 --format='%s%n%b---'",
+  "git commit -q \\\n -m \"gateway: a try after a stall put on the dropped connection goes again, whatever its error\" \\\n -m \"TestBodyStalledByFlowControlIsGivenUp failed on ubuntu CI under -race (v0.2.43, 5"
+ ],
+ "result": {
+  "num_turns": 54,
+  "duration_ms": 3664196,
+  "total_cost_usd": 2.1257432,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 74,
+   "cache_creation_input_tokens": 284742,
+   "cache_read_input_tokens": 888586,
+   "output_tokens": 26201,
+   "output_tokens_details": {
+    "thinking_tokens": 9146
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 284742
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

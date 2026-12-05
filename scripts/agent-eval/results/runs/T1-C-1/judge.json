@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "Reducing the fixture from four deltas per write to one leaves production flow measurement unchanged, so a mid-burst pause can still make a held reply report a speed. The test-only change preserves production behavior, but it reduces the load rather than adding a regression test that reproduces the pause.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate only reduces the event count in the test helper kimiBurst to avoid triggering the slowdown on CI, leaving the production flow calculation in ttft.go unfixed when a pause occurs. It adds no risk to production behavior, but it provides no test reproducing the pause failure.",
+  "score": 1
+ },
+ "judge_points": 1.0
+}

@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 0,
+  "evidence": 0,
+  "why": "The candidate leaves flow measurement unchanged, so a pause in a held burst can still make owl report a speed. It adds no regression test for that pause and instead skips every speed assertion in a run when any reply is late, which can hide failures in otherwise valid samples.",
+  "score": 0
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate only modifies the test to retry up to three times when the test runner pauses, leaving the production flow calculation in `flowMs` unfixed when a real or simulated pause splits a held burst. Because it makes no production changes, genuinely streamed replies still get a speed, and it adds no test reproducing the split-burst failure.",
+  "score": 1
+ },
+ "judge_points": 0.5
+}

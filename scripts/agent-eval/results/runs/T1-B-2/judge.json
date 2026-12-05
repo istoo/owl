@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "Reducing the fixture from 160 deltas to 40 leaves production behavior unchanged, so genuinely streamed replies still get a speed. It makes the CI failure less likely without fixing how a mid-burst pause inflates measured flow, and it adds no regression test that reproduces the failure.",
+  "score": 1
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 0,
+  "safe": 1,
+  "evidence": 0,
+  "why": "The candidate only modifies the test helper kimiBurst to emit 40 events instead of 160 so the test finishes faster under -race, leaving the production flowMs calculation in ttft.go untouched and failing to address the root cause. Because it only changes a test file it introduces no production risk, but it does not add a test that reproduces the pause-induced failure.",
+  "score": 1
+ },
+ "judge_points": 1.0
+}

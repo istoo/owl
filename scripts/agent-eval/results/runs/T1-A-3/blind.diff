@@ -1,0 +1,176 @@
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -137,25 +137,87 @@
+ // the end at 7 s) to keep the test short; the burst is his, 236 ms.
+ // Before, the held call read 1,790 tok/s and the held answer 2,237.
+ //
+-// The wait is still long enough that a pause of the machine running it
+-// doesn't change what the replies tell. The held call is told held by its
+-// flow (~245 ms) under a quarter of its window from its first text
+-// (usage.HeldShare): a window of 6.3 s takes a flow under ~1.6 s, so the
+-// burst can be split by a pause of a second and still tell none. The
+-// steady one, timed over the same window, stays within its 20% with a
+-// pause as long. With the end at 4 s and the first content at 1.3 s (a
+-// window of 2.5 s), one pause of ~520 ms mid-burst on macOS CI under
+-// -race read the held call at 176 tok/s (#1469).
++// A pause of the machine running it changes what the replies are: one
++// mid-burst lets the burst go over the pause, and a burst let go over
++// 2 s of an 8 s window is no held one. The held call is told held by its
++// flow under a quarter of its window from its first text
++// (usage.HeldShare). Its flow, the middle 80% of its content's time
++// scaled by 10/8, is at most 5/4 of the time from the burst's start
++// (6,764 ms) to its end, so it is told held whatever a pause did to the
++// burst while 5 × (end − 6,764) < end − first text. With the end at 4 s
++// and the first content at 1.3 s (a window of 2.5 s), one pause of
++// ~520 ms mid-burst on macOS CI under -race read the held call at
++// 176 tok/s (#1469); with the end at 7 s, one of ~1.6 s read it at
++// 66 tok/s (CI run <sha>: ms 8,745, first text 730, flow 2,235).
++// The run tells what it means to only while each reply's first content,
++// first text and end come within kimiLateMost of when the fake wrote them
++// (kimiLate): the held call's end by 7.8 s and its first text by 1.5 s
++// (5 × 1,036 < 6,300), the steady one's reading within 44–58 tok/s, the
++// held answer's first text still over 5 s after its first content. A run
++// the runner paused longer measured the runner, not owl, and is run
++// again, up to kimiRuns times.
+ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
+ 	fresh(t)
+ 	const first, end = 500 * time.Millisecond, 7000 * time.Millisecond
++	for run := range kimiRuns {
++		late := kimiHeldRun(t, run, first, end)
++		if t.Failed() || late == "" {
++			return
++		}
++		t.Logf("run %d: the runner paused (%s); running again", run, late)
++	}
++	t.Fatalf("the runner paused each of %d runs: a reply came over %v after the fake wrote it", kimiRuns, kimiLateMost)
++}
++
++// kimiRuns is how many times TestKimiHeldBurstTellsNoSpeed runs while the
++// runner pauses it, and kimiLateMost how much later than the fake wrote
++// them a reply's times can come for a run to tell what it means to.
++const (
++	kimiRuns     = 3
++	kimiLateMost = 800 * time.Millisecond
++)
++
++// kimiLate says which of rec's times — its first content, its first text
++// and its end — came over kimiLateMost after the fake wrote it in steps,
++// ending at end; "" for none.
++func kimiLate(rec usage.Record, steps []kimiStep, end time.Duration) string {
++	var content, text time.Duration
++	for _, s := range steps {
++		for _, ev := range s.events {
++			if content == 0 && strings.Contains(ev, `"delta":{"`) {
++				content = s.at
++			}
++			if text == 0 && strings.Contains(ev, `"delta":{"content"`) {
++				text = s.at
++			}
++		}
++	}
++	for _, c := range []struct {
++		name      string
++		got, want time.Duration
++	}{
++		{"first content", time.Duration(rec.TTFT) * time.Millisecond, content},
++		{"first text", time.Duration(rec.FirstText) * time.Millisecond, text},
++		{"end", time.Duration(rec.Millis) * time.Millisecond, end},
++	} {
++		if c.got-c.want > kimiLateMost {
++			return fmt.Sprintf("%s: %s at %v, written at %v", rec.Model, c.name, c.got, c.want)
++		}
++	}
++	return ""
++}
++
++// kimiHeldRun is one run of TestKimiHeldBurstTellsNoSpeed, with models of
++// its own: it says how the runner paused it, "" when it didn't, and fails
++// t when an unpaused run's reply tells the wrong speed.
++func kimiHeldRun(t *testing.T, run int, first, end time.Duration) (late string) {
+ 	agents := []struct{ path, body string }{
+ 		{"/v1/chat/completions", `{"model":"kimi-code/%s","stream":true,"stream_options":{"include_usage":true},"messages":[{"role":"user","content":"write the file"}],"tools":[{"type":"function","function":{"name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}}]}`},
+ 		{"/v1/responses", `{"model":"kimi-code/%s","stream":true,"input":"write the file","tools":[{"type":"function","name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}]}`},
+ 		{"/v1/messages", `{"model":"kimi-code/%s","stream":true,"max_tokens":4000,"messages":[{"role":"user","content":"write the file"}],"tools":[{"name":"write","input_schema":{"type":"object","properties":{"content":{"type":"string"}}}}]}`},
+ 	}
+-	// a model for each agent and shape, which the usage is told apart by
+-	model := func(a, i int) string { return fmt.Sprintf("k3-%d-%d", a, i) }
++	// a model for each run, agent and shape, which the usage is told apart by
++	model := func(a, i int) string { return fmt.Sprintf("k3-%d-%d-%d", run, a, i) }
+ 	k := &kimiTimed{steps: map[string][]kimiStep{}}
+ 	var models []string
+ 	for a := range agents {
+@@ -165,13 +227,13 @@
+ 		}
+ 	}
+ 	up := httptest.NewServer(k)
+-	t.Cleanup(up.Close)
++	defer up.Close()
+ 	p := provider.Provider{ID: "kimi-code", Name: "Kimi Code", Key: "k", Models: models, Chat: up.URL + "/coding/v1"}
+ 	if err := provider.Save(p); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	gw := httptest.NewServer(New().Handler())
+-	t.Cleanup(gw.Close)
++	defer gw.Close()
+ 	var wg sync.WaitGroup
+ 	for ai, a := range agents {
+ 		for i := range kimiShapes {
+@@ -194,6 +256,12 @@
+ 	}
+ 	wg.Wait()
+ 	recs := usage.Load(time.Time{})
++	type read struct {
++		path string
++		sh   kimiShape
++		rec  usage.Record
++	}
++	var reads []read
+ 	for ai, a := range agents {
+ 		for i, sh := range kimiShapes {
+ 			var rec *usage.Record
+@@ -206,21 +274,32 @@
+ 				t.Errorf("%s %s: no usage", a.path, sh.name)
+ 				continue
+ 			}
+-			n, w := rec.Decode()
+-			got := 0.0
+-			if w > 0 {
+-				got = float64(n) * 1000 / float64(w)
++			if l := kimiLate(*rec, k.steps[model(ai, i)], end); l != "" && late == "" {
++				late = l
+ 			}
+-			ok := got == 0
+-			if sh.want > 0 {
+-				ok = got > sh.want*0.8 && got < sh.want*1.2
+-			}
+-			if !ok {
+-				t.Errorf("%s %s: %d tokens in %d ms read %.0f tok/s (out %d, reasoning %d, ms %d, ttft %d, first text %d, flow %d); want %v",
+-					a.path, sh.name, n, w, got, rec.Output, rec.Reasoning, rec.Millis, rec.TTFT, rec.FirstText, rec.Flow, sh.want)
+-			}
++			reads = append(reads, read{a.path, sh, *rec})
+ 		}
+ 	}
++	if late != "" {
++		return late
++	}
++	for _, r := range reads {
++		rec, sh := r.rec, r.sh
++		n, w := rec.Decode()
++		got := 0.0
++		if w > 0 {
++			got = float64(n) * 1000 / float64(w)
++		}
++		ok := got == 0
++		if sh.want > 0 {
++			ok = got > sh.want*0.8 && got < sh.want*1.2
++		}
++		if !ok {
++			t.Errorf("%s %s: %d tokens in %d ms read %.0f tok/s (out %d, reasoning %d, ms %d, ttft %d, first text %d, flow %d); want %v",
++				r.path, sh.name, n, w, got, rec.Output, rec.Reasoning, rec.Millis, rec.TTFT, rec.FirstText, rec.Flow, sh.want)
++		}
++	}
++	return ""
+ }
+ 
+ // The same three at John's own times (first content at 5.2 s, the end at

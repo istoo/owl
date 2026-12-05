@@ -1,0 +1,49 @@
+{
+ "tools": {
+  "Bash": 46,
+  "Edit": 3,
+  "Read": 1
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T1-A-3/repo/internal/gateway/held_speed_test.go"
+ ],
+ "agent_docs": {
+  "docs/subsystems/gateway-sessions.md": 2,
+  "agent-workflow.md": 1
+ },
+ "agent_docs_read": [],
+ "outside": [
+  "git log --oneline | head; grep -rn \"TestKimiHeldBurstTellsNoSpeed\" --include=*.go . | head; grep -rn \"HeldShare\" --include=*.go . | head -30",
+  "cd /private/tmp/agent-eval/runs/T1-A-3/repo; ls; ls docs | head -30; git remote -v",
+  "cd /private/tmp/agent-eval/runs/T1-A-3/repo; git add internal/gateway/held_speed_test.go; git commit -q -F - <<'EOF' 2>&1 || git commit -q -m \"gateway: TestKimiHeldBurstTellsNoSpeed tells a paused run"
+ ],
+ "result": {
+  "num_turns": 51,
+  "duration_ms": 2941152,
+  "total_cost_usd": 2.5551247999999998,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 98,
+   "cache_creation_input_tokens": 285719,
+   "cache_read_input_tokens": 1933389,
+   "output_tokens": 36973,
+   "output_tokens_details": {
+    "thinking_tokens": 19403
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 285719
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

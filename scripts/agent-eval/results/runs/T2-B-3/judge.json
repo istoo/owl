@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The patch waits for the stalled connection to close and retries an unexpected EOF from that same pooled connection; the regression test reproduces that sequence and fails without the fix. The closed-network error fallback still permits replay on a different connection without checking whether the full request was already written.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate fixes the root cause by waiting for the stalled connection to finish closing before returning and retrying any failure that lands on that same dropped connection (including unexpected EOF). It is safe because the dropped connection is already closed before any retry begins\u2014preventing a retry from reaching the vendor\u2014and failures on any other connection are not retried unless they are explicit closed-connection errors; the new TestStallRetryOnTheDroppedConnection reproduces the issue and verifies both the retry and the close ordering.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

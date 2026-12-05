@@ -1,0 +1,50 @@
+{
+ "tools": {
+  "Bash": 44,
+  "Edit": 25,
+  "Read": 2
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-B-2/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-B-2/repo/internal/gateway/upstream_stall_test.go",
+  "/private/tmp/agent-eval/runs/T2-B-2/repo/internal/netproxy/calm.go"
+ ],
+ "agent_docs": {},
+ "agent_docs_read": [],
+ "outside": [
+  "git log --oneline -3 && grep -rn \"bodyStall\\|request body stalled\" --include=*.go | head -50",
+  "sed -n 1,60p scripts/check-commit-messages.sh; git log -5 --format='%s%n%b---'",
+  "git add internal/gateway/upstream_stall.go internal/gateway/upstream_stall_test.go && git commit -q \\\n -m \"gateway: a stalled body's retry is kept off the connection dropped for it\" \\\n -m \"TestBodySta",
+  "msg=$(git log -1 --format=%B) && new=${msg/Both runs passed with the fix in./With the fix in, the stall tests passed under the close_notify delay and under a delay in the calm connection's reader noti",
+  "git log -1 --format=%B > \"$TMPDIR/owl-msg.txt\" && sed -i '' 's/Both runs passed with the fix in\\./With the fix in, the stall tests passed under the close_notify delay and under a delay in the calm con"
+ ],
+ "result": {
+  "num_turns": 72,
+  "duration_ms": 4380724,
+  "total_cost_usd": 3.9259476,
+  "is_error": false,
+  "subtype": "success",
+  "usage": {
+   "input_tokens": 108,
+   "cache_creation_input_tokens": 499853,
+   "cache_read_input_tokens": 2585453,
+   "output_tokens": 45458,
+   "output_tokens_details": {
+    "thinking_tokens": 21767
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 499853
+   },
+   "inference_geo": "global",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  }
+ }
+}

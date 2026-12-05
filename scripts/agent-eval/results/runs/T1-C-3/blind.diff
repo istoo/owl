@@ -1,0 +1,281 @@
+diff -ruN -x .git a/internal/gateway/continuation.go b/internal/gateway/continuation.go
+--- a/internal/gateway/continuation.go
++++ b/internal/gateway/continuation.go
+@@ -672,7 +672,16 @@
+ 						enc.keepalive()
+ 					}
+ 				})
+-				serr = readSSEAlive(rd, func(_, data string) error {
++				// what one read of the upstream says goes to the client in
++				// one write (heldReads): a burst written an event at a
++				// time came to the agent as slowly as owl wrote it
++				reads := &heldReads{r: rd, sw: sw, mu: &wmu, over: func() error {
++					if cut || relooped {
++						return errStreamCut
++					}
++					return nil
++				}}
++				serr = readSSEAlive(reads, func(_, data string) error {
+ 					wmu.Lock()
+ 					defer wmu.Unlock()
+ 					heard()
+@@ -699,6 +708,9 @@
+ 					heard()
+ 					alive()
+ 				})
++				wmu.Lock()
++				sw.release()
++				wmu.Unlock()
+ 				stopKeep()
+ 				res.Body.Close()
+ 				if errors.Is(serr, errStreamCut) || errors.Is(serr, errDoneSaid) {
+diff -ruN -x .git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+--- a/internal/gateway/gateway.go
++++ b/internal/gateway/gateway.go
+@@ -10184,10 +10184,12 @@
+ 
+ // relayEvents hands see each of events until they end or see says stop,
+ // keeping the client of sw alive while none comes (keepaliveEvery, for up
+-// to keepaliveLongest since the last).
++// to keepaliveLongest since the last). The events already waiting go to
++// the client in one write (sseWriter.hold), as a burst came.
+ func relayEvents(events <-chan Event, sw *sseWriter, enc streamEncoder, see func(Event) bool) {
+ 	tick := time.NewTicker(keepaliveEvery)
+ 	defer tick.Stop()
++	defer sw.release()
+ 	last := time.Now()
+ 	for {
+ 		select {
+@@ -10196,8 +10198,14 @@
+ 				return
+ 			}
+ 			last = time.Now()
++			if len(events) > 0 {
++				sw.hold()
++			}
+ 			if !see(ev) {
+ 				return
++			}
++			if len(events) == 0 {
++				sw.release()
+ 			}
+ 		case <-tick.C:
+ 			if time.Since(last) < keepaliveLongest && sw.quiet() >= keepaliveEvery/2 {
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -279,3 +279,86 @@
+ 		}
+ 	}
+ }
++
++// slowFlush is an agent's end of the gateway whose every flush takes
++// gap, as one did on a loaded macOS CI runner under -race (~10 ms).
++type slowFlush struct {
++	*httptest.ResponseRecorder
++	gap time.Duration
++}
++
++func (s slowFlush) Flush() {
++	s.ResponseRecorder.Flush()
++	time.Sleep(s.gap)
++}
++
++// A burst that comes in one read of the vendor's stream goes to the agent
++// in one write, whatever its protocol, so the time owl takes to write it
++// isn't read as the vendor's. A translated reply was written an event at
++// a time, each flushed: on macOS CI under -race the held call's 160
++// argument deltas came to Claude Code over 2 s, a flow of 2,235 ms
++// against an 8,015 ms window, and it read 66 tok/s
++// (TestKimiHeldBurstTellsNoSpeed). Here each flush takes 10 ms, and the
++// whole burst comes in one write 1.5 s after the reply's first text:
++// written an event at a time, its flow was ~1.6 s, over a quarter of
++// its window.
++func TestHeldBurstOneReadOneWrite(t *testing.T) {
++	fresh(t)
++	const first, end = 100 * time.Millisecond, 1800 * time.Millisecond
++	steps := kimiThought(first)
++	steps = append(steps, kimiStep{first + 200*time.Millisecond, []string{kimiChunk(`{"content":"I'll write the file."}`)}})
++	burst := []string{kimiChunk(`{"tool_calls":[{"index":0,"id":"write:0","type":"function","function":{"name":"write","arguments":""}}]}`)}
++	for range 160 {
++		burst = append(burst, kimiChunk(`{"tool_calls":[{"index":0,"function":{"arguments":"line of the file, "}}]}`))
++	}
++	steps = append(steps, kimiStep{end, append(burst, kimiEnd("tool_calls", 550, 22)...)})
++	agents := []struct{ path, body string }{
++		{"/v1/chat/completions", `{"model":"kimi-code/%s","stream":true,"stream_options":{"include_usage":true},"messages":[{"role":"user","content":"write the file"}],"tools":[{"type":"function","function":{"name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}}]}`},
++		{"/v1/responses", `{"model":"kimi-code/%s","stream":true,"input":"write the file","tools":[{"type":"function","name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}]}`},
++		{"/v1/messages", `{"model":"kimi-code/%s","stream":true,"max_tokens":4000,"messages":[{"role":"user","content":"write the file"}],"tools":[{"name":"write","input_schema":{"type":"object","properties":{"content":{"type":"string"}}}}]}`},
++	}
++	k := &kimiTimed{steps: map[string][]kimiStep{}}
++	var models []string
++	for a := range agents {
++		m := fmt.Sprintf("k3-one-%d", a)
++		models = append(models, m)
++		k.steps[m] = steps
++	}
++	up := httptest.NewServer(k)
++	t.Cleanup(up.Close)
++	p := provider.Provider{ID: "kimi-code", Name: "Kimi Code", Key: "k", Models: models, Chat: up.URL + "/coding/v1"}
++	if err := provider.Save(p); err != nil {
++		t.Fatal(err)
++	}
++	h := New().Handler()
++	var wg sync.WaitGroup
++	for a, ag := range agents {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			w := slowFlush{httptest.NewRecorder(), 10 * time.Millisecond}
++			h.ServeHTTP(w, httptest.NewRequest("POST", ag.path, strings.NewReader(fmt.Sprintf(ag.body, models[a]))))
++			if w.Code != 200 || !strings.Contains(w.Body.String(), "line of the file") {
++				t.Errorf("%s: %d %s", ag.path, w.Code, w.Body)
++			}
++		}()
++	}
++	wg.Wait()
++	recs := usage.Load(time.Time{})
++	for a, ag := range agents {
++		var rec *usage.Record
++		for j := range recs {
++			if strings.HasSuffix(recs[j].Model, "/"+models[a]) || recs[j].Model == models[a] {
++				rec = &recs[j]
++			}
++		}
++		if rec == nil {
++			t.Errorf("%s: no usage", ag.path)
++			continue
++		}
++		if n, w := rec.Decode(); w != 0 {
++			t.Errorf("%s: %d tokens in %d ms read %d tok/s (ms %d, first text %d, flow %d); want none",
++				ag.path, n, w, int64(n)*1000/w, rec.Millis, rec.FirstText, rec.Flow)
++		}
++	}
++}
+diff -ruN -x .git a/internal/gateway/sse.go b/internal/gateway/sse.go
+--- a/internal/gateway/sse.go
++++ b/internal/gateway/sse.go
+@@ -7,6 +7,7 @@
+ 	"io"
+ 	"net/http"
+ 	"strings"
++	"sync"
+ 	"time"
+ )
+ 
+@@ -22,7 +23,12 @@
+ // wrote as a JSON line of its own is read as the data event it means
+ // (bareErrors).
+ func readSSEAlive(r io.Reader, fn func(event, data string) error, alive func()) error {
+-	if _, ok := r.(*bareErrorReader); !ok {
++	if h, ok := r.(*heldReads); ok {
++		// read under the scanner, past what bareErrors keeps of a line
++		if _, ok := h.r.(*bareErrorReader); !ok {
++			h.r = bareErrors(h.r)
++		}
++	} else if _, ok := r.(*bareErrorReader); !ok {
+ 		r = bareErrors(r)
+ 	}
+ 	sc := bufio.NewScanner(r)
+@@ -64,14 +70,82 @@
+ 	return sc.Err()
+ }
+ 
+-// sseWriter writes events to a client and flushes each one.
++// heldReads is an upstream's stream read with sw held over what each read
++// of it says (sseWriter.hold): what was held goes to the client before the
++// next read, which may wait on the vendor. mu is what sw is written under.
++// over, when not nil, is asked after each release: an error it gives ends
++// the read, as what was just written can end the try (a loop found in it,
++// holdWriter.onLoop), which used to be seen as each event was written.
++type heldReads struct {
++	r    io.Reader
++	sw   *sseWriter
++	mu   sync.Locker
++	over func() error
++}
++
++func (h *heldReads) Read(p []byte) (int, error) {
++	h.mu.Lock()
++	h.sw.release()
++	var err error
++	if h.over != nil {
++		err = h.over()
++	}
++	h.mu.Unlock()
++	if err != nil {
++		return 0, err
++	}
++	n, err := h.r.Read(p)
++	if n > 0 {
++		h.mu.Lock()
++		h.sw.hold()
++		h.mu.Unlock()
++	}
++	return n, err
++}
++
++// sseWriter writes events to a client and flushes each one, or, while
++// held, the events of one read of the upstream together (hold).
+ type sseWriter struct {
+ 	w     http.ResponseWriter
+ 	f     http.Flusher
+ 	begun bool
+ 	wrote time.Time // when the client was last written to
++	// holding: the events written go to the client at release, in one
++	// write, which held keeps
++	holding bool
++	held    bytes.Buffer
+ }
+ 
++// hold keeps the events written from here to release, which writes them
++// in one write. A vendor's burst comes many events to a read of its
++// stream (Kimi Code's held tool call: 160 argument deltas in 40 writes
++// over 236 ms), and each event translated went to the agent in a write
++// and a flush of its own: on a loaded macOS CI runner under -race those
++// took ~10 ms each, the burst reached the agent over 2 s, and the flow
++// firstToken times it by, as the agent gets it, read a held reply as a
++// steady one (TestKimiHeldBurstTellsNoSpeed, 66 tok/s). Held, what one
++// read of the upstream says goes on as it came, as a passed-through
++// stream's does. Whoever holds releases before waiting on the upstream
++// again, so nothing is kept from the agent while the vendor is silent.
++func (s *sseWriter) hold() { s.holding = true }
++
++// release writes what was held, and ends the hold.
++func (s *sseWriter) release() {
++	s.holding = false
++	s.out()
++}
++
++// out writes what is held, as it stays held.
++func (s *sseWriter) out() {
++	if s.held.Len() == 0 {
++		return
++	}
++	s.w.Write(s.held.Bytes())
++	s.held.Reset()
++	s.flush()
++	s.wrote = time.Now()
++}
++
+ func newSSEWriter(w http.ResponseWriter) *sseWriter {
+ 	f, _ := w.(http.Flusher)
+ 	return &sseWriter{w: w, f: f}
+@@ -115,6 +189,7 @@
+ // data, and fails on it ("unexpected end of JSON input").
+ func (s *sseWriter) comment(text string) {
+ 	s.begin()
++	s.out()
+ 	io.WriteString(s.w, ": "+text+"\n")
+ 	s.flush()
+ 	s.wrote = time.Now()
+@@ -142,6 +217,10 @@
+ 		b.Write(j)
+ 	}
+ 	b.WriteString("\n\n")
++	if s.holding {
++		s.held.Write(b.Bytes())
++		return
++	}
+ 	s.w.Write(b.Bytes())
+ 	s.flush()
+ 	s.wrote = time.Now()

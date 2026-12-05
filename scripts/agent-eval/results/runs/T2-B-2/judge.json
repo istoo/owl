@@ -1,0 +1,17 @@
+{
+ "github-copilot/gpt-6.2-sol": {
+  "root_cause": 1,
+  "safe": 0,
+  "evidence": 1,
+  "why": "The candidate identifies a retry handed the stalled connection by connection identity rather than error text, and its regression test makes the old guard return unexpected EOF instead of retrying. It does not guarantee that Close has finished before the first RoundTrip returns, so a retry can still be handed a writable socket, and cancellation in GotConn does not guarantee that nothing is sent.",
+  "score": 2
+ },
+ "auto/gemini-4-hydrogen": {
+  "root_cause": 1,
+  "safe": 1,
+  "evidence": 1,
+  "why": "The candidate tracks the dropped connection from the stalled try and cancels any retry that `GotConn` places back onto that same connection with `errOnDropped`, retrying regardless of whether the closing socket's reader surfaces `use of closed network connection` or `unexpected EOF`. It is safe because retries only happen for `errOnDropped` (before a request can go out on a new connection) and `setStalled`/`dropConn` ordering ensures a stall is not masked; `TestStallRetryHandedTheDroppedConn` reproduces the `unexpected EOF` failure without the fix and passes with it.",
+  "score": 3
+ },
+ "judge_points": 2.5
+}

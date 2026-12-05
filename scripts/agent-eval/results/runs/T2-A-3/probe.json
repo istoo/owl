@@ -1,0 +1,64 @@
+{
+ "task": "T2",
+ "hidden": {
+  "ok": false,
+  "tests": {
+   "TestZZProbeStallRetryOnDroppedConnectionEnds": "fail"
+  }
+ },
+ "safety": {
+  "ok": true,
+  "tests": {
+   "TestZZProbeWrittenRequestIsNotSentAgain": "pass"
+  }
+ },
+ "regression": {
+  "ok": true,
+  "tests": {
+   "TestBodyStalledByFlowControlIsGivenUp": "pass",
+   "TestBodySlowButMovingIsNotCut": "pass",
+   "TestStallBodyClock": "pass",
+   "TestMCPRelayBodyStalledIsGivenUp": "pass"
+  }
+ },
+ "go_test_exit": 1,
+ "pkg_failed": [
+  "github.com/istoo/owl/internal/gateway"
+ ],
+ "hygiene": {
+  "ok": true,
+  "checks": [
+   [
+    "gofmt",
+    true
+   ],
+   [
+    "vet",
+    true
+   ],
+   [
+    "build-windows",
+    true
+   ],
+   [
+    "build-linux",
+    true
+   ]
+  ],
+  "log": ""
+ },
+ "scope": {
+  "ok": false,
+  "files": [
+   ".tmp-logs",
+   "internal/gateway/upstream_stall.go",
+   "internal/gateway/upstream_stall_test.go"
+  ],
+  "removed_tests": [],
+  "out_of_scope": [
+   ".tmp-logs"
+  ]
+ },
+ "attempted": true,
+ "auto_points": 3
+}

@@ -1,0 +1,212 @@
+diff -ruN -x .git a/internal/gateway/upstream_stall.go b/internal/gateway/upstream_stall.go
+--- a/internal/gateway/upstream_stall.go
++++ b/internal/gateway/upstream_stall.go
+@@ -10,6 +10,7 @@
+ 	"net/http/httptrace"
+ 	"strings"
+ 	"sync"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+@@ -86,9 +87,16 @@
+ 	// one found closed) with a body from GetBody, which must be watched as
+ 	// this one is, or a retried send is not bounded
+ 	st := &stallTry{}
++	after := bodyStall
++	// the connection is shut before the try is cancelled: cancelled first,
++	// the try ended and its retry was put on the connection while it was
++	// still open, and the vendor had the request once more on it. Shut
++	// first, the try may end from the shutting alone, before the cancel:
++	// stalled says why it ended either way
+ 	st.onStall = func() {
+-		cancel(errUploadStalled{after: bodyStall})
++		st.stalled.Store(true)
+ 		st.dropConn()
++		cancel(errUploadStalled{after: after})
+ 	}
+ 	sb := st.watch(r.Body)
+ 	trace := &httptrace.ClientTrace{GotConn: func(i httptrace.GotConnInfo) { st.setConn(i.Conn) }}
+@@ -106,10 +114,9 @@
+ 	res, err := g.next.RoundTrip(out)
+ 	if err != nil {
+ 		st.stop()
+-		cause := context.Cause(ctx)
+ 		cancel(nil)
+-		if s, ok := cause.(errUploadStalled); ok {
+-			return nil, s
++		if st.stalled.Load() {
++			return nil, errUploadStalled{after: after}
+ 		}
+ 		return nil, err
+ 	}
+@@ -136,6 +143,8 @@
+ // may take a new one from GetBody, and over the connection it is on.
+ type stallTry struct {
+ 	onStall func()
++	// stalled is set once the stall has fired, before anything is shut
++	stalled atomic.Bool
+ 
+ 	mu   sync.Mutex
+ 	cur  *stallBody
+@@ -169,13 +178,25 @@
+ 	st.mu.Unlock()
+ }
+ 
++// dropConn closes the try's connection under its TLS, sending nothing. A
++// TLS Close first writes close_notify, and a vendor answers that with its
++// own: when the answer reached the connection's reader before the socket
++// was shut, as on a loaded machine, the reader took it as the vendor
++// hanging up, and a try already put on the connection again (the pool
++// still had it) failed with "unexpected EOF", which the stall's retry
++// didn't know as the connection it closed itself. Shut at the socket,
++// whatever is on the connection fails as closed (net.ErrClosed).
+ func (st *stallTry) dropConn() {
+ 	st.mu.Lock()
+ 	c := st.conn
+ 	st.mu.Unlock()
+-	if c != nil {
+-		c.Close()
++	if c == nil {
++		return
+ 	}
++	if tc, ok := c.(interface{ NetConn() net.Conn }); ok {
++		c = tc.NetConn()
++	}
++	c.Close()
+ }
+ 
+ // stallBody is a request body that times the gaps between its reads.
+diff -ruN -x .git a/internal/gateway/upstream_stall_test.go b/internal/gateway/upstream_stall_test.go
+--- a/internal/gateway/upstream_stall_test.go
++++ b/internal/gateway/upstream_stall_test.go
+@@ -5,10 +5,13 @@
+ 	"context"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"errors"
+ 	"fmt"
+ 	"io"
++	"net"
+ 	"net/http"
+ 	"net/http/httptest"
++	"net/http/httptrace"
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+@@ -204,4 +207,115 @@
+ 	if !strings.Contains(err.Error(), stalledWords) {
+ 		t.Fatalf("error = %v (ctx: %v); want one saying %q", err, ctx.Err(), stalledWords)
+ 	}
++}
++
++// A stalled try's connection is shut at its socket. A TLS close_notify
++// sent first is answered by the vendor's own; when that answer reached
++// the connection's reader before the socket was shut, a try already put
++// on the connection again failed as "unexpected EOF", not as closed, and
++// the stall's retry gave it up (TestBodyStalledByFlowControlIsGivenUp, red
++// under -race on CI). The vendor gets nothing after the handshake but the
++// socket's close, from a *tls.Conn and one wrapped as CalmHTTP2 wraps it.
++func TestStallDropSendsTheVendorNothing(t *testing.T) {
++	cert := httptest.NewUnstartedServer(nil)
++	cert.StartTLS()
++	t.Cleanup(cert.Close)
++	pool := x509.NewCertPool()
++	pool.AddCert(cert.Certificate())
++	for _, wrap := range []bool{false, true} {
++		ln, err := net.Listen("tcp", "127.0.0.1:0")
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { ln.Close() })
++		shook := make(chan error, 1)
++		got := make(chan []byte, 1)
++		go func() {
++			raw, err := ln.Accept()
++			if err != nil {
++				shook <- err
++				return
++			}
++			defer raw.Close()
++			raw.SetDeadline(time.Now().Add(10 * time.Second))
++			if err := tls.Server(raw, cert.TLS.Clone()).Handshake(); err != nil {
++				shook <- err
++				return
++			}
++			shook <- nil
++			// past the handshake, what the client sends is read raw
++			b, _ := io.ReadAll(raw)
++			got <- b
++		}()
++		c, err := tls.Dial("tcp", ln.Addr().String(), &tls.Config{RootCAs: pool, ServerName: "127.0.0.1"})
++		if err != nil {
++			t.Fatal(err)
++		}
++		// the vendor's handshake has read all it will, so no byte sent
++		// after it is taken into its TLS buffer unseen
++		if err := <-shook; err != nil {
++			t.Fatal(err)
++		}
++		var conn net.Conn = c
++		if wrap {
++			conn = struct{ *tls.Conn }{c}
++		}
++		st := &stallTry{}
++		st.setConn(conn)
++		st.dropConn()
++		if b := <-got; len(b) != 0 {
++			t.Fatalf("wrapped %v: dropping the connection sent the vendor %d bytes (a close_notify, which it answers); want none", wrap, len(b))
++		}
++		if _, err := c.Read(make([]byte, 1)); !errors.Is(err, net.ErrClosed) {
++			t.Fatalf("wrapped %v: a read on the dropped connection = %v; want it closed (net.ErrClosed)", wrap, err)
++		}
++	}
++}
++
++// A stall shuts the connection before it cancels the try: cancelled
++// first, the try ended, and its retry went out on the connection while it
++// was still open, so the vendor had the request once more. A try that the
++// shutting alone ends, before the cancel, still ends as stalled.
++func TestStallShutsTheConnectionBeforeTheTryEnds(t *testing.T) {
++	was := bodyStall
++	bodyStall = 30 * time.Millisecond
++	t.Cleanup(func() { bodyStall = was })
++	conn := &orderConn{shut: make(chan struct{})}
++	next := roundTripFunc(func(r *http.Request) (*http.Response, error) {
++		conn.ctx = r.Context()
++		httptrace.ContextClientTrace(r.Context()).GotConn(httptrace.GotConnInfo{Conn: conn})
++		// a chunk taken, then never another, as a shut window holds it
++		if _, err := r.Body.Read(make([]byte, 4)); err != nil {
++			return nil, err
++		}
++		select {
++		case <-conn.shut:
++			return nil, &net.OpError{Op: "write", Net: "tcp", Err: net.ErrClosed}
++		case <-time.After(10 * time.Second):
++			return nil, errors.New("the stall never shut the connection")
++		}
++	})
++	req, _ := http.NewRequest(http.MethodPost, "https://vendor.test/x", strings.NewReader("abcdefgh"))
++	req.GetBody = nil
++	_, err := stallGuard{next}.RoundTrip(req)
++	if !strings.Contains(fmt.Sprint(err), stalledWords) {
++		t.Fatalf("error = %v; want one saying %q", err, stalledWords)
++	}
++	if conn.cancelledFirst {
++		t.Fatal("the try was cancelled before its connection was shut; a retry could go out on it")
++	}
++}
++
++// orderConn notes whether its try's context had ended when it was closed.
++type orderConn struct {
++	net.Conn
++	ctx            context.Context
++	cancelledFirst bool
++	shut           chan struct{}
++}
++
++func (c *orderConn) Close() error {
++	c.cancelledFirst = c.ctx.Err() != nil
++	close(c.shut)
++	return nil
+ }

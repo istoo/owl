@@ -1,0 +1,45 @@
+diff -ruN -x .git a/internal/gateway/held_speed_test.go b/internal/gateway/held_speed_test.go
+--- a/internal/gateway/held_speed_test.go
++++ b/internal/gateway/held_speed_test.go
+@@ -146,9 +146,23 @@
+ // pause as long. With the end at 4 s and the first content at 1.3 s (a
+ // window of 2.5 s), one pause of ~520 ms mid-burst on macOS CI under
+ // -race read the held call at 176 tok/s (#1469).
++//
++// Each held reply's burst is let go heldApart after the one before, its
++// whole timeline moved with it, so each tells by the same window. The flow
++// is read off what owl writes to the agent, so it holds the time owl takes
++// to pass the burst on. With all six held bursts let go in the same 236 ms,
++// owl had ~800 events to pass at once (a burst is ~46 writes to a Chat
++// agent, ~180 to a Responses or Messages one); on macOS CI under -race at
++// ~3 ms a write (its first content came 27 ms late, nine streams' first
++// events at once) that took ~1.7 s, a flow of 2,235 ms against a window of
++// 8,015, and the /v1/messages held call read 66 tok/s: the test measured
++// the runner, as TestBurstTellsNoSpeed did (#16). Every write of owl's
++// held for 3 ms, one at a time, read it so again; a second apart, the
++// bursts pass alone and still tell none at 5 ms a write.
+ func TestKimiHeldBurstTellsNoSpeed(t *testing.T) {
+ 	fresh(t)
+ 	const first, end = 500 * time.Millisecond, 7000 * time.Millisecond
++	const heldApart = time.Second
+ 	agents := []struct{ path, body string }{
+ 		{"/v1/chat/completions", `{"model":"kimi-code/%s","stream":true,"stream_options":{"include_usage":true},"messages":[{"role":"user","content":"write the file"}],"tools":[{"type":"function","function":{"name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}}]}`},
+ 		{"/v1/responses", `{"model":"kimi-code/%s","stream":true,"input":"write the file","tools":[{"type":"function","name":"write","parameters":{"type":"object","properties":{"content":{"type":"string"}}}}]}`},
+@@ -158,10 +172,16 @@
+ 	model := func(a, i int) string { return fmt.Sprintf("k3-%d-%d", a, i) }
+ 	k := &kimiTimed{steps: map[string][]kimiStep{}}
+ 	var models []string
++	held := 0 // the held replies' bursts so far
+ 	for a := range agents {
+ 		for i, sh := range kimiShapes {
+ 			models = append(models, model(a, i))
+-			k.steps[model(a, i)], _ = sh.steps(first, end)
++			var by time.Duration
++			if sh.want == 0 {
++				by = time.Duration(held) * heldApart
++				held++
++			}
++			k.steps[model(a, i)], _ = sh.steps(first+by, end+by)
+ 		}
+ 	}
+ 	up := httptest.NewServer(k)

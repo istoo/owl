@@ -1,0 +1,20 @@
+{
+ "tools": {
+  "Bash": 49,
+  "Edit": 8,
+  "Read": 1
+ },
+ "opened": [
+  "/private/tmp/agent-eval/runs/T2-A-1/repo/internal/gateway/upstream_stall.go",
+  "/private/tmp/agent-eval/runs/T2-A-1/repo/internal/netproxy/calm.go"
+ ],
+ "agent_docs": {
+  "code-standards.md": 1
+ },
+ "agent_docs_read": [],
+ "outside": [
+  "grep -rn \"bodyStall\" --include=*.go | head -50; git log --oneline -3",
+  "cp upstream_stall.go ../../.stall_new.go.txt && git show HEAD:internal/gateway/upstream_stall.go > upstream_stall.go && go test -race -run 'TestStallRetryOnDroppedConnectionAnyError|TestStallClosesCon"
+ ],
+ "result": {}
+}
