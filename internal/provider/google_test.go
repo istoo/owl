@@ -210,7 +210,7 @@ func TestGeminiNeedsAProject(t *testing.T) {
 	_, err := g.project(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "owl accounts project gemini me@example.com") ||
 		!strings.Contains(err.Error(), "no longer supported") || !strings.Contains(err.Error(), "~/.gemini/.env") ||
-		!strings.Contains(err.Error(), "add it under Antigravity in owl") {
+		!strings.Contains(err.Error(), "Gemini API key") || strings.Contains(err.Error(), "add it under Antigravity in owl") {
 		t.Fatalf("err = %v", err)
 	}
 	if len(f.onboards) != 0 {
