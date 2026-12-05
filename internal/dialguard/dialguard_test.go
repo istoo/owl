@@ -77,6 +77,9 @@ func TestNoGuardIsTheDial(t *testing.T) {
 func TestSetRestores(t *testing.T) {
 	first := func(string) error { return errors.New("first") }
 	second := func(string) error { return errors.New("second") }
+	// testenv installs the offline guard for every package; start from none
+	restoreOffline := dialguard.Set(nil)
+	defer restoreOffline()
 	restoreNone := dialguard.Set(first)
 	defer restoreNone()
 	restoreFirst := dialguard.Set(second)
