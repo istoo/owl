@@ -89,17 +89,15 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.locator(".row.provider", { hasText: "Claude Code" }).first().click();
       const offRow = page.locator('.editor .acc[data-account-id="off@example.com"]');
       await offRow.waitFor();
-      // the editor draws again once the accounts' allowance is in
-      // (loginUsageOf -> renderProviders(true)), replacing every row: draw
-      // the first ones, let that answer in, and wait for the rows drawn after
-      // it, so a chip a click holds is never one about to go
+      // allowance arrival patches .aq in place without replacing the row DOM node
       await offRow.evaluate((e) => { e.dataset.firstDraw = "1"; });
       allowance.done();
       await answered;
       await page.waitForFunction(() => {
         const e = document.querySelector('.editor .acc[data-account-id="off@example.com"]');
-        return e && e.dataset.firstDraw !== "1";
+        return e && !e.querySelector(".aq .skeleton");
       });
+      assert.equal(await offRow.evaluate((e) => e.dataset.firstDraw), "1", "account row DOM node stays in place when allowance loads");
       const chip = (id) => page.locator(`.editor .acc[data-account-id="${id}"] .key-weight`);
       // what is scrolled and how far, by its place in the page: a class comes
       // and goes while a press holds the dialog (#4471)

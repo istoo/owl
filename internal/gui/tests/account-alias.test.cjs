@@ -108,17 +108,15 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.locator(".row.provider", { hasText: "ZCode" }).first().click();
         const row = (id) => page.locator(`.editor .accts .acc[data-account-id="${id}"]`);
         await row(TEAM).locator(".acct-who").waitFor();
-        // the editor draws again once the account's allowance is in
-        // (loginUsageOf -> renderProviders(true)), replacing every row: draw
-        // the first ones, let that answer in, and wait for the rows drawn
-        // after it, so a measurement never holds one about to go
+        // allowance arrival patches .aq in place without replacing the row DOM node
         await row(TEAM).evaluate((e) => { e.dataset.firstDraw = "1"; });
         allowance.done();
         await answered;
         await page.waitForFunction((id) => {
           const e = document.querySelector(`.editor .accts .acc[data-account-id="${id}"]`);
-          return e && e.dataset.firstDraw !== "1";
+          return e && !e.querySelector(".aq .skeleton");
         }, TEAM);
+        assert.equal(await row(TEAM).evaluate((e) => e.dataset.firstDraw), "1", "account row DOM node stays in place when allowance loads");
 
         // unnamed: its address, and the key plan it is the same seat as
         const team = row(TEAM).locator(".acct-who");

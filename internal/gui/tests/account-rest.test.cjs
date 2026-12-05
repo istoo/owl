@@ -84,17 +84,15 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.locator(".row.provider", { hasText: "WorkBuddy AI" }).first().click();
         const row = (id) => page.locator(`.editor .accts .acc[data-account-id="${id}"]`);
         await row(USER).waitFor();
-        // the editor draws again once the account's allowance is in
-        // (loginUsageOf -> renderProviders(true)), replacing every row: draw
-        // the first ones, let that answer in, and wait for the rows drawn
-        // after it, so the rest line measured is not one about to go
+        // allowance arrival patches .aq in place without replacing the row DOM node
         await row(USER).evaluate((e) => { e.dataset.firstDraw = "1"; });
         allowance.done();
         await answered;
         await page.waitForFunction((id) => {
           const e = document.querySelector(`.editor .accts .acc[data-account-id="${id}"]`);
-          return e && e.dataset.firstDraw !== "1";
+          return e && !e.querySelector(".aq .skeleton");
         }, USER);
+        assert.equal(await row(USER).evaluate((e) => e.dataset.firstDraw), "1", "account row DOM node stays in place when allowance loads");
         const tr = (k, v) => page.evaluate(([k, v]) => t(k, v), [k, v]);
         const back = await page.evaluate((u) => restBack(u), until);
         const why = "429 " + (await tr("quota used up"));

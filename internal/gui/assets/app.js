@@ -12468,6 +12468,7 @@ function loginsInOrder(a, p) {
 function renderAccounts(a, p) {
   const sub = subOf(a.agent);
   const list = el("div", "accts");
+  list.dataset.agent = a.agent;
   const ls = loginsInOrder(a, p);
   if (p) list.dataset.provider = p.id, list.classList.toggle("weighted", (draft?.routing ?? (p.routing || "")) === "weight");
   // a Claude account refused or with no sign-in waits to sign in again
@@ -12927,7 +12928,12 @@ function loginUsageOf(agent) {
       .then((d) => { u.data = d || {}; }, () => { u.data = u.data || {}; })
       .finally(() => {
         u.at = Date.now(); u.loading = null;
-        if (providers?.providers.find((p) => p.id === editing)?.account?.agent === agent && !document.querySelector(".editor .rename-in, .editor input:focus, .signing.import textarea:focus")) renderProviders(true);
+        const ep = providers?.providers.find((p) => p.id === editing);
+        if (ep?.account?.agent === agent && !document.querySelector(".editor .rename-in, .editor input:focus, .signing.import textarea:focus")) {
+          import("./accountpatch.js").then(({ patchAccountQuotas }) => {
+            if (!patchAccountQuotas(agent, u.data, ep, { subOf, loginsInOrder, SIGN_IN_GONE, windowCapOf, accountQuota, windowCapMeter, planSpan, accountRefresh, capHeldOf, capHeldNote, t })) renderProviders(true);
+          }, () => renderProviders(true));
+        }
       });
   }
   return u.data;
