@@ -505,6 +505,11 @@ type Settings struct {
 	// healthy prompt-cache hits suffers a sudden collapse in cache hit rate
 	// across consecutive turns.
 	SessionCacheDropAlert bool `json:"sessionCacheDropAlert,omitempty"`
+	// ProjectPolicies maps absolute project/worktree directories to automatic
+	// gateway overrides (model/group routing, session cost cap, forced redaction).
+	// Matched by longest directory prefix against the request's project dir
+	// (X-Owl-Project / X-Magpie-Project header or .owl.json discovered from it).
+	ProjectPolicies []ProjectPolicy `json:"projectPolicies,omitempty"`
 	// ClaudeLeanPrompt starts a Claude subscription's Claude Code run with
 	// the caller's own instructions as its system prompt
 	// (--system-prompt-file), in place of Claude Code's (about 1.1K tokens
@@ -2770,6 +2775,14 @@ func saveOwn(s Settings, recording, reads bool) error {
 	}
 	if math.IsNaN(s.SessionCostCap) || math.IsInf(s.SessionCostCap, 0) || s.SessionCostCap < 0 {
 		return fmt.Errorf("a session cost cap is an amount of 0 or more in USD (0 for off), not %v", s.SessionCostCap)
+	}
+	for _, pp := range s.ProjectPolicies {
+		if strings.TrimSpace(pp.Dir) == "" {
+			return fmt.Errorf("project policy requires an absolute dir")
+		}
+		if err := pp.Check(); err != nil {
+			return err
+		}
 	}
 	if s.ReplyModel != "" && !slices.Contains(ReplyModels, s.ReplyModel) {
 		return fmt.Errorf("a reply's model names %q (the model asked for), %q or %q, not %q", ReplyAsked, ReplyMember, ReplyVendor, s.ReplyModel)

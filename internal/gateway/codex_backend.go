@@ -338,10 +338,12 @@ func (s *Server) codexBackend(w http.ResponseWriter, r *http.Request) {
 		defer recorded()
 		// and the tool loop it may be stuck in spends that sign-in's
 		// allowance as it would a owl model's
+		var sessionCap float64
+		r, body, sessionCap = applyProjectPolicy(r, provider.Responses, body)
 		if s.stoppedToolLoop(w, r, provider.Responses, body) {
 			return
 		}
-		if s.stoppedSessionCostCap(w, r, provider.Responses, body, settings.Shared().SessionCostCap) {
+		if s.stoppedSessionCostCap(w, r, provider.Responses, body, sessionCap) {
 			return
 		}
 		// Codex's own sign-in: the request hooks, not the middleware
