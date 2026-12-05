@@ -27,8 +27,10 @@ Antigravity, Command Code, Cursor, Devin, Factory, Grok, Kiro, MiMo, Qoder,
 WorkBuddy, ZCode and Zed are served by community OpenCode plugins (`movers`
 in `internal/provider/migrate*.go`). A bug in one is fixed in
 magpie-community/plugins (`packages/<name>`), published, and the mover's
-`min` raised to that version the same day. Antigravity's plugin is withdrawn:
-offer it to no one new.
+`min` raised to that version the same day. Antigravity's subscription
+proxies (`opencode-antigravity-auth`, `opencode-agy-cli-auth`) break Google's
+terms and are blocked (`internal/plugin/withdrawn.go`): never suggest or wire
+either; point to a Gemini API key, Vertex AI or the official Antigravity app.
 
 ## Upstream
 
