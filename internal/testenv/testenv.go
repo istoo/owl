@@ -124,7 +124,7 @@ func RunIn(m *testing.M, setup func(home string)) int {
 // itself, as the gateway's does, calls it too, so its package meets the
 // same checks as one that goes through Run.
 func CheckHere() error {
-	for _, check := range []func() error{eagerHere, wiringHere, dialHere, globalSwapHere, cleanupZeroHere, localZoneHere, docsIndexHere, layersHere} {
+	for _, check := range []func() error{eagerHere, wiringHere, dialHere, globalSwapHere, cleanupZeroHere, localZoneHere, docsIndexHere, docLinksHere, layersHere} {
 		if err := check(); err != nil {
 			return err
 		}
