@@ -781,4 +781,5 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] 阶段 3：预登记后跑 18 次；首批 9 次因 /tmp 同名文件串扰被剔除，sandbox-exec 下全部重跑；盲评 2 个非 Claude 评判
 - [x] 阶段 4：中位数 A 3.0 / B 3.5 / C 5.75，两级都未达 +2 → 按规则删除 A 多出的文本与子系统文档（2.4 MB）；日志残留（3 次）转为 TestNoStrayLogsHere；结果见 scripts/agent-eval/RESULTS.md
 - [x] loop guard 语料已冻结到 internal/gateway/testdata/prose，masking 成本测试改读 docs/reference.md
-- [ ] 推送 main（等全量 go test 与 Test run 绿）
+- [x] 推送 main：a52ae9ffa，本地全量 120 包 ok，Test run 47528533433 全绿；不发版（无用户可见变化）
+- [x] 收尾：全局规则改为"教训落成检查"；owl-design.md 恢复为维护者的设计规格
