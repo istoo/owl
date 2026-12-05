@@ -1,0 +1,115 @@
+package gateway
+
+import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/settings"
+	"github.com/istoo/owl/internal/usage"
+)
+
+func TestSessionWatchdogStopsOverCapSession(t *testing.T) {
+	resetSessionWatch()
+	t.Cleanup(resetSessionWatch)
+
+	if err := settings.Save(settings.Settings{SessionCostCap: 0.05}); err != nil {
+		t.Fatal(err)
+	}
+	var alerts []string
+	restore := SetSessionWatchAlert(func(kind string, st SessionWatchState) {
+		alerts = append(alerts, kind+":"+st.Session)
+	})
+	t.Cleanup(restore)
+
+	// Record a priced call that pushes the session over $0.05.
+	ownCost := 0.08
+	watchSessionUsage(usage.Record{
+		Time:     time.Now(),
+		Session:  "ses_runaway_1",
+		Agent:    "claude",
+		Provider: "anthropic",
+		Model:    "claude-sonnet-4-5",
+		Input:    50000,
+		Output:   10000,
+		OwnCost:  &ownCost,
+	})
+
+	s := &Server{}
+	body := []byte(`{"model":"claude-opus-4-6","messages":[{"role":"user","content":"keep going"}]}`)
+	req := httptest.NewRequest(http.MethodPost, "/v1/messages", bytes.NewReader(body))
+	req.Header.Set(SessionHeader, "ses_runaway_1")
+	rec := httptest.NewRecorder()
+
+	if !s.stoppedSessionCostCap(rec, req, provider.Anthropic, body, settings.Shared().SessionCostCap) {
+		t.Fatal("expected over-cap session to be intercepted")
+	}
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200 local notice", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "session cost cap") {
+		t.Fatalf("body = %q, want session cost cap notice", rec.Body.String())
+	}
+	if len(alerts) != 1 || alerts[0] != "cost_cap:ses_runaway_1" {
+		t.Fatalf("alerts = %v, want [cost_cap:ses_runaway_1]", alerts)
+	}
+
+	// Another session under cap passes through untouched.
+	req2 := httptest.NewRequest(http.MethodPost, "/v1/messages", bytes.NewReader(body))
+	req2.Header.Set(SessionHeader, "ses_clean_2")
+	rec2 := httptest.NewRecorder()
+	if s.stoppedSessionCostCap(rec2, req2, provider.Anthropic, body, settings.Shared().SessionCostCap) {
+		t.Fatal("unexpected cap on fresh session")
+	}
+}
+
+func TestSessionWatchdogDetectsPromptCacheCollapse(t *testing.T) {
+	resetSessionWatch()
+	t.Cleanup(resetSessionWatch)
+
+	if err := settings.Save(settings.Settings{SessionCacheDropAlert: true}); err != nil {
+		t.Fatal(err)
+	}
+	var alerts []SessionWatchState
+	restore := SetSessionWatchAlert(func(kind string, st SessionWatchState) {
+		if kind == "cache_collapse" {
+			alerts = append(alerts, st)
+		}
+	})
+	t.Cleanup(restore)
+
+	now := time.Now()
+	// Two warm turns (>= 40% cache read on >= 4k total input).
+	for i := 0; i < 2; i++ {
+		watchSessionUsage(usage.Record{
+			Time:      now.Add(time.Duration(i) * time.Second),
+			Session:   "ses_cache_1",
+			Agent:     "codex",
+			Input:     2000,
+			CacheRead: 8000,
+		})
+	}
+	if len(alerts) != 0 {
+		t.Fatalf("unexpected alert during warm turns: %+v", alerts)
+	}
+	// Two consecutive cold turns (<= 10% cache read on >= 4k total input).
+	for i := 2; i < 4; i++ {
+		watchSessionUsage(usage.Record{
+			Time:      now.Add(time.Duration(i) * time.Second),
+			Session:   "ses_cache_1",
+			Agent:     "codex",
+			Input:     9800,
+			CacheRead: 200,
+		})
+	}
+	if len(alerts) != 1 {
+		t.Fatalf("alerts = %d, want 1 cache_collapse alert", len(alerts))
+	}
+	if !alerts[0].CacheCollapsed || alerts[0].CacheDrops != 1 || alerts[0].PeakHitRate < 0.79 {
+		t.Fatalf("alert state = %+v, want collapsed with peak ~0.80", alerts[0])
+	}
+}

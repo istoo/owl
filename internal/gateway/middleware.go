@@ -11,6 +11,7 @@ import (
 	"github.com/istoo/owl/internal/middleware"
 	"github.com/istoo/owl/internal/plugin"
 	"github.com/istoo/owl/internal/provider"
+	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/usage"
 	"github.com/istoo/owl/internal/wslrun"
 )
@@ -42,6 +43,9 @@ func (s *Server) serveAgent(w http.ResponseWriter, r *http.Request, from provide
 	// a conversation going round one tool call is answered here, before
 	// anything of it is asked of a hook, a middleware or a provider
 	if s.stoppedToolLoop(w, r, from, body) {
+		return
+	}
+	if s.stoppedSessionCostCap(w, r, from, body, settings.Shared().SessionCostCap) {
 		return
 	}
 	w, body, hooked := gatewayHooks(w, r, from, body)

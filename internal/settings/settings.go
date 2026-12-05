@@ -497,6 +497,14 @@ type Settings struct {
 	// is stuck in a loop of the same few lines (#1359). Off, as by
 	// default, the gateway ends such a reply with an error.
 	NoLoopGuard bool `json:"noLoopGuard,omitempty"`
+	// SessionCostCap stops a single agent session once its estimated spend
+	// in USD reaches this ceiling (0 = disabled). Protects unattended runs
+	// from burning through an API balance or subscription window in a loop.
+	SessionCostCap float64 `json:"sessionCostCap,omitempty"`
+	// SessionCacheDropAlert warns when a session that previously enjoyed
+	// healthy prompt-cache hits suffers a sudden collapse in cache hit rate
+	// across consecutive turns.
+	SessionCacheDropAlert bool `json:"sessionCacheDropAlert,omitempty"`
 	// ClaudeLeanPrompt starts a Claude subscription's Claude Code run with
 	// the caller's own instructions as its system prompt
 	// (--system-prompt-file), in place of Claude Code's (about 1.1K tokens
@@ -2759,6 +2767,9 @@ func saveOwn(s Settings, recording, reads bool) error {
 	}
 	if math.IsNaN(s.BalanceAlert) || math.IsInf(s.BalanceAlert, 0) || s.BalanceAlert < 0 {
 		return fmt.Errorf("a balance alert is at an amount of 0 or more (0 for off), not %v", s.BalanceAlert)
+	}
+	if math.IsNaN(s.SessionCostCap) || math.IsInf(s.SessionCostCap, 0) || s.SessionCostCap < 0 {
+		return fmt.Errorf("a session cost cap is an amount of 0 or more in USD (0 for off), not %v", s.SessionCostCap)
 	}
 	if s.ReplyModel != "" && !slices.Contains(ReplyModels, s.ReplyModel) {
 		return fmt.Errorf("a reply's model names %q (the model asked for), %q or %q, not %q", ReplyAsked, ReplyMember, ReplyVendor, s.ReplyModel)

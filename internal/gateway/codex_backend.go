@@ -341,6 +341,9 @@ func (s *Server) codexBackend(w http.ResponseWriter, r *http.Request) {
 		if s.stoppedToolLoop(w, r, provider.Responses, body) {
 			return
 		}
+		if s.stoppedSessionCostCap(w, r, provider.Responses, body, settings.Shared().SessionCostCap) {
+			return
+		}
 		// Codex's own sign-in: the request hooks, not the middleware
 		w, body, hooked = gatewayHooks(w, r, provider.Responses, body)
 		defer hooked()
