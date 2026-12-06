@@ -113,3 +113,49 @@ func TestSessionWatchdogDetectsPromptCacheCollapse(t *testing.T) {
 		t.Fatalf("alert state = %+v, want collapsed with peak ~0.80", alerts[0])
 	}
 }
+
+func TestSessionWatchdogCacheCollapseNeedsConsecutiveColdTurns(t *testing.T) {
+	resetSessionWatch()
+	t.Cleanup(resetSessionWatch)
+
+	if err := settings.Save(settings.Settings{SessionCacheDropAlert: true}); err != nil {
+		t.Fatal(err)
+	}
+	var alerts []SessionWatchState
+	restore := SetSessionWatchAlert(func(kind string, st SessionWatchState) {
+		if kind == "cache_collapse" {
+			alerts = append(alerts, st)
+		}
+	})
+	t.Cleanup(restore)
+
+	now := time.Now()
+	turn := func(i, input, cacheRead int) {
+		watchSessionUsage(usage.Record{
+			Time:      now.Add(time.Duration(i) * time.Second),
+			Session:   "ses_cache_recover",
+			Agent:     "codex",
+			Input:     input,
+			CacheRead: cacheRead,
+		})
+	}
+	// Two warm turns (80% on 10k tokens).
+	turn(0, 2000, 8000)
+	turn(1, 2000, 8000)
+	// Cold (2%), then a measured turn between the floors (25%), then cold
+	// again (2%): the cold turns are not consecutive, so no alert.
+	turn(2, 9800, 200)
+	turn(3, 7500, 2500)
+	turn(4, 9800, 200)
+	if len(alerts) != 0 {
+		t.Fatalf("alerts = %d after cold-middle-cold, want 0 (not consecutive)", len(alerts))
+	}
+
+	// The cold run that begins at turn 4 alerts once another measured turn
+	// is cold too: two consecutive cold turns still warn.
+	turn(5, 9800, 200)
+	turn(6, 9800, 200)
+	if len(alerts) != 1 {
+		t.Fatalf("alerts = %d after consecutively cold turns, want 1", len(alerts))
+	}
+}

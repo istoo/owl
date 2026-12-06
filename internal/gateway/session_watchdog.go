@@ -161,6 +161,11 @@ func watchSessionUsage(rec usage.Record) {
 					alertFn = sessionWatch.onAlert
 				}
 			}
+		} else {
+			// A measured turn between the floors is neither warm nor cold:
+			// it breaks the run, so a collapse alert means consecutive cold
+			// turns, not two cold turns with a recovered one between them.
+			e.coldStreak = 0
 		}
 	}
 	sessionWatch.mu.Unlock()
