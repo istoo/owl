@@ -182,6 +182,36 @@ func TestRestoreRefusesTamperedNote(t *testing.T) {
 	}
 }
 
+// A session in a project folder linked to another disk is listed, deleted
+// and restored: Restore follows the link the listing followed, rather than
+// reading its target as outside the agent's folder (#2233).
+func TestDeleteRestoreThroughLinkedProject(t *testing.T) {
+	claude, _ := manageSetup(t)
+	proj := filepath.Join(claude, "projects", "-work-app")
+	outside := filepath.Join(t.TempDir(), "-work-app")
+	if err := os.Rename(proj, outside); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, proj); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := findManaged(ListAgent("claude"), mgCC); !ok {
+		t.Fatal("a session under a project folder linked to another disk isn't listed")
+	}
+	tr, err := Delete("claude", mgCC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Restore(tr.Key); err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	for _, p := range []string{filepath.Join(outside, mgCC+".jsonl"), filepath.Join(outside, mgCC, "subagents", "agent-a1.jsonl")} {
+		if _, err := os.Lstat(p); err != nil {
+			t.Fatalf("%s wasn't restored through the link: %v", p, err)
+		}
+	}
+}
+
 func TestDeleteRestoreCodex(t *testing.T) {
 	_, codex := manageSetup(t)
 	idx := filepath.Join(codex, "session_index.jsonl")

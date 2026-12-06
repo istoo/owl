@@ -106,6 +106,35 @@ func TestRestorablePathsBelongToTheAgent(t *testing.T) {
 	}
 }
 
+// A project folder below an agent's session root may be a link to another
+// disk (a symlink, a Windows junction, WSL's /mnt/c): the listing reads
+// through it and Delete names the session by the path it read, so Restore
+// must put the file back through the same link, not refuse it because the
+// link leads outside the root. A broken link is still refused, and so is a
+// path outside the root (TestRestorablePathsBelongToTheAgent).
+func TestRestorablePathsThroughLinkedProjectFolder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	cl := filepath.Join(home, ".claude")
+	if err := os.MkdirAll(filepath.Join(cl, "projects"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(cl, "projects", "linked")); err != nil {
+		t.Fatal(err)
+	}
+	id := "11111111-2222-3333-4444-555555555555"
+	p := filepath.Join(cl, "projects", "linked", id+".jsonl")
+	if err := os.WriteFile(p, []byte("{}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !restorablePaths("claude", []moved{{From: p, Name: "0-x"}}, false) {
+		t.Fatalf("Restore refuses a session under a project folder linked to another disk: %s", p)
+	}
+}
+
 // A rollback that can't put a file back must not remove the folder holding
 // the only copy: it stays, with a note naming it, and the error says so.
 func TestUndoDeleteKeepsACopyItCannotPutBack(t *testing.T) {
