@@ -783,3 +783,38 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] loop guard 语料已冻结到 internal/gateway/testdata/prose，masking 成本测试改读 docs/reference.md
 - [x] 推送 main：a52ae9ffa，本地全量 120 包 ok，Test run 47528533433 全绿；不发版（无用户可见变化）
 - [x] 收尾：全局规则改为"教训落成检查"；owl-design.md 恢复为维护者的设计规格
+
+## 2026-12-06 全功能排查（用户："把所有功能、页面都挨个过一遍，定位到 bug 并修复好"，基线 v0.2.70 `876849e84`）
+
+- [ ] A. GUI 全量（1224 个文件，双引擎）在 v0.2.70 上跑一遍，按文件归集红项。**12-06 22:00 起跑，2 小时后台时限到被停**：约 370 个文件有结果，其余约 850 个未跑完（日志 `/tmp/owl-sweep-1206/gui-full.log`，中断记录形如 `Promise resolution is still pending`，不算红）。已跑部分的 56 条红归属 9 个文件：
+  - 产品缺陷（`e4203d088` 就地补丁引入）：`account-rows-fit`（20，缺 `with-aq`）、`claude-quota-onboarding`（10，刷新按钮重复：检查 `.q-ref` 而按钮类名是 `quota-refresh`）
+  - 测试与新行为脱节：`editor-quota-quiet`（8，等一次不再发生的整表重绘）
+  - 待定位：`context-map-live`（11，仅 chromium，单跑稳定红）、`agent-models.test.cjs`（1，`'0' !== '1'`）
+  - 已知不稳定（11-27 记录）：`codex-credits-first`（2，点击时上移 2px）、`dialog-backdrop-drag`（1）；`editor-advanced-align`（1，单跑通过）
+  - 未跑到的约 850 个文件：改完合入后在集成树按字母序的后半段补跑（见 F）
+- [ ] B. 修 A 中定位到的产品缺陷，测试自身不稳的修到稳定
+- [x] C0. 本地每个包的测试都被文档链接守卫拉红：`testenv.docLinksHere` 扫描了 `.claude/worktrees/` 里其他检出的旧页面（本机约 170 个）。`.claude` 加入 `docLinkSkip`，红绿测试 `TestDocLinkProblemsSkipsOtherCheckouts`；testenv 单包耗时 42s → 0.75s
+- [ ] C. Go 全量 `go test ./...`（-race 另跑 gateway/provider/plugin）在 v0.2.70 上跑一遍，归集红项
+- 已确认的 Go 缺陷（两个只读排查子 agent 报告，主会话核对代码/探针）：
+  - [ ] G1 `internal/sessions/handoff.go:56` 跨 agent 交接摘要按 `Part.Kind` 找 user/assistant，真实记录里这两个值在 `Part.Role`；真实会话的 Goal/RecentTurns/ToolsUsed 全空（探针 `TestProbeHandoffProductionParts` 红）
+  - [ ] G2 `internal/settingsapi/settingsapi.go:117` `owl settings set` 以读取时的整份设置为正文，`Apply` 的重试仍用旧快照，盖掉期间别处的修改（探针 `TestProbeStaleBodyKeepsOthersChange` 红：name 由 changed 回到 old）
+  - [ ] G3 `internal/sessions/manage.go:962` 项目目录是指向外部的链接时，能列出、能删除的会话被 Restore 判为损坏（探针 `TestProbeRestoreThroughLinkedProject` 红）
+  - [ ] G4 `internal/usage/feed.go:357-366` 刷新者先解锁后 `close(ch)`，等待者醒来重新加锁时 `refreshRows` 可能已被新刷新清空，返回空且游标前进（代码已核对；子 agent 以确定性交错复现，修复时用钩子写成红绿测试）
+  - [ ] G5 `internal/settings/project_policy.go:95` `.owl.json` 任一字段非法即丢弃整条策略，强制脱敏静默失效（子 agent 探针红）
+  - [ ] G6 `internal/gateway/session_watchdog.go:152` 缓存冷轮计数在中间一轮回暖时不清零（子 agent 探针红）
+  - [ ] G7 `internal/provider/group_preflight.go:69` 能力预检跳过嵌套组成员（子 agent 探针红）
+- GUI 已确认：
+  - [ ] U1 `e4203d088`（v0.2.70）把额度返回后的整表重绘改为就地补丁，但补丁不给行加 `with-aq`；首绘时额度未到的行永远拿不到 `.acc.with-aq { flex-wrap: wrap; row-gap }`，读数折两行时压到下一个账号（`account-rows-fit.test.cjs` 两引擎五语言全红）
+  - [ ] U2 `accountpatch.js:43` 用 `.q-ref` 判断刷新按钮是否存在，按钮的真实类名是 `quota-refresh`，每次额度返回都再追加一个按钮（`claude-quota-onboarding` 两引擎五语言全红：resolved to 2 elements）
+  - [ ] U3 `agent-models.test.cjs:73` “an agent's model list”（chromium en）红：`'0' !== '1'`，待定位
+  - [ ] T1 `editor-quota-quiet.test.cjs` 断言额度到来时整表重绘一次，新行为是不重绘；改为断言不替换行节点、不位移、读数更新、无重复按钮
+  - [ ] U4 `context-map-live.test.cjs` 仅 chromium 稳定红（11 条）：`ctxUpdate` 后 5 秒内 rAF 不足 90 帧，根因待定位
+- 分派（12-07 00:10，各在独立工作树，本地提交不推送）：
+  - [ ] `../magpie-sweep-gui`（`fix/sweep-gui-quota`）：U1、U2、T1
+  - [ ] `../magpie-sweep-sessions`（`fix/sweep-sessions`）：G1、G3
+  - [ ] `../magpie-sweep-settings`（`fix/sweep-settings`）：G2、G4
+  - [ ] `../magpie-sweep-gateway`（`fix/sweep-gateway`）：G5、G6、G7
+  - [ ] `../magpie-sweep-ctxmap`（`fix/sweep-ctxmap`）：U4 的根因与修复
+- [ ] D. 按页面逐个过： Providers、Routing、Groups、Usage、Sessions、Agents、Library、Memory、Plugins、Settings、Keys/管理、Tray/Panel、CLI、TUI
+- [ ] E. 站点、插件仓库、更新链路的核对
+- [ ] F. 验收、合并、发布
