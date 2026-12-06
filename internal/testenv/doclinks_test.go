@@ -152,3 +152,33 @@ func TestDocLinkPendingStillFails(t *testing.T) {
 		}
 	}
 }
+
+// TestDocLinkProblemsSkipsOtherCheckouts holds that a checkout's own work
+// trees (.claude/worktrees, which hold other branches' older pages) are not
+// this checkout's prose: with about 170 of them beside the main one, every
+// package's run was red on their stale links (12-06).
+func TestDocLinkProblemsSkipsOtherCheckouts(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{".claude/worktrees/old/docs", ".claude/worktrees/old-2/docs"} {
+		if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(dir)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(dir), "page.md"), []byte("[gone](missing.md)\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "own.md"), []byte("[gone](missing.md)\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := DocLinkProblems(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Source != "own.md" {
+		var sources []string
+		for _, p := range got {
+			sources = append(sources, p.Source)
+		}
+		t.Fatalf("problems come from %v; only this checkout's own page is its prose", sources)
+	}
+}

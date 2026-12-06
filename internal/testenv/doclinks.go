@@ -16,10 +16,12 @@ import (
 // or vendored trees (node_modules, third_party), the site's generated
 // pages, and fixtures under any testdata. A page whose links point into one
 // of them is still checked for the target's existence, but pages in them
-// are not scanned.
+// are not scanned. .claude holds this checkout's work trees (.claude/
+// worktrees), which carry other branches' older pages: with many of them
+// beside the main checkout, every package's run was red on their links.
 var docLinkSkip = map[string]bool{
 	"node_modules": true, "third_party": true, "site": true, "testdata": true,
-	".git": true, "vendor": true,
+	".git": true, "vendor": true, ".claude": true,
 }
 
 // docLink is one broken relative link: Source is the Markdown file, Target
