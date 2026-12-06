@@ -2,6 +2,7 @@ package provider
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/istoo/owl/internal/catalog"
@@ -26,9 +27,20 @@ type MemberCapability struct {
 }
 
 // GroupCapabilityGaps inspects a routing group's leaf members using catalog
-// knowledge and reports capability cliffs between them.
+// knowledge and reports capability cliffs between them. A group in it is
+// opened too, so its members are compared as the outer group's.
 func GroupCapabilityGaps(g Group) []CapabilityGap {
-	return groupCapabilityGaps(g, defaultMemberCapability)
+	// Read the groups once, and only when a group in g is met, so a flat
+	// group costs nothing extra. They are only read here.
+	var all []Group
+	read := false
+	find := func(id string) (Group, bool) {
+		if !read {
+			all, read = sharedGroups(), true
+		}
+		return groupOf(all, id)
+	}
+	return groupCapabilityGaps(g, defaultMemberCapability, find)
 }
 
 func defaultMemberCapability(pid, mid string) MemberCapability {
@@ -57,30 +69,51 @@ func defaultMemberCapability(pid, mid string) MemberCapability {
 	}
 }
 
-func groupCapabilityGaps(g Group, lookup func(pid, mid string) MemberCapability) []CapabilityGap {
+func groupCapabilityGaps(g Group, lookup func(pid, mid string) MemberCapability, find func(id string) (Group, bool)) []CapabilityGap {
 	type spec struct {
 		member string
 		cap    MemberCapability
 	}
 	var specs []spec
 	seen := map[string]bool{}
-	for _, m := range g.Members {
-		ref := strings.TrimSpace(m)
-		if ref == "" || strings.HasPrefix(ref, GroupPrefix) || seen[ref] {
-			continue
+	// walk collects the leaves of g, opening each group in it as membersFound
+	// does: a group that is gone or switched off adds nothing, a group already
+	// on the path is cut (a loop), and nesting stops at maxNest.
+	var walk func(g Group, in []string)
+	walk = func(g Group, in []string) {
+		for _, m := range g.Members {
+			ref := strings.TrimSpace(m)
+			if ref == "" {
+				continue
+			}
+			if gid, ok := strings.CutPrefix(ref, GroupPrefix); ok {
+				if find == nil || slices.Contains(in, gid) || len(in) >= maxNest {
+					continue
+				}
+				sub, ok := find(gid)
+				if !ok || sub.Disabled {
+					continue
+				}
+				walk(sub, append(slices.Clone(in), gid))
+				continue
+			}
+			if seen[ref] {
+				continue
+			}
+			seen[ref] = true
+			modelRef, _ := MemberEffort(ref)
+			pid, mid, ok := strings.Cut(modelRef, "/")
+			if !ok || pid == "" || mid == "" {
+				continue
+			}
+			c := lookup(pid, mid)
+			if !c.Known {
+				continue
+			}
+			specs = append(specs, spec{member: ref, cap: c})
 		}
-		seen[ref] = true
-		modelRef, _ := MemberEffort(ref)
-		pid, mid, ok := strings.Cut(modelRef, "/")
-		if !ok || pid == "" || mid == "" {
-			continue
-		}
-		c := lookup(pid, mid)
-		if !c.Known {
-			continue
-		}
-		specs = append(specs, spec{member: ref, cap: c})
 	}
+	walk(g, []string{g.ID})
 	if len(specs) < 2 {
 		return nil
 	}
