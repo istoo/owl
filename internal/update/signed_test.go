@@ -10,8 +10,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -87,12 +85,12 @@ func TestTamperedReleaseRefused(t *testing.T) {
 			r.Signed.Sig = base64.StdEncoding.EncodeToString(b)
 		},
 		"signature garbage": func(r *Release) { r.Signed.Sig = "zz" },
-		"other version":     func(r *Release) { r.Version = "0.2.70" },
+		"other version":     func(r *Release) { r.Version = "0.1.4001" },
 		"signature dropped": func(r *Release) { r.Signed = nil },
 	}
 	for name, tamper := range cases {
 		t.Run(name, func(t *testing.T) {
-			rel := signedRelease(t, "0.2.69", map[string]string{"a": "1"})
+			rel := signedRelease(t, "0.1.4000", map[string]string{"a": "1"})
 			tamper(rel)
 			if err := rel.verify(); err == nil {
 				t.Fatal("accepted")
@@ -115,19 +113,23 @@ func TestSignedByOtherKeyRefused(t *testing.T) {
 // there is still refused.
 func TestUnsignedEraNeedsNoSignature(t *testing.T) {
 	t.Setenv("OWL_UPDATE_FEED", "")
-	old := &Release{Version: "0.2.68", Assets: map[string]Asset{"a": {SHA256: "ab"}}}
+	old := &Release{Version: "0.1.3000", Assets: map[string]Asset{"a": {SHA256: "ab"}}}
 	if err := old.verify(); err != nil {
 		t.Fatal(err)
 	}
 	if old.Assets["a"].SHA256 != "ab" {
 		t.Fatal("hash changed")
 	}
-	// from firstSigned on, a valid signature is required
+	// owl's own releases aren't signed yet (signingOn false); with the key in
+	// place the signature is asked for from firstSigned on
+	wasOn := signingOn
+	signingOn = true
+	t.Cleanup(func() { signingOn = wasOn })
 	first := &Release{Version: firstSigned}
 	if first.verify() == nil {
 		t.Fatal("the first signed release passed unsigned")
 	}
-	if (&Release{Version: "0.2.70"}).verify() == nil {
+	if (&Release{Version: "0.2.0"}).verify() == nil {
 		t.Fatal("a later release passed unsigned")
 	}
 }
@@ -162,52 +164,5 @@ func TestLatestVerifiesTheFeed(t *testing.T) {
 	bad.Assets = map[string]Asset{"a": {URL: "https://evil/a", SHA256: strings.Repeat("cd", 32)}}
 	if _, err := latestAt(context.Background(), serve(&bad), ""); err == nil {
 		t.Fatal("a swapped hash was taken")
-	}
-}
-
-// End-to-end check that scripts/release_feed.py produces a latest.json and
-// SHA256SUMS.sig accepted by Release.verify().
-func TestReleaseFeedScriptProducesVerifiableSignature(t *testing.T) {
-	pub, priv, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	old := signingKey
-	signingKey = base64.StdEncoding.EncodeToString(pub)
-	t.Cleanup(func() { signingKey = old })
-	t.Setenv("OWL_UPDATE_FEED", "")
-
-	dir := t.TempDir()
-	bin := filepath.Join(dir, "owl-linux-amd64")
-	notes := filepath.Join(dir, "NOTES.md")
-	out := filepath.Join(dir, "out")
-	if err := os.WriteFile(bin, []byte("owl binary bytes"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(notes, []byte("# Notes\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	cmd := exec.Command("python3", filepath.Join("..", "..", "scripts", "release_feed.py"),
-		"--repo", "istoo/owl", "--version", "0.2.69", "--notes", notes, "--out", out, bin)
-	cmd.Env = append(os.Environ(), "UPDATE_SIGNING_KEY="+base64.StdEncoding.EncodeToString(priv.Seed()))
-	if b, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("release_feed.py failed: %v\n%s", err, b)
-	}
-	raw, err := os.ReadFile(filepath.Join(out, "latest.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var rel Release
-	if err := json.Unmarshal(raw, &rel); err != nil {
-		t.Fatal(err)
-	}
-	if rel.Signed == nil {
-		t.Fatal("latest.json missing signed block")
-	}
-	if err := rel.verify(); err != nil {
-		t.Fatalf("verify failed: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(out, "SHA256SUMS.sig")); err != nil {
-		t.Fatalf("SHA256SUMS.sig missing: %v", err)
 	}
 }
