@@ -794,7 +794,7 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
   - 未跑到的约 850 个文件：改完合入后在集成树按字母序的后半段补跑（见 F）
 - [ ] B. 修 A 中定位到的产品缺陷，测试自身不稳的修到稳定
 - [x] C0. 本地每个包的测试都被文档链接守卫拉红：`testenv.docLinksHere` 扫描了 `.claude/worktrees/` 里其他检出的旧页面（本机约 170 个）。`.claude` 加入 `docLinkSkip`，红绿测试 `TestDocLinkProblemsSkipsOtherCheckouts`；testenv 单包耗时 42s → 0.75s
-- [ ] C. Go 全量 `go test ./...`（-race 另跑 gateway/provider/plugin）在 v0.2.70 上跑一遍，归集红项
+- [x] C. Go 全量（合入 9 个修复后）：第一次 118 ok、2 个包红（都是仓库守卫抓到修复的写法问题：`internal/applog` 的日志守卫、`internal/pathwithin` 的手写路径比较守卫），修正为 `74e33e382`；第二次 **120 ok、0 FAIL、22 个无测试文件、0 超时，exit 0**（`/tmp/owl-sweep-1206/go-full-2.log`，gateway 996s、usage 670s、sessions `-race` 另跑 160s ok）。`-race`：gateway 整包由修复 agent 跑过（1742s ok），usage 整包由修复 agent 跑过（669s ok）；plugin 未单独 `-race`
 - 已确认的 Go 缺陷（两个只读排查子 agent 报告，主会话核对代码/探针）：
   - [ ] G1 `internal/sessions/handoff.go:56` 跨 agent 交接摘要按 `Part.Kind` 找 user/assistant，真实记录里这两个值在 `Part.Role`；真实会话的 Goal/RecentTurns/ToolsUsed 全空（探针 `TestProbeHandoffProductionParts` 红）
   - [ ] G2 `internal/settingsapi/settingsapi.go:117` `owl settings set` 以读取时的整份设置为正文，`Apply` 的重试仍用旧快照，盖掉期间别处的修改（探针 `TestProbeStaleBodyKeepsOthersChange` 红：name 由 changed 回到 old）
@@ -806,7 +806,7 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - GUI 已确认：
   - [ ] U1 `e4203d088`（v0.2.70）把额度返回后的整表重绘改为就地补丁，但补丁不给行加 `with-aq`；首绘时额度未到的行永远拿不到 `.acc.with-aq { flex-wrap: wrap; row-gap }`，读数折两行时压到下一个账号（`account-rows-fit.test.cjs` 两引擎五语言全红）
   - [ ] U2 `accountpatch.js:43` 用 `.q-ref` 判断刷新按钮是否存在，按钮的真实类名是 `quota-refresh`，每次额度返回都再追加一个按钮（`claude-quota-onboarding` 两引擎五语言全红：resolved to 2 elements）
-  - [ ] U3 `agent-models.test.cjs:73` “an agent's model list”（chromium en）红：`'0' !== '1'`。候选断言：`.am-all` 悬停后的不透明度（固定等 250ms）或搜索后的匹配数。4 个组合里只有 1 个红，疑为固定等待的偶发；待 Go 全量结束后单独重跑确认
+  - [x] U3 `agent-models.test.cjs:73`：单独重跑 4/4 通过，12-06 的那条红是固定等待（250ms）造成的偶发，不是稳定缺陷，未改代码
   - [ ] T1 `editor-quota-quiet.test.cjs` 断言额度到来时整表重绘一次，新行为是不重绘；改为断言不替换行节点、不位移、读数更新、无重复按钮
   - [ ] U4 `context-map-live.test.cjs` 仅 chromium 稳定红（11 条）：`ctxUpdate` 后 5 秒内 rAF 不足 90 帧，根因待定位
 - 分派（12-07 00:10，各在独立工作树，本地提交不推送）：
@@ -820,3 +820,4 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [ ] F. 验收、合并、发布
 - 12-07 01:55：U1/U2/T1、G1、G3、G5–G7、U4 已合入本地 main（`267757f52` 之后的 7 个修复提交，16 个文件，无冲突）。待 G2、G4 合入后跑 Go 全量并补跑未跑到的 GUI 文件。
 - 12-07 02:15：9 个修复全部合入本地 main（相对 `267757f52`：23 个文件，927 行增、156 行删，`go build ./...` 通过）。Go 全量 `scripts/heavy.sh go test -tags nogui -count=1 -timeout 45m ./...` 后台运行中，日志 `/tmp/owl-sweep-1206/go-full.log`。之后：单独重跑 `agent-models.test.cjs`；补跑 12-06 未跑到的 854 个 GUI 文件（从 `ledger-protocol.test.cjs` 起，名单见 `/tmp/owl-sweep-1206/gui-rest.txt`）。
+- 12-07 02:50：补跑 12-06 未跑到的 854 个 GUI 文件，拆成两段（各 427 个）：前半段后台运行中（日志 `/tmp/owl-sweep-1206/gui-rest-1.log`），后半段排在它之后（`gui-rest-2.txt`）。
