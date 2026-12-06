@@ -1,12 +1,12 @@
 package settings
 
 import (
-	"bytes"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/istoo/owl/internal/testenv"
 )
 
 func TestProjectPolicyResolutionAndLocalTightening(t *testing.T) {
@@ -135,10 +135,7 @@ func TestLocalProjectPolicyBrokenJSONIsLoggedOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var logs bytes.Buffer
-	prev := log.Writer()
-	log.SetOutput(&logs)
-	t.Cleanup(func() { log.SetOutput(prev) })
+	logs := testenv.CaptureLog(t)
 
 	for i := 0; i < 2; i++ {
 		if pol, ok := (Settings{}).ProjectPolicyFor(dir); ok {

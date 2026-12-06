@@ -970,15 +970,13 @@ func (l sessionLayout) holds(p string) bool {
 	if !pathwithin.Within(p, l.root) || pathwithin.Within(l.root, p) {
 		return false
 	}
+	// p is inside the root and is not the root itself (the two Within
+	// calls above), so its path below the root is a plain relative one
 	rel, err := filepath.Rel(l.root, p)
 	if err != nil {
 		return false
 	}
-	rel = filepath.ToSlash(rel)
-	if rel == "." || rel == ".." || strings.HasPrefix(rel, "../") || filepath.IsAbs(rel) {
-		return false
-	}
-	if !l.ok(strings.Split(rel, "/")) {
+	if !l.ok(strings.Split(filepath.ToSlash(rel), "/")) {
 		return false
 	}
 	// a link on the way is resolved, never required to stay below the root:
