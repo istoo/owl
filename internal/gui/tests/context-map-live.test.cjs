@@ -100,15 +100,32 @@ const still = (loc) => loc.evaluate((n) => new Promise((done) => {
   go();
 }));
 
-// grow draws the same request further on, live: payment.ts read again
-const grow = (page, by) => page.evaluate((by) => {
+// grow draws the same request further on, live: payment.ts read again.
+// The count is followed by what it says, not by a count of frames: a
+// machine drawing fewer of them still has to walk the count up to want,
+// without jumping or going back. __grown says it has stayed at want for
+// a moment (the walk is 620ms: context.js's roll).
+const grow = (page, by, want) => page.evaluate(([by, want]) => {
   const c = document.querySelector(".ctx-sess.open .ctx-card");
+  // the count's own box: the count is morphed in place, but the box is
+  // where it is told either way
+  const big = c.querySelector(".ctx-big");
+  const now = () => big.querySelector("b")?.textContent;
   window.__seen = [];
-  const b = c.querySelector(".ctx-big b");
-  const look = () => { window.__seen.push(b.textContent); if (window.__seen.length < 90) requestAnimationFrame(look); };
+  const look = () => { const v = now(); if (window.__seen.at(-1) !== v) window.__seen.push(v); };
+  const watcher = new MutationObserver(look);
+  watcher.observe(big, { childList: true, characterData: true, subtree: true });
   c.ctxUpdate({ id: 19, agent: "codex", done: false, prompt: window.__prompt(by) }, {});
   look();
-}, by);
+  window.__grown = false;
+  let held = 0;
+  const settle = () => {
+    held = now() === want ? held + 1 : 0;
+    if (held >= 5) { window.__grown = true; watcher.disconnect(); return; }
+    setTimeout(settle, 50);
+  };
+  setTimeout(settle, 50);
+}, [by, want]);
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   for (const lang of Object.keys(words)) {
@@ -143,9 +160,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await still(tile);
         await tile.hover();
         await still(tile);
-        await grow(page, 8000);
+        await grow(page, 8000, "48.0K");
         // the count counts on: past values between 40.0K and 48.0K, ending there
-        await page.waitForFunction(() => window.__seen.length >= 90);
+        await page.waitForFunction(() => window.__grown, null, { timeout: 15000, polling: 100 });
         const seen = await page.evaluate(() => window.__seen);
         const k = seen.map((s) => parseFloat(s));
         assert.equal(seen.at(-1), "48.0K");
@@ -171,8 +188,8 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     t.after(() => browser.close());
     const { page, card, errors } = await open(browser, "en", 1100, true);
     await page.evaluate(`window.__prompt = ${prompt.toString().replace("tiny", JSON.stringify(tiny))}`);
-    await grow(page, 8000);
-    await page.waitForFunction(() => window.__seen.length >= 90);
+    await grow(page, 8000, "48.0K");
+    await page.waitForFunction(() => window.__grown, null, { timeout: 15000, polling: 100 });
     assert.deepEqual([...new Set(await page.evaluate(() => window.__seen))], ["48.0K"]);
     assert.equal(await card.locator(".ctx-map .ctx-tile.k-files", { hasText: "payment.ts" }).locator(".v").textContent(), "17.0K · Files");
     assert.deepEqual(errors, []);
