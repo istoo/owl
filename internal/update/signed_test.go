@@ -87,12 +87,12 @@ func TestTamperedReleaseRefused(t *testing.T) {
 			r.Signed.Sig = base64.StdEncoding.EncodeToString(b)
 		},
 		"signature garbage": func(r *Release) { r.Signed.Sig = "zz" },
-		"other version":     func(r *Release) { r.Version = "0.1.4001" },
+		"other version":     func(r *Release) { r.Version = "0.2.70" },
 		"signature dropped": func(r *Release) { r.Signed = nil },
 	}
 	for name, tamper := range cases {
 		t.Run(name, func(t *testing.T) {
-			rel := signedRelease(t, "0.1.4000", map[string]string{"a": "1"})
+			rel := signedRelease(t, "0.2.69", map[string]string{"a": "1"})
 			tamper(rel)
 			if err := rel.verify(); err == nil {
 				t.Fatal("accepted")
@@ -115,23 +115,19 @@ func TestSignedByOtherKeyRefused(t *testing.T) {
 // there is still refused.
 func TestUnsignedEraNeedsNoSignature(t *testing.T) {
 	t.Setenv("OWL_UPDATE_FEED", "")
-	old := &Release{Version: "0.1.3000", Assets: map[string]Asset{"a": {SHA256: "ab"}}}
+	old := &Release{Version: "0.2.68", Assets: map[string]Asset{"a": {SHA256: "ab"}}}
 	if err := old.verify(); err != nil {
 		t.Fatal(err)
 	}
 	if old.Assets["a"].SHA256 != "ab" {
 		t.Fatal("hash changed")
 	}
-	// owl's own releases aren't signed yet (signingOn false); with the key in
-	// place the signature is asked for from firstSigned on
-	wasOn := signingOn
-	signingOn = true
-	t.Cleanup(func() { signingOn = wasOn })
+	// from firstSigned on, a valid signature is required
 	first := &Release{Version: firstSigned}
 	if first.verify() == nil {
 		t.Fatal("the first signed release passed unsigned")
 	}
-	if (&Release{Version: "0.2.0"}).verify() == nil {
+	if (&Release{Version: "0.2.70"}).verify() == nil {
 		t.Fatal("a later release passed unsigned")
 	}
 }

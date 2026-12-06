@@ -15,7 +15,7 @@ import (
 // its answer, the site, a proxy, a mirror, could swap a file and the hash
 // beside it. Release CI signs "owl release <version>\n" followed by the
 // release's SHA256SUMS with a private key that lives only as the
-// UPDATE_SIGNING_KEY secret of istoo/owl-releases; the feed carries the
+// UPDATE_SIGNING_KEY secret of istoo/owl; the feed carries the
 // SHA256SUMS text and the signature (Release.Signed), and owl checks it
 // against signingKey, below, which is built into the binary. A file's hash is
 // then the one the signed list gives, and a feed hash that differs is refused.
@@ -28,17 +28,15 @@ import (
 
 // signingKey is the public half (base64, raw 32 bytes) of the release
 // signing key. A var for tests.
-var signingKey = "3XuYQEohIRDF+zxGQry1iXGZ1cfKYFX3vsST6GSSbYQ="
+var signingKey = "wdZJZhSnaaxgPF/2rkQwRmASJUQRYU7ztrxLjuE1PUQ="
 
 // firstSigned is the first release published with a SHA256SUMS.sig.
-const firstSigned = "0.1.3862"
+const firstSigned = "0.2.69"
 
-// signingOn is whether owl's own releases carry that signature. They don't
-// yet: istoo/owl carries the release chain it had before this scheme, with
-// no UPDATE_SIGNING_KEY secret, so requiring it would refuse every one of
-// its updates. A signature the feed does carry is checked all the same; set
-// this true once owl's release workflow signs (SIGNING KEY in TASKS.md).
-var signingOn = false
+// signingOn is whether owl's own releases carry that signature. Enabled once
+// istoo/owl's release workflow began signing SHA256SUMS with
+// UPDATE_SIGNING_KEY from firstSigned on. A var for tests.
+var signingOn = true
 
 // Signed is a release's SHA256SUMS as published and its ed25519 signature
 // (base64).
