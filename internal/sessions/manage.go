@@ -957,27 +957,46 @@ type sessionLayout struct {
 	ok   func(rel []string) bool
 }
 
-// holds says dest, resolved through any links of its parents, is one of
-// this layout's session paths.
-func (l sessionLayout) holds(dest string) bool {
-	r, ok := canonicalPath(l.root)
-	if !ok {
+// holds says p, named as the agent's own listing names it, is one of this
+// layout's session paths: inside the layout's root, with the shape a
+// session's path has below it. The root is compared lexically, so a folder
+// linked elsewhere below it (a project folder on another disk, a sessions
+// folder that is a junction) still counts: the listing follows such a link
+// (dirent.IsFolder, walkLinked), and Delete names the session by the path
+// the listing read. Every folder on the way must exist or be the file
+// Restore puts back, with its links resolved (canonicalPath): a link that is
+// broken or doesn't resolve is refused, as is a path outside the root.
+func (l sessionLayout) holds(p string) bool {
+	if !pathwithin.Within(p, l.root) || pathwithin.Within(l.root, p) {
 		return false
 	}
-	rel, err := filepath.Rel(r, dest)
-	if err != nil || !pathwithin.Within(dest, r) || pathwithin.Within(r, dest) {
+	rel, err := filepath.Rel(l.root, p)
+	if err != nil {
 		return false
 	}
-	return l.ok(strings.Split(filepath.ToSlash(rel), "/"))
+	rel = filepath.ToSlash(rel)
+	if rel == "." || rel == ".." || strings.HasPrefix(rel, "../") || filepath.IsAbs(rel) {
+		return false
+	}
+	if !l.ok(strings.Split(rel, "/")) {
+		return false
+	}
+	// a link on the way is resolved, never required to stay below the root:
+	// the listing follows it there, and Restore puts the file back where
+	// the same link leads now.
+	_, ok := canonicalPath(p)
+	return ok
 }
 
 // restorablePaths says every path in a non-gateway trash note has the
 // shape a session of that agent really has, under a folder its own listing
 // reads (an external folder the user set included). The comparison is of
-// the path below that folder, never of a piece of the home folder, and
-// symlinked parents are resolved first. A path that can't be read is
-// refused, which keeps its copy in the trash: Restore moves nothing until
-// all of them are known.
+// the path below that folder, never of a piece of the home folder. A link
+// below the folder is followed, not rejected because it leads elsewhere:
+// the listing reads through it, and the user often keeps a project or the
+// sessions on another disk. A link that is broken or a path that can't be
+// read is refused, which keeps its copy in the trash: Restore moves nothing
+// until all of them are known.
 func restorablePaths(agent string, items []moved, forgot bool) bool {
 	if len(items) == 0 {
 		// only a forgotten agent's session moves no file; any other note
@@ -998,13 +1017,9 @@ func restorablePaths(agent string, items []moved, forgot bool) bool {
 				return false
 			}
 		}
-		dest, ok := canonicalPath(p)
-		if !ok {
-			return false
-		}
 		found := false
 		for _, l := range layouts {
-			if l.holds(dest) {
+			if l.holds(p) {
 				found = true
 				break
 			}
