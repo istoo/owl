@@ -135,6 +135,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
           MODE: ${{ steps.files.outputs.mode }}
           PICK: ${{ inputs.browser }}
+          FULL_RED_AT: 30
         run: |
           if [ "$SHARD" -gt "$SHARDS" ]; then
             echo "shard $SHARD of 4: the smoke set runs in $SHARDS shard, nothing to do here"
@@ -181,7 +182,17 @@ jobs:
           # differences of its own (issue #13), and a nightly that is always
           # red tells nobody anything — the count is in the summary and the
           # log is an artifact.
+          # But a report nobody reads is no gate either: the 12-06 nightly
+          # was green with 71 failures in its four shards (v0.2.70), and the
+          # count lives only in the web UI's step summary. A shard over
+          # FULL_RED_AT fails the run, so a suite that broke shows as red
+          # wherever the run's colour is read. The bar leaves room for the
+          # platform differences above; lower it as they are fixed.
           if [ "$MODE" = smoke ]; then exit "$status"; fi
+          if [ -n "$fails" ] && [ "$fails" -ge "$FULL_RED_AT" ]; then
+            echo "shard $SHARD: $fails failed, at or over FULL_RED_AT=$FULL_RED_AT: the run is red" >&2
+            exit 1
+          fi
           exit 0
 
       # A shard that fails keeps its whole log: a red is named with its file
