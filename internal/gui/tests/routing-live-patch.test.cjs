@@ -198,6 +198,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             feed.next = null;
             next(req(id, step));
             await page.waitForTimeout(400);
+            // the head's count counts on for 620ms of wall clock (context.js's
+            // roll): at 400ms a slow machine is still at 121K of 122K, so
+            // wait for the count to hold before reading it
+            for (let i = 0, last = "", same = 0; i < 60; i++) {
+              const got = await page.evaluate(() => document.querySelector(".rt-ctx .ctx-short")?.textContent || "");
+              same = got === last ? same + 1 : 0;
+              last = got;
+              if (same >= 5) break;
+              await page.waitForTimeout(50);
+            }
             said.push(await page.evaluate(() => {
               const box = document.querySelector(".rt-ctx");
               return box.querySelector(".ctx-short").textContent + " " + box.querySelector(".ctx-crumbs").textContent.split(" › ").pop()
