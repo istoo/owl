@@ -243,5 +243,37 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.deepEqual(missing, [], "every string has its Chinese");
       assert.deepEqual(errors, []);
     });
+
+    // a read again patches the note in place: one while at its cap, none
+    // once it is under, one again when it is back at it (accountpatch.js)
+    test(`${engine} ${lang}: an account at its cap keeps one note when its allowance is read again`, async (t) => {
+      let held = true;
+      const underCap = () => ({
+        "me@example.com": { provider: "codex", windows: [
+          { name: "5-hour", used: 40, resetsAt: inHours(3), capped: true },
+          { name: "Weekly", used: 40, resetsAt: inHours(100), capped: true },
+        ] },
+        "Spare@Example.com": usage()["Spare@Example.com"],
+      });
+      const { page, errors } = await open(t, "codex", () => held ? usage() : underCap());
+      const me = row(page, "me@example.com");
+      assert.equal(await me.locator(".acap-held").count(), 1, "the account at its cap says so once");
+      const reread = async () => {
+        await me.evaluate((e) => { e.querySelector(".aq").dataset.mark = "1"; });
+        await me.locator(".quota-refresh").click();
+        await page.waitForFunction(() => {
+          const e = document.querySelector('.editor .accts .acc[data-account-id="me@example.com"] .aq');
+          return e && e.dataset.mark !== "1";
+        });
+        await page.waitForFunction(() => !document.querySelector(".editor .quota-refresh.busy"));
+      };
+      held = false;
+      await reread();
+      assert.equal(await me.locator(".acap-held").count(), 0, "the note goes once the account is under its cap");
+      held = true;
+      await reread();
+      assert.equal(await me.locator(".acap-held").count(), 1, "one note when it is at its cap again");
+      assert.deepEqual(errors, []);
+    });
   }
 }
