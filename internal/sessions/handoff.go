@@ -54,7 +54,20 @@ func BuildHandoffFromTranscript(s Session, tr Transcript, target string) Handoff
 	var convo []Part
 
 	for _, p := range tr.Parts {
-		switch p.Kind {
+		// A transcript's speaker is its Role and what it says is its Kind
+		// (text, thinking, tool_use, tool_result, context or image), as every
+		// agent's reader writes them.
+		if p.Kind == "tool_use" {
+			name := strings.TrimSpace(p.Name)
+			if name != "" && !seenTools[name] {
+				seenTools[name] = true
+				tools = append(tools, name)
+			}
+		}
+		if p.Kind != "text" {
+			continue
+		}
+		switch p.Role {
 		case "user":
 			txt := strings.TrimSpace(p.Text)
 			if txt != "" {
@@ -66,12 +79,6 @@ func BuildHandoffFromTranscript(s Session, tr Transcript, target string) Handoff
 		case "assistant":
 			if strings.TrimSpace(p.Text) != "" {
 				convo = append(convo, p)
-			}
-		case "tool", "call":
-			name := strings.TrimSpace(p.Name)
-			if name != "" && !seenTools[name] {
-				seenTools[name] = true
-				tools = append(tools, name)
 			}
 		}
 	}
@@ -107,7 +114,7 @@ func BuildHandoffFromTranscript(s Session, tr Transcript, target string) Handoff
 		md.WriteString("\n## Recent Context (latest exchanges)\n\n")
 		for _, p := range convo {
 			role := "User"
-			if p.Kind == "assistant" {
+			if p.Role == "assistant" {
 				role = "Assistant"
 			}
 			fmt.Fprintf(&md, "### %s\n%s\n\n", role, trimRunes(strings.TrimSpace(p.Text), handoffPartCharLimit))
