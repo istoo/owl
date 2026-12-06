@@ -820,4 +820,10 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [ ] F. 验收、合并、发布
 - 12-07 01:55：U1/U2/T1、G1、G3、G5–G7、U4 已合入本地 main（`267757f52` 之后的 7 个修复提交，16 个文件，无冲突）。待 G2、G4 合入后跑 Go 全量并补跑未跑到的 GUI 文件。
 - 12-07 02:15：9 个修复全部合入本地 main（相对 `267757f52`：23 个文件，927 行增、156 行删，`go build ./...` 通过）。Go 全量 `scripts/heavy.sh go test -tags nogui -count=1 -timeout 45m ./...` 后台运行中，日志 `/tmp/owl-sweep-1206/go-full.log`。之后：单独重跑 `agent-models.test.cjs`；补跑 12-06 未跑到的 854 个 GUI 文件（从 `ledger-protocol.test.cjs` 起，名单见 `/tmp/owl-sweep-1206/gui-rest.txt`）。
-- 12-07 02:50：补跑 12-06 未跑到的 854 个 GUI 文件，拆成两段（各 427 个）：前半段后台运行中（日志 `/tmp/owl-sweep-1206/gui-rest-1.log`），后半段排在它之后（`gui-rest-2.txt`）。
+- 12-07 02:50 补跑未跑到的 854 个 GUI 文件的前半段（427 个），**04:50 跑满 2 小时后台时限被停**：只确认跑完 71 个，另 60 个在中断时无结果。原因不是排队（等锁记录 0），而是按字母序排在这里的 `library-*`、`mcp-*`、`phone-*` 文件本身很慢（`owl web on phones` 两个引擎各 6 分钟和 3.5 分钟）。照此跑完剩余部分要 6–7 小时，不再整套硬跑。71 个里 4 个文件有红：`library-mcp-tools`（12）、`library-mcp-tool-switch`（10）、`phone-connect-menu`（6）、`proto-menu-overflow`（1）。
+- **发现：夜间 GUI 全量 CI 的“成功”不代表测试通过。** 12-06 的全量运行 47650021498（v0.2.70）4 个分片都显示 success，但日志里是 10556 项中 **71 项失败**（分片 13/13/20/25），workflow 的 full 模式退出码恒为 0。失败分布在 16 个文件（`/tmp/owl-sweep-1206/ci-gui/ci-by-file.txt`）：`update-restart` 18、`usage-refresh-flight` 17、`account-rows-fit` 10、`purpose-filter` 9、`claude-quota-onboarding` 5、`library-mcp-tools` 5、`library-mcp-tool-switch` 5、`editor-quota-quiet` 4、`account-row-line` 2、`account-plan-until` 2、`editor-roomy` 2、`account-every-reset` 1、`agent-empty-status` 1、`public-url-default` 1、`editor-advanced-align` 1、`gateway-key-random` 1。其中 3 个文件（29 项）本轮已修；其余 13 个文件待逐个在本机复现和定位。
+- [ ] CI 的 full 模式应在有失败时让运行变红（否则失败一直没人看到）
+- [ ] U5 `usage-refresh-flight.test.cjs`：`no overlapping panel request: 3 !== 2`，产品行为断言（面板用量页签应同时只发一个请求），可能是真实缺陷，待本机复现
+- [ ] U6 `update-restart.test.cjs`（18 项）：`the clicked switch moved 25px`，待本机复现
+- [ ] U7 `library-mcp-tools`、`library-mcp-tool-switch`：`the click moved what was clicked`，本机 Chromium 五种语言下稳定红
+- [ ] U8 `purpose-filter`、`account-row-line`、`account-plan-until`、`editor-roomy`、`account-every-reset`、`agent-empty-status`、`public-url-default`、`gateway-key-random`、`phone-connect-menu`、`proto-menu-overflow`：待本机复现
