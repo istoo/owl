@@ -38,9 +38,12 @@ export function patchAccountQuotas(agent, quota, p, ctx) {
     const oldAq = row.querySelector(":scope > .aq");
     if (oldAq) oldAq.replaceWith(aq);
     else row.append(aq);
+    // the row holds its readings when they take two lines (#220), exactly as
+    // renderAccounts adds it
+    row.classList.add("with-aq");
     // Attach the refresh button once quota is known (for non-lapsed rows).
     const line = row.querySelector(":scope > .acc-line");
-    if (line && quota && !l.lapsed && !line.querySelector(".q-ref")) {
+    if (line && quota && !l.lapsed && !line.querySelector(".quota-refresh")) {
       const plan = line.querySelector(".plan");
       if (plan) plan.after(ctx.accountRefresh(agent, p, l.user));
     }
@@ -48,7 +51,7 @@ export function patchAccountQuotas(agent, quota, p, ctx) {
     if (line) {
       const direct = l.active && !several && (agent === "claude" || agent === "codex") ? a.agentName : "";
       const held = ctx.capHeldOf(quota?.[l.user], capFor);
-      const oldHeld = line.querySelector(".cap-held");
+      const oldHeld = line.querySelector(".acap-held");
       if (held) {
         const note = ctx.capHeldNote(held, held.cap, several, direct);
         if (oldHeld) oldHeld.replaceWith(note);
