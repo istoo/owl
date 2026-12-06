@@ -171,11 +171,10 @@ func settingsSet(key, text string, reset bool) error {
 		}
 		value = v
 	}
-	cur, err := settings.LoadChecked()
-	if err != nil {
-		return err
-	}
-	body, err := settingsapi.Body(cur, key, value)
+	// the key alone: this command means to change no other setting, and a
+	// body carrying a snapshot would write one back over another owl's
+	// change made since it was read (#H43)
+	body, err := settingsapi.Body(key, value)
 	if err != nil {
 		return err
 	}

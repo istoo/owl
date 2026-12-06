@@ -196,11 +196,7 @@ func TestBodySetsOneKeyOnly(t *testing.T) {
 	}
 	set := func(key, value string) settings.Settings {
 		t.Helper()
-		cur, err := settings.LoadChecked()
-		if err != nil {
-			t.Fatal(err)
-		}
-		body, err := Body(cur, key, json.RawMessage(value))
+		body, err := Body(key, json.RawMessage(value))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -217,6 +213,41 @@ func TestBodySetsOneKeyOnly(t *testing.T) {
 	if got.Lang != "ja" || got.Theme != "dark" || !got.RedactShape || got.Currency != "cny" ||
 		got.Proxy != "http://127.0.0.1:7890" || got.RefusalRetries == nil || *got.RefusalRetries != 2 {
 		t.Errorf("setting lang changed what the user set: %+v", got)
+	}
+}
+
+// Setting one key never writes another owl's change back: the body carries
+// that key alone, with no other setting's old value to save over a change
+// made since (#H43).
+func TestSettingOneKeyKeepsAnotherOwlsChange(t *testing.T) {
+	home(t)
+	if err := settings.Save(settings.Settings{Theme: "light", Name: "old"}); err != nil {
+		t.Fatal(err)
+	}
+	body, err := Body("redact", json.RawMessage(`true`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent map[string]json.RawMessage
+	if err := json.Unmarshal(body, &sent); err != nil {
+		t.Fatal(err)
+	}
+	if len(sent) != 1 || sent["redact"] == nil {
+		t.Fatalf("Body sent %v, want redact alone", sent)
+	}
+	// another owl changes a setting after this body was made, before it is saved
+	if err := settings.Save(settings.Settings{Theme: "light", Name: "changed"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := Apply(body, false); err != nil {
+		t.Fatal(err)
+	}
+	got := settings.Load()
+	if got.Name != "changed" {
+		t.Fatalf("name = %q: setting redact wrote another owl's old value back", got.Name)
+	}
+	if !got.Redact {
+		t.Fatal("redact = false: the key the body set was lost")
 	}
 }
 
@@ -242,8 +273,7 @@ func TestRefusedValueWritesNothing(t *testing.T) {
 		"updateChannel":  `"nightly"`,
 		"updateSource":   `"cloudflare"`,
 	} {
-		cur := settings.Load()
-		body, err := Body(cur, key, json.RawMessage(value))
+		body, err := Body(key, json.RawMessage(value))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -255,7 +285,7 @@ func TestRefusedValueWritesNothing(t *testing.T) {
 			t.Fatalf("%s=%s was refused but settings.json changed", key, value)
 		}
 	}
-	if _, err := Body(settings.Load(), "port", json.RawMessage(`1`)); err == nil {
+	if _, err := Body("port", json.RawMessage(`1`)); err == nil {
 		t.Error("Body took port, which has a route of its own")
 	}
 }
@@ -326,7 +356,7 @@ func TestReplyModelSaves(t *testing.T) {
 		if !cur.MemberModel {
 			t.Fatal("memberModel isn't written beside replyModel member")
 		}
-		body, err := Body(cur, "replyModel", json.RawMessage(`""`))
+		body, err := Body("replyModel", json.RawMessage(`""`))
 		if err != nil {
 			t.Fatal(err)
 		}
