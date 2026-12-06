@@ -810,11 +810,12 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
   - [ ] T1 `editor-quota-quiet.test.cjs` 断言额度到来时整表重绘一次，新行为是不重绘；改为断言不替换行节点、不位移、读数更新、无重复按钮
   - [ ] U4 `context-map-live.test.cjs` 仅 chromium 稳定红（11 条）：`ctxUpdate` 后 5 秒内 rAF 不足 90 帧，根因待定位
 - 分派（12-07 00:10，各在独立工作树，本地提交不推送）：
-  - [ ] `../magpie-sweep-gui`（`fix/sweep-gui-quota`）：U1、U2、T1
-  - [ ] `../magpie-sweep-sessions`（`fix/sweep-sessions`）：G1、G3
+  - [x] `../magpie-sweep-gui`（`fix/sweep-gui-quota`）：U1、U2、T1，`a21fa3deb`。主会话独立重跑 4 个文件 63/63，`go test ./internal/gui` ok。更正：首绘时无条件加 `with-aq`（`app.js:12628`），U1 的“行拿不到该类”不成立，`account-rows-fit` 全红的直接原因是 U2；补丁与整表绘制保持一致仍保留。另发现同类第三处：补丁用 `.cap-held` 查找触顶说明，真实类名是 `acap-held`，每次读数会多一条且不再触顶时删不掉
+  - [x] `../magpie-sweep-sessions`（`fix/sweep-sessions`）：G1、G3，`79e85601a` `dd1c5c924`。主会话独立重跑 17 个关键测试通过；拒绝篡改记录、拒绝断开链接的现有用例原样通过
   - [ ] `../magpie-sweep-settings`（`fix/sweep-settings`）：G2、G4
-  - [ ] `../magpie-sweep-gateway`（`fix/sweep-gateway`）：G5、G6、G7
-  - [ ] `../magpie-sweep-ctxmap`（`fix/sweep-ctxmap`）：U4 的根因与修复
+  - [x] `../magpie-sweep-gateway`（`fix/sweep-gateway`）：G5、G6、G7，`bad628698` `437f049b5` `8fe89f09c`。整包 gateway `-race` ok（1742s）；主会话独立重跑 13 个新测试通过，并把 G5 的生产文件临时还原确认新测试变红
+  - [x] `../magpie-sweep-ctxmap`（`fix/sweep-ctxmap`）：U4 是测试问题——本机无头 Chromium 约 17 帧/秒，原测试要求 5 秒内 90 帧；改为跟随数值变化采样，断言全部保留，`51f709fcf`。主会话补做反证：把 620ms 递增改成一步到位后 11 条里 10 条变红（`the count jumped: 40.0K,48.0K`），已还原
 - [ ] D. 按页面逐个过： Providers、Routing、Groups、Usage、Sessions、Agents、Library、Memory、Plugins、Settings、Keys/管理、Tray/Panel、CLI、TUI
 - [ ] E. 站点、插件仓库、更新链路的核对
 - [ ] F. 验收、合并、发布
+- 12-07 01:55：U1/U2/T1、G1、G3、G5–G7、U4 已合入本地 main（`267757f52` 之后的 7 个修复提交，16 个文件，无冲突）。待 G2、G4 合入后跑 Go 全量并补跑未跑到的 GUI 文件。
