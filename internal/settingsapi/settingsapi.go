@@ -110,24 +110,16 @@ func Value(s settings.Settings, key string) (any, bool) {
 // Known says whether key is one Apply saves.
 func Known(key string) bool { return slices.Contains(Keys, key) }
 
-// Body is what the Settings page sends to set key to value (its JSON) and
-// leave everything else as cur has it: cur whole, with key sent even when
-// it is a zero value, which a field omitted would not be (an omitted
-// noBird is "keep", false is "show the bird").
-func Body(cur settings.Settings, key string, value json.RawMessage) ([]byte, error) {
+// Body is what `owl settings set` sends to set key to value (its JSON) and
+// nothing else: the one key, even when it is a zero value, which a field
+// omitted would not be (an omitted noBird is "keep", false is "show the
+// bird"). It carries no other setting, so a save that races another owl's
+// change to one of them has no old value of it to write back (#H43).
+func Body(key string, value json.RawMessage) ([]byte, error) {
 	if !Known(key) {
 		return nil, fmt.Errorf("unknown setting %q", key)
 	}
-	b, err := json.Marshal(cur)
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]json.RawMessage
-	if err := json.Unmarshal(b, &m); err != nil {
-		return nil, err
-	}
-	m[key] = value
-	return json.Marshal(m)
+	return json.Marshal(map[string]json.RawMessage{key: value})
 }
 
 // Apply is POST /api/settings: body read over the settings saved now
@@ -142,6 +134,15 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 	// merge is redone over the newer file, so neither change is lost
 	// (#H43). Merge resolves models through settings, which cannot run
 	// inside the lock those reads take.
+	//
+	// A retry carries the body's changes, not the body: first is the file
+	// the body was merged over, merged what it changed there, and a retry
+	// starts from the newer file and writes only the fields those two
+	// differ in. A setting the body held at the value first had has no
+	// change to make, so another owl's newer value of it is kept instead of
+	// being written back (the full body the Settings page sends carries
+	// such values too, #H43).
+	var first, merged settings.Settings
 	for try := 0; try < 10; try++ {
 		// Unreadable settings are never carried as the defaults (an empty
 		// allow list, every address let in): the save refuses them too.
@@ -149,9 +150,15 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 		if err != nil {
 			return in, cur, err
 		}
-		in, err = Merge(body, cur, web)
-		if err != nil {
-			return in, cur, err
+		if try == 0 {
+			in, err = Merge(body, cur, web)
+			if err != nil {
+				return in, cur, err
+			}
+			first, merged = cur, in
+		} else {
+			in = cur
+			carryChanges(&in, first, merged)
 		}
 		saved, ok, err := settings.SaveIfUnchanged(cur, in)
 		if err != nil {
@@ -168,6 +175,20 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 		return saved, cur, nil
 	}
 	return in, cur, fmt.Errorf("the settings were being saved by another owl; try again")
+}
+
+// carryChanges writes into dst the fields want has differently from base:
+// what a save's body changed in the settings it was merged over. dst is
+// the settings as they are now, so whatever another owl changed meanwhile
+// in a field the body didn't change stays as that owl left it.
+func carryChanges(dst *settings.Settings, base, want settings.Settings) {
+	from, to := reflect.ValueOf(base), reflect.ValueOf(want)
+	out := reflect.ValueOf(dst).Elem()
+	for i := range out.NumField() {
+		if !reflect.DeepEqual(from.Field(i).Interface(), to.Field(i).Interface()) {
+			out.Field(i).Set(to.Field(i))
+		}
+	}
 }
 
 // Merge is the settings body sets over cur: the page's own choices from

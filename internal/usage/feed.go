@@ -119,12 +119,30 @@ var feed struct {
 	memo    *feedMemo
 	timer   *time.Timer
 	failure error
-	// refreshing is the ledger read under way and refreshRows its answer,
-	// so a second reader takes it instead of scanning the ledger again
-	refreshing  chan struct{}
-	refreshRows map[string]*Row
-	refreshErr  error
+	// refreshing is the ledger read under way, so a second reader waits for
+	// that read and takes its answer instead of scanning the ledger again
+	refreshing *feedRefreshCall
 }
+
+// feedRefreshCall is one ledger read under way. done is closed once it has
+// finished, and from then on rows and err are its own answer: a reader
+// waits on the call it found, never on whichever refresh is under way when
+// it wakes, so a later refresh starting in that gap cannot answer it.
+type feedRefreshCall struct {
+	done chan struct{}
+	rows map[string]*Row
+	err  error
+}
+
+// feedRefreshDoneHook and feedRefreshWaitHook are set only by tests. The
+// first holds a finishing refresh after feed's lock is let go and before
+// its waiters are woken; the second stops a reader just before it waits,
+// so a test knows it is parked on the refresh it found. Both are nil in
+// production, where the checks cost one load each.
+var (
+	feedRefreshDoneHook func()
+	feedRefreshWaitHook func()
+)
 
 // feedMemo is the rows of a read that left more behind it, for the page
 // that follows it and no other: a read anywhere else sees the ledger as it
@@ -146,7 +164,6 @@ func ResetFeedForTest() {
 	feed.Lock()
 	defer feed.Unlock()
 	feed.loaded, feed.entries, feed.memo = false, nil, nil
-	feed.refreshRows, feed.refreshErr = nil, nil
 }
 
 // feedAgent is the agent that made a row's call, as its record had it
@@ -347,23 +364,22 @@ func feedParse(c string) (epoch string, seq int64, fp string, ok bool) {
 // last read, answering the rows by id. The ledger is read before the lock:
 // a reader that asks while it is worked out waits for that one read
 // (refreshing) instead of reading the whole history beside it.
-func feedRefresh(follows int64) (map[string]*Row, error) {
+func feedRefresh(follows int64) (result map[string]*Row, err error) {
 	feed.Lock()
 	if m := feed.memo; m != nil && m.next == follows && time.Since(m.at) < feedMemoFor {
-		rows := m.rows
 		feed.Unlock()
-		return rows, nil
+		return m.rows, nil
 	}
-	if ch := feed.refreshing; ch != nil {
+	if call := feed.refreshing; call != nil {
 		feed.Unlock()
-		<-ch
-		feed.Lock()
-		rows, err := feed.refreshRows, feed.refreshErr
-		feed.Unlock()
-		return rows, err
+		if h := feedRefreshWaitHook; h != nil {
+			h()
+		}
+		<-call.done
+		return call.rows, call.err
 	}
-	feed.refreshing = make(chan struct{})
-	feed.refreshRows, feed.refreshErr = nil, nil
+	call := &feedRefreshCall{done: make(chan struct{})}
+	feed.refreshing = call
 	feed.Unlock()
 
 	now := Clock()
@@ -374,12 +390,15 @@ func feedRefresh(follows int64) (map[string]*Row, error) {
 
 	feed.Lock()
 	defer func() {
-		ch := feed.refreshing
+		// the answer is written before the waiters are woken: they read
+		// the call they waited on, not this one
+		call.rows, call.err = result, err
 		feed.refreshing = nil
 		feed.Unlock()
-		if ch != nil {
-			close(ch)
+		if h := feedRefreshDoneHook; h != nil {
+			h()
 		}
+		close(call.done)
 	}()
 	next := feed.seq
 	stamp := func(l feedLine) {
@@ -409,7 +428,6 @@ func feedRefresh(follows int64) (map[string]*Row, error) {
 	if len(changes) > 0 {
 		slices.SortFunc(changes, func(a, b feedLine) int { return cmp.Compare(a.Seq, b.Seq) })
 		if err := feedAppend(changes); err != nil {
-			feed.refreshErr = err
 			return nil, err
 		}
 		for _, l := range changes {
@@ -420,7 +438,6 @@ func feedRefresh(follows int64) (map[string]*Row, error) {
 	}
 	feedPrune(now)
 	feed.memo = &feedMemo{at: time.Now(), rows: byID, next: -1}
-	feed.refreshRows, feed.refreshErr = byID, nil
 	if feed.timer != nil {
 		feed.timer.Stop()
 	}
