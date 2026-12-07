@@ -104,3 +104,60 @@ for (const [engine, browserType] of [["chromium", chromium], ["webkit", webkit]]
     }
   });
 }
+
+// The fold follows its editor's label column after the first draw too.
+// --ed-at is read off the editor's grid, and the grid's first column grows
+// once its labels are measured (the longest, ja at 132px, most of all). A
+// fold aligned before that, and watched only for a change in its own box
+// (a full-width row, whose size the column does not change), stayed where
+// the narrower column had put it: 74px for a 132px column on a loaded
+// machine, and in the nightly's run. So the labels are held narrow until
+// the fold is placed, then let go, and the fold is looked for at its
+// fields again.
+for (const [engine, browserType] of [["chromium", chromium], ["webkit", webkit]]) {
+  test(engine + ": a provider editor's Advanced follows its label column", async (t) => {
+    const browser = await browserType.launch();
+    t.after(() => browser.close());
+    const context = await browser.newContext({ viewport: { width: 1000, height: 900 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    page.setDefaultNavigationTimeout(60000);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", serve("ja", false));
+    await page.goto("http://owl.test/?view=providers");
+    await page.locator(".row.provider", { hasText: "Claude Code" }).first().click();
+    const adv = page.locator(".editor details.advanced");
+    await adv.locator("summary").waitFor();
+    // the column as a draw before its labels are measured has it: narrow
+    const held = await page.addStyleTag({ content: ".editor { grid-template-columns: 40px minmax(0, 1fr) !important; }" });
+    const at = () => page.evaluate(() => {
+      const d = document.querySelector(".editor details.advanced"), g = d.parentElement;
+      const lab = [...g.children].find((c) => c.tagName === "LABEL" && c.offsetWidth);
+      return { sum: d.querySelector("summary").getBoundingClientRect().left, field: lab.nextElementSibling.getBoundingClientRect().left, box: [d.offsetWidth, d.offsetHeight].join() };
+    });
+    // the fold is placed against the narrow column, and its own box noted
+    await page.waitForTimeout(300);
+    const narrow = await at();
+    const narrowHeight = await page.evaluate(() => Math.round(document.querySelector(".editor details.advanced").parentElement.getBoundingClientRect().height));
+    await page.evaluate((s) => s.remove(), held);
+    const wide = await at();
+    assert.ok(wide.field - narrow.field > 40, `letting the labels go moved the fields by ${wide.field - narrow.field}, too little to test anything`);
+    assert.equal(wide.box, narrow.box, "the fold's own box changed with the column; this test is about one that does not");
+    // The editor's own box is what tells: its height changes as its rows
+    // lay out again under the wider column (583 to 608 here), which is how
+    // the fold hears of it. A column that changes with no row laid out
+    // differently changes no box, and is not what this covers.
+    const gbox = () => page.evaluate(() => { const r = document.querySelector(".editor details.advanced").parentElement.getBoundingClientRect(); return Math.round(r.height); });
+    assert.notEqual(await gbox(), narrowHeight, "the editor's height did not change with its column; this test would pass without the fold being watched");
+    await page.waitForFunction(() => {
+      const d = document.querySelector(".editor details.advanced"), g = d.parentElement;
+      const lab = [...g.children].find((c) => c.tagName === "LABEL" && c.offsetWidth);
+      return Math.abs(d.querySelector("summary").getBoundingClientRect().left - lab.nextElementSibling.getBoundingClientRect().left) <= 1;
+    }, null, { timeout: 5000 });
+    const done = await at();
+    assert.ok(Math.abs(done.sum - done.field) <= 1, `Advanced starts at ${done.sum}, its fields at ${done.field}`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+}

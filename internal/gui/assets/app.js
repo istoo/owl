@@ -9182,10 +9182,44 @@ const edPut = (n) => {
   n.style.setProperty("--ed-lab", lab + "px");
   n.style.setProperty("--ed-at", (lab && lab + parseFloat(cs.columnGap)) + "px");
 };
+// A fold is watched by its own box and by its editor's: --ed-at is read off
+// the editor's grid, whose label column grows once its labels are measured
+// (the longest, ja at 132px, most of all), while a full-width fold's box
+// keeps its size. Placed against the narrower column and watched by its own
+// box alone, a fold stayed there. The editor is heard of by its rows laying
+// out again under the wider column, which changes its height. A watched box
+// maps to the folds it places: a fold maps to itself, an editor to the folds
+// in it.
+const edAlignOf = new WeakMap();
 const edAlign = new ResizeObserver((es) => {
-  for (const { target: n } of es) n.isConnected ? edPut(n) : edAlign.unobserve(n);
+  for (const { target } of es) {
+    const folds = edAlignOf.get(target);
+    if (!folds) { edAlign.unobserve(target); continue; }
+    let kept = false;
+    for (const n of folds) {
+      if (!n.isConnected) continue;
+      kept = true;
+      edPut(n);
+    }
+    if (!kept) { edAlignOf.delete(target); edAlign.unobserve(target); }
+  }
 });
-const edAligned = (n) => (edAlign.observe(n), requestAnimationFrame(() => requestAnimationFrame(() => edPut(n))), n);
+// edWatch: the editor n is in is watched for n too. A fold is made before
+// it is put in its editor, so its editor is known only once it is placed.
+const edWatch = (n) => {
+  const g = n.parentElement;
+  if (!g) return;
+  const folds = edAlignOf.get(g) || [];
+  if (folds.includes(n)) return;
+  folds.push(n);
+  edAlignOf.set(g, folds);
+  edAlign.observe(g);
+};
+const edAligned = (n) => {
+  edAlignOf.set(n, [n]);
+  edAlign.observe(n);
+  return requestAnimationFrame(() => requestAnimationFrame(() => { edWatch(n); edPut(n); })), n;
+};
 // frame holds an editor's head and its buttons still while the fields
 // between them scroll.
 function frame(ed) {
