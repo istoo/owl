@@ -110,28 +110,42 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         // the agents that can't follow them are named; those that can aren't
         assert.equal(await list.locator(".lib-toolcant").textContent(), w.cant);
 
-        // scrolled a little, as the reader would, before the clicks, with
-        // every switch in sight below the library's stuck head. Clicking the
-        // pill can scroll it into view first (WebKit, now and then), which
-        // left read_text_file under the head and the click on the head
-        await page.mouse.move(Math.min(490, width / 2), 250);
+        // scrolled a little, as the reader would, before the clicks. Each switch
+        // is then brought below the library's stuck head before its own click
+        // (reach): clicking the pill can scroll it into view first (WebKit,
+        // now and then), which left read_text_file under the head and the
+        // click on the head. Wheel from the view's left edge, clear of the
+        // list's own scroll: over the list, the wheel scrolls that instead
+        const viewBox = await page.locator("#view-library").boundingBox();
+        await page.mouse.move(viewBox.x + 4, viewBox.y + viewBox.height / 2);
         await page.mouse.wheel(0, 40);
         await page.waitForFunction(() => document.querySelector("#view-library").scrollTop > 0);
-        const placed = () => page.evaluate(() => {
-          const v = document.querySelector("#view-library").getBoundingClientRect();
-          const head = document.querySelector("#view-library .lib-head").getBoundingClientRect();
-          const sws = [...document.querySelectorAll('#view-library .lib-tools[data-server="filesystem"] .lib-switch')].map((b) => b.getBoundingClientRect());
-          if (sws.some((r) => r.top < head.bottom)) return -1;
-          if (sws.some((r) => r.bottom > v.bottom)) return 1;
-          return 0;
-        });
-        for (let i = 0; i < 30; i++) {
-          await page.waitForTimeout(150);
-          const p = await placed();
-          if (!p) break;
-          await page.mouse.wheel(0, 40 * p);
-        }
-        assert.equal(await placed(), 0, "the switches in sight");
+        // the list has its own scroll (max-height 320px): a switch below what
+        // it shows is clipped there, and the click first scrolls that list to
+        // reveal it (Chromium, 420px, the long names wrapped: 299px), moving
+        // it under the pointer. Bring one switch into the list's own sight,
+        // then the view's, before the click, as the reader would; a click
+        // that has to scroll first lands somewhere else
+        const reach = async (name) => {
+          const v = await page.locator("#view-library").boundingBox();
+          const head = await page.locator("#view-library .lib-head").boundingBox();
+          for (let i = 0; i < 40; i++) {
+            await list.locator(".lib-toollist").evaluate((ul, tool) => {
+              const b = ul.querySelector(`.lib-switch[data-tool="${CSS.escape(tool)}"]`);
+              const r = b.getBoundingClientRect(), u = ul.getBoundingClientRect();
+              if (r.top < u.top) ul.scrollTop += r.top - u.top;
+              else if (r.bottom > u.bottom) ul.scrollTop += r.bottom - u.bottom;
+            }, name);
+            const b = await sw(name).boundingBox();
+            if (b && b.y >= head.y + head.height + 2 && b.y + b.height <= v.y + v.height - 2) return b.y;
+            // wheel the view from its left edge, clear of the list's own scroll
+            await page.mouse.move(v.x + 4, v.y + v.height / 2);
+            await page.mouse.wheel(0, b && b.y < head.y + head.height ? -120 : 120);
+            await page.waitForTimeout(60);
+          }
+          throw new Error("could not bring " + name + " into sight");
+        };
+        await reach(tools[2].name);
         await page.waitForTimeout(400);
         const scrollTop = () => page.evaluate(() => document.querySelector("#view-library").scrollTop);
         const where = () => sw(tools[2].name).evaluate((b) => b.getBoundingClientRect().top);
@@ -145,10 +159,16 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         assert.equal(sends[0].name, "filesystem");
         assert.equal(await sw(tools[2].name).getAttribute("aria-checked"), "false");
         assert.equal(await page.evaluate(() => document.querySelector("#modal").classList.contains("lib")), false, "the click opened the editor");
-        assert.equal(await where(), at, "the click moved the switch");
+        // WebKit keeps scroll offsets whole: focusing the switch can nudge the
+        // list's own scroll by the fraction it needs, a pixel's round, while
+        // the page itself stays where it was (checked next)
+        assert.ok(Math.abs((await where()) - at) <= 1, "the click moved the switch");
         assert.ok(Math.abs((await scrollTop()) - top) <= 1, "the click scrolled the page");
-        // two more while the first is out: one request when it's answered
+        // two more while the first is out: one request when it's answered,
+        // each put in the list's and the view's sight before its click
+        await reach("write_file");
         await sw("write_file").click();
+        await reach("read_text_file");
         await sw("read_text_file").click();
         assert.deepEqual(await state(), [[tools[0].name, "false", true], [tools[1].name, "true", false], [tools[2].name, "false", true]]);
         await page.waitForTimeout(100);
