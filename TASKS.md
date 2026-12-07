@@ -825,6 +825,11 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] CI 的 full 模式退出 0 是有意设计（Linux 平台差异，#13），不推翻；`81e23ede5` 加 `FULL_RED_AT=30`：单个分片失败数达到 30 时运行变红，低于仍是报告。12-06 四个分片是 13/13/20/25，都低于阈值——它防的是整套坏掉却显示成功，不代替逐个修。判定逻辑取出后用 0/25/30/71/空/冒烟 六种输入验证
 - [ ] U5 `usage-refresh-flight.test.cjs`：`no overlapping panel request: 3 !== 2`，产品行为断言（面板用量页签应同时只发一个请求），可能是真实缺陷，待本机复现
 - [ ] U6 `update-restart.test.cjs`（18 项）：`the clicked switch moved 25px`，待本机复现
-- [ ] U7 `library-mcp-tools`、`library-mcp-tool-switch`：`the click moved what was clicked`，本机 Chromium 五种语言下稳定红
+- [x] U7 `library-mcp-tools`（产品缺陷）：服务器行的名字和状态在行内垂直居中，工具列表展开把行撑高时它们被往上带，指针下的东西移位。`.who` 改为顶部对齐（`dd3a0d052`）。`library-mcp-tool-switch`（测试自身）：工具列表自身可滚动，点击前内层列表被滚动，开关移位；改为点击前先把每个开关滚进可视区（`75bcf1e76`）。主会话独立重跑两文件加 `purpose-filter` 共 54/54（双引擎五语言两宽度），并用修复前后的资源截图对比确认对齐（默认状态前后无差别，展开后名字与图标齐平）
+- [x] `purpose-filter`（产品缺陷，`d03b15c7b`）：路由页里用户选了某一天后，实时追踪的下一次轮询把当天最新一条当成“从用量页打开的请求”，取消了日期筛选。该修正原本只针对从用量页打开的历史请求，现在只对那种情况生效
+- [ ] U6 `update-restart`（CI Linux de 420 红 18 项，`the clicked switch moved 25px`）：本机 Chromium 10/10 绿，未复现，未改
+- [ ] `editor-advanced-align`：CI 上 15.7s 超时（条件等待上限 15s），本机双引擎绿，负载敏感，未改
+- [ ] `proto-menu-overflow`：本机 12-06 全量里红过 1 次，之后未复现，未改
 - [ ] U8 `purpose-filter`、`account-row-line`、`account-plan-until`、`editor-roomy`、`account-every-reset`、`agent-empty-status`、`public-url-default`、`gateway-key-random`、`phone-connect-menu`、`proto-menu-overflow`：待本机复现
 - 12-07 07:50：用户指示「做完后发布」。剩余 13 个失败文件分两组派修（各在独立工作树）：`../magpie-sweep-gui-click`（`fix/sweep-gui-click`）处理点击时控件移位类（library-mcp-tools、library-mcp-tool-switch、update-restart、purpose-filter、editor-advanced-align、proto-menu-overflow）；`../magpie-sweep-gui-misc`（`fix/sweep-gui-misc`）处理 usage-refresh-flight（可能是产品缺陷，优先）、phone-connect-menu、account-row-line、account-plan-until、account-every-reset、editor-roomy、agent-empty-status、public-url-default、gateway-key-random。
+- 12-07 09:25：`fix/sweep-gui-click` 合入本地 main（3 个提交：2 个产品修复、1 个测试修正）。待 `fix/sweep-gui-misc` 交回。
