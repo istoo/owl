@@ -1475,6 +1475,9 @@ function routingPage(part) {
   let wanted = document.body.classList.contains("window") && Number(params.get("req")) || 0;
   let cur = null;           // the route the header and the log tell of: the newest played
   let pinned = null;        // a past route picked from the strip
+  // pinned by followListed as a day's newest, not by the reader: a live
+  // trace's next poll must not mistake it for a request opened from Usage
+  let autoPinned = false;
   let rows = new Map();     // id → { li, wire, st, bi, tg, w, rid, up }
   // a request's session, and what its agent's own files name it: the
   // list's session heads and the stage's rows read them, the stage from
@@ -3265,6 +3268,7 @@ function routingPage(part) {
   // go up to the stage, which read as the page jumping to its top)
   function pick(r) {
     pinned = !day && r.id === newest()?.id ? null : r;
+    autoPinned = false;
     awayAt = 0;
     if (rp) { rp = null; rbar.hidden = true; }
     stopPlays();
@@ -3543,9 +3547,10 @@ function routingPage(part) {
   function followListed() {
     if (rp) endReplay(true);
     stopPlays();
-    if (pinned && !listed().some((r) => r.id === pinned.id)) pinned = null;
+    if (pinned && !listed().some((r) => r.id === pinned.id)) { pinned = null; autoPinned = false; }
     cur = pinned || newest();
-    if (day) pinned = cur;
+    if (day && cur) { if (!pinned) autoPinned = true; pinned = cur; }
+    else autoPinned = false;
     capQ = [];
     if (cur) { sync(true); say(affWhy(cur, true) || ruleWhy(cur, true) || firstWhy(cur)); }
     else empty();
@@ -3574,6 +3579,7 @@ function routingPage(part) {
     past = [];
     if (d) await loadDays(d);
     pinned = null;
+    autoPinned = false;
     followListed();
   }
   function renderDays() {
@@ -4771,6 +4777,7 @@ function routingPage(part) {
     rp = null; // the old one, if one was playing, stops here
     stopPlays();
     pinned = null;
+    autoPinned = false;
     rp = { routes: new Map(), plan, ts, vs, v: -LEAD, total: v, speed, back: back || null, t: performance.now(), real: ts[0] - LEAD };
     rTrack.replaceChildren(rHead, ...plan.map((g) => {
       const m = el("i", "rp-mark");
@@ -4887,6 +4894,7 @@ function routingPage(part) {
     if (stop) stopPlays();
     const b = p.back && (routes.get(p.back.id) || (day && past.find((x) => x.id === p.back.id)));
     pinned = b || null;
+    autoPinned = false;
     cur = b || newest();
     if (cur) { sync(true); renderAll(); }
     else empty();
@@ -5017,6 +5025,7 @@ function routingPage(part) {
     if (!pinned || day || rp || !((newest()?.id || 0) > was)) return;
     awayAt = 0;
     pinned = null;
+    autoPinned = false;
     followListed();
   }
   // in sight again: the view picked, the window shown, another tab left,
@@ -5157,15 +5166,15 @@ function routingPage(part) {
           // the window opened from the tray panel's Routing tab on a request
           const asked = wanted && routes.get(wanted), r = pinned || asked || newest();
           if (wanted) { wanted = 0; params.delete("req"); history.replaceState(null, "", params.size ? "?" + params : location.pathname); }
-          if (asked && asked.id !== newest().id) pinned = asked;
+          if (asked && asked.id !== newest().id) { pinned = asked; autoPinned = false; }
           if (r) { cur = r; sync(true); say(affWhy(r, true) || ruleWhy(r, true) || firstWhy(r)); renderAll(); } else empty();
           // a request opened from Usage before the live list was read (it
           // asked nothing while out of sight) came in as history, by the day
           // its archive copy names. Seen live and newest, it is live: there
           // is nothing to go back to
           const liveNewest = [...routes.values()].reduce((a, b) => (!a || b.id > a.id ? b : a), null);
-          if (day && !rp && cur && liveNewest?.id === cur.id) {
-            day = ""; pinned = null; cur = liveNewest;
+          if (day && !rp && !autoPinned && cur && liveNewest?.id === cur.id) {
+            day = ""; pinned = null; autoPinned = false; cur = liveNewest;
             sync(true);
             say(affWhy(cur, true) || ruleWhy(cur, true) || firstWhy(cur));
             renderAll();
@@ -5184,14 +5193,15 @@ function routingPage(part) {
           if (pinned && routes.has(pinned.id)) pinned = routes.get(pinned.id);
           else if (pinned && !day) {
             pinned = null;
+            autoPinned = false;
             cur = newest();
             if (cur) { sync(true); say(affWhy(cur, true) || ruleWhy(cur, true) || firstWhy(cur)); }
           }
           // a request opened from Usage while the live list was unread came
           // in as history; seen live and newest, it is live, with nothing
           // to go back to
-          if (day && !rp && pinned && routes.has(pinned.id) && pinned.id === [...routes.values()].reduce((a, b) => b.id > a ? b.id : a, -1)) {
-            day = ""; pinned = null; cur = routes.get(cur?.id ?? 0) || newest();
+          if (day && !rp && !autoPinned && pinned && routes.has(pinned.id) && pinned.id === [...routes.values()].reduce((a, b) => b.id > a ? b.id : a, -1)) {
+            day = ""; pinned = null; autoPinned = false; cur = routes.get(cur?.id ?? 0) || newest();
             renderAll();
           }
           // back in sight to requests that came while away: live again
