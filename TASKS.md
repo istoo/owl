@@ -828,7 +828,7 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - [x] U7 `library-mcp-tools`（产品缺陷）：服务器行的名字和状态在行内垂直居中，工具列表展开把行撑高时它们被往上带，指针下的东西移位。`.who` 改为顶部对齐（`dd3a0d052`）。`library-mcp-tool-switch`（测试自身）：工具列表自身可滚动，点击前内层列表被滚动，开关移位；改为点击前先把每个开关滚进可视区（`75bcf1e76`）。主会话独立重跑两文件加 `purpose-filter` 共 54/54（双引擎五语言两宽度），并用修复前后的资源截图对比确认对齐（默认状态前后无差别，展开后名字与图标齐平）
 - [x] `purpose-filter`（产品缺陷，`d03b15c7b`）：路由页里用户选了某一天后，实时追踪的下一次轮询把当天最新一条当成“从用量页打开的请求”，取消了日期筛选。该修正原本只针对从用量页打开的历史请求，现在只对那种情况生效
 - [ ] U6 `update-restart`（CI Linux de 420 红 18 项，`the clicked switch moved 25px`）：本机 Chromium 10/10 绿，未复现，未改
-- [ ] `editor-advanced-align`：CI 上 15.7s 超时（条件等待上限 15s），本机双引擎绿，负载敏感，未改
+- [x] `editor-advanced-align`（产品缺陷，`c7d7f62aa`）：不是偶发。折叠标题的位置（`--ed-at`）从编辑器网格的第一列读出，但只在创建后两帧算一次，之后只在折叠元素**自身**尺寸变化时重算；标签列在两帧之后才长到最终宽度（日语最长，132px），而占满整行的折叠元素自身尺寸不变，于是标题永远停在按较窄的列算出的位置（实测 `ja 1000`：`--ed-at` 74px，标题比字段左 72px；另有 `en 560`、`zh-TW 1000`）。测试里的 15s 超时和“标题 256 对字段 356”都是它。修法：折叠元素进入页面后把它的编辑器也加入观察，编辑器因行重新布局而高度变化时重算（实测 583→608）。未覆盖：列宽变化但没有任何行重新布局的情况。回归测试把标签列先压到 40px、标题放好后再放开，旧代码上两个引擎都红，新代码 4/4；另 30 个依赖折叠区域的测试文件共 840 项通过
 - [ ] `proto-menu-overflow`：本机 12-06 全量里红过 1 次，之后未复现，未改
 - [x] `phone-connect-menu`（测试自身，`543aa7025`）：滚轮落点正好在打开的菜单上（菜单吞掉滚轮），且已滚到底没有可滚空间，所以菜单本就不该关闭。改为在视图内、菜单外滚动，并按剩余空间选方向
 - [x] 窄窗口下的布局溢出（产品缺陷，`b427e709a`，`app.css` 两处）：① 代理行的模式选择器不收缩，德语窄窗下把整个设置面板撑出横向滚动（`account-row-line`、`account-plan-until`、`editor-roomy`）；② 账户额度的一条读数不换行，德语长标签加重置时间超出账户行（`account-every-reset`）。本机字体下不复现，子 agent 用字间距模拟 Linux 字宽后确定性复现同一断言，并做了隔离验证（只改一条规则时只有对应的测试转绿）。**未在 Linux 真实字体环境实测**
@@ -837,3 +837,5 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - 12-07 07:50：用户指示「做完后发布」。剩余 13 个失败文件分两组派修（各在独立工作树）：`../magpie-sweep-gui-click`（`fix/sweep-gui-click`）处理点击时控件移位类（library-mcp-tools、library-mcp-tool-switch、update-restart、purpose-filter、editor-advanced-align、proto-menu-overflow）；`../magpie-sweep-gui-misc`（`fix/sweep-gui-misc`）处理 usage-refresh-flight（可能是产品缺陷，优先）、phone-connect-menu、account-row-line、account-plan-until、account-every-reset、editor-roomy、agent-empty-status、public-url-default、gateway-key-random。
 - 12-07 09:25：`fix/sweep-gui-click` 合入本地 main（3 个提交：2 个产品修复、1 个测试修正）。待 `fix/sweep-gui-misc` 交回。
 - 12-07 10:15：`fix/sweep-gui-misc` 合入本地 main（3 个提交：2 个产品修复、1 个测试修正，4 个文件）。主会话独立重跑另外 9 个依赖这两条样式的测试文件共 174/174，`go test ./internal/gui` ok。**13 个文件里 9 个已处理，4 个本机未复现**（`update-restart`、`editor-advanced-align`、`proto-menu-overflow`、`public-url-default`、`gateway-key-random` 中除 proto 外均只在 CI 上出现）。最终提交上的 Go 全量后台运行中（`go-full-3.log`）。
+- 12-07 11:40 合并后的最终验证（`deae72152`）：Go 全量 120 ok、0 FAIL、exit 0（`go-full-3.log`）；本轮涉及的 27 个 GUI 文件 481 项中 480 过，唯一一条红是 `editor-advanced-align`，据此定位并修了上面的折叠标题对齐缺陷。该修复提交后 Go 全量再次在后台运行（`go-full-4.log`）。
+- 仍未解决、未改动的文件（本机不复现，只在 CI 日志里见过）：`update-restart`（Linux de 420，18 项）、`public-url-default`（1 项）、`gateway-key-random`（1 项）、`proto-menu-overflow`（本机 12-06 全量里 1 次）。
