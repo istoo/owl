@@ -324,9 +324,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium"]
     gate.release("requests", "all"); // let it settle, so the picker is built
     await p.locator("#panelUsage:not(.pu-loading)").waitFor();
     await p.locator("#panelUsage .pu-tot").waitFor();
-    // the tab's 10 s timer must not start a second request behind a held one
+    // the tab's 10 s timer must not start a second request behind a held one.
+    // Opening the tab may itself have read today twice (the overview's page
+    // and the tab's, before the two settle), so the baseline is what is in
+    // flight now and the timer's read is the one after it — not a fixed 2.
+    const opened = gate.count("requests");
     await p.clock.fastForward(12e3);
-    await gate.waitFor("requests", 2); // the timer's read, held
+    await gate.waitFor("requests", opened + 1); // the timer's read, held
     const before = gate.count("requests");
     await p.waitForTimeout(200);
     assert.equal(gate.count("requests"), before, "no overlapping panel request");

@@ -76,8 +76,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             const [m, a] = [await page.locator(".proto-menu").boundingBox(), await page.locator(sel).boundingBox()];
             assert.ok(Math.abs(m.y - (a.y + a.height + 5)) < 2 || Math.abs(m.y + m.height + 5 - a.y) < 2, `${sel}: the menu is beside its anchor`);
             assert.ok(m.x >= 0 && m.x + m.width <= width, `${sel}: the menu fits the window`);
-            // the reader's wheel closes it
-            await page.mouse.wheel(0, 60);
+            // the reader's wheel closes it: the pointer is put on the view,
+            // away from the menu and the settings rail, and the way the view
+            // still has room to go (the row before may have left it at its end)
+            const vb = await view(page).boundingBox();
+            await page.mouse.move(vb.x + vb.width - 20, vb.y + 100);
+            const room = await view(page).evaluate((v) => v.scrollHeight - v.clientHeight - v.scrollTop > 1);
+            await page.mouse.wheel(0, room ? 60 : -60);
             await page.locator(".proto-menu").waitFor({ state: "detached" });
           }
           assert.deepEqual(errors, []);
