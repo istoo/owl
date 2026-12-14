@@ -97,7 +97,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert(atStart.start > atStart.end + 12, `brightest where the pointer is: ${JSON.stringify(atStart)}`);
       assert.equal((await tops(page)).filter((w) => w.lit).length, 1, "only the row under the pointer is lit");
       await page.mouse.move(word.x + word.w - 2, word.y + word.h / 2, { steps: 8 });
-      await page.waitForTimeout(600);
+      await page.waitForFunction(([q, i, target]) => { const s = [...document.querySelectorAll(q)].filter((s) => s.offsetWidth)[i]; return Math.abs(parseFloat(s.style.getPropertyValue("--lx")) - target) < 2; }, [ROWS, pv, word.w - 2]);
       const atEnd = await ink(page, word);
       assert(atEnd.end > atEnd.start + 12, `the light follows the pointer: ${JSON.stringify(atEnd)}`);
 

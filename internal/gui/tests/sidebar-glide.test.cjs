@@ -67,6 +67,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       page.on("pageerror", (e) => errors.push(e.message));
       await page.route("**/*", serve(lang));
       await page.goto("http://owl.test/?view=providers");
+      await page.waitForSelector('#nav button[data-view="providers"].on');
       await page.waitForSelector("#nav > .nav-top-hl:not([hidden])");
       assert.ok(await page.evaluate(() => document.body.classList.contains("side-nav")), "a sidebar at " + width);
       await on(page, "providers");

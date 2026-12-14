@@ -9,30 +9,34 @@
 // where it held up the open page's row; a touch never lights a row.
 document.documentElement.classList.add("navlamp");
 const lit = new Map(); // a row's word -> how lit it is, 0 to 1
-let at = null, tx = 0, x = 0, raf = 0;
+let at = null, tx = 0, x = 0, raf = 0, prev = 0;
 
-function frame() {
+function frame(now) {
   raf = 0;
+  const dt = prev ? Math.min(0.1, Math.max(0, (now - prev) / 1000)) : 1 / 60;
+  prev = now;
   const still = calm(), row = at && at.isConnected && !at.parentElement.matches(".cur, .on") ? at : null;
   if (row && !lit.has(row)) lit.set(row, 0);
-  x = still ? tx : x + (tx - x) * 0.22;
+  const k = 1 - Math.exp(-dt * 15), fade = 1 - Math.exp(-dt * 6.3);
+  x = still ? tx : x + (tx - x) * k;
   let busy = Math.abs(tx - x) > 0.3;
   for (const [s, v] of lit) {
-    const to = s === row ? 1 : 0, now = still ? to : v + (to - v) * (to > v ? 0.22 : 0.1);
-    if (!to && (now < 0.01 || !s.isConnected)) {
+    const to = s === row ? 1 : 0, val = still ? to : v + (to - v) * (to > v ? k : fade);
+    if (!to && (val < 0.01 || !s.isConnected)) {
       lit.delete(s);
       s.classList.remove("lit");
       s.style.removeProperty("--si");
       s.style.removeProperty("--lx");
       continue;
     }
-    if (Math.abs(to - now) > 0.002) busy = true;
-    lit.set(s, now);
+    if (Math.abs(to - val) > 0.002) busy = true;
+    lit.set(s, val);
     s.classList.add("lit");
-    s.style.setProperty("--si", now.toFixed(3));
+    s.style.setProperty("--si", val.toFixed(3));
     s.style.setProperty("--lx", (x - s.getBoundingClientRect().left).toFixed(1) + "px");
   }
   if (busy) raf = requestAnimationFrame(frame);
+  else prev = 0;
 }
 const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
 

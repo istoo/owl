@@ -17,7 +17,9 @@ export function aboutRows(ctx) {
     about.append(r);
     return r;
   };
-  renderUpdate(row(t("Version"), "", s.version));
+  const ver = row(t("Version"), "", s.version);
+  ver.classList.add("update-ver-row");
+  renderUpdate(ver);
   // what changed in this version, and in one waiting; a build from source
   // has no notes
   if (/^v?\d+\.\d+\.\d+$/.test(s.version || "")) {

@@ -13797,13 +13797,14 @@ function runsOutText(w, when = resetClock) {
 
 // accountAction changes which account a provider uses, or which it has,
 // and leaves its editor open on the result.
-async function accountAction(path, body, okMsg, confirmed = false, say = (m) => m) {
+async function accountAction(path, body, okMsg, confirmed = false, say = (m) => m, beforeRender) {
   const key = path === "keys/remove" && providers?.providers?.find((p) => p.id === body.id)?.keyList?.find((k) => k.id === body.ref);
   if (!confirmed && (path === "login/forget" || path === "keys/remove") && !await confirmRemoval(body.user || key?.name || key?.masked || body.ref,
     "This account or key will stop being used for requests. You will need to add it again to use it.")) return false;
   try {
     providers = await api(path, body);
     if (mode === "panel") panelAccts = providers;
+    beforeRender?.();
     renderProviders();
     state = await api("state");
     renderAgents();
@@ -14117,9 +14118,9 @@ function renderKeyAccounts(p) {
       if (add.classList.contains("busy")) return;
       saving(add, t("Adding…"));
       const id = await keyFingerprint(key.value.trim() || p.anonKey || "");
-      if (await accountAction("keys/add", { id: p.id, name: name.value, key: key.value, protocol: addingKey.protocol || "" }, t("Key added — it takes over when the ones before it run out"))) {
-        addingKey = null; justAdded = id; renderProviders(); setTimeout(() => { justAdded = ""; }, 2000);
-      } else doneSaving(add);
+      if (!await accountAction("keys/add", { id: p.id, name: name.value, key: key.value, protocol: addingKey.protocol || "" }, t("Key added — it takes over when the ones before it run out"), false, undefined, () => {
+        addingKey = null; justAdded = id; setTimeout(() => { justAdded = ""; }, 2000);
+      })) doneSaving(add);
     };
     add.onclick = go;
     for (const i of [name, key]) i.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") go(); else if (e.key === "Escape") { addingKey = null; renderProviders(); } };
@@ -22406,8 +22407,10 @@ function fitRoom(v) {
 // the same kind (#458)
 const pathIn = (v, n) => { const p = []; for (; n !== v; n = n.parentElement) p.unshift(Array.prototype.indexOf.call(n.parentElement.children, n)); return p; };
 const atPath = (v, p) => p.reduce((n, i) => n?.children[i], v);
-function standIn(h) {
-  for (const c of h.chain) {
+function standIn(h, limit = h.chain.length) {
+  for (let i = 0; i < limit; i++) {
+    const c = h.chain[i];
+    if (c[0].isConnected) continue;
     const s = atPath(h.v, c[2]);
     if (s && s !== c[0] && s.tagName === c[0].tagName && s.classList[0] === c[0].classList[0] && atRest(s)) { c[0] = s; return c; }
   }
@@ -22430,7 +22433,8 @@ function hold(h) {
   // yet) has no height, so "moved by less than half its height" below never
   // held, and Add to PATH on Settings' About slid the view 11px off its top
   // once the page was a little taller than the window (#2296)
-  const a = h.chain.find(([n]) => atRest(n) && n.offsetHeight) || h.chain.find(([n]) => atRest(n)) || (h.chain.some(([n]) => n.isConnected) ? null : standIn(h));
+  const live = h.chain.findIndex(([n]) => atRest(n) && n.offsetHeight);
+  const a = (live > 0 && standIn(h, live)) || (live >= 0 ? h.chain[live] : null) || h.chain.find(([n]) => atRest(n)) || (h.chain.some(([n]) => n.isConnected) ? null : standIn(h));
   if (!a) { h.lay = laid(h); return; }
   const v = h.v, d = onScreen(a[0], v) - a[1];
   if (Math.abs(d) >= 1) {
@@ -22570,7 +22574,7 @@ let settingsLoad = Promise.resolve(); // show()'s read of Settings, for openSett
 // pages that became a part of a Settings tab (the Gateway and Masking pages): a
 // link to one (?view=, the tray, a notification) opens that part
 const MOVED = { gateway: ["network", "#gwDock"], masking: ["privacy", "#maskDock"] };
-async function show(v) {
+async function show(v, glide = true) {
   if (MOVED[v]) return openSettingsAt(true, ...MOVED[v]);
   // a built-in page a plugin's page replaces (owl.page.replaces) opens that
   v = owl.replacing?.(v) || v;
@@ -22612,7 +22616,7 @@ async function show(v) {
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     }
     if (!sideNav()) { slide($("#nav"), "nav"); renderNavOver(); }
-    else navTopGo($("#nav").querySelector("button[data-view].on"), true);
+    else navTopGo($("#nav").querySelector("button[data-view].on"), glide);
   }
   $("#prefs").classList.toggle("on", v === "settings");
   if (v === "settings") $("#prefs").setAttribute("aria-current", "page"); else $("#prefs").removeAttribute("aria-current");
