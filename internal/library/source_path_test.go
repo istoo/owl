@@ -90,6 +90,45 @@ func TestUntarRefusesAnOverflowingSize(t *testing.T) {
 	}
 }
 
+// Files whose combined size reaches maxFetch unpack whole instead of being
+// truncated to the bytes remaining after adding h.Size to total.
+func TestUntarKeepsWholeFileUpToMaxFetch(t *testing.T) {
+	old := maxFetch
+	maxFetch = 100
+	t.Cleanup(func() { maxFetch = old })
+
+	part1 := strings.Repeat("a", 60)
+	part2 := strings.Repeat("b", 40)
+	var b bytes.Buffer
+	gz := gzip.NewWriter(&b)
+	tw := tar.NewWriter(gz)
+	if err := tw.WriteHeader(&tar.Header{Name: "repo/first.txt", Typeflag: tar.TypeReg, Size: int64(len(part1)), Mode: 0o644}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write([]byte(part1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := tw.WriteHeader(&tar.Header{Name: "repo/second.txt", Typeflag: tar.TypeRegA, Size: int64(len(part2)), Mode: 0o644}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write([]byte(part2)); err != nil {
+		t.Fatal(err)
+	}
+	tw.Close()
+	gz.Close()
+
+	dst := t.TempDir()
+	if err := untar(bytes.NewReader(b.Bytes()), dst); err != nil {
+		t.Fatalf("untar = %v, want nil", err)
+	}
+	if got := read(t, filepath.Join(dst, "first.txt")); got != part1 {
+		t.Fatalf("first.txt len = %d, want %d", len(got), len(part1))
+	}
+	if got := read(t, filepath.Join(dst, "second.txt")); got != part2 {
+		t.Fatalf("second.txt len = %d, want %d", len(got), len(part2))
+	}
+}
+
 // A name that plus a long owner's name would be too long still gets a
 // name: the loop takes a number alone instead of never ending (#H26).
 func TestFreeSkillNameWithALongBase(t *testing.T) {

@@ -1227,6 +1227,7 @@ func untar(r io.Reader, dst string) error {
 	if err != nil {
 		return err
 	}
+	defer gz.Close()
 	tr := tar.NewReader(gz)
 	total := int64(0)
 	for {
@@ -1250,14 +1251,13 @@ func untar(r io.Reader, dst string) error {
 			if err := os.MkdirAll(p, 0o755); err != nil {
 				return err
 			}
-		case tar.TypeReg:
+		case tar.TypeReg, tar.TypeRegA:
 			// a size the header lies about is refused before it is added
 			// to the total, and the bytes read are bounded by what is
 			// left: an int64 that would wrap, or a long stream, is too big
 			if h.Size < 0 || h.Size > maxFetch-total {
 				return errTooBig
 			}
-			total += h.Size
 			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 				return err
 			}
@@ -1269,14 +1269,18 @@ func untar(r io.Reader, dst string) error {
 			if err != nil {
 				return err
 			}
-			n, err := io.Copy(f, io.LimitReader(tr, maxFetch-total+1))
-			f.Close()
+			n, err := io.Copy(f, io.LimitReader(tr, h.Size+1))
+			cerr := f.Close()
 			if err != nil {
 				return err
 			}
-			if n > h.Size {
+			if cerr != nil {
+				return cerr
+			}
+			if n > h.Size || n > maxFetch-total {
 				return errTooBig
 			}
+			total += n
 		}
 	}
 }
