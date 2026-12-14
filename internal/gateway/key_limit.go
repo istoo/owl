@@ -12,6 +12,7 @@ import (
 
 	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/budget"
+	"github.com/istoo/owl/internal/catalog"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/gwbudget"
 	"github.com/istoo/owl/internal/provider"
@@ -102,9 +103,21 @@ func keyLimited(next http.Handler) http.Handler {
 			r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
 			size, model = int64(len(b)), budget.ModelOf(b)
 		}
-		// a Gemini call keeps its model in the path, not the body
-		if model == "" {
-			model = geminiURLModel(r.URL.Path)
+		// a Gemini call keeps its model in the path, not the body; the chat
+		// page picks its model from its cookie or the caller's audio model
+		switch r.URL.Path {
+		case ChatPagePath + "/anthropic/v1/messages":
+			if m := chatModel(r); m != "" {
+				model = m
+			}
+		case ChatPagePath + "/v1/tools/asr":
+			model = firstServingFor(r, catalog.ServesTranscription)
+		case ChatPagePath + "/v1/tools/tts":
+			model = firstServingFor(r, catalog.ServesSpeech)
+		default:
+			if model == "" {
+				model = geminiURLModel(r.URL.Path)
+			}
 		}
 		now := limitClock()
 		if scoped {

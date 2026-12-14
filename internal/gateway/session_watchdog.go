@@ -108,7 +108,7 @@ func watchSessionUsage(rec usage.Record) {
 			usd = c
 		}
 	}
-	totalIn := rec.Input + rec.CacheRead + rec.CacheWrite
+	totalIn := rec.Input + rec.CacheRead + rec.CacheWrite + rec.CacheWrite1h
 	var hitRate float64
 	if totalIn > 0 {
 		hitRate = float64(rec.CacheRead) / float64(totalIn)
@@ -230,6 +230,8 @@ func (s *Server) stoppedSessionCostCap(w http.ResponseWriter, r *http.Request, f
 				alertState = e.state
 				alertFn = sessionWatch.onAlert
 			}
+		} else if e.state.Capped {
+			e.state.Capped = false
 		}
 	}
 	sessionWatch.mu.Unlock()

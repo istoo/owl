@@ -388,7 +388,7 @@ func chatFileBlock(f *chatUpload) map[string]any {
 // recording as "file"): the first speech-to-text model a provider that is
 // on serves (FirstServing), answering {"text"} as the page reads it.
 func (s *Server) chatASR(w http.ResponseWriter, r *http.Request) {
-	model := FirstServing(catalog.ServesTranscription)
+	model := firstServingFor(r, catalog.ServesTranscription)
 	if model == "" {
 		chatError(w, http.StatusNotImplemented, "voice input needs a speech-to-text model (whisper, gpt-4o-transcribe…): add a provider that serves one in owl")
 		return
@@ -424,7 +424,7 @@ var chatVoices = map[string]string{"stella": "nova", "tide": "onyx"}
 // text-to-speech model a provider that is on serves, asked for raw PCM
 // (24 kHz, 16-bit, mono on OpenAI's API, which is what the page plays).
 func (s *Server) chatTTS(w http.ResponseWriter, r *http.Request) {
-	model := FirstServing(catalog.ServesSpeech)
+	model := firstServingFor(r, catalog.ServesSpeech)
 	if model == "" {
 		chatError(w, http.StatusNotImplemented, "reading aloud needs a text-to-speech model (tts-1, gpt-4o-mini-tts…): add a provider that serves one in owl")
 		return

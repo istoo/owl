@@ -15,9 +15,13 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
+	"github.com/istoo/owl/internal/access"
+	"github.com/istoo/owl/internal/budget"
 	"github.com/istoo/owl/internal/provider"
 	wsearch "github.com/istoo/owl/internal/search"
+	"github.com/istoo/owl/internal/usage"
 )
 
 // The page is DeepSeek's release, as published: its zip is the one
@@ -394,5 +398,62 @@ func TestChatPageFiles(t *testing.T) {
 	}
 	if code, out := upload("a.docx", []byte("PK\x03\x04\x00\x00binary\x00")); code != http.StatusUnsupportedMediaType || !strings.Contains(out["error"].(map[string]any)["message"].(string), "PDF") {
 		t.Errorf("docx: %d %v", code, out)
+	}
+}
+
+func TestChatPageKeyScopedTTSAndBudget(t *testing.T) {
+	fresh(t)
+	var hit string
+	up1 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hit = "p1"
+		w.Header().Set("Content-Type", "audio/mpeg")
+		w.Write([]byte("p1-audio"))
+	}))
+	defer up1.Close()
+	up2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hit = "p2"
+		w.Header().Set("Content-Type", "audio/mpeg")
+		w.Write([]byte("p2-audio"))
+	}))
+	defer up2.Close()
+
+	if err := provider.Save(provider.Provider{ID: "p1", Name: "P1", Key: "k1", Chat: up1.URL, Models: []string{"tts-1", "m1"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := provider.Save(provider.Provider{ID: "p2", Name: "P2", Key: "k2", Chat: up2.URL, Models: []string{"tts-1", "m2"}}); err != nil {
+		t.Fatal(err)
+	}
+	budget.Forget()
+	now := pinLimitClock(t)
+
+	// Key allows only p2/*, and has a spent per-model budget on p2/m2 (100 tokens/day).
+	keys, secrets := newCaller(t, "limited-chat")
+	if _, err := access.Update("models-key", access.Change{Key: keys[0].ID, Models: []string{"p2/*"}}); err != nil {
+		t.Fatal(err)
+	}
+	setLimit(t, keys[0].ID, &access.Limit{Period: "day", Tokens: 100, Models: []string{"p2/m2"}})
+	budget.Append(usage.Record{Time: now.Add(-time.Minute), Provider: "p2", Model: "m2", Input: 200, Status: 200, CallerKeyID: keys[0].ID})
+	sec := secrets[0]
+
+	h := New().Handler()
+
+	// 1. TTS must pick p2/tts-1 (allowed for this key) instead of p1/tts-1 (forbidden -> 403).
+	req := httptest.NewRequest("POST", ChatPagePath+"/v1/tools/tts", strings.NewReader(`{"text":"hello"}`))
+	req.Header.Set("Authorization", "Bearer "+sec)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || hit != "p2" {
+		t.Fatalf("TTS with key allowed p2/*: status=%d hit=%q body=%s", rec.Code, hit, rec.Body.String())
+	}
+
+	// 2. Chat messages picking p2/m2 via cookie must hit keyLimited's 429 on p2/m2
+	// instead of inspecting the page's placeholder "deepseek-flash" model.
+	mreq := httptest.NewRequest("POST", ChatPagePath+"/anthropic/v1/messages", strings.NewReader(`{"model":"deepseek-flash","messages":[{"role":"user","content":"hi"}]}`))
+	mreq.Header.Set("Authorization", "Bearer "+sec)
+	mreq.AddCookie(&http.Cookie{Name: chatModelCookie, Value: "p2%2Fm2"})
+	mrec := httptest.NewRecorder()
+	h.ServeHTTP(mrec, mreq)
+	if mrec.Code != http.StatusTooManyRequests {
+		t.Fatalf("chatMessages over scoped budget: status=%d body=%s", mrec.Code, mrec.Body.String())
 	}
 }

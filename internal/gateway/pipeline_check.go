@@ -68,6 +68,21 @@ type SearchCheck struct {
 // provider; "" when none does. Neither API has a default in Settings, so
 // a check takes this one. A model the user disabled is passed over.
 func FirstServing(kind string) string {
+	return firstServingMatching(kind, nil)
+}
+
+func firstServingFor(r *http.Request, kind string) string {
+	if who, held := keyHolds(r); held {
+		if m := firstServingMatching(kind, func(p provider.Provider, id string) bool {
+			return !keyRefuses(r, keyRef{who: who, held: true, p: p, model: id, ok: true})
+		}); m != "" {
+			return m
+		}
+	}
+	return FirstServing(kind)
+}
+
+func firstServingMatching(kind string, allow func(p provider.Provider, id string) bool) string {
 	off := provider.DisabledModels()
 	for _, p := range provider.All() {
 		if !p.On() || p.DecideOnly() || p.ServesNone() {
@@ -91,9 +106,13 @@ func FirstServing(kind string) string {
 			ids = append(ids, m.ID)
 		}
 		for _, id := range ids {
-			if !slices.ContainsFunc(off, func(pat string) bool { return provider.DisabledBy(pat, p.ID, id) }) {
-				return p.ID + "/" + id
+			if slices.ContainsFunc(off, func(pat string) bool { return provider.DisabledBy(pat, p.ID, id) }) {
+				continue
 			}
+			if allow != nil && !allow(p, id) {
+				continue
+			}
+			return p.ID + "/" + id
 		}
 	}
 	return ""

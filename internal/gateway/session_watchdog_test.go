@@ -159,3 +159,72 @@ func TestSessionWatchdogCacheCollapseNeedsConsecutiveColdTurns(t *testing.T) {
 		t.Fatalf("alerts = %d after consecutively cold turns, want 1", len(alerts))
 	}
 }
+
+func TestSessionWatchdogCounts1hCacheWriteAndResetsCapWhenRaised(t *testing.T) {
+	resetSessionWatch()
+	t.Cleanup(resetSessionWatch)
+
+	if err := settings.Save(settings.Settings{SessionCacheDropAlert: true}); err != nil {
+		t.Fatal(err)
+	}
+	var alerts []string
+	restore := SetSessionWatchAlert(func(kind string, st SessionWatchState) {
+		alerts = append(alerts, kind+":"+st.Session)
+	})
+	t.Cleanup(restore)
+
+	now := time.Now()
+	// 1h cache write of 9000 tokens + 1000 input + 1000 cache read = 11000 totalIn (hitRate ~9.1%),
+	// NOT 2000 totalIn (which would falsely report 50% hitRate and skip the >=4000 threshold).
+	watchSessionUsage(usage.Record{
+		Time:         now,
+		Session:      "ses_1h_cache",
+		Agent:        "claude",
+		Input:        1000,
+		CacheRead:    1000,
+		CacheWrite1h: 9000,
+	})
+	var gotHit float64
+	for _, st := range SessionWatchSnapshot() {
+		if st.Session == "ses_1h_cache" {
+			gotHit = st.LastHitRate
+		}
+	}
+	if gotHit > 0.15 {
+		t.Fatalf("LastHitRate = %.2f, want ~0.09 (must include CacheWrite1h in totalIn)", gotHit)
+	}
+
+	// Trip cap at $0.05, raise cap to $0.20 (must clear Capped), then spend past $0.20 (must alert again).
+	cost1 := 0.08
+	watchSessionUsage(usage.Record{Time: now, Session: "ses_cap_reset", Agent: "claude", OwnCost: &cost1})
+	s := &Server{}
+	body := []byte(`{"model":"claude-opus-4-6","messages":[{"role":"user","content":"hi"}]}`)
+	req := httptest.NewRequest(http.MethodPost, "/v1/messages", bytes.NewReader(body))
+	req.Header.Set(SessionHeader, "ses_cap_reset")
+
+	if !s.stoppedSessionCostCap(httptest.NewRecorder(), req, provider.Anthropic, body, 0.05) {
+		t.Fatal("expected first cap trip at $0.05")
+	}
+	if s.stoppedSessionCostCap(httptest.NewRecorder(), req, provider.Anthropic, body, 0.20) {
+		t.Fatal("expected raised cap $0.20 to let session proceed")
+	}
+	for _, st := range SessionWatchSnapshot() {
+		if st.Session == "ses_cap_reset" && st.Capped {
+			t.Fatal("Capped stayed true after raising cap above spend")
+		}
+	}
+	cost2 := 0.15
+	watchSessionUsage(usage.Record{Time: now.Add(time.Second), Session: "ses_cap_reset", Agent: "claude", OwnCost: &cost2})
+	if !s.stoppedSessionCostCap(httptest.NewRecorder(), req, provider.Anthropic, body, 0.20) {
+		t.Fatal("expected second cap trip at $0.20")
+	}
+	capAlerts := 0
+	for _, a := range alerts {
+		if a == "cost_cap:ses_cap_reset" {
+			capAlerts++
+		}
+	}
+	if capAlerts != 2 {
+		t.Fatalf("cost_cap alerts = %d, want 2 after cap raise and re-trip", capAlerts)
+	}
+}

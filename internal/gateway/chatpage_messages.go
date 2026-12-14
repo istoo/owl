@@ -362,7 +362,22 @@ func (t *chatTurn) fail(msg string) {
 func (t *chatTurn) run() {
 	stop := "end_turn"
 	for n := 0; ; n++ {
+		var release func()
+		if n > 0 {
+			if who := access.Caller(t.r.Context()); who.Limited() {
+				body, _ := json.Marshal(t.req)
+				rel, refused := reserveFor(who, int64(len(body)), t.model, limitClock())
+				if refused != nil {
+					t.fail(refused.Error())
+					return
+				}
+				release = rel
+			}
+		}
 		res := t.round()
+		if release != nil {
+			release()
+		}
 		if t.failed {
 			return
 		}
