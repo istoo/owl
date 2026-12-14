@@ -841,5 +841,23 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
 - 仍未解决、未改动的文件（本机不复现，只在 CI 日志里见过）：`update-restart`（Linux de 420，18 项）、`public-url-default`（1 项）、`gateway-key-random`（1 项）、`proto-menu-overflow`（本机 12-06 全量里 1 次）。
 - 12-07 发版：最终提交 `2e75685ae` 上 Go 全量 120 ok（`go-full-4.log`）；Linux、Windows `go vet` 无报错；`check-commit-messages.sh origin/main HEAD` clean。12:17 推送 35 个提交。CI：Test 47748241519 首次运行 11 个任务全部通过（含 ubuntu、macOS 的 `-race`）；GUI 冒烟 47748241500、Docker 47748241358 通过。12:50 在 `2e75685ae` 打 `v0.2.71` 并推送，Release 47755564457 运行中。
 - [x] **v0.2.71 已发布**（标签在 `2e75685ae`；Release 47755564457 首次运行成功，Docker 47755564466 成功）：11 个资产齐全，GitHub Latest 指向 v0.2.71，`releases/latest/download/latest.json` 的版本为 0.2.71 且列出全部 8 个平台资产。
-- [ ] 本轮未解决的 GUI 文件（本机不复现，只在夜间 CI 的日志里见过）：`update-restart`（Linux de 420，18 项，`the clicked switch moved 25px`）、`public-url-default`（1 项）、`gateway-key-random`（1 项）、`proto-menu-overflow`（本机 12-06 全量里 1 次）。等下一次夜间全量的日志再对照。
-- [ ] 夜间 GUI 全量在下一次运行后，对照 12-06 的 71 项失败看剩余多少（分片失败数达到 30 才会让运行变红，低于的仍要从各分片日志里读）。
+- [x] 本轮未解决的 GUI 文件（本机不复现，只在夜间 CI 的日志里见过）：12-13 夜间全量（Run `49146609342`）对照结果：`public-url-default`、`gateway-key-random`、`proto-menu-overflow` 已转绿；`update-restart`（Linux `de` 420，`25.375px`）已于 12-14 复现并修复根因（见下）。
+- [x] 夜间 GUI 全量对照完成（12-13 Run `49146609342`，基线 `a34c4aeec`）：较 12-06 的 71 项下降至 **30 项失败 / 14 个文件**（分片 15/1/12/2），12-14 已全部定位并修复。
+
+## 2026-12-14 全仓库缺陷审计与夜间 GUI 清理
+
+- [x] **v0.2.72 已发布**（7 笔修复提交 `a34c4aeec..ff86b758d`，覆盖 14 个确认缺陷：skill untar 单文件边界、`usage/feed` 不可读日志保护与 prune 提交顺序、`.owl.json` 向上查找止于 `$HOME`/临时目录与密钥强制脱敏优先级、`owl web` 跨进程 `onePort` mTLS 客户端证书签名证明、`/deepseek-chat` 音频模型/预算与 watchdog 1h 缓存及提额重置、离线成员跳过 preflight / i18n 方法限制 / Linux `.desktop` `Exec=` 转义 / 网关会话 handoff、`settingsapi` 单字段重试与 `backup.Restore` 账号组回滚及站点图标代理跳转校验）。推送后 Test (`49211457838` 11/11 全绿含 ubuntu/macOS `-race`)、GUI (`49211457824`)、Docker (`49211457826`) 全绿；打标 `v0.2.72` 后 Release (`49217867346`) 与 Docker (`49217867411`) 全绿，11 资产齐全，Latest 与 `latest.json` 已指向 `0.2.72`。
+- [x] 夜间 GUI 全量剩余 14 个失败文件（Run `49146609342`，30 项失败）全量定位与修复：
+  - `old-webkit.test.cjs`：`accountpatch.js`（`app.js` 动态 `import()`）补入动态脚本白名单。
+  - `mcp-signin-health.test.cjs`（`de` 390 双平台双引擎必红）：`library.css` `@media (max-width: 560px)` 下 `.lib-srvwho` 改单列，`.lib-health` 折到 `.name` 下方，避免被德语长标签挤成 0 宽。
+  - `account-plan-until`、`account-row-line`、`editor-roomy`（`de web` 390 横向溢出 5px/15px）：`app.css` 修复 `.editor .more .inner > label` 误伤 `label.tick`（`"Seine Modelle als kostenlos zählen"`）的 `white-space: nowrap`，并在手机 `body.web` 同步把 `.editor .more .inner` 改为单列。
+  - `session-identity.test.cjs`（`en` 440 双引擎 4 项全红）：`app.css` `.led.tight .where { max-width: 160px }` 改为 `.led.tight .where-name`，避免在 `tighter` 下截断 `OFFICIAL` + `Local session` 双徽章。
+  - `ctx-head-narrow.test.cjs`（`ja` 折叠卡片 `max520`）：`context.css` 在 `.ctx-card.shut.max520` 直接隐藏 `.ctx-route`，避免日文长标题将 14px Agent 图标裁切。
+  - `panel-update.test.cjs`（`de` 300px）：`app.css` `.panel-update` 改为 `flex-wrap: wrap` 并给 `.pu-text` 设 `flex: 1 1 110px`，防止德语长按钮将文字挤成竖条或把 `×` 顶出容器。
+  - `update-download.test.cjs`（`ja` 420px）：`aboutrows.js` 为 Version 行加 `update-ver-row`，`app.css` 允许其 `.val` 折行靠右，避免日文 `"アップデートをダウンロード"` + `"確認"` 超出 `.prefs .val` 的 60% 与行右边界。
+  - `update-restart.test.cjs`（`de` 420px，开关位移 `25.375px`）：`app.js` `hold()` 在局部容器（如 `#about`）重绘子行但祖先仍连接时，优先通过 `standIn(h, live)` 找回被重绘的点击控件替身，而非回退到未移动的父容器（`d=0`）。
+  - `agent-update-all.test.cjs`（`no Node.js here`）：`app.css` `.ag-install-via` 由固定 `flex: 0 0 84px` 改为 `flex: 0 0 auto; min-width: 84px; white-space: nowrap;`，防止 `"Node.js + npm"` 在 Linux 字体下折行。
+  - `key-import.test.cjs`（`chromium zh` line 189）：`app.js` `accountAction` 增加 `beforeRender` 钩子，`keys/add` 成功后在首次 `renderProviders()` 前即清空 `addingKey`（与 `keys/import` 对齐），消除 `/api/state` 返回前 `.acc.adding` 残留竞态。
+  - `nav-lamp.test.cjs`（`dark/light zh`）：`navlamp.js` 平滑插值改为基于 `dt` 的帧率无关指数平滑（60fps 等效原 0.22/0.1），测试等待 `--lx` 到位后截屏。
+  - `sidebar-glide.test.cjs`（`en` 1440）：`app.js` `show(v, glide = true)` 与 `start.js` 首次 `show(firstView, false)` 禁止首次直达视图时高光块从 `Agents` 弹簧滑行；测试等待目标按钮 `.on` 就绪。
+  - 验证：`go test . ./internal/gui/...` 全绿；Verdana 模拟 Linux 宽字体 7 项精确复现全部转绿；18 个目标与关联 GUI 测试文件双引擎全绿。
