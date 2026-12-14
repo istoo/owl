@@ -3,6 +3,7 @@ package usage
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -307,5 +308,97 @@ func TestFeedConcurrentReadsShareOneRefresh(t *testing.T) {
 	wg.Wait()
 	if got := reads.Load(); got != 1 {
 		t.Fatalf("the ledger was read %d times for two concurrent readers, want 1", got)
+	}
+}
+
+func TestFeedUnreadableJournalIsNotOverwrittenAndRecovers(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores chmod 000")
+	}
+	now := feedTest(t)
+	Append(Record{Time: now.Add(-time.Hour), Agent: "codex", Provider: "p", Model: "m", Input: 10, Status: 200, Session: "s1"})
+	p1 := feedRead(t, FeedStart, 100)
+	if len(p1.Items) != 1 {
+		t.Fatalf("first read got %d items", len(p1.Items))
+	}
+	orig, err := os.ReadFile(FeedPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ResetFeedForTest()
+	if err := os.Chmod(FeedPath(), 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(FeedPath(), 0o600) })
+
+	if _, err := FeedRead(FeedRequest{Cursor: p1.Next, Limit: 100}); err == nil {
+		t.Fatal("expected error reading unreadable feed journal, got nil")
+	}
+	if err := os.Chmod(FeedPath(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	after, err := os.ReadFile(FeedPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(orig) {
+		t.Fatalf("unreadable journal was overwritten:\nwas: %s\nnow: %s", orig, after)
+	}
+	// Once readable again, the previous cursor still resumes without cursor_reset.
+	Append(Record{Time: now, Agent: "codex", Provider: "p", Model: "m", Input: 20, Status: 200, Session: "s2"})
+	p2 := feedRead(t, p1.Next, 100)
+	if len(p2.Items) != 1 || p2.Items[0].Row.Input != 20 {
+		t.Fatalf("recovered read = %+v", p2.Items)
+	}
+}
+
+func TestFeedPruneKeepsStateWhenRewriteFails(t *testing.T) {
+	now := feedTest(t)
+	feed.Lock()
+	feed.loaded = true
+	feed.epoch = "test-epoch"
+	feed.seq = 10
+	feed.floor = 1
+	feed.entries = map[string]*feedEntry{
+		"old": {seq: 5, gone: true, at: now.Add(-FeedKeep - time.Hour).Unix()},
+	}
+	feed.pruned = time.Time{}
+	feed.Unlock()
+
+	// Make FeedPath's parent read-only so steady.WriteFile fails.
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores chmod 0500")
+	}
+	dir := filepath.Dir(FeedPath())
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
+
+	feed.Lock()
+	feedPrune(now)
+	floorAfterFail := feed.floor
+	_, stillThere := feed.entries["old"]
+	feed.Unlock()
+
+	if floorAfterFail != 1 || !stillThere {
+		t.Fatalf("failed prune mutated in-memory state: floor=%d stillThere=%v", floorAfterFail, stillThere)
+	}
+
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	feed.Lock()
+	feedPrune(now)
+	floorAfterOK := feed.floor
+	_, stillThere = feed.entries["old"]
+	feed.Unlock()
+
+	if floorAfterOK != 5 || stillThere {
+		t.Fatalf("successful prune did not commit state: floor=%d stillThere=%v", floorAfterOK, stillThere)
 	}
 }

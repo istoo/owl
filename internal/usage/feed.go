@@ -31,8 +31,10 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -457,17 +459,23 @@ func feedPrune(now time.Time) {
 	if now.Sub(feed.pruned) < time.Hour && feed.lines < 2*len(feed.entries)+10000 {
 		return
 	}
-	feed.pruned = now
 	cut := now.Add(-FeedKeep).Unix()
-	for id, e := range feed.entries {
+	nextFloor := feed.floor
+	nextEntries := maps.Clone(feed.entries)
+	for id, e := range nextEntries {
 		if e.gone && e.at < cut {
-			feed.floor = max(feed.floor, e.seq)
-			delete(feed.entries, id)
+			nextFloor = max(nextFloor, e.seq)
+			delete(nextEntries, id)
 		}
 	}
-	if err := feedRewrite(); err != nil {
-		feed.pruned = time.Time{} // try again on the next read
+	if err := feedRewriteState(feed.epoch, nextFloor, feed.seq, nextEntries); err != nil {
+		feed.pruned = time.Time{} // try again on the next read without diverging memory from disk
+		return
 	}
+	feed.floor = nextFloor
+	feed.entries = nextEntries
+	feed.lines = len(nextEntries) + 1
+	feed.pruned = now
 }
 
 func feedOpen() (*os.File, error) {
@@ -502,27 +510,31 @@ func feedAppend(ls []feedLine) error {
 }
 
 func feedRewrite() error {
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.Encode(feedLine{Epoch: feed.epoch, Floor: feed.floor, Seq: feed.seq})
-	for id, e := range feed.entries {
-		enc.Encode(feedLine{Seq: e.seq, ID: id, Ver: hexOf(e.ver), Gone: e.gone, Key: e.key, At: e.at})
-	}
-	path := FeedPath()
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	if err := steady.WriteFile(path, buf.Bytes(), 0o600); err != nil {
+	if err := feedRewriteState(feed.epoch, feed.floor, feed.seq, feed.entries); err != nil {
 		return err
 	}
 	feed.lines = len(feed.entries) + 1
 	return nil
 }
 
+func feedRewriteState(epoch string, floor, seq int64, entries map[string]*feedEntry) error {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.Encode(feedLine{Epoch: epoch, Floor: floor, Seq: seq})
+	for id, e := range entries {
+		enc.Encode(feedLine{Seq: e.seq, ID: id, Ver: hexOf(e.ver), Gone: e.gone, Key: e.key, At: e.at})
+	}
+	path := FeedPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return steady.WriteFile(path, buf.Bytes(), 0o600)
+}
+
 // feedLoad reads the journal. One that can't be read whole is another
 // feed: a new epoch, so a client holding a cursor of the old is told.
 func feedLoad() {
-	feed.loaded = true
+	feed.loaded = false
 	feed.entries = map[string]*feedEntry{}
 	feed.seq, feed.floor, feed.lines, feed.memo = 0, 0, 0, nil
 	feed.failure = nil
@@ -537,11 +549,19 @@ func feedLoad() {
 		feed.epoch = hex.EncodeToString(b)
 		if err := feedRewrite(); err != nil {
 			feed.failure = err
+			return
 		}
+		feed.loaded = true
 	}
 	f, err := os.Open(FeedPath())
 	if err != nil {
-		fresh()
+		if errors.Is(err, os.ErrNotExist) {
+			fresh()
+			return
+		}
+		// A failed open other than ENOENT is unknown, never "no journal":
+		// leave the file untouched and retry on the next read.
+		feed.failure = err
 		return
 	}
 	defer f.Close()
@@ -580,7 +600,11 @@ func feedLoad() {
 		feed.entries[l.ID] = &feedEntry{seq: l.Seq, ver: v, gone: l.Gone, key: l.Key, at: l.At}
 		feed.seq = max(feed.seq, l.Seq)
 	}
-	if sc.Err() != nil || n == 0 {
+	if err := sc.Err(); err != nil {
+		feed.failure = err
+		return
+	}
+	if n == 0 {
 		fresh()
 		return
 	}
@@ -589,6 +613,8 @@ func feedLoad() {
 		// keep what was whole, and write it without the torn end
 		if err := feedRewrite(); err != nil {
 			feed.failure = err
+			return
 		}
 	}
+	feed.loaded = true
 }
