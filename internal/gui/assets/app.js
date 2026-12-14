@@ -21900,7 +21900,9 @@ async function renderUpdate(r, u) {
       break;
     }
     case "": // not asked yet: with automatic updates off, only this asks
-      sub.textContent = prefs && prefs.noAutoUpdate ? t("Automatic updates are off") : "";
+      // keep the reserved blank line (same as bare above, #4057) so turning
+      // automatic updates off doesn't collapse and jump by two wrapped lines
+      sub.textContent = prefs && prefs.noAutoUpdate ? t("Automatic updates are off") : "\u00a0";
       btn(t("Check"), check);
       break;
     default: // built from source
@@ -22407,10 +22409,8 @@ function fitRoom(v) {
 // the same kind (#458)
 const pathIn = (v, n) => { const p = []; for (; n !== v; n = n.parentElement) p.unshift(Array.prototype.indexOf.call(n.parentElement.children, n)); return p; };
 const atPath = (v, p) => p.reduce((n, i) => n?.children[i], v);
-function standIn(h, limit = h.chain.length) {
-  for (let i = 0; i < limit; i++) {
-    const c = h.chain[i];
-    if (c[0].isConnected) continue;
+function standIn(h) {
+  for (const c of h.chain) {
     const s = atPath(h.v, c[2]);
     if (s && s !== c[0] && s.tagName === c[0].tagName && s.classList[0] === c[0].classList[0] && atRest(s)) { c[0] = s; return c; }
   }
@@ -22433,8 +22433,7 @@ function hold(h) {
   // yet) has no height, so "moved by less than half its height" below never
   // held, and Add to PATH on Settings' About slid the view 11px off its top
   // once the page was a little taller than the window (#2296)
-  const live = h.chain.findIndex(([n]) => atRest(n) && n.offsetHeight);
-  const a = (live > 0 && standIn(h, live)) || (live >= 0 ? h.chain[live] : null) || h.chain.find(([n]) => atRest(n)) || (h.chain.some(([n]) => n.isConnected) ? null : standIn(h));
+  const a = h.chain.find(([n]) => atRest(n) && n.offsetHeight) || h.chain.find(([n]) => atRest(n)) || (h.chain.some(([n]) => n.isConnected) ? null : standIn(h));
   if (!a) { h.lay = laid(h); return; }
   const v = h.v, d = onScreen(a[0], v) - a[1];
   if (Math.abs(d) >= 1) {

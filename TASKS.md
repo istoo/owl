@@ -855,9 +855,9 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
   - `ctx-head-narrow.test.cjs`（`ja` 折叠卡片 `max520`）：`context.css` 在 `.ctx-card.shut.max520` 直接隐藏 `.ctx-route`，避免日文长标题将 14px Agent 图标裁切。
   - `panel-update.test.cjs`（`de` 300px）：`app.css` `.panel-update` 改为 `flex-wrap: wrap` 并给 `.pu-text` 设 `flex: 1 1 110px`，防止德语长按钮将文字挤成竖条或把 `×` 顶出容器。
   - `update-download.test.cjs`（`ja` 420px）：`aboutrows.js` 为 Version 行加 `update-ver-row`，`app.css` 允许其 `.val` 折行靠右，避免日文 `"アップデートをダウンロード"` + `"確認"` 超出 `.prefs .val` 的 60% 与行右边界。
-  - `update-restart.test.cjs`（`de` 420px，开关位移 `25.375px`）：`app.js` `hold()` 在局部容器（如 `#about`）重绘子行但祖先仍连接时，优先通过 `standIn(h, live)` 找回被重绘的点击控件替身，而非回退到未移动的父容器（`d=0`）。
+  - `update-restart.test.cjs`（`de` 420px，开关位移 `25.375px`）：`app.js` `renderUpdate()` 的 `case ""` 在自动更新开启时保留 `#4057` 预留的 `\u00a0` 占位行，避免 `.sub` 塌缩后再在 420px 德语下折两行撑高 `25.375px`（保留占位后最多增 1 行 ~16px < 19px 开关高度，且不改动 `hold()`）。
   - `agent-update-all.test.cjs`（`no Node.js here`）：`app.css` `.ag-install-via` 由固定 `flex: 0 0 84px` 改为 `flex: 0 0 auto; min-width: 84px; white-space: nowrap;`，防止 `"Node.js + npm"` 在 Linux 字体下折行。
   - `key-import.test.cjs`（`chromium zh` line 189）：`app.js` `accountAction` 增加 `beforeRender` 钩子，`keys/add` 成功后在首次 `renderProviders()` 前即清空 `addingKey`（与 `keys/import` 对齐），消除 `/api/state` 返回前 `.acc.adding` 残留竞态。
-  - `nav-lamp.test.cjs`（`dark/light zh`）：`navlamp.js` 平滑插值改为基于 `dt` 的帧率无关指数平滑（60fps 等效原 0.22/0.1），测试等待 `--lx` 到位后截屏。
+  - `nav-lamp.test.cjs`（`dark/light zh`）：`navlamp.js` 平滑插值改为基于 `dt` 的帧率无关指数平滑；测试等待 `--lx` 到位并改为同区域前后对比（`atStart.start > atEnd.start + 12 && atEnd.end > atStart.end + 12`），消除 Linux FreeType 对“商”与“供”笔画覆盖率差异（0.72 vs 1.00）。
   - `sidebar-glide.test.cjs`（`en` 1440）：`app.js` `show(v, glide = true)` 与 `start.js` 首次 `show(firstView, false)` 禁止首次直达视图时高光块从 `Agents` 弹簧滑行；测试等待目标按钮 `.on` 就绪。
   - 验证：`go test . ./internal/gui/...` 全绿；Verdana 模拟 Linux 宽字体 7 项精确复现全部转绿；18 个目标与关联 GUI 测试文件双引擎全绿。

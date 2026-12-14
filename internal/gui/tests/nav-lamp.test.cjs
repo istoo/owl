@@ -99,7 +99,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.mouse.move(word.x + word.w - 2, word.y + word.h / 2, { steps: 8 });
       await page.waitForFunction(([q, i, target]) => { const s = [...document.querySelectorAll(q)].filter((s) => s.offsetWidth)[i]; return Math.abs(parseFloat(s.style.getPropertyValue("--lx")) - target) < 2; }, [ROWS, pv, word.w - 2]);
       const atEnd = await ink(page, word);
-      assert(atEnd.end > atEnd.start + 12, `the light follows the pointer: ${JSON.stringify(atEnd)}`);
+      assert(atStart.start > atEnd.start + 12 && atEnd.end > atStart.end + 12, `the light follows the pointer: ${JSON.stringify({ atStart, atEnd })}`);
 
       // to Routing, then Usage: each takes the light from the one before
       await page.mouse.move(all[rt].x + 4, all[rt].y + all[rt].h / 2, { steps: 4 });
