@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"crypto/tls"
+	"crypto/x509"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -253,5 +255,73 @@ func TestWebOnePortAgentsHereUseTheGatewayPort(t *testing.T) {
 	}
 	if w := onePortCall(t, page, "GET", "/v1/models", "127.0.0.1:50001", "127.0.0.1", "", "Authorization", "Bearer "+key); w.Code != 200 {
 		t.Fatalf("the page's port with a gateway key: %d: %s", w.Code, w.Body.String())
+	}
+}
+
+// When another owl holds the gateway port (served == nil) and mTLS is on,
+// owl web's onePort must still verify client certificates and forward an
+// admitted remote client's request to the local gateway without failing 403
+// or dialing through a proxy.
+func TestWebOnePortToGatewayWithMTLS(t *testing.T) {
+	onePortHome(t)
+	key := onePortKey(t)
+	st := gateway.MTLSStore()
+	issued, err := st.Issue("laptop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaf, err := tls.X509KeyPair(issued.Cert, issued.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsedLeaf, err := x509.ParseCertificate(leaf.Certificate[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := settings.Load()
+	s.MTLS = true
+	if err := settings.Save(s); err != nil {
+		t.Fatal(err)
+	}
+
+	g := gateway.New()
+	ts := httptest.NewServer(g.Front())
+	t.Cleanup(ts.Close)
+	u, _ := url.Parse(ts.URL)
+	t.Setenv("OWL_ADDR", u.Host)
+	prev := served.Swap(nil)
+	t.Cleanup(func() { served.Store(prev) })
+
+	if tr, ok := toGateway.Transport.(*http.Transport); !ok || tr == nil || tr.Proxy != nil {
+		t.Fatalf("toGateway.Transport = %#v, want dedicated *http.Transport with Proxy == nil", toGateway.Transport)
+	}
+
+	var reached bool
+	page := onePortPage(&reached)
+
+	// 1. Remote request without a client certificate is refused 403.
+	reqNoCert := httptest.NewRequest("GET", "/v1/models", nil)
+	reqNoCert.RemoteAddr = "10.0.0.9:50001"
+	reqNoCert.Host = "10.0.0.2:3430"
+	reqNoCert.Header.Set("Authorization", "Bearer "+key)
+	wNoCert := httptest.NewRecorder()
+	page.ServeHTTP(wNoCert, reqNoCert)
+	if wNoCert.Code != http.StatusForbidden {
+		t.Fatalf("without client cert: status = %d, want 403: %s", wNoCert.Code, wNoCert.Body.String())
+	}
+
+	// 2. Remote request with an admitted client certificate succeeds across toGateway.
+	reqWithCert := httptest.NewRequest("GET", "/v1/models", nil)
+	reqWithCert.RemoteAddr = "10.0.0.9:50001"
+	reqWithCert.Host = "10.0.0.2:3430"
+	reqWithCert.Header.Set("Authorization", "Bearer "+key)
+	reqWithCert.TLS = &tls.ConnectionState{
+		PeerCertificates: []*x509.Certificate{parsedLeaf},
+		VerifiedChains:   [][]*x509.Certificate{{parsedLeaf}},
+	}
+	wWithCert := httptest.NewRecorder()
+	page.ServeHTTP(wWithCert, reqWithCert)
+	if wWithCert.Code != http.StatusOK {
+		t.Fatalf("with admitted client cert via toGateway: status = %d, want 200: %s", wWithCert.Code, wWithCert.Body.String())
 	}
 }

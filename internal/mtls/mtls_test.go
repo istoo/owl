@@ -377,3 +377,31 @@ func TestCorruptClientsListRefusesAndIsNotOverwritten(t *testing.T) {
 		})
 	}
 }
+
+func TestForwardProofChecksSignatureExpiryAndRevocation(t *testing.T) {
+	st := Store{Dir: t.TempDir()}
+	iss, err := st.Issue("laptop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().Truncate(time.Second)
+	tok, err := st.SignForward(iss.Serial, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.VerifyForward(tok, now.Add(10*time.Second)); err != nil {
+		t.Fatalf("fresh proof failed: %v", err)
+	}
+	if err := st.VerifyForward(tok, now.Add(2*forwardProofWindow)); err == nil {
+		t.Fatal("expired proof accepted")
+	}
+	if err := st.VerifyForward(tok+"0", now); err == nil {
+		t.Fatal("tampered proof accepted")
+	}
+	if _, err := st.Revoke(iss.Name); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.VerifyForward(tok, now); err == nil {
+		t.Fatal("revoked certificate proof accepted")
+	}
+}

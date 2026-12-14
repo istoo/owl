@@ -563,6 +563,7 @@ func lanGuard(next http.Handler) http.Handler { return lanGuardWith(reachRegistr
 // Front's own routes are the same declarations.
 func lanGuardWith(mux *routeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r = takeClientCertStamp(r)
 		// with mTLS on, another machine's request needs owl's client
 		// certificate before anything else is looked at, a callback's
 		// token and a gateway key included (mtls.go)

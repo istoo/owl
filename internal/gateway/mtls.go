@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -49,9 +50,64 @@ func MTLSOn() bool { return settings.Shared().MTLS }
 // kept.
 func MTLSStore() mtls.Store { return mtls.Store{Dir: filepath.Join(settings.Dir(), "mtls")} }
 
+// ClientCertForwardHeader carries a short-lived HMAC proof signed with this
+// owl's 0600 CA private key when `owl web` forwards an mTLS-authenticated
+// client request to another owl process serving the gateway on loopback.
+// It is honored only on loopback from the same OS user, verified against
+// MTLSStore (including revocation), and stripped before reaching any handler.
+const ClientCertForwardHeader = "X-Magpie-Client-Cert"
+
+type clientCertForwarded struct{}
+
+// StampClientCert attaches ClientCertForwardHeader to r when r arrived with
+// an admitted mTLS client certificate, for `owl web` forwarding to a local
+// gateway process on loopback.
+func StampClientCert(r *http.Request) *http.Request {
+	if r.TLS == nil || len(r.TLS.VerifiedChains) == 0 || len(r.TLS.PeerCertificates) == 0 {
+		return r
+	}
+	leaf := r.TLS.PeerCertificates[0]
+	st := MTLSStore()
+	if st.Admits(leaf) != nil {
+		return r
+	}
+	tok, err := st.SignForward(leaf.SerialNumber.Text(16), time.Now())
+	if err != nil {
+		return r
+	}
+	r = r.Clone(r.Context())
+	r.Header.Set(ClientCertForwardHeader, tok)
+	return r
+}
+
+// takeClientCertStamp validates and strips ClientCertForwardHeader. It is
+// honored only for loopback connections from the same OS user so no remote
+// caller or other local user can forge it.
+func takeClientCertStamp(r *http.Request) *http.Request {
+	tok := r.Header.Get(ClientCertForwardHeader)
+	if tok == "" {
+		return r
+	}
+	r2 := r.Clone(r.Context())
+	r2.Header.Del(ClientCertForwardHeader)
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	ip := net.ParseIP(host)
+	if err != nil || ip == nil || !ip.IsLoopback() || !sameOSUser(r) {
+		return r2
+	}
+	if MTLSStore().VerifyForward(tok, time.Now()) == nil {
+		r2 = r2.WithContext(context.WithValue(r2.Context(), clientCertForwarded{}, true))
+	}
+	return r2
+}
+
 // clientCertAdmitted: r came over TLS with a client certificate owl's
-// CA verified at the handshake, which is still on the issued list.
+// CA verified at the handshake, which is still on the issued list (or was
+// proved on loopback by `owl web` with a verified CA-signed stamp).
 func clientCertAdmitted(r *http.Request) bool {
+	if ok, _ := r.Context().Value(clientCertForwarded{}).(bool); ok {
+		return true
+	}
 	if r.TLS == nil || len(r.TLS.VerifiedChains) == 0 || len(r.TLS.PeerCertificates) == 0 {
 		return false
 	}

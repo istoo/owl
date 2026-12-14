@@ -20,6 +20,7 @@ import (
 
 	"github.com/klauspost/compress/gzhttp"
 
+	"github.com/istoo/owl/internal/dialguard"
 	"github.com/istoo/owl/internal/gateway"
 	"github.com/istoo/owl/internal/gwaddr"
 	"github.com/istoo/owl/internal/plugin"
@@ -535,8 +536,23 @@ func onePort(page http.Handler) http.Handler {
 			gw.Front().ServeHTTP(rw, r)
 			return
 		}
-		toGateway.ServeHTTP(rw, r)
+		// Another owl process serves the gateway on loopback: check mTLS on
+		// this hop (which sees the client's TLS connection) and stamp an
+		// admitted client certificate so the local gateway honors it.
+		gateway.ClientCertGuard(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+			toGateway.ServeHTTP(rw, gateway.StampClientCert(r))
+		})).ServeHTTP(rw, r)
 	})
+}
+
+// toGatewayTransport dials the local gateway on loopback directly, never
+// through a configured HTTP proxy.
+var toGatewayTransport = &http.Transport{
+	Proxy:                 nil,
+	DialContext:           dialguard.Default(),
+	MaxIdleConns:          32,
+	IdleConnTimeout:       90 * time.Second,
+	ResponseHeaderTimeout: 0,
 }
 
 // toGateway passes a client route on to the gateway another owl serves
@@ -548,6 +564,7 @@ func onePort(page http.Handler) http.Handler {
 // carries an X-Forwarded-For (the peer's address added), so a gateway of
 // an older owl, which doesn't know the mark, still does.
 var toGateway = &httputil.ReverseProxy{
+	Transport: toGatewayTransport,
 	Rewrite: func(pr *httputil.ProxyRequest) {
 		u, _ := url.Parse(gwaddr.URL())
 		pr.SetURL(u)

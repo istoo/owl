@@ -54,6 +54,7 @@ var dialAllowed = map[string]string{
 	"internal/agent/wsl.go wslViaListening":        "the gateway on this computer's own WSL address; a test swaps the probe",
 
 	"internal/gui/pageservice.go pageServiceTransport": "a plugin's service on loopback; DialContext is wrapped in dialguard.Wrap",
+	"internal/gui/web.go toGatewayTransport":           "the local gateway on loopback; DialContext is dialguard.Default()",
 	"internal/gui/dev_on.go backendClient":             "the dev backend on loopback; DialContext is wrapped in dialguard.Wrap",
 
 	"internal/codexrelay/relay.go Leave":             "a relay on this computer; DialContext is dialguard.Default()",

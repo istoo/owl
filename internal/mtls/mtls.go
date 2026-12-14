@@ -20,10 +20,13 @@ import (
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -33,6 +36,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -295,6 +299,77 @@ func (s Store) Admits(cert *x509.Certificate) error {
 		}
 	}
 	return fmt.Errorf("the client certificate %q isn't one this owl issued", cert.Subject.CommonName)
+}
+
+// AdmitsSerial reports whether the hex serial number belongs to an issued,
+// unrevoked client certificate in this store.
+func (s Store) AdmitsSerial(serial string) error {
+	clients, err := s.cachedClients()
+	if err != nil {
+		return fmt.Errorf("the client certificates issued can't be read: %w", err)
+	}
+	for _, c := range clients {
+		if c.Serial == serial {
+			if !c.Revoked.IsZero() {
+				return fmt.Errorf("the client certificate %q was revoked", c.Name)
+			}
+			return nil
+		}
+	}
+	return errors.New("the client certificate isn't one this owl issued")
+}
+
+// forwardProofWindow bounds how long a same-host loopback forwarding proof
+// between `owl web` and another local owl gateway stays valid.
+const forwardProofWindow = 60 * time.Second
+
+// SignForward signs a short-lived HMAC proof bound to this store's CA private
+// key (0600) so `owl web` can prove to another local owl gateway process that
+// the remote peer presented an admitted client certificate on the TLS hop.
+func (s Store) SignForward(serial string, now time.Time) (string, error) {
+	if serial == "" {
+		return "", errors.New("empty serial")
+	}
+	key, err := steady.ReadFile(s.caKeyFile())
+	if err != nil || len(key) == 0 {
+		return "", fmt.Errorf("reading CA key: %w", err)
+	}
+	ts := strconv.FormatInt(now.Unix(), 10)
+	msg := ts + "." + serial
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("owl-mtls-forward\x00" + msg))
+	return msg + "." + hex.EncodeToString(mac.Sum(nil)), nil
+}
+
+// VerifyForward validates a token created by SignForward and confirms the
+// referenced client certificate is still issued and unrevoked.
+func (s Store) VerifyForward(token string, now time.Time) error {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" {
+		return errors.New("invalid forward proof")
+	}
+	ts, err := strconv.ParseInt(parts[0], 10, 64)
+	if err != nil {
+		return errors.New("invalid forward proof timestamp")
+	}
+	diff := now.Sub(time.Unix(ts, 0))
+	if diff < -forwardProofWindow || diff > forwardProofWindow {
+		return errors.New("expired forward proof")
+	}
+	gotMAC, err := hex.DecodeString(parts[2])
+	if err != nil {
+		return errors.New("invalid forward proof signature")
+	}
+	key, err := steady.ReadFile(s.caKeyFile())
+	if err != nil || len(key) == 0 {
+		return fmt.Errorf("reading CA key: %w", err)
+	}
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("owl-mtls-forward\x00" + parts[0] + "." + parts[1]))
+	if !hmac.Equal(gotMAC, mac.Sum(nil)) {
+		return errors.New("forward proof signature mismatch")
+	}
+	return s.AdmitsSerial(parts[1])
 }
 
 // cachedClients is clients.json for a handshake, parsed again only when it
