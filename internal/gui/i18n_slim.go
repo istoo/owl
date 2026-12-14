@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"io/fs"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -121,6 +122,11 @@ func serveI18N(rw http.ResponseWriter, r *http.Request) bool {
 	default:
 		return false
 	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		rw.Header().Set("Allow", "GET, HEAD")
+		http.Error(rw, "method not allowed", http.StatusMethodNotAllowed)
+		return true
+	}
 
 	i18nSlimCache.mu.Lock()
 	if i18nSlimCache.src == nil {
@@ -145,8 +151,13 @@ func serveI18N(rw http.ResponseWriter, r *http.Request) bool {
 	rw.Header().Set("Cache-Control", "no-cache")
 	rw.Header().Set("Vary", "Accept-Encoding")
 	rw.Header().Set("ETag", sl.etag)
+	rw.Header().Set("Content-Length", strconv.Itoa(len(sl.body)))
 	if r.Header.Get("If-None-Match") == sl.etag {
 		rw.WriteHeader(http.StatusNotModified)
+		return true
+	}
+	if r.Method == http.MethodHead {
+		rw.WriteHeader(http.StatusOK)
 		return true
 	}
 	_, _ = rw.Write(sl.body)

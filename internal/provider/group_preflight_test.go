@@ -109,3 +109,26 @@ func TestGroupCapabilityGapsStopsAtAGroupLoop(t *testing.T) {
 		t.Fatal("groupCapabilityGaps did not return on a group loop")
 	}
 }
+
+func TestGroupCapabilityGapsSkipsOffMembers(t *testing.T) {
+	lookup := func(prov, model string) MemberCapability {
+		switch prov + "/" + model {
+		case "anthropic/claude-opus-4-6":
+			return MemberCapability{Known: true, Images: true, Context: 200000, Output: 64000}
+		case "openai/gpt-5":
+			return MemberCapability{Known: true, Images: true, Context: 256000, Output: 64000}
+		case "deepseek/deepseek-chat":
+			return MemberCapability{Known: true, Images: false, Context: 64000, Output: 8000}
+		default:
+			return MemberCapability{}
+		}
+	}
+	gaps := groupCapabilityGaps(Group{
+		ID:      "mostly-vision",
+		Members: []string{"anthropic/claude-opus-4-6", "openai/gpt-5", "deepseek/deepseek-chat"},
+		Off:     []string{"deepseek/deepseek-chat"},
+	}, lookup, nil)
+	if len(gaps) != 0 {
+		t.Fatalf("off member reported capability gaps: %+v", gaps)
+	}
+}

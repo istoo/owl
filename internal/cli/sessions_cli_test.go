@@ -15,6 +15,7 @@ import (
 	"github.com/istoo/owl/internal/sessions"
 	"github.com/istoo/owl/internal/settings"
 	"github.com/istoo/owl/internal/testenv"
+	stats "github.com/istoo/owl/internal/usage"
 )
 
 // sessionsHome is a sandbox HOME with the sessions package's fixtures as
@@ -193,5 +194,33 @@ func TestHitRateCountsCacheWrites(t *testing.T) {
 	// nearly all of it read is not all of it (ZhangXiaof48473 on X)
 	if got := hitRate(sessions.Tokens{Input: 300, CacheRead: 77200}); !strings.Contains(got, "(99.6% hit)") {
 		t.Errorf("hitRate = %q, want 99.6%%", got)
+	}
+}
+
+func TestSessionsHandoffSupportsGatewayOnlySession(t *testing.T) {
+	sessionsHome(t)
+	now := time.Now()
+	if err := sessions.SetGatewayRecording(true, false); err != nil {
+		t.Fatal(err)
+	}
+	id := "019a2b3c-cli-gateway"
+	stats.Append(stats.Record{Time: now, Agent: "pi", Session: id, Provider: "fake", Model: "m", Status: 200})
+	if err := sessions.SaveGatewayTurn(sessions.GatewayTurn{
+		Agent: "pi", Session: id, Time: now,
+		Input:  []sessions.Part{{Role: "user", Kind: "text", Text: "fix gateway handoff"}},
+		Output: []sessions.Part{{Role: "assistant", Kind: "text", Text: "Done."}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := sessionsHandoffTo(&out, []string{"pi", id, "--to", "claude", "--json"}); err != nil {
+		t.Fatalf("sessionsHandoffTo: %v", err)
+	}
+	var brief sessions.HandoffBrief
+	if err := json.Unmarshal(out.Bytes(), &brief); err != nil {
+		t.Fatal(err)
+	}
+	if brief.Title == "" || brief.Goal != "fix gateway handoff" || brief.LaunchCommand != "claude" {
+		t.Fatalf("brief = %+v", brief)
 	}
 }

@@ -83,7 +83,7 @@ func groupCapabilityGaps(g Group, lookup func(pid, mid string) MemberCapability,
 	walk = func(g Group, in []string) {
 		for _, m := range g.Members {
 			ref := strings.TrimSpace(m)
-			if ref == "" {
+			if ref == "" || g.IsOff(ref) {
 				continue
 			}
 			if gid, ok := strings.CutPrefix(ref, GroupPrefix); ok {

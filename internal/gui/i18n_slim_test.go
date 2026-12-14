@@ -52,4 +52,23 @@ func TestSliceI18NReducesPayloadPerLanguage(t *testing.T) {
 	if rec2.Code != http.StatusNotModified {
 		t.Fatalf("conditional GET status = %d, want 304", rec2.Code)
 	}
+
+	// HEAD must return headers without a body; non-GET/HEAD methods are rejected.
+	headReq := httptest.NewRequest(http.MethodHead, "/i18n.js?lang=zh", nil)
+	headRec := httptest.NewRecorder()
+	if !serveI18N(headRec, headReq) {
+		t.Fatal("serveI18N did not handle HEAD /i18n.js?lang=zh")
+	}
+	if headRec.Code != http.StatusOK || headRec.Body.Len() != 0 || headRec.Header().Get("ETag") != etag {
+		t.Fatalf("HEAD status=%d bodyLen=%d etag=%q", headRec.Code, headRec.Body.Len(), headRec.Header().Get("ETag"))
+	}
+
+	postReq := httptest.NewRequest(http.MethodPost, "/i18n.js?lang=zh", nil)
+	postRec := httptest.NewRecorder()
+	if !serveI18N(postRec, postReq) {
+		t.Fatal("serveI18N did not handle POST /i18n.js?lang=zh")
+	}
+	if postRec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST status = %d, want 405", postRec.Code)
+	}
 }

@@ -49,18 +49,19 @@ func registerScheme() error {
 	iconErr := installIcon(data)
 	dir := filepath.Join(data, "applications")
 	path := filepath.Join(dir, "owl.desktop")
+	execCmd := desktopExecArg(exe) + " %u"
 	entry := `[Desktop Entry]
 Type=Application
 Name=owl
 Comment=Every agent's model. One place.
-Exec=` + exe + ` %u
+Exec=` + execCmd + `
 Icon=owl
 StartupWMClass=` + programName + `
 Categories=Development;Utility;
 MimeType=x-scheme-handler/owl;
 Terminal=false
 `
-	if old, err := os.ReadFile(path); err == nil && strings.Contains(string(old), "Exec="+exe+" %u") && strings.Contains(string(old), "x-scheme-handler/owl") &&
+	if old, err := os.ReadFile(path); err == nil && strings.Contains(string(old), "Exec="+execCmd) && strings.Contains(string(old), "x-scheme-handler/owl") &&
 		strings.Contains(string(old), "\nStartupWMClass="+programName+"\n") {
 		return errors.Join(iconErr, registerCCSwitch(dir, exe))
 	}
@@ -93,7 +94,7 @@ func registerCCSwitch(dir, exe string) error {
 	entry := `[Desktop Entry]
 Type=Application
 Name=owl (ccswitch:// links)
-Exec=` + exe + ` %u
+Exec=` + desktopExecArg(exe) + ` %u
 NoDisplay=true
 MimeType=` + mime + `;
 Terminal=false

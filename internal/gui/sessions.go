@@ -361,13 +361,13 @@ func sessionRoutes(mux *http.ServeMux, w Windows) {
 		q := r.URL.Query()
 		s, ok := sessions.Find(q.Get("agent"), q.Get("id"))
 		if !ok {
-			if _, found := usage.GatewaySessionByID(q.Get("agent"), q.Get("id"), nil); found {
+			if g, found := usage.GatewaySessionByID(q.Get("agent"), q.Get("id"), nil); found {
 				tr, err := sessions.GatewayTranscript(q.Get("agent"), q.Get("id"))
 				if err != nil {
 					fail(rw, err)
 					return
 				}
-				writeJSON(rw, sessions.BuildHandoffFromTranscript(sessions.Session{Agent: q.Get("agent"), ID: q.Get("id")}, tr, q.Get("to")))
+				writeJSON(rw, sessions.BuildHandoffFromTranscript(gatewaySession(g), tr, q.Get("to")))
 				return
 			}
 			fail(rw, errors.New("no such session"))

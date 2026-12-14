@@ -78,4 +78,18 @@ func TestGatewaySessionExportsMarkdown(t *testing.T) {
 	if w.Code == 200 || strings.Contains(w.Body.String(), "rename foo") {
 		t.Fatalf("cross-agent: %d %s", w.Code, w.Body)
 	}
+
+	// Handoff of a gateway-only session preserves its derived Title.
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", "/api/sessions/handoff"+q+"&to=claude", nil))
+	if w.Code != 200 {
+		t.Fatalf("handoff: %d %s", w.Code, w.Body)
+	}
+	var brief sessions.HandoffBrief
+	if err := json.Unmarshal(w.Body.Bytes(), &brief); err != nil {
+		t.Fatal(err)
+	}
+	if brief.Title == "" || !strings.Contains(brief.Markdown, "rename foo to bar") {
+		t.Fatalf("gateway session handoff missing title or content: %+v", brief)
+	}
 }

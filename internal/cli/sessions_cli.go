@@ -150,12 +150,24 @@ func sessionsHandoffTo(w io.Writer, args []string) error {
 		return fmt.Errorf("%s", usage)
 	}
 	s, ok := sessions.Find(agentID, id)
+	var brief sessions.HandoffBrief
+	var err error
 	if !ok {
-		return fmt.Errorf("no such session %s/%s", agentID, id)
-	}
-	brief, err := sessions.BuildHandoff(s, target)
-	if err != nil {
-		return err
+		g, found := stats.GatewaySessionByID(agentID, id, nil)
+		if !found {
+			return fmt.Errorf("no such session %s/%s", agentID, id)
+		}
+		tr, terr := sessions.GatewayTranscript(g.Agent, g.ID)
+		if terr != nil {
+			return terr
+		}
+		gs := sessions.Session{Agent: g.Agent, ID: g.ID, Title: sessions.GatewayTitle(g.Agent, g.ID)}
+		brief = sessions.BuildHandoffFromTranscript(gs, tr, target)
+	} else {
+		brief, err = sessions.BuildHandoff(s, target)
+		if err != nil {
+			return err
+		}
 	}
 	if asJSON {
 		enc := json.NewEncoder(w)
