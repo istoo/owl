@@ -622,20 +622,51 @@ func Restore(b Bundle, parts Parts) (Result, error) {
 			return nil
 		}
 		// the groups before the keys that name them
+		var prevGroups []access.AccountGroup
+		groupsRestored, prevGroupsExisted := false, false
 		if keys && b.AccountGroups != nil {
+			if _, serr := os.Stat(access.GroupsPath()); serr == nil {
+				prevGroupsExisted = true
+				prevGroups, err = access.ExportGroups()
+				if err != nil {
+					if rerr := rollback(); rerr != nil {
+						return r, errors.Join(err, fmt.Errorf("could not restore original settings after account-group read failed: %w", rerr))
+					}
+					return r, err
+				}
+			} else if !errors.Is(serr, os.ErrNotExist) {
+				if rerr := rollback(); rerr != nil {
+					return r, errors.Join(serr, fmt.Errorf("could not restore original settings after account-group stat failed: %w", rerr))
+				}
+				return r, serr
+			}
 			if err := access.RestoreGroups(*b.AccountGroups); err != nil {
 				if rerr := rollback(); rerr != nil {
 					return r, errors.Join(err, fmt.Errorf("could not restore original settings after account-group restore failed: %w", rerr))
 				}
 				return r, err
 			}
+			groupsRestored = true
 		}
 		if keys && b.GatewayKeys != nil {
 			if err := access.Restore(*b.GatewayKeys); err != nil {
-				// Settings must be writable before replacing credentials. If the
-				// store refuses the write, restore their original association.
+				// Settings and account groups must be rolled back together if
+				// replacing gateway keys fails.
+				var rerrs []error
+				if groupsRestored {
+					if prevGroupsExisted {
+						if gerr := access.RestoreGroups(prevGroups); gerr != nil {
+							rerrs = append(rerrs, fmt.Errorf("could not restore original account groups after gateway-key restore failed: %w", gerr))
+						}
+					} else if gerr := os.Remove(access.GroupsPath()); gerr != nil && !errors.Is(gerr, os.ErrNotExist) {
+						rerrs = append(rerrs, fmt.Errorf("could not remove restored account groups after gateway-key restore failed: %w", gerr))
+					}
+				}
 				if rerr := rollback(); rerr != nil {
-					return r, errors.Join(err, fmt.Errorf("could not restore original settings after gateway-key restore failed: %w", rerr))
+					rerrs = append(rerrs, fmt.Errorf("could not restore original settings after gateway-key restore failed: %w", rerr))
+				}
+				if len(rerrs) > 0 {
+					return r, errors.Join(append([]error{err}, rerrs...)...)
 				}
 				return r, err
 			}

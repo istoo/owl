@@ -143,6 +143,10 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 	// being written back (the full body the Settings page sends carries
 	// such values too, #H43).
 	var first, merged settings.Settings
+	// A body carrying a single explicit key (e.g. Body from `owl settings set`)
+	// always re-applies that key on retry even when its value happened to match
+	// first before another owl changed it.
+	singleKey := isSingleKeyBody(body)
 	for try := 0; try < 10; try++ {
 		// Unreadable settings are never carried as the defaults (an empty
 		// allow list, every address let in): the save refuses them too.
@@ -150,12 +154,14 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 		if err != nil {
 			return in, cur, err
 		}
-		if try == 0 {
+		if try == 0 || singleKey {
 			in, err = Merge(body, cur, web)
 			if err != nil {
 				return in, cur, err
 			}
-			first, merged = cur, in
+			if try == 0 {
+				first, merged = cur, in
+			}
 		} else {
 			in = cur
 			carryChanges(&in, first, merged)
@@ -175,6 +181,16 @@ func Apply(body []byte, web bool) (in, cur settings.Settings, err error) {
 		return saved, cur, nil
 	}
 	return in, cur, fmt.Errorf("the settings were being saved by another owl; try again")
+}
+
+// isSingleKeyBody reports whether body is a JSON object setting exactly one
+// key, as Body() produces for single-key updates.
+func isSingleKeyBody(body []byte) bool {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		return false
+	}
+	return len(fields) == 1
 }
 
 // carryChanges writes into dst the fields want has differently from base:

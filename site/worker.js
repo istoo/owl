@@ -1318,6 +1318,17 @@ async function signature(tag, env, direct, viaAPI) {
 // everyone who opened Discover. Nothing of the asker's request is passed
 // on, only the picture comes back, and Cloudflare keeps it a day.
 export const ICON_MAX = 1 << 20; // the app's MaxIcon
+const ICON_REDIRECTS_MAX = 5;
+
+function checkIconURL(u) {
+  if (u.protocol !== "https:" || u.username || u.password || (u.port && u.port !== "443"))
+    return new Response("only a public https picture\n", { status: 400 });
+  // the app asks for usemagpie.ai's own pictures straight; asking here for
+  // one would only send the worker round to itself
+  if (u.hostname === "usemagpie.ai" || u.hostname.endsWith(".usemagpie.ai"))
+    return new Response("a usemagpie.ai picture is fetched as it is\n", { status: 400 });
+  return null;
+}
 
 export async function icon(raw) {
   let u;
@@ -1326,23 +1337,34 @@ export async function icon(raw) {
   } catch {
     return new Response("not a URL\n", { status: 400 });
   }
-  if (u.protocol !== "https:" || u.username || u.password || (u.port && u.port !== "443"))
-    return new Response("only a public https picture\n", { status: 400 });
-  // the app asks for usemagpie.ai's own pictures straight; asking here for
-  // one would only send the worker round to itself
-  if (u.hostname === "usemagpie.ai" || u.hostname.endsWith(".usemagpie.ai"))
-    return new Response("a usemagpie.ai picture is fetched as it is\n", { status: 400 });
+  const bad = checkIconURL(u);
+  if (bad) return bad;
   let res;
-  try {
-    res = await fetch(u.toString(), {
-      headers: { Accept: "image/*", "User-Agent": "owl-icon/1 (+https://usemagpie.ai)" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(10000),
-      // a missing or failing picture is asked for again soon, not in a day
-      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "404": 300, "500-599": 0 } },
-    });
-  } catch (e) {
-    return new Response("could not fetch the picture\n", { status: 502 });
+  for (let hop = 0; hop <= ICON_REDIRECTS_MAX; hop++) {
+    try {
+      res = await fetch(u.toString(), {
+        headers: { Accept: "image/*", "User-Agent": "owl-icon/1 (+https://usemagpie.ai)" },
+        redirect: "manual",
+        signal: AbortSignal.timeout(10000),
+        // a missing or failing picture is asked for again soon, not in a day
+        cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "404": 300, "500-599": 0 } },
+      });
+    } catch (e) {
+      return new Response("could not fetch the picture\n", { status: 502 });
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("Location");
+      if (!loc || hop === ICON_REDIRECTS_MAX) return new Response("too many redirects\n", { status: 502 });
+      try {
+        u = new URL(loc, u);
+      } catch {
+        return new Response("bad redirect\n", { status: 400 });
+      }
+      const badNext = checkIconURL(u);
+      if (badNext) return badNext;
+      continue;
+    }
+    break;
   }
   if (!res.ok) return new Response(`the picture's host answered ${res.status}\n`, { status: 502 });
   const b = await readUpTo(res, ICON_MAX + 1);
@@ -1360,6 +1382,7 @@ export async function icon(raw) {
 }
 
 async function readUpTo(res, max) {
+  if (!res.body) return new ArrayBuffer(0);
   const r = res.body.getReader();
   const parts = [];
   let n = 0;

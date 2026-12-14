@@ -98,3 +98,47 @@ func TestApplyRetryKeepsFieldsTheBodyDidNotChange(t *testing.T) {
 		t.Fatalf("name = %q: the retry wrote back the page's drawn value over another owl's change", got.Name)
 	}
 }
+
+// An explicit one-key save whose target value happens to equal what the
+// file held before another owl changed it must still apply on retry
+// instead of silently dropping the user's requested value.
+func TestApplyRetrySingleKeyKeepsExplicitValue(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	if err := settings.Save(settings.Settings{Theme: "light", Name: "old"}); err != nil {
+		t.Fatal(err)
+	}
+	unlock, held := filelock.Lock(settings.Path()+".lock", time.Second)
+	if !held {
+		t.Fatal("the test could not take the file's lock")
+	}
+	done := make(chan error, 1)
+	go func() {
+		_, _, err := Apply([]byte(`{"theme":"light"}`), false)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		unlock()
+		t.Fatalf("Apply saved while another owl held the lock: %v", err)
+	case <-time.After(100 * time.Millisecond):
+	}
+	if err := os.WriteFile(settings.Path(), []byte(`{"theme":"dark","name":"changed"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unlock()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Apply never went on after the lock was let go")
+	}
+	got := settings.Load()
+	if got.Theme != "light" {
+		t.Fatalf("theme = %q, want explicit single-key value light", got.Theme)
+	}
+	if got.Name != "changed" {
+		t.Fatalf("name = %q, want concurrent change preserved", got.Name)
+	}
+}

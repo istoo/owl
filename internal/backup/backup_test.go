@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/agentenv"
 	"github.com/istoo/owl/internal/library"
 	"github.com/istoo/owl/internal/plugin"
@@ -530,5 +531,40 @@ func TestRestorePluginsAndSignIn(t *testing.T) {
 	got.Plugins = nil
 	if _, err := Restore(got, All); err != nil || asked != nil {
 		t.Fatalf("an older backup asked to install %v (%v)", asked, err)
+	}
+}
+
+func TestRestoreRollsBackAccountGroupsWhenGatewayKeysFail(t *testing.T) {
+	home(t)
+	origGroups := []access.AccountGroup{{ID: "orig", Name: "Original", Accounts: []string{"codex/a1"}}}
+	if err := access.RestoreGroups(origGroups); err != nil {
+		t.Fatal(err)
+	}
+	if err := settings.Save(settings.Settings{Theme: "light"}); err != nil {
+		t.Fatal(err)
+	}
+	// Make caller-keys.json a directory so access.Restore fails after
+	// access.RestoreGroups has already written the new account groups.
+	if err := os.MkdirAll(access.Path(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	newGroups := []access.AccountGroup{{ID: "new", Name: "Replacement", Accounts: []string{"codex/b2"}}}
+	newKeys := []access.Key{{ID: "k1", Name: "Key 1", Secret: "sk-owl-testsecret123456"}}
+	b := Bundle{
+		Version:       BundleVersion,
+		Keys:          true,
+		Settings:      &settings.Settings{Theme: "dark"},
+		AccountGroups: &newGroups,
+		GatewayKeys:   &newKeys,
+	}
+	if _, err := Restore(b, Parts{Settings: true}); err == nil {
+		t.Fatal("expected Restore to fail when caller-keys.json cannot be written")
+	}
+	gotGroups, err := access.ExportGroups()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(gotGroups) != 1 || gotGroups[0].ID != "orig" {
+		t.Fatalf("account groups after failed restore = %+v, want original rolled back", gotGroups)
 	}
 }

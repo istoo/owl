@@ -536,6 +536,11 @@ test("icon proxy passes on a picture and nothing of the asker", async () => {
     if (String(u) === "https://author.example/page") return new Response("<html><script>x</script></html>");
     if (String(u) === "https://author.example/big.png") return new Response(new Uint8Array(2 << 20).fill(0x89));
     if (String(u) === "https://author.example/gone.png") return new Response("no", { status: 404 });
+    if (String(u) === "https://author.example/empty.png") return new Response(null, { status: 204 });
+    if (String(u) === "https://author.example/redir-good.png") return new Response(null, { status: 302, headers: { Location: "https://cdn.example/logo.png" } });
+    if (String(u) === "https://cdn.example/logo.png") return new Response(PNG);
+    if (String(u) === "https://author.example/redir-http.png") return new Response(null, { status: 302, headers: { Location: "http://evil.example/logo.png" } });
+    if (String(u) === "https://author.example/redir-self.png") return new Response(null, { status: 302, headers: { Location: "https://usemagpie.ai/logo.png" } });
     throw new Error("a test reached " + u); // never the real network
   };
   try {
@@ -555,6 +560,10 @@ test("icon proxy passes on a picture and nothing of the asker", async () => {
     assert.equal(await ask("https://author.example/page"), 415);
     assert.equal(await ask("https://author.example/big.png"), 413);
     assert.equal(await ask("https://author.example/gone.png"), 502);
+    assert.equal(await ask("https://author.example/empty.png"), 415);
+    assert.equal(await ask("https://author.example/redir-good.png"), 200);
+    assert.equal(await ask("https://author.example/redir-http.png"), 400);
+    assert.equal(await ask("https://author.example/redir-self.png"), 400);
     assert.equal(await ask("http://author.example/logo.png"), 400);
     assert.equal(await ask("https://u:p@author.example/logo.png"), 400);
     assert.equal(await ask("https://author.example:8443/logo.png"), 400);
