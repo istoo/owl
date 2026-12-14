@@ -77,7 +77,7 @@ func (s Settings) ProjectPolicyFor(dir string) (ProjectPolicy, bool) {
 		if local.SessionCostCap > 0 && (best.SessionCostCap <= 0 || local.SessionCostCap < best.SessionCostCap) {
 			best.SessionCostCap = local.SessionCostCap
 		}
-		if strings.EqualFold(local.Redact, "on") && best.Redact == "" {
+		if strings.EqualFold(local.Redact, "on") {
 			best.Redact = "on"
 		}
 	}
@@ -85,8 +85,22 @@ func (s Settings) ProjectPolicyFor(dir string) (ProjectPolicy, bool) {
 }
 
 func loadLocalProjectPolicy(dir string) (ProjectPolicy, bool) {
+	home, _ := os.UserHomeDir()
+	if home != "" {
+		home = filepath.Clean(home)
+	}
+	inHome := home != "" && pathwithin.Within(dir, home)
+	tmpDir := filepath.Clean(os.TempDir())
+	isSharedParent := func(p string) bool {
+		c := filepath.Clean(p)
+		return c == tmpDir || c == "/tmp" || c == "/var/tmp" || filepath.Dir(c) == c
+	}
+
 	cur := dir
 	for depth := 0; depth < 16; depth++ {
+		if cur != dir && isSharedParent(cur) {
+			break
+		}
 		p := filepath.Join(cur, LocalProjectFile)
 		if b, err := steady.ReadFile(p); err == nil {
 			pol, ok := parseLocalProjectPolicy(p, b)
@@ -96,8 +110,11 @@ func loadLocalProjectPolicy(dir string) (ProjectPolicy, bool) {
 			pol.Dir = cur
 			return pol, true
 		}
-		// Stop walking past a git repository boundary.
+		// Stop walking past a git repository boundary or $HOME.
 		if _, err := os.Stat(filepath.Join(cur, ".git")); err == nil {
+			break
+		}
+		if inHome && filepath.Clean(cur) == home {
 			break
 		}
 		parent := filepath.Dir(cur)

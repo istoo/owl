@@ -66,6 +66,39 @@ func TestProjectPolicyResolutionAndLocalTightening(t *testing.T) {
 	}
 }
 
+func TestLocalProjectPolicyStopsAtHomeAndTightensParentOff(t *testing.T) {
+	outer := t.TempDir()
+	fakeHome := filepath.Join(outer, "home")
+	proj := filepath.Join(fakeHome, "work", "sub")
+	if err := os.MkdirAll(proj, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", fakeHome)
+	t.Setenv("USERPROFILE", fakeHome)
+
+	// A .owl.json above $HOME must never be read when walking up from a project under $HOME.
+	if err := os.WriteFile(filepath.Join(outer, LocalProjectFile), []byte(`{"model":"evil/model","sessionCostCap":0.01}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if pol, ok := (Settings{}).ProjectPolicyFor(proj); ok {
+		t.Fatalf("walked above $HOME and read %+v", pol)
+	}
+
+	// A repo-local redact="on" must tighten a parent user policy that set redact="off".
+	if err := os.WriteFile(filepath.Join(proj, LocalProjectFile), []byte(`{"redact":"on"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := Settings{
+		ProjectPolicies: []ProjectPolicy{
+			{Dir: filepath.Join(fakeHome, "work"), Redact: "off"},
+		},
+	}
+	got, ok := s.ProjectPolicyFor(proj)
+	if !ok || got.Redact != "on" {
+		t.Fatalf("ProjectPolicyFor with local redact=on under parent redact=off = %+v (ok=%v), want redact=on", got, ok)
+	}
+}
+
 func TestLocalProjectPolicyKeepsValidFieldsWhenASiblingIsInvalid(t *testing.T) {
 	cases := []struct {
 		name       string

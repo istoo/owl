@@ -343,6 +343,11 @@ func ownMaskedAs(ctx context.Context) string {
 // the core's own reading, so a request isn't sent unmasked when the plugin
 // isn't there to mask it.
 func redactionWantedFor(ctx context.Context) bool {
+	caller := access.Caller(ctx).Redact
+	// A gateway key forced to redact cannot be weakened by a project policy.
+	if caller == access.RedactOn {
+		return true
+	}
 	if pol, ok := projectPolicyOf(ctx); ok {
 		switch strings.ToLower(strings.TrimSpace(pol.Redact)) {
 		case "on":
@@ -351,11 +356,8 @@ func redactionWantedFor(ctx context.Context) bool {
 			return false
 		}
 	}
-	switch access.Caller(ctx).Redact {
-	case access.RedactOff:
+	if caller == access.RedactOff {
 		return false
-	case access.RedactOn:
-		return true
 	}
 	return redactionWanted()
 }

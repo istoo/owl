@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/istoo/owl/internal/access"
 	"github.com/istoo/owl/internal/provider"
 	"github.com/istoo/owl/internal/settings"
 )
@@ -47,5 +48,30 @@ func TestGatewayAppliesProjectPolicyForLocalRequestsOnly(t *testing.T) {
 	}
 	if capRemote != 10.0 {
 		t.Fatalf("remote capUSD = %v, want global 10.0", capRemote)
+	}
+}
+
+func TestProjectPolicyOffCannotBypassKeyForcedRedaction(t *testing.T) {
+	dir := t.TempDir()
+	if err := settings.Save(settings.Settings{
+		ProjectPolicies: []settings.ProjectPolicy{
+			{Dir: dir, Redact: "off"},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	body := []byte(`{"model":"claude-opus-4-6","messages":[{"role":"user","content":"secret"}]}`)
+	req := httptest.NewRequest(http.MethodPost, "/v1/messages", bytes.NewReader(body))
+	req.RemoteAddr = "127.0.0.1:54321"
+	req.Header.Set(ProjectHeader, dir)
+	req = req.WithContext(access.WithIdentity(req.Context(), access.Identity{
+		KeyID:  "k-redact",
+		Redact: access.RedactOn,
+	}))
+
+	r2, _, _ := applyProjectPolicy(req, provider.Anthropic, body)
+	if !redactionWantedFor(r2.Context()) {
+		t.Fatal("project policy redact=off bypassed gateway key RedactOn")
 	}
 }
