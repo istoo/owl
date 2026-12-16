@@ -148,3 +148,22 @@ owl.plugin("usage", (ctx) => {
     leave() { if (usageTab === "requests") ledLeave(); },
   });
 });
+
+// sharedBalances (keyCards): the keys owl found to read one account's
+// balance (sharedBalance, the first one's name) as one card, the first's,
+// with the keys it stands for (sharedKeys): mimi on Discord, a site's three
+// keys each showing the account's $8.39 and its curve. Keys that read
+// their own, or another account's, stay each its own. Defined here (loaded
+// before app.js) so keyCards() in panel mode never races with page.js.
+function sharedBalances(list) {
+  if (!list.some((q) => q.sharedBalance)) return list;
+  const same = (a, b) => a.provider === b.provider && (a.from || "") === (b.from || "") && a.sharedBalance === b.sharedBalance;
+  const out = [];
+  for (const q of list) {
+    if (!q.sharedBalance) { out.push(q); continue; }
+    const of = list.filter((x) => x.sharedBalance && same(x, q));
+    if (of[0] !== q) continue;
+    out.push(of.length > 1 ? { ...q, sharedKeys: of.map((x) => x.user) } : q);
+  }
+  return out;
+}
