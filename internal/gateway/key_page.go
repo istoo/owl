@@ -95,6 +95,10 @@ func (s *Server) keyInfo(w http.ResponseWriter, r *http.Request) {
 		}
 		tiers = keyPageTiers(shown)
 	}
+	chatPath := ""
+	if !who.ReadOnly {
+		chatPath = ChatPagePath + "/"
+	}
 	writeJSON(w, 200, map[string]any{
 		"name":      who.KeyName,
 		"readOnly":  who.ReadOnly,
@@ -104,6 +108,7 @@ func (s *Server) keyInfo(w http.ResponseWriter, r *http.Request) {
 		"models":    models,
 		"tiers":     tiers,
 		"version":   gwaddr.Version,
+		"chat":      chatPath,
 	})
 }
 

@@ -37,7 +37,9 @@ input[type=password], input[type=text], input[type=search] { width: 100%; font: 
 input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 14px; background: var(--soft); color: var(--text); }
 button.primary { background: var(--accent); color: var(--accent-text); font-weight: 500; }
-button.link { background: none; color: var(--accent); padding: 4px 6px; }
+button.link, a.link { background: none; color: var(--accent); padding: 4px 6px; text-decoration: none; border-radius: 8px; font: inherit; }
+a.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .form-row { display: flex; gap: 8px; }
@@ -130,9 +132,11 @@ pre { margin: 0; background: var(--code); border-radius: 8px; padding: 12px 14px
         <p class="sub" data-t="keyLabel">Gateway key</p>
         <h1 id="name"></h1>
       </div>
+      <a class="link" id="chatLink" href="/deepseek-chat/" hidden data-t="chat">Chat</a>
       <button class="link" id="refresh" type="button" data-t="refresh">Refresh</button>
       <button class="link" id="forget" type="button" data-t="forget">Forget key</button>
     </div>
+    <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <p class="error" id="err2" role="alert" hidden></p>
     <div class="card" id="once" hidden>
       <p class="sub" data-t="yourKey">Your gateway key</p>
@@ -183,7 +187,7 @@ const STR = {
     keyLabel: "Gateway key", go: "Continue", kept: "The key stays in this tab and is sent to this gateway alone.",
     bad: "This isn't an enabled gateway key here. Check it with whoever gave it to you.", net: "The gateway didn't answer. Check the address and try again.",
     many: "Too many tries. Wait a minute and try again.", notShared: "This gateway isn't shared right now.",
-    refresh: "Refresh", forget: "Forget key", limits: "Limits", noLimit: "No limit on this key.",
+    chat: "Chat", refreshed: "Updated", refresh: "Refresh", forget: "Forget key", limits: "Limits", noLimit: "No limit on this key.",
     day: "Daily", week: "Weekly", month: "Monthly", days: "Every {n} days", hours: "Every {n} hours",
     tokensOf: "{a} of {b} tokens", costOf: "{a} of {b}", resets: "Resets {t}", spent: "Used up until it resets",
     usage: "Usage", today: "Today", d7: "7 days", d30: "30 days", calls: "{n} requests", tokens: "tokens", cost: "≈ {c}",
@@ -208,7 +212,7 @@ const STR = {
     keyLabel: "网关密钥", go: "继续", kept: "密钥只保存在这个标签页里，只会发给这个网关。",
     bad: "这不是此处可用的网关密钥。请向给你密钥的人确认。", net: "网关没有响应。请检查地址后重试。",
     many: "尝试次数过多。请等一分钟再试。", notShared: "这个网关目前没有共享。",
-    refresh: "刷新", forget: "忘记密钥", limits: "额度", noLimit: "这个密钥没有额度限制。",
+    chat: "对话", refreshed: "已更新", refresh: "刷新", forget: "忘记密钥", limits: "额度", noLimit: "这个密钥没有额度限制。",
     day: "每天", week: "每周", month: "每月", days: "每 {n} 天", hours: "每 {n} 小时",
     tokensOf: "已用 {a} / {b} tokens", costOf: "已用 {a} / {b}", resets: "{t} 重置", spent: "已用完，重置后恢复",
     usage: "用量", today: "今天", d7: "7 天", d30: "30 天", calls: "{n} 次请求", tokens: "tokens", cost: "约 {c}",
@@ -233,7 +237,7 @@ const STR = {
     keyLabel: "閘道金鑰", go: "繼續", kept: "金鑰只保存在這個分頁中，只會傳給這個閘道。",
     bad: "這不是此處可用的閘道金鑰。請向提供金鑰的人確認。", net: "閘道沒有回應。請檢查位址後再試。",
     many: "嘗試次數過多。請等一分鐘再試。", notShared: "這個閘道目前沒有共用。",
-    refresh: "重新整理", forget: "忘記金鑰", limits: "額度", noLimit: "這個金鑰沒有額度限制。",
+    chat: "對話", refreshed: "已更新", refresh: "重新整理", forget: "忘記金鑰", limits: "額度", noLimit: "這個金鑰沒有額度限制。",
     day: "每天", week: "每週", month: "每月", days: "每 {n} 天", hours: "每 {n} 小時",
     tokensOf: "已用 {a} / {b} tokens", costOf: "已用 {a} / {b}", resets: "{t} 重設", spent: "已用完，重設後恢復",
     usage: "用量", today: "今天", d7: "7 天", d30: "30 天", calls: "{n} 次請求", tokens: "tokens", cost: "約 {c}",
@@ -258,7 +262,7 @@ const STR = {
     keyLabel: "ゲートウェイキー", go: "続ける", kept: "キーはこのタブにだけ保存され、このゲートウェイにだけ送られます。",
     bad: "ここで有効なゲートウェイキーではありません。キーをくれた人に確認してください。", net: "ゲートウェイから応答がありません。アドレスを確認して、もう一度お試しください。",
     many: "試行回数が多すぎます。1 分待ってからお試しください。", notShared: "このゲートウェイは現在共有されていません。",
-    refresh: "更新", forget: "キーを消去", limits: "上限", noLimit: "このキーに上限はありません。",
+    chat: "チャット", refreshed: "更新しました", refresh: "更新", forget: "キーを消去", limits: "上限", noLimit: "このキーに上限はありません。",
     day: "毎日", week: "毎週", month: "毎月", days: "{n} 日ごと", hours: "{n} 時間ごと",
     tokensOf: "{b} トークン中 {a}", costOf: "{b} 中 {a}", resets: "{t} にリセット", spent: "リセットまで使い切りました",
     usage: "使用量", today: "今日", d7: "7 日間", d30: "30 日間", calls: "{n} リクエスト", tokens: "トークン", cost: "約 {c}",
@@ -283,7 +287,7 @@ const STR = {
     keyLabel: "Zugangsschlüssel", go: "Weiter", kept: "Der Schlüssel bleibt in diesem Tab und wird nur an dieses Gateway gesendet.",
     bad: "Das ist hier kein aktiver Zugangsschlüssel. Fragen Sie, wer ihn Ihnen gegeben hat.", net: "Das Gateway antwortet nicht. Prüfen Sie die Adresse und versuchen Sie es erneut.",
     many: "Zu viele Versuche. Warten Sie eine Minute.", notShared: "Dieses Gateway ist gerade nicht freigegeben.",
-    refresh: "Aktualisieren", forget: "Schlüssel vergessen", limits: "Limits", noLimit: "Dieser Schlüssel hat kein Limit.",
+    chat: "Chat", refreshed: "Aktualisiert", refresh: "Aktualisieren", forget: "Schlüssel vergessen", limits: "Limits", noLimit: "Dieser Schlüssel hat kein Limit.",
     day: "Täglich", week: "Wöchentlich", month: "Monatlich", days: "Alle {n} Tage", hours: "Alle {n} Stunden",
     tokensOf: "{a} von {b} Tokens", costOf: "{a} von {b}", resets: "Zurückgesetzt {t}", spent: "Aufgebraucht bis zum Zurücksetzen",
     usage: "Nutzung", today: "Heute", d7: "7 Tage", d30: "30 Tage", calls: "{n} Anfragen", tokens: "Tokens", cost: "≈ {c}",
@@ -317,6 +321,8 @@ const JOINING = /\/join\/?$/.test(location.pathname);
 document.title = t(JOINING ? "joinTitle" : "title") + " · owl";
 const $ = (id) => document.getElementById(id);
 $("filter").placeholder = t("filter");
+$("filter").setAttribute("aria-label", t("filter"));
+const announce = (msg) => { const el = $("live"); if (el) { el.textContent = ""; setTimeout(() => { el.textContent = msg; }, 10); } };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 // the gateway's address is where this page was opened, less "/me" or "/join": a
@@ -401,12 +407,15 @@ $("joinForm").addEventListener("submit", async (e) => {
 });
 $("refresh").onclick = async () => {
   $("err2").hidden = true;
+  const btn = $("refresh");
+  btn.disabled = true;
   try {
     const r = await load(key);
-    if (r.ok) return show(r.body);
+    if (r.ok) { show(r.body); announce(t("refreshed")); return; }
     if (r.status === 401) return $("forget").onclick();
     $("err2").textContent = why(r.status); $("err2").hidden = false;
   } catch { $("err2").textContent = t("net"); $("err2").hidden = false; }
+  finally { btn.disabled = false; }
 };
 $("withKey").onchange = () => drawSetup();
 $("filter").oninput = () => drawModels();
@@ -421,6 +430,11 @@ function show(d) {
   const used = (d.topModels || []).map((s) => ids.find((id) => id === s.id || id.endsWith("/" + s.id))).find(Boolean);
   if (!ids.includes(model)) model = used || ids[0] || "";
   $("setupBlock").hidden = !!d.readOnly; $("readOnly").hidden = !d.readOnly;
+  const chat = $("chatLink");
+  if (chat) {
+    if (d.chat && !d.readOnly) { chat.href = BASE + d.chat; chat.hidden = false; }
+    else chat.hidden = true;
+  }
   drawTabs(); drawSetup(); drawModels();
 }
 
@@ -500,6 +514,7 @@ function copyBtn(text) {
       a.remove();
     }
     b.textContent = t("copied");
+    announce(t("copied"));
     setTimeout(() => { b.textContent = t("copy"); }, 1500);
   };
   return b;
@@ -573,6 +588,16 @@ function drawModels() {
     box.append(b);
   }
 }
+$("models").addEventListener("keydown", (e) => {
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+  const btns = [...$("models").querySelectorAll('button[role="radio"]')];
+  if (!btns.length) return;
+  e.preventDefault();
+  const i = btns.indexOf(document.activeElement);
+  const next = e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : e.key === "ArrowDown" ? (i + 1) % btns.length : (i - 1 + btns.length) % btns.length;
+  btns[next].focus();
+  btns[next].click();
+});
 
 (async () => {
   if (JOINING) {

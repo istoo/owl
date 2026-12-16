@@ -73,6 +73,7 @@ func (q keyPageReq) do(h http.Handler) *httptest.ResponseRecorder {
 type keyPageInfo struct {
 	Name      string                   `json:"name"`
 	ReadOnly  bool                     `json:"readOnly"`
+	Chat      string                   `json:"chat"`
 	Limits    []budget.Status          `json:"limits"`
 	Usage     map[string]keyPageTotals `json:"usage"`
 	TopModels []keyPageModel           `json:"topModels"`
@@ -104,8 +105,8 @@ func TestKeyPageTellsAKeyItsOwn(t *testing.T) {
 		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 			t.Fatal(err)
 		}
-		if got.Name != keys[i].Name || got.ReadOnly {
-			t.Errorf("name %q readOnly %v", got.Name, got.ReadOnly)
+		if got.Name != keys[i].Name || got.ReadOnly || got.Chat != ChatPagePath+"/" {
+			t.Errorf("name %q readOnly %v chat %q", got.Name, got.ReadOnly, got.Chat)
 		}
 		calls := []int{1, 2}[i]
 		for _, p := range []string{"today", "7d", "30d"} {
@@ -248,7 +249,7 @@ func TestKeyPageReadOnlyKey(t *testing.T) {
 	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &got) != nil {
 		t.Fatal(w.Code, w.Body.String())
 	}
-	if !got.ReadOnly || len(got.Models) != 0 || got.Usage["30d"].Calls != 1 {
+	if !got.ReadOnly || len(got.Models) != 0 || got.Usage["30d"].Calls != 1 || got.Chat != "" {
 		t.Fatalf("%+v", got)
 	}
 }
