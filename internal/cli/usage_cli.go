@@ -56,10 +56,17 @@ func usageCmd(args []string) error {
 }
 
 func usageTo(out io.Writer, args []string) error {
-	const how = "usage: owl usage [--csv [--account <name>]] [--days <n>|--last <dur>] [today|7d|30d|all]"
+	const how = "usage: owl usage [--json | --csv [--account <name>]] [--days <n>|--last <dur>] [today|7d|30d|all]"
 	asCSV := false
 	if i := slices.Index(args, "--csv"); i > 0 {
 		asCSV, args = true, slices.Delete(slices.Clone(args), i, i+1)
+	}
+	asJSON := false
+	if i := slices.Index(args, "--json"); i > 0 {
+		asJSON, args = true, slices.Delete(slices.Clone(args), i, i+1)
+	}
+	if asCSV && asJSON {
+		return fmt.Errorf("take --json or --csv, not both\n%s", how)
 	}
 	var f stats.Filter
 	if i := slices.Index(args, "--account"); i > 0 {
@@ -142,6 +149,15 @@ func usageTo(out io.Writer, args []string) error {
 	if asCSV {
 		rows, _, _ := stats.Ledger(period, f)
 		return stats.WriteCSV(out, rows)
+	}
+	if asJSON {
+		s, d := stats.Summaries(period)
+		return writeIndentedJSON(out, usageJSONResponse{
+			Period:  string(s.Period),
+			Gateway: s,
+			Direct:  d,
+			Path:    stats.Path(),
+		})
 	}
 	loadCostCurrency()
 	// s is the calls through owl, d the calls the agents made on their

@@ -608,10 +608,24 @@ func run(args []string) error {
 		fmt.Print(notices.Text)
 		return nil
 	case "ls", "list":
+		asJSON, rest := takeJSONFlag(args[1:])
+		if len(rest) > 0 {
+			return fmt.Errorf("usage: owl ls [--json]")
+		}
 		// in the order the app lists them; those hidden there come last, dimmed
 		shown, hidden := settings.Arrange(settings.Load(), agent.Detected(), func(a *agent.Agent) string { return a.ID })
+		if asJSON {
+			return writeAgentsJSON(os.Stdout, append(shown, hidden...), true, len(shown))
+		}
 		return list(append(shown, hidden...), true, len(shown))
 	case "agents":
+		asJSON, rest := takeJSONFlag(args[1:])
+		if len(rest) > 0 {
+			return fmt.Errorf("usage: owl agents [--json]")
+		}
+		if asJSON {
+			return writeAgentsJSON(os.Stdout, agent.All(), false, -1)
+		}
 		return list(agent.All(), false, -1)
 	case "sync":
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -627,6 +641,13 @@ func run(args []string) error {
 	case "import":
 		return importCmd(args[1:])
 	case "providers":
+		asJSON, rest := takeJSONFlag(args[1:])
+		if len(rest) > 0 {
+			return fmt.Errorf("usage: owl providers [--json]")
+		}
+		if asJSON {
+			return writeProvidersJSON(os.Stdout)
+		}
 		return providers()
 	case "presets":
 		return presets()
@@ -641,6 +662,13 @@ func run(args []string) error {
 	case "search":
 		return searchCmd(args[1:])
 	case "groups":
+		asJSON, rest := takeJSONFlag(args[1:])
+		if len(rest) > 0 {
+			return fmt.Errorf("usage: owl groups [--json]")
+		}
+		if asJSON {
+			return writeGroupsJSON(os.Stdout)
+		}
 		return groups()
 	case "group":
 		return groupCmd(args)

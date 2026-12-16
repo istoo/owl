@@ -405,9 +405,10 @@ func presets() error {
 	return nil
 }
 
-// models: `owl models [<agent>]` — the catalog every agent sees, or the
+// models: `owl models [<agent>] [--json]` — the catalog every agent sees, or the
 // one agent is shown and what is kept from it
 func models(args []string) error {
+	asJSON, args := takeJSONFlag(args)
 	entries := provider.Catalog()
 	bad := provider.FileError() // as in providers: said, not "no models yet"
 	var hidden []provider.Entry
@@ -423,6 +424,12 @@ func models(args []string) error {
 		}
 		agentID = a.ID
 		entries, hidden = provider.CatalogFor(agentID)
+	}
+	if asJSON {
+		if len(entries) == 0 && agentID == "" && bad != nil {
+			return bad
+		}
+		return writeModelsJSON(os.Stdout, agentID, entries, hidden)
 	}
 	if _, only := provider.PickedModels(agentID); len(entries) == 0 && agentID != "" && only {
 		fmt.Println(amber.Render("!"), agentID, "is shown none of them: it is shown only the models picked for it, and none is", muted.Render("· tick some in its list on the Agents page, or owl visible "+agentID+" --show-new"))
