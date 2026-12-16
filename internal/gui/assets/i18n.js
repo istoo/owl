@@ -18808,15 +18808,48 @@ const NOTICES = [
 // The active language: a ?locale= URL parameter wins, then the saved
 // preference, then the system.
 let locale = "en";
-function setLocale(pref) {
+const localeLoads = new Map();
+function resolveLocale(pref) {
   const p = params.get("locale") || pref || "system";
   const sys = (navigator.language || "").toLowerCase();
-  locale = p === "system" ? sysLocale(sys) : p;
+  return p === "system" ? sysLocale(sys) : p;
+}
+function ensureLocale(pref) {
+  const want = resolveLocale(pref);
+  if (!want || want === "en" || I18N[want] || typeof owl === "undefined" || !owl.strings) return Promise.resolve();
+  if (localeLoads.has(want)) return localeLoads.get(want);
+  const srcs = ["i18n.js?lang=" + encodeURIComponent(want) + "&merge=1"];
+  for (const sc of document.querySelectorAll('script[src*="plugins/"][src*="/i18n.js"]')) {
+    const base = (sc.getAttribute("src") || "").split("?")[0];
+    if (base) srcs.push(base + "?lang=" + encodeURIComponent(want));
+  }
+  const loadOne = (src) => new Promise((resolve) => {
+    const el = document.createElement("script");
+    el.src = src;
+    el.async = true;
+    el.onload = el.onerror = () => resolve();
+    document.head.appendChild(el);
+  });
+  const p = Promise.all(srcs.map(loadOne)).finally(() => localeLoads.delete(want));
+  localeLoads.set(want, p);
+  return p;
+}
+function setLocale(pref) {
+  locale = resolveLocale(pref);
   // set only when it changes: settings come back on every refresh, and a
   // view that redraws for a new language shouldn't redraw for the same one
   const lang = LANG_TAGS[locale] || "en";
   if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
   translateStatic();
+  if (locale !== "en" && !I18N[locale]) {
+    const want = locale;
+    ensureLocale(want).then(() => {
+      if (locale === want && I18N[want]) {
+        translateStatic();
+        window.dispatchEvent(new Event("owl:locale"));
+      }
+    });
+  }
 }
 
 // sysLocale is the language a system tag reads in: Traditional Chinese for
@@ -18925,11 +18958,21 @@ function translateStatic() {
   }
   for (const e of document.querySelectorAll("[data-tt]")) {
     if (e.dataset.enTitle === undefined) e.dataset.enTitle = e.dataset.tt || e.title;
-    e.title = t(e.dataset.enTitle);
+    const label = t(e.dataset.enTitle);
+    e.title = label;
+    // icon-only buttons with a tooltip also need an accessible name
+    if (e.tagName === "BUTTON" && (!e.hasAttribute("aria-label") || e.dataset.autoAl === "1") && !e.textContent.trim()) {
+      e.dataset.autoAl = "1";
+      e.setAttribute("aria-label", label);
+    }
     // data-keys: its shortcut, the Mac's before the | and the others' after
     // (Settings' ⌘, #670); a browser tab keeps its own
     const keys = e.dataset.keys?.split("|")[/^Mac/.test(navigator.platform) ? 0 : 1];
     if (keys && !window.bootPrefs?.web) e.title += " (" + keys + ")";
+  }
+  for (const e of document.querySelectorAll("[data-ta]")) {
+    if (e.dataset.enAria === undefined) e.dataset.enAria = e.getAttribute("aria-label") || "";
+    if (e.dataset.enAria) e.setAttribute("aria-label", t(e.dataset.enAria));
   }
   for (const e of document.querySelectorAll("[data-tp]")) {
     if (e.dataset.enPlaceholder === undefined) e.dataset.enPlaceholder = e.placeholder;

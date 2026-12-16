@@ -17716,6 +17716,7 @@ function readWhen(q, refresh = false) {
   return s;
 }
 setInterval(() => {
+  if (document.hidden) return;
   for (const s of document.querySelectorAll(".quota-ago[data-ago]")) s.textContent = t("Updated {when}", { when: ago(s.dataset.ago) });
 }, 30000);
 
@@ -22054,6 +22055,7 @@ function savePrefs(body) {
       statusErr(e);
     }
     if (--prefsQueued) return;
+    if (prefs?.lang) await ensureLocale(prefs.lang);
     // what is saved, a choice that failed put back
     const spoke = applyPrefs(prefs);
     renderSettings();
@@ -23382,11 +23384,12 @@ function loadBack() {
   return flight.done;
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadBack(); wag(); refreshLanes(); } });
+window.addEventListener("owl:locale", () => { renderAgents(); renderSettings(); providers = null; usage = null; });
 // an agent's config can be rewritten, or the agent run round owl, while the
 // window is up: ask what drifted now and then, and redraw only on a change —
-// never under an open menu
+// never under an open menu or away from the Agents view
 setInterval(async () => {
-  if (document.hidden || !state?.agents || document.querySelector(".pop:not([hidden])")) return;
+  if (document.hidden || (mode !== "panel" && view !== "agents") || !state?.agents || document.querySelector(".pop:not([hidden])")) return;
   readLoads(true);
   let drift;
   try { drift = await api("drift"); } catch { return; }

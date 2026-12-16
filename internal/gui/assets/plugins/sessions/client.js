@@ -1016,6 +1016,7 @@ owl.plugin("sessions", (ctx) => {
         const term = el("button", "copy sess-term");
         term.type = "button";
         term.title = t("Open in session terminal");
+        term.setAttribute("aria-label", term.title);
         term.append(svg(TERM, 13, 1.6));
         term.onclick = (e) => {
           e.stopPropagation();

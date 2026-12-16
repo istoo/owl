@@ -32,7 +32,7 @@ owl.plugin("redact", (ctx) => {
     open() { return maskPageOpen(); },
     refresh(again) { return maskPageLoad(again); },
     reload() { return maskPageLoad(true); },
-    leave() { maskTipOff(); },
+    leave() { maskPageLeave(); },
     focus(key) { maskOneOpen(String(key)); },
   });
 });

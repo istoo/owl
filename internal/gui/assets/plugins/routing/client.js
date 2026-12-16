@@ -3688,7 +3688,6 @@ function routingPage(part) {
       if (changed) { steady(renderHist); render(); renderLog(); }
     } catch {} finally { namesBusy = false; }
   }
-  setInterval(refreshSessionNames, 15000);
   window.addEventListener("focus", refreshSessionNames);
   const costNote = () => t("Estimated at effective model prices, including cache reads and writes; subscription billing may differ. Totals cover only the requests listed here.");
   // what the requests cost in their plan's credits, as their replies said
@@ -5037,10 +5036,11 @@ function routingPage(part) {
   // countdowns tick once a second, only while the page is in sight: a
   // tick with nothing to draw wakes the web content process all the same
   // (#3185), so out of sight there is none until start() sees it again
-  let second = 0;
+  let second = 0, namesTimer = 0;
   function countdown() {
-    if (!shown()) { clearInterval(second); second = 0; return; }
+    if (!shown()) { clearInterval(second); second = 0; clearInterval(namesTimer); namesTimer = 0; return; }
     second ||= setInterval(() => { if (!shown()) return countdown(); if (!pinned && loaded && cur) sync(); render(); renderActs(listed()); groupsReadAgain(); }, 1000);
+    namesTimer ||= setInterval(refreshSessionNames, 15000);
   }
   countdown();
 

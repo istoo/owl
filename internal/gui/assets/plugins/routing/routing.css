@@ -445,10 +445,10 @@ button.rt-session { cursor: pointer; }
 /* :focus-visible in rules of its own: Safari before 15.4 drops a list
    holding it whole, hover included */
 .rt-prov > span.rt-go:hover { color: var(--fg); border-color: var(--fg); }
-.rt-prov > span.rt-go:focus-visible { color: var(--fg); border-color: var(--fg); }
+.rt-prov > span.rt-go:focus-visible { color: var(--fg); border-color: var(--fg); box-shadow: 0 0 0 2px var(--accent); outline: none; }
 .rt-hub i.rt-go:hover { box-shadow: 0 0 0 3px var(--card-2), 0 0 0 4px var(--fg); }
-.rt-hub i.rt-go:focus-visible { box-shadow: 0 0 0 3px var(--card-2), 0 0 0 4px var(--fg); }
-.rt-go:focus-visible { outline: none; }
+.rt-hub i.rt-go:focus-visible { box-shadow: 0 0 0 3px var(--card-2), 0 0 0 4px var(--fg); outline: none; }
+.rt-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .rt-found { animation: rtfound 1.4s ease-out; }
 @keyframes rtfound { 0%, 40% { box-shadow: inset 0 0 0 2px var(--fg); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .rt-found { animation: none; } }
@@ -464,7 +464,7 @@ button.rt-session { cursor: pointer; }
 .rt-read { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; margin: -3px 0 -3px 6px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); cursor: pointer; transition: background .12s, color .12s; }
 .rt-read[hidden] { display: none; }
 .rt-read:hover { color: var(--fg); background: var(--pill-hover); }
-.rt-read:focus-visible { color: var(--fg); background: var(--pill-hover); outline: none; }
+.rt-read:focus-visible { color: var(--fg); background: var(--pill-hover); outline: 2px solid var(--accent); outline-offset: 1px; }
 .rt-read svg { flex: none; }
 .rt-read.busy { cursor: default; color: var(--fg-2); }
 .rt-read.busy svg > * { transform-box: view-box; transform-origin: 50% 50%; animation: spin .8s linear infinite; }

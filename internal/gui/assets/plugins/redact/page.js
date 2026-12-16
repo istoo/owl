@@ -90,7 +90,12 @@ function maskPageOpen() {
       maskOneOpen(k);
     }
   }
+  maskPollStart();
   return Promise.all([maskPageLoad(), named]);
+}
+function maskPageLeave() {
+  maskPollStop();
+  maskTipOff();
 }
 function maskPageLoad(force) {
   maskDrawAll();
@@ -114,11 +119,20 @@ function drawMaskAlert() {
     (v) => savePrefs({ ...prefsKeep(s), maskAlert: v === "on" }).then(drawMaskAlert)));
 }
 // while the page is on screen it keeps up with requests as they go
-setInterval(() => {
-  if (!maskSeen()) return;
-  maskLoad(true)?.then(() => { drawMaskCard(); if (maskL.mode === "val" || !maskO) drawMaskList(); });
-  if (!maskL.busy) maskRefresh();
-}, 15000);
+let maskPoll = 0;
+function maskPollStart() {
+  if (maskPoll) return;
+  maskPoll = setInterval(() => {
+    if (!maskSeen()) { if (view !== "settings" || setShown !== "privacy") maskPollStop(); return; }
+    maskLoad(true)?.then(() => { drawMaskCard(); if (maskL.mode === "val" || !maskO) drawMaskList(); });
+    if (!maskL.busy) maskRefresh();
+  }, 15000);
+}
+function maskPollStop() {
+  if (!maskPoll) return;
+  clearInterval(maskPoll);
+  maskPoll = 0;
+}
 
 // ---- the card: how much was kept, and where it went ----
 function drawMaskCard() {
