@@ -1203,6 +1203,7 @@ func (m model) helpRows() (title string, rows, global []helpRow) {
 			{"↑↓ / k j", "pick an item"},
 			{"↵", "the agents it reaches"},
 			{"a", "add"},
+			{"m", "add memory"},
 			{"e", "edit"},
 			{"d", "remove"},
 			{"s", "sync into the agents"},

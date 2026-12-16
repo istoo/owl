@@ -19,17 +19,21 @@ import (
 
 	"github.com/istoo/owl/internal/agent"
 	"github.com/istoo/owl/internal/library"
+	"github.com/istoo/owl/internal/memory"
 	"github.com/istoo/owl/internal/proc"
 )
 
 // libRow is one line of the page.
 type libRow struct {
-	kind  string // instructions, mcp, skill, found-mcp, found-skill, rtk
-	name  string
-	about string   // what it runs, or what it is
-	on    []string // the agents that get it (or have it, when found)
-	own   bool     // a server the agent's app puts in itself: nothing to bring in
-	bad   int      // agents it couldn't be given to
+	kind   string // instructions, mcp, skill, found-mcp, found-skill, rtk, memory
+	name   string
+	about  string   // what it runs, or what it is
+	on     []string // the agents that get it (or have it, when found)
+	own    bool     // a server the agent's app puts in itself: nothing to bring in
+	bad    int      // agents it couldn't be given to
+	memID  string   // memory ID when kind == "memory"
+	text   string   // full memory text when kind == "memory"
+	pinned bool     // pinned flag when kind == "memory"
 }
 
 func (m *model) reloadLibrary() {
@@ -102,6 +106,47 @@ func (m *model) reloadLibrary() {
 		}
 		m.lib = append(m.lib, r)
 	}
+	if mems, projs, err := memory.All(); err == nil {
+		var active []*memory.Memory
+		for _, mem := range mems {
+			if mem.Status == "" || mem.Status == memory.Active {
+				active = append(active, mem)
+			}
+		}
+		slices.SortFunc(active, func(a, b *memory.Memory) int {
+			if a.Pinned != b.Pinned {
+				if a.Pinned {
+					return -1
+				}
+				return 1
+			}
+			return b.Updated.Compare(a.Updated)
+		})
+		for _, mem := range active {
+			label := strings.Join(strings.Fields(mem.Text), " ")
+			if mem.Pinned {
+				label = "★ " + label
+			}
+			scope := mem.Scope
+			if scope == "" || scope == memory.Global {
+				scope = tr("global")
+			} else if p := projs[strings.TrimPrefix(scope, "project:")]; p != nil && p.Name != "" {
+				scope = p.Name
+			}
+			about := scope
+			if len(mem.Tags) > 0 {
+				about += " · " + strings.Join(mem.Tags, ", ")
+			}
+			m.lib = append(m.lib, libRow{
+				kind:   "memory",
+				name:   label,
+				about:  about,
+				memID:  mem.ID,
+				text:   mem.Text,
+				pinned: mem.Pinned,
+			})
+		}
+	}
 	m.lrow = clamp(m.lrow, len(m.lib))
 }
 
@@ -135,6 +180,9 @@ func (m model) updateLibrary(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "a":
 		m.openLibAdd()
 		return m, nil
+	case "m":
+		m.openMemoryAdd()
+		return m, nil
 	case "s":
 		m.flash, m.flashOK = tr("writing the library into the agents…"), true
 		return m, libCmd(library.Sync, tr("synced"))
@@ -148,6 +196,18 @@ func (m model) updateLibrary(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		switch r.kind {
 		case "instructions", "mcp", "skill", "rtk":
 			m.openLibAgents(r)
+		case "memory":
+			want := !r.pinned
+			return m, func() tea.Msg {
+				if _, err := memory.Edit(r.memID, memory.Input{Pinned: &want}, true); err != nil {
+					return flashMsg{text: err.Error()}
+				}
+				verb := tr("unpinned")
+				if want {
+					verb = tr("pinned")
+				}
+				return flashMsg{text: verb + " · " + trunc(r.text, 80), ok: true}
+			}
 		case "found-mcp", "found-skill":
 			m.flash, m.flashOK = trf("i brings %s into the library, for owl to give it to other agents too", r.name), true
 			if !r.own {
@@ -191,6 +251,21 @@ func (m model) updateLibrary(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, libCmd(func() (*library.Result, error) { return do(r.name) }, trf("brought %s into the library", r.name))
 	case "d":
+		if r.kind == "memory" {
+			if m.confirm != "library/memory/"+r.memID {
+				m.confirm = "library/memory/" + r.memID
+				m.flash, m.flashOK = tr("press d again to forget this memory"), false
+				return m, nil
+			}
+			m.confirm = ""
+			id := r.memID
+			return m, func() tea.Msg {
+				if _, err := memory.Forget(id); err != nil {
+					return flashMsg{text: err.Error()}
+				}
+				return flashMsg{text: tr("memory forgotten"), ok: true}
+			}
+		}
 		var do func(string) (*library.Result, error)
 		switch r.kind {
 		case "mcp":
@@ -557,6 +632,28 @@ func editInstructions() tea.Cmd {
 	})
 }
 
+func (m *model) openMemoryAdd() {
+	in := newInput(tr("a preference, rule or fact to remember across agents"))
+	in.CharLimit = memory.MaxText
+	m.openAsk(ask{
+		crumbs: []string{tr("library"), tr("memory"), tr("add")},
+		input:  in,
+		hint:   tr("saved to shared global memory · ↵ on a memory toggles pin, d forgets it"),
+		onEnter: func(line string) tea.Cmd {
+			text := strings.TrimSpace(line)
+			if text == "" {
+				return func() tea.Msg { return flashMsg{text: tr("nothing to save")} }
+			}
+			return func() tea.Msg {
+				if _, _, err := memory.Save(memory.Input{Text: &text}, memory.FromUser, nil, nil); err != nil {
+					return flashMsg{text: err.Error()}
+				}
+				return flashMsg{text: tr("memory saved"), ok: true}
+			}
+		},
+	})
+}
+
 func saveInstructions(text string) tea.Cmd {
 	return libCmd(func() (*library.Result, error) {
 		return library.SaveInstructions(library.InstructionsChange{Shared: &text})
@@ -583,6 +680,7 @@ func (m model) viewLibrary() string {
 		"found-mcp":    tr("mcp servers in your agents, not in the library"),
 		"found-skill":  tr("skills in your agents, not in the library"),
 		"rtk":          tr("rtk · its hook in each agent, by RTK's own installer"),
+		"memory":       tr("memories · m adds one, ↵ pins, d forgets"),
 	}
 	// the rows around the cursor, as many as fit
 	visible := max(4, m.h-6)
@@ -630,6 +728,8 @@ func (m model) viewLibrary() string {
 		switch {
 		case r.own:
 			on = sFaint.Render(trf("%s's own", strings.Join(agents, ", ")))
+		case r.kind == "memory":
+			on = ""
 		case len(agents) == 0 && strings.HasPrefix(r.kind, "found-"):
 		case len(agents) == 0:
 			on = sFaint.Render(tr("no agent"))

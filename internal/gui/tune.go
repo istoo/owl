@@ -122,7 +122,14 @@ func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {
 	out := tuneState{Days: days, Agents: []tuneAgent{}}
 	weigh := pricedWeights(settings.Load())
 	for _, name := range []string{"claude", "codex"} {
-		calls := by[name]
+		if ta, ok := adviseAgent(name, by[name], home, weigh); ok {
+			out.Agents = append(out.Agents, ta)
+		}
+	}
+	return out
+}
+
+func adviseAgent(name string, calls []tune.Call, home string, weigh tune.Weigh) (tuneAgent, bool) {
 		kept := agent.TuneKept(home, name)
 		if name == "claude" {
 			// the cache this computer's Claude Code keeps, with or without
@@ -136,7 +143,7 @@ func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {
 			kept = here
 		}
 		if len(calls) == 0 && len(kept) == 0 {
-			continue
+			return tuneAgent{}, false
 		}
 		ta := tuneAgent{Agent: name, Calls: len(calls), Advice: []tuneAdvice{}}
 		switch name {
@@ -189,7 +196,7 @@ func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {
 		case "codex":
 			s, err := agent.TuneRead(home, name, agent.TuneCompact, "")
 			if err != nil {
-				continue
+				return tuneAgent{}, false
 			}
 			st := settings.Load().ForAgent("codex")
 			window, told, own, apart := codexWindow(calls, st, provider.Catalog(), provider.GroupFinder())
@@ -225,9 +232,7 @@ func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {
 				ta.Advice = append(ta.Advice, tuneAdvice{Knob: k.Knob, Model: k.Model, Setting: k.Setting, Few: true})
 			}
 		}
-		out.Agents = append(out.Agents, ta)
-	}
-	return out
+		return ta, true
 }
 
 // pricedWeights weighs a model's calls at what owl bills them where the
@@ -464,9 +469,9 @@ func tuneRoutes(mux *http.ServeMux) {
 // only when it changed, one at a time, and what is kept of a call is
 // tuneCall's 32 bytes and its message's hash, some 40.
 //
-// debt: a refresh still expands every kept call into tune.Call (112 bytes,
-// a few MB at 300k) to advise over. That is a transient spike, not
-// residency; replaying the compact form would remove it.
+// Refreshes filter out pre-window calls on the compact tuneCall.at timestamp
+// before materialising tune.Call, and advise one agent at a time so each
+// agent's expanded slice can be reclaimed before the next begins.
 var tuneKept = struct {
 	sync.Mutex
 	files map[string]tuneFile
@@ -643,7 +648,14 @@ func tuneFor(days int) tuneState {
 	if tuneAnswer.days == days && time.Since(tuneAnswer.at) < ctxAgain {
 		return tuneAnswer.out
 	}
-	out := adviseOf(tuneCallsSince(time.Now().AddDate(0, 0, -days)), days, "")
+	since := time.Now().AddDate(0, 0, -days)
+	out := tuneState{Days: days, Agents: []tuneAgent{}}
+	weigh := pricedWeights(settings.Load())
+	tuneCallsSinceEach(since, func(name string, calls []tune.Call) {
+		if ta, ok := adviseAgent(name, calls, "", weigh); ok {
+			out.Agents = append(out.Agents, ta)
+		}
+	})
 	tuneAnswer.days, tuneAnswer.at, tuneAnswer.out = days, time.Now(), out
 	return out
 }
@@ -669,6 +681,19 @@ func msgHash(s string) uint64 {
 // tuneCallsSince is each agent's calls since, as sessions.Calls has them:
 // a message a resumed Claude Code session copied is the earlier file's.
 func tuneCallsSince(since time.Time) map[string][]tune.Call {
+	by := map[string][]tune.Call{}
+	tuneCallsSinceEach(since, func(name string, cs []tune.Call) {
+		if len(cs) > 0 {
+			by[name] = cs
+		}
+	})
+	return by
+}
+
+// tuneCallsSinceEach refreshes the compact file cache once and yields each
+// agent's window calls one agent at a time so callers can release one
+// agent's expanded tune.Call slice before expanding the next.
+func tuneCallsSinceEach(since time.Time, yield func(agent string, cs []tune.Call)) {
 	var srcs []sessions.CallSource
 	for _, s := range sessions.CallSources() {
 		if (s.Agent == "claude" || s.Agent == "codex") && !s.Modified.Before(since) {
@@ -683,7 +708,6 @@ func tuneCallsSince(since time.Time) map[string][]tune.Call {
 		return srcs[i].Path < srcs[j].Path
 	})
 	tuneKept.Lock()
-	defer tuneKept.Unlock()
 	on := make(map[string]bool, len(srcs))
 	for _, s := range srcs {
 		on[s.Path] = true
@@ -702,30 +726,50 @@ func tuneCallsSince(since time.Time) map[string][]tune.Call {
 			delete(tuneKept.files, p)
 		}
 	}
-	by := map[string][]tune.Call{}
-	seen := map[uint64]bool{}
+	sinceNS := since.UnixNano()
+	canFastSince := time.Unix(0, sinceNS).UTC().Equal(since.UTC())
+	// Snapshot per-agent file handles while holding tuneKept.Lock, then expand
+	// and advise each agent sequentially outside the lock.
+	bySrc := map[string][]tuneFile{"claude": nil, "codex": nil}
 	for _, s := range srcs {
 		f := tuneKept.files[s.Path]
-		for i := range f.calls {
-			if m := f.msgs[f.calls[i].msg]; m != 0 && seen[m] {
-				continue
-			}
-			c := f.call(i)
-			if c.Time.Before(since) {
-				continue
-			}
-			by[f.agent] = append(by[f.agent], c)
-		}
-		for _, m := range f.msgs {
-			if m != 0 {
-				seen[m] = true
-			}
-		}
+		bySrc[f.agent] = append(bySrc[f.agent], f)
 	}
-	for _, cs := range by {
+	tuneKept.Unlock()
+
+	for _, name := range []string{"claude", "codex"} {
+		files := bySrc[name]
+		var cs []tune.Call
+		seen := map[uint64]bool{}
+		for _, f := range files {
+			for i := range f.calls {
+				if m := f.msgs[f.calls[i].msg]; m != 0 && seen[m] {
+					continue
+				}
+				// Fast-path timestamp check on the compact 32-byte entry before
+				// materialising a 112-byte tune.Call.
+				if canFastSince {
+					if _, wide := f.wide[uint32(i)]; !wide {
+						if at := f.calls[i].at; at != tuneZeroAt && at < sinceNS {
+							continue
+						}
+					}
+				}
+				c := f.call(i)
+				if c.Time.Before(since) {
+					continue
+				}
+				cs = append(cs, c)
+			}
+			for _, m := range f.msgs {
+				if m != 0 {
+					seen[m] = true
+				}
+			}
+		}
 		slices.SortStableFunc(cs, func(a, b tune.Call) int { return b.Time.Compare(a.Time) })
+		yield(name, cs)
 	}
-	return by
 }
 
 // claudeCacheJSON is one of Claude Code's prompt-cache lifetimes: its
