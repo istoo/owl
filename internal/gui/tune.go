@@ -130,109 +130,109 @@ func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {
 }
 
 func adviseAgent(name string, calls []tune.Call, home string, weigh tune.Weigh) (tuneAgent, bool) {
-		kept := agent.TuneKept(home, name)
-		if name == "claude" {
-			// the cache this computer's Claude Code keeps, with or without
-			// calls read here, its way back to 5 minutes with it
-			here := agent.TuneCacheHere(home)
-			for _, k := range kept {
-				if !slices.ContainsFunc(here, func(o agent.TuneKnob) bool { return o.Knob == k.Knob && o.Model == k.Model }) {
-					here = append(here, k)
+	kept := agent.TuneKept(home, name)
+	if name == "claude" {
+		// the cache this computer's Claude Code keeps, with or without
+		// calls read here, its way back to 5 minutes with it
+		here := agent.TuneCacheHere(home)
+		for _, k := range kept {
+			if !slices.ContainsFunc(here, func(o agent.TuneKnob) bool { return o.Knob == k.Knob && o.Model == k.Model }) {
+				here = append(here, k)
+			}
+		}
+		kept = here
+	}
+	if len(calls) == 0 && len(kept) == 0 {
+		return tuneAgent{}, false
+	}
+	ta := tuneAgent{Agent: name, Calls: len(calls), Advice: []tuneAdvice{}}
+	switch name {
+	case "claude":
+		models := map[string][]tune.Call{}
+		var main, side []tune.Call
+		for _, c := range calls {
+			models[c.Model] = append(models[c.Model], c)
+			if c.Sub {
+				side = append(side, c)
+			} else {
+				main = append(main, c)
+			}
+		}
+		for m, mc := range models {
+			s, err := agent.TuneRead(home, name, agent.TuneCompact, m)
+			if err != nil {
+				continue
+			}
+			// a model asked for with [1m], or seen past 200K, has the
+			// whole 1M; another the 200K Claude Code's own models start with
+			window := 200000
+			for _, c := range mc {
+				if c.Long || c.Prompt > window {
+					window = 1000000
+					break
 				}
 			}
-			kept = here
+			cur, _ := strconv.Atoi(s.Value)
+			o := tune.CompactOpts{Min: 100000, Max: 1000000, Step: 10000, Reserve: 33000, Window: window, Current: cur, Weigh: weigh}
+			if r := tune.Compact(mc, o); r != nil {
+				ta.Advice = append(ta.Advice, tuneAdvice{Knob: agent.TuneCompact, Model: m, Setting: s, Compact: r})
+			}
 		}
-		if len(calls) == 0 && len(kept) == 0 {
+		sort.SliceStable(ta.Advice, func(i, j int) bool {
+			return ta.Advice[i].Compact.Facts.Calls > ta.Advice[j].Compact.Facts.Calls
+		})
+		for _, k := range []struct {
+			knob  string
+			calls []tune.Call
+		}{{agent.TuneCache, main}, {agent.TuneSubCache, side}} {
+			s, err := agent.TuneRead(home, name, k.knob, "")
+			if err != nil {
+				continue
+			}
+			if r := tune.CacheTTL(k.calls, s.Value, weigh); r != nil {
+				ta.Advice = append(ta.Advice, tuneAdvice{Knob: k.knob, Setting: s, TTL: r})
+			}
+		}
+	case "codex":
+		s, err := agent.TuneRead(home, name, agent.TuneCompact, "")
+		if err != nil {
 			return tuneAgent{}, false
 		}
-		ta := tuneAgent{Agent: name, Calls: len(calls), Advice: []tuneAdvice{}}
-		switch name {
-		case "claude":
-			models := map[string][]tune.Call{}
-			var main, side []tune.Call
-			for _, c := range calls {
-				models[c.Model] = append(models[c.Model], c)
-				if c.Sub {
-					side = append(side, c)
-				} else {
-					main = append(main, c)
-				}
-			}
-			for m, mc := range models {
-				s, err := agent.TuneRead(home, name, agent.TuneCompact, m)
-				if err != nil {
-					continue
-				}
-				// a model asked for with [1m], or seen past 200K, has the
-				// whole 1M; another the 200K Claude Code's own models start with
-				window := 200000
-				for _, c := range mc {
-					if c.Long || c.Prompt > window {
-						window = 1000000
-						break
-					}
-				}
-				cur, _ := strconv.Atoi(s.Value)
-				o := tune.CompactOpts{Min: 100000, Max: 1000000, Step: 10000, Reserve: 33000, Window: window, Current: cur, Weigh: weigh}
-				if r := tune.Compact(mc, o); r != nil {
-					ta.Advice = append(ta.Advice, tuneAdvice{Knob: agent.TuneCompact, Model: m, Setting: s, Compact: r})
-				}
-			}
-			sort.SliceStable(ta.Advice, func(i, j int) bool {
-				return ta.Advice[i].Compact.Facts.Calls > ta.Advice[j].Compact.Facts.Calls
-			})
-			for _, k := range []struct {
-				knob  string
-				calls []tune.Call
-			}{{agent.TuneCache, main}, {agent.TuneSubCache, side}} {
-				s, err := agent.TuneRead(home, name, k.knob, "")
-				if err != nil {
-					continue
-				}
-				if r := tune.CacheTTL(k.calls, s.Value, weigh); r != nil {
-					ta.Advice = append(ta.Advice, tuneAdvice{Knob: k.knob, Setting: s, TTL: r})
-				}
-			}
-		case "codex":
-			s, err := agent.TuneRead(home, name, agent.TuneCompact, "")
-			if err != nil {
-				return tuneAgent{}, false
-			}
-			st := settings.Load().ForAgent("codex")
-			window, told, own, apart := codexWindow(calls, st, provider.Catalog(), provider.GroupFinder())
-			// Long conversations' value is the setting; where Codex runs
-			// now is that as owl tells it for these models (their
-			// windows, a provider's own Compact at)
-			cur, _ := strconv.Atoi(s.Value)
-			if cur == 0 || s.Source == agent.TuneLong {
-				cur = told
-			}
-			// a value the user chose is never past the last one offered
-			o := tune.CompactOpts{Min: 50000, Max: max(1000000, window, cur, st.CompactAt), Step: 10000, Window: window, Current: cur, Weigh: weigh}
-			if r := tune.Compact(calls, o); r != nil {
-				ad := tuneAdvice{Knob: agent.TuneCompact, Setting: s, Compact: r}
-				if own != "" && s.Source == agent.TuneLong && r.Current == told {
-					ad.Own = &tuneOwn{Model: own, Value: told}
-				}
-				if s.Source == agent.TuneLong {
-					ad.Apart = apart
-				}
-				if pct, v, ok := codexAsyncAt(r); ok {
-					as, _ := agent.TuneRead(home, name, agent.TuneAsync, "")
-					ad.Async = &tuneAsync{Percent: pct, Value: v, Window: r.Window, Setting: as, Held: agent.CodexAsyncHeldHere(home)}
-				}
-				ta.Advice = append(ta.Advice, ad)
-			}
+		st := settings.Load().ForAgent("codex")
+		window, told, own, apart := codexWindow(calls, st, provider.Catalog(), provider.GroupFinder())
+		// Long conversations' value is the setting; where Codex runs
+		// now is that as owl tells it for these models (their
+		// windows, a provider's own Compact at)
+		cur, _ := strconv.Atoi(s.Value)
+		if cur == 0 || s.Source == agent.TuneLong {
+			cur = told
 		}
-		// what tune put in stays on the card, Undo with it, when the range
-		// has too few calls to advise on it (linkaww on Discord), and so
-		// does Claude Code's cache as it is here
-		for _, k := range kept {
-			if !slices.ContainsFunc(ta.Advice, func(a tuneAdvice) bool { return a.Knob == k.Knob && a.Model == k.Model }) {
-				ta.Advice = append(ta.Advice, tuneAdvice{Knob: k.Knob, Model: k.Model, Setting: k.Setting, Few: true})
+		// a value the user chose is never past the last one offered
+		o := tune.CompactOpts{Min: 50000, Max: max(1000000, window, cur, st.CompactAt), Step: 10000, Window: window, Current: cur, Weigh: weigh}
+		if r := tune.Compact(calls, o); r != nil {
+			ad := tuneAdvice{Knob: agent.TuneCompact, Setting: s, Compact: r}
+			if own != "" && s.Source == agent.TuneLong && r.Current == told {
+				ad.Own = &tuneOwn{Model: own, Value: told}
 			}
+			if s.Source == agent.TuneLong {
+				ad.Apart = apart
+			}
+			if pct, v, ok := codexAsyncAt(r); ok {
+				as, _ := agent.TuneRead(home, name, agent.TuneAsync, "")
+				ad.Async = &tuneAsync{Percent: pct, Value: v, Window: r.Window, Setting: as, Held: agent.CodexAsyncHeldHere(home)}
+			}
+			ta.Advice = append(ta.Advice, ad)
 		}
-		return ta, true
+	}
+	// what tune put in stays on the card, Undo with it, when the range
+	// has too few calls to advise on it (linkaww on Discord), and so
+	// does Claude Code's cache as it is here
+	for _, k := range kept {
+		if !slices.ContainsFunc(ta.Advice, func(a tuneAdvice) bool { return a.Knob == k.Knob && a.Model == k.Model }) {
+			ta.Advice = append(ta.Advice, tuneAdvice{Knob: k.Knob, Model: k.Model, Setting: k.Setting, Few: true})
+		}
+	}
+	return ta, true
 }
 
 // pricedWeights weighs a model's calls at what owl bills them where the
