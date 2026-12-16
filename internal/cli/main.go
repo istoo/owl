@@ -181,6 +181,9 @@ const usage = `owl — one place to pick every agent's model
                                   every agent's sessions that said those words, newest first, with where
   owl sessions show <agent:id> [--find <words>] [--from N] [--max-chars N] [--json]
                                   one session's conversation as text, from where the words were said
+  owl memory [list|search <words…>|add <text…>|get <id>|forget <id>…|prune|stats] [--json]
+                                  list, search, add, archive or prune shared memories across agents (owl memory help)
+  owl completion <bash|zsh|fish>  print shell completion script for bash, zsh or fish
   owl quota [<provider>] [--json]  what is left of every subscription, plan and key balance
   owl quota wait <provider|account> [--timeout <d>] [--quiet]
                                   block until that subscription (any of its accounts) or account has allowance again
@@ -213,7 +216,7 @@ agents: claude (cc), codex, gemini, opencode (oc), mimocode, deveco, pi, goose, 
 var (
 	bold  = lipgloss.NewStyle().Bold(true)
 	muted = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#8B8F98", Dark: "#7C8290"})
-	faint = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#C4C7CE", Dark: "#4A4F5A"})
+	faint = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#666B75", Dark: "#828896"})
 	green = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#0F9D58", Dark: "#7EE2A8"})
 )
 
@@ -236,6 +239,12 @@ func Main(v string) {
 				return
 			case "licenses":
 				fmt.Print(notices.Text)
+				return
+			case "completion":
+				if err := completionCmd(os.Args[2:]); err != nil {
+					fmt.Fprintln(os.Stderr, "owl:", err)
+					os.Exit(1)
+				}
 				return
 			}
 		}
@@ -414,6 +423,12 @@ func run(args []string) error {
 		// where owl's logs are, and the app log's last lines: reads
 		// files, and moves nothing
 		return logCmd(args[1:])
+	}
+	if len(args) > 0 && args[0] == "completion" {
+		return completionCmd(args[1:])
+	}
+	if len(args) > 0 && args[0] == "memory" {
+		return memoryCmd(args[1:])
 	}
 	if len(args) == 2 && args[0] == agent.DryRunArg {
 		// an agent disconnected on a copy of its files under a temporary

@@ -102,6 +102,10 @@ func helpFor(args []string) string {
 		return goroutinesUsage
 	case "log", "logs":
 		return logUsage
+	case "memory":
+		return memoryUsage
+	case "completion":
+		return completionUsage
 	case "sessions":
 		if len(args) > 1 && args[1] == "search" {
 			return sessionsSearchUsage
