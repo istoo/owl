@@ -20,33 +20,58 @@ import (
 // fraction of keys while adding, so a scan that adds one line at a time
 // doesn't copy the whole set each time.
 type uuidSet struct {
-	keys  [][16]byte // sorted
-	added [][16]byte
+	keys        [][16]byte // sorted, deduplicated
+	added       [][16]byte
+	addedSorted bool
 }
 
-// addedMost is the number of ids added since the last merge that a
-// lookup reads in turn before it merges them.
+// addedMost is the number of ids added since the last sort/merge before
+// lookups sort and bisect added rather than scanning it linearly.
 const addedMost = 64
 
 func (s *uuidSet) add(id string) {
 	s.added = append(s.added, uuidKey(id))
+	s.addedSorted = false
 	if len(s.added) >= addedMost && len(s.added) >= len(s.keys)/8 {
 		s.settle()
 	}
 }
 
 func (s *uuidSet) has(id string) bool {
-	if len(s.added) >= addedMost {
-		s.settle()
+	if len(s.added) >= addedMost && !s.addedSorted {
+		s.sortAdded()
 	}
 	k := uuidKey(id)
-	for _, x := range s.added {
-		if x == k {
+	if s.addedSorted {
+		if _, found := slices.BinarySearchFunc(s.added, k, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) }); found {
 			return true
+		}
+	} else {
+		for _, x := range s.added {
+			if x == k {
+				return true
+			}
 		}
 	}
 	_, found := slices.BinarySearchFunc(s.keys, k, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) })
 	return found
+}
+
+// sortAdded sorts and deduplicates s.added in place so repeated lookups after
+// small batches bisect s.added in O(log m) without copying all of s.keys.
+func (s *uuidSet) sortAdded() {
+	if len(s.added) == 0 || s.addedSorted {
+		return
+	}
+	slices.SortFunc(s.added, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) })
+	out := s.added[:0]
+	for _, k := range s.added {
+		if len(out) == 0 || out[len(out)-1] != k {
+			out = append(out, k)
+		}
+	}
+	s.added = out
+	s.addedSorted = true
 }
 
 // Len is how many uuids are in the set, each one.
@@ -56,17 +81,13 @@ func (s *uuidSet) Len() int {
 }
 
 // settle merges added into keys, sorted and without repeats.
-//
-// debt: a merge copies every key, O(n), and a lookup merges once added
-// reaches addedMost. The scans here add a whole file before a lookup, so
-// the cost is one merge a scan; a caller that added 64 ids and looked one
-// up over and over would pay O(n) each time. If one appears, keep added
-// sorted and bisect it too instead of merging on the lookup.
 func (s *uuidSet) settle() {
 	if len(s.added) == 0 {
 		return
 	}
-	slices.SortFunc(s.added, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) })
+	if !s.addedSorted {
+		slices.SortFunc(s.added, func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) })
+	}
 	merged := make([][16]byte, 0, len(s.keys)+len(s.added))
 	i, j := 0, 0
 	for i < len(s.keys) && j < len(s.added) {
@@ -92,7 +113,7 @@ func (s *uuidSet) settle() {
 			out = append(out, k)
 		}
 	}
-	s.keys, s.added = out, nil
+	s.keys, s.added, s.addedSorted = out, nil, false
 }
 
 // uuidKey is id's 16 bytes when it is a uuid (8-4-4-4-12 hex digits, any

@@ -10,6 +10,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"slices"
 	"time"
 
 	"github.com/istoo/owl/internal/provider"
@@ -218,22 +219,25 @@ func (f *firstToken) flowMs(from int64) int64 {
 	// A pause in which nothing came is not the reply being written: the
 	// machine running owl, or the network, can hold every event back for a
 	// moment, and the content then reads as if it took that long to come,
-	// which hid a held reply on macOS -race CI (#63). Only a gap much longer
-	// than the reply's own spacing is such a pause; content that came in
-	// steps, or in two moments with nothing to compare, keeps its span.
-	var longest, next time.Duration
-	gaps := 0
-	for i := lo + 1; i <= hi; i++ {
-		d := f.flow[i].at - f.flow[i-1].at
-		gaps++
-		if d > longest {
-			longest, next = d, longest
-		} else if d > next {
-			next = d
+	// which hid a held reply on macOS -race CI (#63). Judge each gap against
+	// the reply's median spacing so even multiple long pauses are stripped
+	// while steady slow replies keep their span.
+	if gaps := hi - lo; gaps >= 2 {
+		var buf [32]time.Duration
+		ds := buf[:0]
+		if gaps > len(buf) {
+			ds = make([]time.Duration, 0, gaps)
 		}
-	}
-	if gaps >= 2 && longest >= pauseMin && longest >= pauseGaps*next {
-		span -= longest
+		for i := lo + 1; i <= hi; i++ {
+			ds = append(ds, f.flow[i].at-f.flow[i-1].at)
+		}
+		slices.Sort(ds)
+		med := ds[(len(ds)-1)/2]
+		for _, d := range ds {
+			if d >= pauseMin && d >= pauseGaps*med {
+				span -= d
+			}
+		}
 	}
 	return max(span.Milliseconds()*10/8, 1)
 }
@@ -241,12 +245,7 @@ func (f *firstToken) flowMs(from int64) int64 {
 // pauseMin is how long a stretch in which no content came must last to be
 // read as a pause rather than the reply's own spacing (flowMs); the window
 // already leaves room for shorter ones. pauseGaps is how many times the
-// next-longest gap it must be.
-//
-// debt: one pause only, judged against the next-longest gap; a reply with
-// two long pauses, or content in only two or three moments, keeps its whole
-// span (#63). If held replies are seen read with a speed again, judge each
-// gap against the reply's median spacing instead.
+// reply's median spacing it must be.
 const (
 	pauseMin  = time.Second
 	pauseGaps = 4

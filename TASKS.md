@@ -861,3 +861,9 @@ form-align、group-note、group-member-line、warm-at-times/now、nav-pages-orde
   - `nav-lamp.test.cjs`（`dark/light zh`）：`navlamp.js` 平滑插值改为基于 `dt` 的帧率无关指数平滑；测试等待 `--lx` 到位并改为同区域前后对比（`atStart.start > atEnd.start + 12 && atEnd.end > atStart.end + 12`），消除 Linux FreeType 对“商”与“供”笔画覆盖率差异（0.72 vs 1.00）。
   - `sidebar-glide.test.cjs`（`en` 1440）：`app.js` `show(v, glide = true)` 与 `start.js` 首次 `show(firstView, false)` 禁止首次直达视图时高光块从 `Agents` 弹簧滑行；测试等待目标按钮 `.on` 就绪。
   - 验证：`go test . ./internal/gui/...` 全绿；Verdana 模拟 Linux 宽字体 7 项精确复现全部转绿；18 个目标与关联 GUI 测试文件双引擎全绿。
+- [x] **v0.2.73 已发布**（`49a8ef269`）：GUI 全量 CI（`49255397163`）4/4 分片 **10,559 / 10,559 通过、0 失败**；Test（`49255393513` 11/11）、Docker（`49255393483`）、Release（`49278499952`）全绿，11 资产齐全。
+- [x] **全功能与前端 UI 优化批次**（`review-zhenti-bugs` 分支）：
+  - 安全响应头与按语言 `i18n` 切片：为 GUI/API/401 登录页补齐 CSP、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`；核心 `i18n.js` 与 6 个插件 `plugins/*/i18n.js` 在 `GET /` 接通按语言切片与 `immutable` 缓存，并支持运行时 `merge=1` 动态补载。
+  - 前端对比度、移动端触控热区、后台轮询节流与无障碍：暗色 `--faint`（`#898993` / 面板 `#8c8c97`）、亮色 `--green`（`#127c46`）/`--red`（`#c53535`）与 TUI/CLI `faint` 全达 ≥4.5:1；手机端 `.lib-switch`/`.guide-x`/`#setTabs` 扩 44px 点击热区；`drift`/`quota-ago`/`redact`/`routing` 定时器仅在可见视图运行；纯图标按钮补 `aria-label` 与焦点环（新增 `dark-contrast-a11y.test.cjs`）。
+  - `/deepseek-chat` 体验与站点清理：`owl.js` 支持 `color-scheme: light dark`、超 8 模型搜索过滤、指数退避轮询与 Key 变更重载；清理 `site/public/` 361 个文件中的残留 `discord.gg` 邀请链接并重建索引。
+  - 新增 CLI 子命令与后端 `debt:` 清理：`owl memory`（list/search/add/get/forget/prune/stats）与 `owl completion <bash|zsh|fish>`；`sessions.uuidSet` 交替写入查询不再触发 O(n) 全量拷贝；`gateway.firstToken.flowMs` 改按中位数间距支持剔除多段长停顿。

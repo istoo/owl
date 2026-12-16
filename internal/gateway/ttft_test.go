@@ -502,3 +502,47 @@ func TestCodexBackendBurstTellsNoSpeed(t *testing.T) {
 		t.Errorf("burst: %d tokens in %d ms (flow %d) read a speed; want none", n, w, u.Flow)
 	}
 }
+
+// A streamed reply with two long pauses against steady ~20ms spacing strips
+// both pauses; a reply that is genuinely slow on every step keeps its span.
+func TestFlowMsStripsMultiplePauses(t *testing.T) {
+	// 10 evenly-sized content marks: two 1.5s pauses amid 20ms normal spacing.
+	var f firstToken
+	at := 100 * time.Millisecond
+	gaps := []time.Duration{
+		0,
+		20 * time.Millisecond,
+		20 * time.Millisecond,
+		1500 * time.Millisecond,
+		20 * time.Millisecond,
+		20 * time.Millisecond,
+		1600 * time.Millisecond,
+		20 * time.Millisecond,
+		20 * time.Millisecond,
+		20 * time.Millisecond,
+	}
+	for i, g := range gaps {
+		at += g
+		f.flow = append(f.flow, flowMark{at: at, sum: (i + 1) * 10})
+	}
+	f.sum = len(gaps) * 10
+	got := f.flowMs(100)
+	if got > 400 {
+		t.Fatalf("flowMs with two long pauses = %d ms, want < 400 ms", got)
+	}
+
+	// Steady slow stream (every gap 1.5s): no gap is an outlier vs median.
+	var slow firstToken
+	at = 100 * time.Millisecond
+	for i := range 6 {
+		if i > 0 {
+			at += 1500 * time.Millisecond
+		}
+		slow.flow = append(slow.flow, flowMark{at: at, sum: (i + 1) * 10})
+	}
+	slow.sum = 60
+	gotSlow := slow.flowMs(100)
+	if gotSlow < 5000 {
+		t.Fatalf("flowMs on steady slow stream = %d ms, want >= 5000 ms", gotSlow)
+	}
+}

@@ -74,6 +74,46 @@ func TestUUIDSetHolds16BytesAUUID(t *testing.T) {
 	}
 }
 
+// Repeated add(addedMost)+has() cycles must bisect sorted s.added rather
+// than triggering an O(n) full merge/copy of s.keys on every lookup.
+func TestUUIDSetInterleavedAddHasNoFullCopy(t *testing.T) {
+	s := &uuidSet{}
+	id := func(i int) string {
+		return fmt.Sprintf("%08x-%04x-4%03x-a%03x-%012x", i*7919&0xffffffff, i%65536, (i/3)%4096, (i/7)%4096, i*104729&0xffffffffffff)
+	}
+	const base = 100000
+	for i := range base {
+		s.add(id(i))
+	}
+	s.settle()
+	basePtr := &s.keys[0]
+
+	// 50 rounds of adding addedMost items (total 3,200 < base/8 = 12,500)
+	// interleaved with lookups must never reallocate/copy s.keys.
+	cur := base
+	for round := range 50 {
+		for range addedMost {
+			s.add(id(cur))
+			cur++
+		}
+		if !s.has(id(cur - 1)) {
+			t.Fatalf("round %d: newly added id not found", round)
+		}
+		if !s.has(id(round * 13)) {
+			t.Fatalf("round %d: base id not found", round)
+		}
+		if s.has("ffffffff-ffff-4fff-afff-ffffffffffff") {
+			t.Fatalf("round %d: unknown id found", round)
+		}
+		if &s.keys[0] != basePtr {
+			t.Fatalf("round %d: lookup triggered O(n) full copy of s.keys", round)
+		}
+	}
+	if n := s.Len(); n != cur {
+		t.Fatalf("Len() = %d, want %d", n, cur)
+	}
+}
+
 // A set of 600k uuids is measured in a process of its own: the package's
 // earlier tests leave allocations a whole-heap reading can't tell from
 // the set's. A map of 16-byte keys was ~31
