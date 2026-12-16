@@ -1139,7 +1139,15 @@ func revalidated(next http.Handler) http.Handler {
 			name = "index.html"
 		}
 		servedAs(rw, name)
-		sum, page, ok := staticSum(name, r.URL.Path == "/")
+		lang := ""
+		if r.URL.Path == "/" {
+			var varied bool
+			lang, varied = pageI18NLang(r)
+			if varied {
+				rw.Header().Add("Vary", "Accept-Language")
+			}
+		}
+		sum, page, ok := staticSumFor(name, r.URL.Path == "/", lang)
 		if !ok {
 			next.ServeHTTP(rw, r)
 			return
@@ -1177,9 +1185,13 @@ var pageFile = lazyre.New(`(src|href)="([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?
 // load with app.js alone over a megabyte (#2278). ok is false for a file
 // that can't be read, which isn't kept.
 func staticSum(name string, root bool) (sum [32]byte, page []byte, ok bool) {
+	return staticSumFor(name, root, "")
+}
+
+func staticSumFor(name string, root bool, lang string) (sum [32]byte, page []byte, ok bool) {
 	key := name
 	if root {
-		key = "/"
+		key = "/" + lang
 	}
 	if staticFixed {
 		if v, hit := staticSums.Load(key); hit {
@@ -1192,7 +1204,7 @@ func staticSum(name string, root bool) (sum [32]byte, page []byte, ok bool) {
 		return sum, nil, false
 	}
 	if root {
-		b = versionedPage(b)
+		b = versionedPageFor(b, lang)
 		page = b
 	}
 	sum = sha256.Sum256(b)
@@ -1202,7 +1214,7 @@ func staticSum(name string, root bool) (sum [32]byte, page []byte, ok bool) {
 	return sum, page, true
 }
 
-// staticSums are staticSum's answers by name ("/" for the page).
+// staticSums are staticSum's answers by name ("/" or "/<lang>" for the page).
 var staticSums sync.Map
 
 type staticFile struct {
@@ -1211,13 +1223,23 @@ type staticFile struct {
 }
 
 func versionedPage(page []byte) []byte {
+	return versionedPageFor(page, "")
+}
+
+func versionedPageFor(page []byte, lang string) []byte {
 	return pageFile.ReplaceAllFunc(page, func(m []byte) []byte {
 		g := pageFile.FindSubmatch(m)
-		sum, _, ok := staticSum(string(g[2]), false)
+		name := string(g[2])
+		if lang != "" && isI18NAsset(name) {
+			if sl, ok := i18nSliceFor(name, lang, false); ok {
+				return []byte(fmt.Sprintf(`%s="%s?lang=%s&v=%s"`, g[1], name, lang, hex.EncodeToString(sl.sum[:6])))
+			}
+		}
+		sum, _, ok := staticSum(name, false)
 		if !ok {
 			return m
 		}
-		return []byte(fmt.Sprintf(`%s="%s?v=%s"`, g[1], g[2], hex.EncodeToString(sum[:6])))
+		return []byte(fmt.Sprintf(`%s="%s?v=%s"`, g[1], name, hex.EncodeToString(sum[:6])))
 	})
 }
 
@@ -3427,7 +3449,32 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 	speedsAPI(mux)
 	modelPriceRoutes(mux)
 	devListen(mux)
-	return noFramedAPI(held(mux))
+	return securityHeaders(noFramedAPI(held(mux)))
+}
+
+// guiPageCSP is the Content-Security-Policy for owl's main window and owl web.
+// Scripts come strictly from 'self' (no inline scripts); styles allow
+// 'unsafe-inline' for layout drag/dynamic styles; images allow data:, blob:
+// and https: for logos and conversation previews; frames allow 'self' for
+// sandboxed plugin pages while frame-ancestors 'none' blocks clickjacking.
+const guiPageCSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ws: wss:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+// securityHeaders adds baseline browser security headers to GUI and API
+// responses. Sandboxed plugin page routes (/_plugin/page/…) manage their own
+// stricter CSP and framing headers and are left untouched.
+func securityHeaders(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.URL.Path, pluginPagePrefix) {
+			hdr := rw.Header()
+			hdr.Set("X-Content-Type-Options", "nosniff")
+			hdr.Set("Referrer-Policy", "no-referrer")
+			hdr.Set("X-Frame-Options", "DENY")
+			if r.URL.Path == "/" {
+				hdr.Set("Content-Security-Policy", guiPageCSP)
+			}
+		}
+		h.ServeHTTP(rw, r)
+	})
 }
 
 // noFramedAPI turns away a request for /api that no page of the window's

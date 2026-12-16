@@ -310,6 +310,9 @@ func webGuard(cookie, key string, keep time.Duration, box boxSignIn, next http.H
 			lead = ""
 		}
 		if r.Method != http.MethodGet || !strings.Contains(r.Header.Get("Accept"), "text/html") {
+			rw.Header().Set("X-Content-Type-Options", "nosniff")
+			rw.Header().Set("Referrer-Policy", "no-referrer")
+			rw.Header().Set("X-Frame-Options", "DENY")
 			http.Error(rw, lead+why, http.StatusUnauthorized)
 			return
 		}
@@ -352,6 +355,10 @@ func localPath(back string) string {
 func webTurnedAway(rw http.ResponseWriter, r *http.Request, back, why string) {
 	rw.Header().Set("Content-Type", "text/html; charset=utf-8")
 	rw.Header().Set("Cache-Control", "no-store")
+	rw.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+	rw.Header().Set("X-Frame-Options", "DENY")
+	rw.Header().Set("X-Content-Type-Options", "nosniff")
+	rw.Header().Set("Referrer-Policy", "no-referrer")
 	rw.WriteHeader(http.StatusUnauthorized)
 	fmt.Fprintf(rw, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>owl web</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:32em;margin:12vh auto;padding:0 16px;color:#222;background:#fafafa}@media(prefers-color-scheme:dark){body{color:#ddd;background:#1c1c1e}}input,button{font:inherit;padding:.4em .6em}input{width:100%%;box-sizing:border-box;margin:.5em 0}</style></head>
