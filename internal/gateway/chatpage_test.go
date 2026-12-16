@@ -48,6 +48,12 @@ func TestChatPageIsTheRelease(t *testing.T) {
 	if js < 0 || page < 0 || js > page {
 		t.Fatalf("owl.js isn't loaded before the page's script: %s", index)
 	}
+	owlJS := string(files["owl.js"])
+	for _, want := range []string{"color-scheme:light dark", "mm-search", "if (current) setCookie(current)", `addEventListener("storage"`} {
+		if !strings.Contains(owlJS, want) {
+			t.Errorf("owl.js missing %q", want)
+		}
+	}
 }
 
 // The page's files are the same bytes for everyone, so another computer

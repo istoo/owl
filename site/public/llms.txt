@@ -10,7 +10,7 @@ Key facts:
 - Source code: https://github.com/istoo/owl
 - Downloads: https://github.com/istoo/owl-releases/releases/latest
 - Install from a terminal (macOS, Linux): `curl -fsSL https://usemagpie.ai/install.sh | sh`
-- Community: Discord, linked from the website
+- Issues & feedback: https://github.com/istoo/owl/issues
 - Price: free
 - Full text of every docs page in one file: https://usemagpie.ai/llms-full.txt
 

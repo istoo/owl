@@ -10,7 +10,7 @@ Key facts:
 - Source code: https://github.com/istoo/owl
 - Downloads: https://github.com/istoo/owl-releases/releases/latest
 - Install from a terminal (macOS, Linux): `curl -fsSL https://usemagpie.ai/install.sh | sh`
-- Community: Discord, linked from the website
+- Issues & feedback: https://github.com/istoo/owl/issues
 - Price: free
 - Full text of every docs page in one file: https://usemagpie.ai/llms-full.txt
 
@@ -319,7 +319,7 @@ Users report that this works. Trae keeps custom models in your Trae account, on 
 
 The model id is owl’s (`owl models`). Sharing lets other computers on your network in with a gateway key; see [Remote owl](https://usemagpie.ai/docs/remote#share).
 
-An error from the gateway? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting). Stuck, or have a setup worth sharing? Ask on [Discord](https://discord.gg/vGSnD3ZKQF). Chatting in Cherry Studio? See [Every model in Cherry Studio](https://usemagpie.ai/docs/cherry-studio). Vendors who want to hand their users a ready-made provider: see [Add to owl](https://usemagpie.ai/docs/import).
+An error from the gateway? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting). Stuck, or have a setup worth sharing? Ask on [GitHub Issues](https://github.com/istoo/owl/issues). Chatting in Cherry Studio? See [Every model in Cherry Studio](https://usemagpie.ai/docs/cherry-studio). Vendors who want to hand their users a ready-made provider: see [Add to owl](https://usemagpie.ai/docs/import).
 
 ---
 
@@ -456,7 +456,7 @@ Yes. Sign in to Claude in owl and its models are `claude/…` in the same picker
 
 Pick one of Claude Code’s own models in owl, or run `owl claude default`. What owl wrote comes out, and what it replaced comes back.
 
-Using Codex too? See [Use any model in Codex](https://usemagpie.ai/docs/codex-models). On Claude Desktop? See [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Using Codex too? See [Use any model in Codex](https://usemagpie.ai/docs/codex-models). On Claude Desktop? See [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -588,7 +588,7 @@ Yes, while Codex is on a model through owl: the gateway runs with the app. `owl 
 
 Pick one of Codex’s own models in owl, or run `owl codex default`. owl’s keys come out, and your provider and model come back.
 
-Using Claude Code too? See [Use any model in Claude Code](https://usemagpie.ai/docs/claude-code-models). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Using Claude Code too? See [Use any model in Claude Code](https://usemagpie.ai/docs/claude-code-models). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -705,7 +705,7 @@ Yes. owl sets up Gemini CLI inside a WSL distro the same way, writing the gatewa
 
 Pick one of Gemini CLI’s own models in owl, or run `owl gemini default`. What owl wrote comes out, and your own key, sign-in choice and model come back.
 
-Using Claude Code or Codex too? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Using Claude Code or Codex too? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -800,7 +800,7 @@ No. The gateway runs on your computer. Your prompts, replies, keys and accounts 
 
 No. Subscriptions are added in owl, not by signing in inside another agent. One sign-in serves every agent you point at it.
 
-Using a key instead? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Using a key instead? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -926,7 +926,7 @@ Run `owl claude default`, or pick one of Claude Code’s own models on its row i
 
 No. The gateway runs on your computer. Requests go from it to OpenAI; owl has no server of its own in that path.
 
-Using an API key instead? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Using an API key instead? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1036,7 +1036,7 @@ It assumes a model it doesn’t know takes 200K. Set the real Context window on 
 
 Pick one of the agent’s own models in owl, or run `owl claude default` or `owl codex default`. What owl wrote comes out, and what it replaced comes back.
 
-Looking for cloud models? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Looking for cloud models? See [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [Models in Codex](https://usemagpie.ai/docs/codex-models). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1163,7 +1163,7 @@ OpenCode’s config in ~/.config/opencode (or $OPENCODE_CONFIG_DIR): the first o
 
 Pick one of OpenCode’s own models on its row in owl, or run `owl opencode default`. It puts back the model and `small_model` you had and removes owl’s provider.
 
-Other agents: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [OpenChamber on any model](https://usemagpie.ai/docs/openchamber). Stuck? Ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Other agents: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [OpenChamber on any model](https://usemagpie.ai/docs/openchamber). Stuck? Ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1234,7 +1234,7 @@ Yes, owl runs a local gateway too. It speaks OpenAI Chat Completions, OpenAI Res
 
 Yes. owl, CC Switch and Claude Code Router are each released under the MIT license.
 
-Guides: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Guides: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -1321,7 +1321,7 @@ DeepSeek thinks at three levels, low, high and max, set in `output_config.effort
 
 Yes. Add them all to the DeepSeek provider and tick each one. owl spreads requests over them, keeps a conversation on one key so its prompt cache is reused, and moves on when a key runs out of balance.
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -1406,7 +1406,7 @@ Kimi Code’s model list prices its models at $0, so owl prices each call at the
 
 Yes. A Kimi Code key searches the web through the membership’s own search endpoint, so a Kimi Code model that can’t search by itself is given owl’s search on your plan.
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -1493,7 +1493,7 @@ The one that issued your key: Zhipu GLM for a key from open.bigmodel.cn, Z.ai fo
 
 GLM-5.3 always thinks and turns away a request that switches thinking off. owl asks again with thinking left on, so the agent gets an answer.
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -1566,7 +1566,7 @@ Yes. The plan endpoints serve OpenAI Responses, so owl passes Codex's requests t
 
 Edit the Volcengine Ark provider and add the account's AccessKey ID and Secret. Ark tells the windows only through its control plane; the row then shows the 5-hour, weekly and monthly windows.
 
-The same for other providers: [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Per-agent guides: [Claude Code with other models](https://usemagpie.ai/docs/claude-code-models), [Codex with other models](https://usemagpie.ai/docs/codex-models). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Per-agent guides: [Claude Code with other models](https://usemagpie.ai/docs/claude-code-models), [Codex with other models](https://usemagpie.ai/docs/codex-models). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1633,7 +1633,7 @@ Tencent moved the personal plan to tokenhub.tencentmaas.com. A provider in owl s
 
 For the enterprise plan, yes: add the account's SecretId and SecretKey in the provider's editor, and the Usage page shows the cycle's use and its reset. The personal plan has no API for it; see Tencent Cloud's console.
 
-The same for other providers: [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Tencent's own coding agent: [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Tencent's own coding agent: [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1693,7 +1693,7 @@ Mostly. deepseek-v4-flash, deepseek-v3.2 and glm-5 are the enterprise plan's alo
 
 Yes. Qianfan's plan endpoints serve OpenAI Responses, so owl passes Codex's requests through. Run owl codex baidu-qianfan/deepseek-v4-pro, or pick it on Codex's row.
 
-The same for other providers: [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1756,7 +1756,7 @@ No. cloud.siliconflow.com is another account, with its own keys and balance. Set
 
 SiliconFlow retired its balance API on 2026-08-14 and has no new one yet. owl's card takes you to the console, where the balance and vouchers are shown.
 
-The same for other providers: [ModelScope](https://usemagpie.ai/docs/modelscope), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [ModelScope](https://usemagpie.ai/docs/modelscope), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1821,7 +1821,7 @@ No. ModelScope's API-Inference is at api-inference.modelscope.cn on a ModelScope
 
 Yes. ModelScope serves Responses, so owl passes Codex's requests through. Run owl codex modelscope/ZhipuAI/GLM-4.6.
 
-The same for other providers: [SiliconFlow](https://usemagpie.ai/docs/siliconflow), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [SiliconFlow](https://usemagpie.ai/docs/siliconflow), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1880,7 +1880,7 @@ The Token Plan's quota is spent only at /plan/v2 and /plan/anthropic; requests t
 
 owl gives glm-5.3, glm-5.1, kimi-k2.6, deepseek-v4.1-flash and deepseek-v4-flash until Huawei's list is fetched, and then serves that list.
 
-The same for other providers: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -1945,7 +1945,7 @@ Yes. Each MiMo region serves OpenAI Responses, so owl passes Codex's requests th
 
 Yes, but not in this provider. The MiMo app subscription signed in with a Xiaomi account is served by the community plugin @magpie-community/opencode-mimo-auth; install it from owl's Plugins page.
 
-The same for other providers: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud), [Volcengine Ark](https://usemagpie.ai/docs/volcengine), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -2013,7 +2013,7 @@ Yes. StepFun has no Responses endpoint, so owl converts Codex's requests to Chat
 
 Yes, once the platform's sign-in is brought over: sign in on platform.stepfun.ai or .com in your browser, run owl's bookmarklet and paste what it copies into owl. The balance needs only the key.
 
-The same for other providers: [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo), [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud), [MiniMax](https://usemagpie.ai/docs/minimax), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo), [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud), [MiniMax](https://usemagpie.ai/docs/minimax), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -2076,7 +2076,7 @@ LongCat takes the key only as Authorization: Bearer and refuses x-api-key alone.
 
 Yes. longcat.chat and longcat.ai accounts share api.longcat.chat; add LongCat in owl for either.
 
-The same for other providers: [StepFun](https://usemagpie.ai/docs/stepfun), [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo), [DeepSeek](https://usemagpie.ai/docs/deepseek), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same for other providers: [StepFun](https://usemagpie.ai/docs/stepfun), [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo), [DeepSeek](https://usemagpie.ai/docs/deepseek), [GLM Coding Plan](https://usemagpie.ai/docs/glm), [Kimi](https://usemagpie.ai/docs/kimi), [DeepSeek](https://usemagpie.ai/docs/deepseek), [Qwen](https://usemagpie.ai/docs/qwen). Hit an error? See [troubleshooting](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -2168,7 +2168,7 @@ DashScope turns away a thinking Qwen model asked for one whole reply (`enable_th
 
 No. Neither Token Plan has an API for its credits; the plan’s subscription page in Alibaba’s console shows them. owl’s Usage tab still counts the tokens each agent spent.
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2254,7 +2254,7 @@ MiniMax’s Chat API puts a model’s thinking in the reply text between `<think
 
 Yes. Add them all to the MiniMax provider and tick each one. owl spreads requests over them, and weighs and rests Coding Plan keys by their windows, so a key that has used up its window sits out until it resets.
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2398,7 +2398,7 @@ Asked at the Anthropic base, OpenRouter answers with its catalog under `anthropi
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2545,7 +2545,7 @@ owl lists what Copilot’s `/models` gives the account: chat models only, withou
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2703,7 +2703,7 @@ Yes. Both are subscriptions: `owl accounts add gemini` or `owl accounts add anti
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). To run Google’s Antigravity app on other models, see [Antigravity on any model](https://usemagpie.ai/docs/antigravity). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). To run Google’s Antigravity app on other models, see [Antigravity on any model](https://usemagpie.ai/docs/antigravity). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2841,7 +2841,7 @@ No. The Usage tab counts tokens, cache and cost for every Grok call, priced from
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -2976,7 +2976,7 @@ Yes. A Vibe key from a Le Chat plan (Pro, Student or Team) shows how much of the
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -3160,7 +3160,7 @@ Other local servers, such as LM Studio, oMLX, vLLM and llama.cpp’s server, are
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -3306,7 +3306,7 @@ Newer Claude models don’t all take `thinking` `disabled`. owl sends Sonnet 5.5
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [OpenAI](https://usemagpie.ai/docs/openai) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -3459,7 +3459,7 @@ Yes, as its own provider, Azure OpenAI. Give it the resource’s endpoint and ke
 
 **By provider:** [DeepSeek](https://usemagpie.ai/docs/deepseek) · [Kimi and Kimi Code](https://usemagpie.ai/docs/kimi) · [GLM Coding Plan](https://usemagpie.ai/docs/glm) · [Volcengine Ark](https://usemagpie.ai/docs/volcengine) · [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud) · [Baidu Qianfan](https://usemagpie.ai/docs/baidu-qianfan) · [SiliconFlow](https://usemagpie.ai/docs/siliconflow) · [ModelScope](https://usemagpie.ai/docs/modelscope) · [Huawei Cloud MaaS](https://usemagpie.ai/docs/huaweicloud) · [Xiaomi MiMo](https://usemagpie.ai/docs/xiaomi-mimo) · [StepFun](https://usemagpie.ai/docs/stepfun) · [LongCat](https://usemagpie.ai/docs/longcat) · [Qwen](https://usemagpie.ai/docs/qwen) · [MiniMax](https://usemagpie.ai/docs/minimax) · [Anthropic](https://usemagpie.ai/docs/anthropic) · [Gemini](https://usemagpie.ai/docs/gemini) · [Grok](https://usemagpie.ai/docs/grok) · [Mistral](https://usemagpie.ai/docs/mistral) · [OpenRouter](https://usemagpie.ai/docs/openrouter) · [GitHub Copilot](https://usemagpie.ai/docs/copilot) · [Ollama](https://usemagpie.ai/docs/ollama)
 
-Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [Discord](https://discord.gg/vGSnD3ZKQF) if you get stuck.
+Every agent: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models). Ask on [GitHub Issues](https://github.com/istoo/owl/issues) if you get stuck.
 
 ---
 
@@ -3863,7 +3863,7 @@ Desktop’s gateway-mode window has no translation of its own. Switching back br
 
 No. They stay in Desktop’s own profile and come back when you switch back, or you can import them with Settings → Import.
 
-The same models in the terminal: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [ChatGPT in Claude Code](https://usemagpie.ai/docs/claude-code-chatgpt). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+The same models in the terminal: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [ChatGPT in Claude Code](https://usemagpie.ai/docs/claude-code-chatgpt). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -3921,7 +3921,7 @@ No. It writes only its own provider, the default model and, if you have one, the
 
 Yes. It reads OPENCLAW_PROFILE, OPENCLAW_STATE_DIR, OPENCLAW_CONFIG_PATH and OPENCLAW_HOME the way OpenClaw does.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [nanobot on any model](https://usemagpie.ai/docs/nanobot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models) and [nanobot on any model](https://usemagpie.ai/docs/nanobot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -3985,7 +3985,7 @@ owl’s provider stays so its models remain in Hermes’s picker. Switch back to
 
 No. It adds its own provider and changes only model.provider, model.default and, when you set it, the reasoning effort.
 
-More agents on the same models: [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models) and [Cline on any model](https://usemagpie.ai/docs/cline). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models) and [Cline on any model](https://usemagpie.ai/docs/cline). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4047,7 +4047,7 @@ Cline refuses a provider it doesn’t know when a session starts, so owl uses Cl
 
 Its picker lists owl’s models under owl; pick the model there, since the app doesn’t read it from Cline’s files.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [Goose on any model](https://usemagpie.ai/docs/goose) and [Zoo Code on any model](https://usemagpie.ai/docs/zoo-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [Goose on any model](https://usemagpie.ai/docs/goose) and [Zoo Code on any model](https://usemagpie.ai/docs/zoo-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4105,7 +4105,7 @@ Yes. The CLI and the desktop app read the same config, so both use the model on 
 
 Yes. owl sets up a Goose in a WSL distro too, with the gateway’s address as the distro reaches it.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Cline on any model](https://usemagpie.ai/docs/cline) and [Droid on any model](https://usemagpie.ai/docs/droid). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Cline on any model](https://usemagpie.ai/docs/cline) and [Droid on any model](https://usemagpie.ai/docs/droid). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4158,7 +4158,7 @@ That model doesn’t reason. For one that does, owl gives it a starting effort, 
 
 No. Your custom models stay as they were and in front of owl’s.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Goose on any model](https://usemagpie.ai/docs/goose) and [Zed on any model](https://usemagpie.ai/docs/zed). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Goose on any model](https://usemagpie.ai/docs/goose) and [Zed on any model](https://usemagpie.ai/docs/zed). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4211,7 +4211,7 @@ That model doesn’t think. For one that does, owl sets reasoning_effort, and Ze
 
 No. owl sets the agent panel’s default model and adds a provider; edit predictions are left as they were.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Droid on any model](https://usemagpie.ai/docs/droid) and [Crush on any model](https://usemagpie.ai/docs/crush). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Droid on any model](https://usemagpie.ai/docs/droid) and [Crush on any model](https://usemagpie.ai/docs/crush). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4270,7 +4270,7 @@ Lighter tasks next to the main work. Set it on Crush’s row as small, to any mo
 
 Yes. owl sets up a Crush in a WSL distro too, with the gateway’s address as the distro reaches it.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Zed on any model](https://usemagpie.ai/docs/zed), [Raycast on any model](https://usemagpie.ai/docs/raycast) and [jcode on any model](https://usemagpie.ai/docs/jcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Zed on any model](https://usemagpie.ai/docs/zed), [Raycast on any model](https://usemagpie.ai/docs/raycast) and [jcode on any model](https://usemagpie.ai/docs/jcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4330,7 +4330,7 @@ No. Raycast watches providers.yaml and picks up owl’s entry when it changes.
 
 Yes. Every model is listed with tools on, and the gateway carries tool calls to each model’s provider.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Obsidian on any model](https://usemagpie.ai/docs/obsidian), [Crush on any model](https://usemagpie.ai/docs/crush) and [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Obsidian on any model](https://usemagpie.ai/docs/obsidian), [Crush on any model](https://usemagpie.ai/docs/crush) and [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4390,7 +4390,7 @@ Copilot names a model of one of its providers as provider/model, and owl’s pro
 
 Yes. owl only touches its own provider and models in providers.json; yours stay as they are.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Raycast on any model](https://usemagpie.ai/docs/raycast) and [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Raycast on any model](https://usemagpie.ai/docs/raycast) and [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4443,7 +4443,7 @@ Qwen Code reads a session’s model when the session starts. Start a new one, or
 
 Yes. owl sets up a Qwen Code in a WSL distro too.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli) and [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli) and [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4504,7 +4504,7 @@ Yes. Where there is no ~/.kimi-code, owl writes to kimi-cli’s ~/.kimi, without
 
 Yes. owl sets up a Kimi Code in a WSL distro too, its provider pointing at the gateway as the distro reaches it.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code) and [Pi on any model](https://usemagpie.ai/docs/pi). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code) and [Pi on any model](https://usemagpie.ai/docs/pi). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4569,7 +4569,7 @@ In that folder, with ~ expanded. A relative path is ignored, and owl uses ~/.pi/
 
 Yes. owl sets up a Pi in a WSL distro too, its provider pointing at the gateway as the distro reaches it.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference) and [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference) and [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4627,7 +4627,7 @@ The build keeps its first model list until it quits. Quit the app itself, not on
 
 Yes. owl sets the variables in the registry’s Environment on Windows and in environment.d on Linux, and finds the Linux AppImage where you downloaded it.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Pi on any model](https://usemagpie.ai/docs/pi) and [Antigravity on any model](https://usemagpie.ai/docs/antigravity). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Pi on any model](https://usemagpie.ai/docs/pi) and [Antigravity on any model](https://usemagpie.ai/docs/antigravity). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4694,7 +4694,7 @@ That is the app’s default for models it doesn’t know. owl points its catalog
 
 Yes. agy follows the app’s gateway, or runs on its own row through the Gemini API, with an agy shell function so the command just works.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference) and [Snow CLI on any model](https://usemagpie.ai/docs/snow-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference) and [Snow CLI on any model](https://usemagpie.ai/docs/snow-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4761,7 +4761,7 @@ owl sets maxContextTokens and maxTokens from its catalog for the model you pick.
 
 Chat Completions (requestMethod chat). The row warns when owl’s profile is set to another one.
 
-More agents on the same models: [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference), [Antigravity on any model](https://usemagpie.ai/docs/antigravity) and [JetBrains Air on any model](https://usemagpie.ai/docs/jetbrains-air). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in Gemini CLI](https://usemagpie.ai/docs/gemini-cli-models), [Cursor Private Inference on any model](https://usemagpie.ai/docs/cursor-private-inference), [Antigravity on any model](https://usemagpie.ai/docs/antigravity) and [JetBrains Air on any model](https://usemagpie.ai/docs/jetbrains-air). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4830,7 +4830,7 @@ Usually a provider key such as OPENAI_API_KEY is set in the environment Air star
 
 Yes, through the Air plugin (bundled with 2026.3, from Marketplace in 2026.2). Connect the Air (JetBrains IDEs) row and restart the IDE.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Antigravity on any model](https://usemagpie.ai/docs/antigravity), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy) and [Snow CLI on any model](https://usemagpie.ai/docs/snow-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Antigravity on any model](https://usemagpie.ai/docs/antigravity), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy) and [Snow CLI on any model](https://usemagpie.ai/docs/snow-cli). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4910,7 +4910,7 @@ Yes. Both CLI editions are one npm package, and CodeBuddy.app and CodeBuddy CN.a
 
 CodeBuddy Code reads its model when a session starts. Restart codebuddy or run /clear. In the IDE, pick the model in its model picker.
 
-More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code) and [T3 Code on any model](https://usemagpie.ai/docs/t3-code). Tencent Cloud's models: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud). Notes on the same models: [Obsidian on any model](https://usemagpie.ai/docs/obsidian). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [Qwen Code on any model](https://usemagpie.ai/docs/qwen-code) and [T3 Code on any model](https://usemagpie.ai/docs/t3-code). Tencent Cloud's models: [Tencent Cloud](https://usemagpie.ai/docs/tencent-cloud). Notes on the same models: [Obsidian on any model](https://usemagpie.ai/docs/obsidian). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -4988,7 +4988,7 @@ Reload Copilot in Obsidian's Settings › Community plugins, or restart Obsidian
 
 No. Its free plugin embeds with a local model only; its API providers are in the closed Pro plugin, with keys in the keychain owl can't write.
 
-More apps on the same models: [Raycast](https://usemagpie.ai/docs/raycast), [Cherry Studio](https://usemagpie.ai/docs/cherry-studio) and [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More apps on the same models: [Raycast](https://usemagpie.ai/docs/raycast), [Cherry Studio](https://usemagpie.ai/docs/cherry-studio) and [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5067,7 +5067,7 @@ No. Codex's settings are launch arguments of the owl · Codex instance alone; T3
 
 Check the env in ~/.claude/settings.json: a Claude Code routed elsewhere there, or with a cloud switch such as Bedrock on, takes the owl instance's requests there.
 
-More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy), [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents) and [Every owl model in Paseo](https://usemagpie.ai/docs/paseo). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [Models in Codex](https://usemagpie.ai/docs/codex-models), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy), [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents) and [Every owl model in Paseo](https://usemagpie.ai/docs/paseo). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5144,7 +5144,7 @@ A session keeps the connection it started on. Start a new session; a workspace's
 
 Craft Agents won't load a config.json without its workspaces, so owl never makes one. Run Craft Agents once, then set it up.
 
-More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5218,7 +5218,7 @@ That project has a default model of its own in settings.json, which goes first t
 
 The small model: smallModelOverride once smallModelUseDefault is false, else OpenCode's small_model.
 
-More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5299,7 +5299,7 @@ No. owl stashes agents.defaults.modelPreset and takes it out (it would go over o
 
 Yes. owl sets up a nanobot in a WSL distro too.
 
-More agents on the same models: [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [OpenChamber on any model](https://usemagpie.ai/docs/openchamber) and [AstrBot on any model](https://usemagpie.ai/docs/astrbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [OpenClaw on any model](https://usemagpie.ai/docs/openclaw), [Hermes Agent on any model](https://usemagpie.ai/docs/hermes), [OpenChamber on any model](https://usemagpie.ai/docs/openchamber) and [AstrBot on any model](https://usemagpie.ai/docs/astrbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5390,7 +5390,7 @@ A WebUI save most likely wrote the whole file back. Connect AstrBot again in owl
 
 Not on its own: owl can't know the container's data volume, and this machine's loopback isn't the container's.
 
-More agents on the same models: [nanobot on any model](https://usemagpie.ai/docs/nanobot), [QwenPaw on any model](https://usemagpie.ai/docs/qwenpaw), [OpenClaw on any model](https://usemagpie.ai/docs/openclaw) and [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [nanobot on any model](https://usemagpie.ai/docs/nanobot), [QwenPaw on any model](https://usemagpie.ai/docs/qwenpaw), [OpenClaw on any model](https://usemagpie.ai/docs/openclaw) and [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5451,7 +5451,7 @@ Platform custom (OpenAI-compatible), at http://127.0.0.1:3425/v1, or the gateway
 
 owl lists AionUi once it has run on this computer. Open AionUi once, then look again.
 
-More desktop apps on the same models: [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio) and [AstrBot on any model](https://usemagpie.ai/docs/astrbot). Using coding agents too? See [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio) and [AstrBot on any model](https://usemagpie.ai/docs/astrbot). Using coding agents too? See [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5531,7 +5531,7 @@ Yes. QwenPaw was CoPaw; with a legacy ~/.copaw there, owl uses it as the working
 
 Yes. The default agent is the qwenpaw row in owl and any other is qwenpaw#, each with its own model and effort.
 
-More agents on the same models: [AstrBot on any model](https://usemagpie.ai/docs/astrbot), [nanobot on any model](https://usemagpie.ai/docs/nanobot) and [OpenClaw on any model](https://usemagpie.ai/docs/openclaw). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [AstrBot on any model](https://usemagpie.ai/docs/astrbot), [nanobot on any model](https://usemagpie.ai/docs/nanobot) and [OpenClaw on any model](https://usemagpie.ai/docs/openclaw). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5608,7 +5608,7 @@ No. The JetBrains build is handed an empty configuration on every start, so the 
 
 An imported profile lives in Zoo Code's encrypted secret storage, which owl can't write. owl stops the import and puts the setting back; the profile is yours to switch from or delete in Zoo Code.
 
-More agents on the same models: [Cline on any model](https://usemagpie.ai/docs/cline), [Goose on any model](https://usemagpie.ai/docs/goose) and [Hermes Agent on any model](https://usemagpie.ai/docs/hermes). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Cline on any model](https://usemagpie.ai/docs/cline), [Goose on any model](https://usemagpie.ai/docs/goose) and [Hermes Agent on any model](https://usemagpie.ai/docs/hermes). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5688,7 +5688,7 @@ jcode reads its settings at start-up. Restart the open jcode session.
 
 Yes. owl removes only [providers.owl], and puts [provider] back when jcode still starts on owl; every other key stays as written.
 
-More agents on the same models: [Crush on any model](https://usemagpie.ai/docs/crush), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Goose on any model](https://usemagpie.ai/docs/goose) and [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Crush on any model](https://usemagpie.ai/docs/crush), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models), [Goose on any model](https://usemagpie.ai/docs/goose) and [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5758,7 +5758,7 @@ Paseo reads its model list when its daemon starts. Restart Paseo's daemon.
 
 No. owl adds and removes only entries whose description ends via owl; yours come first and keep their place.
 
-More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Models in Claude Code](https://usemagpie.ai/docs/claude-code-models), [T3 Code on any model](https://usemagpie.ai/docs/t3-code) and [Craft Agents on any model](https://usemagpie.ai/docs/craft-agents). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5845,7 +5845,7 @@ Reasonix reads global settings at startup. Start a new Studio or CLI process; a 
 
 No. owl adds and removes only the provider named owl and OWL_REASONIX_API_KEY, and stops with an error on a same-named entry it didn't make.
 
-More agents on the same models: [jcode on any model](https://usemagpie.ai/docs/jcode), [Crush on any model](https://usemagpie.ai/docs/crush), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models) and [AtomCode on any model](https://usemagpie.ai/docs/atomcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [jcode on any model](https://usemagpie.ai/docs/jcode), [Crush on any model](https://usemagpie.ai/docs/crush), [Models in OpenCode](https://usemagpie.ai/docs/opencode-models) and [AtomCode on any model](https://usemagpie.ai/docs/atomcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -5927,7 +5927,7 @@ AtomCode reads its settings at start-up. Restart the open atomcode sessions.
 
 Yes. owl stashes default_provider and default_model when it steps in and puts them back when it steps out, where AtomCode still has that model.
 
-More agents on the same models: [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix), [jcode on any model](https://usemagpie.ai/docs/jcode), [Crush on any model](https://usemagpie.ai/docs/crush) and [Shelley on any model](https://usemagpie.ai/docs/shelley). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix), [jcode on any model](https://usemagpie.ai/docs/jcode), [Crush on any model](https://usemagpie.ai/docs/crush) and [Shelley on any model](https://usemagpie.ai/docs/shelley). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6000,7 +6000,7 @@ The default profile applies to new conversations. Change an open one in its own 
 
 No. owl deletes only the model ids it made; one you made by hand, even at the gateway, stays yours.
 
-More agents on the same models: [AtomCode on any model](https://usemagpie.ai/docs/atomcode), [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix), [jcode on any model](https://usemagpie.ai/docs/jcode) and [Cindy on any model](https://usemagpie.ai/docs/cindy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [AtomCode on any model](https://usemagpie.ai/docs/atomcode), [Reasonix Studio on any model](https://usemagpie.ai/docs/reasonix), [jcode on any model](https://usemagpie.ai/docs/jcode) and [Cindy on any model](https://usemagpie.ai/docs/cindy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6075,7 +6075,7 @@ Nothing on this computer opens cindy:// links, or the program that registered th
 
 owl lists Cindy once it has run on this computer and made its data folder. Open Cindy once, then look again.
 
-More desktop apps on the same models: [AionUi on any model](https://usemagpie.ai/docs/aionui), [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio), [Shelley on any model](https://usemagpie.ai/docs/shelley) and [Lody on any model](https://usemagpie.ai/docs/lody). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [AionUi on any model](https://usemagpie.ai/docs/aionui), [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio), [Shelley on any model](https://usemagpie.ai/docs/shelley) and [Lody on any model](https://usemagpie.ai/docs/lody). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6151,7 +6151,7 @@ That is xdg-open finding no handler for lody://. owl runs Lody from its desktop 
 
 Lody has no public status API, and owl doesn't guess. Once you've confirmed, Owl is in Lody's provider list.
 
-More desktop apps on the same models: [Cindy on any model](https://usemagpie.ai/docs/cindy), [AionUi on any model](https://usemagpie.ai/docs/aionui), [Shelley on any model](https://usemagpie.ai/docs/shelley) and [Empryo on any model](https://usemagpie.ai/docs/empryo). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Cindy on any model](https://usemagpie.ai/docs/cindy), [AionUi on any model](https://usemagpie.ai/docs/aionui), [Shelley on any model](https://usemagpie.ai/docs/shelley) and [Empryo on any model](https://usemagpie.ai/docs/empryo). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6225,7 +6225,7 @@ Yes. A project's .empryo/config.json goes over ~/.empryo/config.json; if it sets
 
 Yes. owl kept the defaultModel you had and puts it back; your own providers were never changed.
 
-More agents on the same models: [Lody on any model](https://usemagpie.ai/docs/lody), [AtomCode on any model](https://usemagpie.ai/docs/atomcode), [Crush on any model](https://usemagpie.ai/docs/crush) and [miniQ on any model](https://usemagpie.ai/docs/miniq). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Lody on any model](https://usemagpie.ai/docs/lody), [AtomCode on any model](https://usemagpie.ai/docs/atomcode), [Crush on any model](https://usemagpie.ai/docs/crush) and [miniQ on any model](https://usemagpie.ai/docs/miniq). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6304,7 +6304,7 @@ auto guesses the protocol from a model's name and could pick Responses or Anthro
 
 No. owl changes only settings.json's provider, and switching back restores the one you had.
 
-More agents on the same models: [Empryo on any model](https://usemagpie.ai/docs/empryo), [Lody on any model](https://usemagpie.ai/docs/lody), [Cindy on any model](https://usemagpie.ai/docs/cindy) and [OpenBot on any model](https://usemagpie.ai/docs/openbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Empryo on any model](https://usemagpie.ai/docs/empryo), [Lody on any model](https://usemagpie.ai/docs/lody), [Cindy on any model](https://usemagpie.ai/docs/cindy) and [OpenBot on any model](https://usemagpie.ai/docs/openbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6401,7 +6401,7 @@ owl writes only the models picked for OpenBot, at most 64, and skips ids OpenBot
 
 OpenBot reads custom endpoints only at start-up, so restart it. Don't save an endpoint in OpenBot before that, or it writes owl's endpoint out.
 
-More desktop apps on the same models: [Lody on any model](https://usemagpie.ai/docs/lody), [Cindy on any model](https://usemagpie.ai/docs/cindy), [miniQ on any model](https://usemagpie.ai/docs/miniq) and [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Lody on any model](https://usemagpie.ai/docs/lody), [Cindy on any model](https://usemagpie.ai/docs/cindy), [miniQ on any model](https://usemagpie.ai/docs/miniq) and [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6481,7 +6481,7 @@ No. owl adds and removes only entries with the id owl. If you have one of your o
 
 Restart Tuanjie Cowork. While it runs, owl says so too.
 
-More desktop apps on the same models: [OpenBot on any model](https://usemagpie.ai/docs/openbot), [miniQ on any model](https://usemagpie.ai/docs/miniq), [Cindy on any model](https://usemagpie.ai/docs/cindy) and [DS Bot on any model](https://usemagpie.ai/docs/ds-bot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [OpenBot on any model](https://usemagpie.ai/docs/openbot), [miniQ on any model](https://usemagpie.ai/docs/miniq), [Cindy on any model](https://usemagpie.ai/docs/cindy) and [DS Bot on any model](https://usemagpie.ai/docs/ds-bot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6563,7 +6563,7 @@ Yes. owl reads dataDir from DS Bot's locations.json. When it can't be read, owl 
 
 The plugin runs on ~/.dsh, so its model follows owl's DSH row: pick a model for DSH on the Agents page.
 
-More desktop apps on the same models: [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork), [OpenBot on any model](https://usemagpie.ai/docs/openbot), [miniQ on any model](https://usemagpie.ai/docs/miniq) and [OpenHanako on any model](https://usemagpie.ai/docs/openhanako). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork), [OpenBot on any model](https://usemagpie.ai/docs/openbot), [miniQ on any model](https://usemagpie.ai/docs/miniq) and [OpenHanako on any model](https://usemagpie.ai/docs/openhanako). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6638,7 +6638,7 @@ Your allowedModels doesn't list it. owl leaves that list to you; add the model t
 
 By the key owl gives it, owl-prime-agent, since its requests carry no User-Agent.
 
-More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [DS Bot on any model](https://usemagpie.ai/docs/ds-bot) and [Muse Code on any model](https://usemagpie.ai/docs/muse-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code), [DS Bot on any model](https://usemagpie.ai/docs/ds-bot) and [Muse Code on any model](https://usemagpie.ai/docs/muse-code). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6708,7 +6708,7 @@ Not while it runs: owl goes through its local API and the models reload at once.
 
 Yes. owl stashed it and puts it back; if OpenHanako no longer has it, the agent goes to OpenHanako's first model of its own.
 
-More desktop apps on the same models: [DS Bot on any model](https://usemagpie.ai/docs/ds-bot), [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork), [OpenBot on any model](https://usemagpie.ai/docs/openbot) and [Kun on any model](https://usemagpie.ai/docs/kun). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [DS Bot on any model](https://usemagpie.ai/docs/ds-bot), [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork), [OpenBot on any model](https://usemagpie.ai/docs/openbot) and [Kun on any model](https://usemagpie.ai/docs/kun). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6776,7 +6776,7 @@ Yes. The desktop app and the kun TUI are both clients of kun serve and share its
 
 Yes. owl stashed the default Kun had, picks it again, then removes its connection.
 
-More desktop apps on the same models: [OpenHanako on any model](https://usemagpie.ai/docs/openhanako), [DS Bot on any model](https://usemagpie.ai/docs/ds-bot), [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork) and [Alma on any model](https://usemagpie.ai/docs/alma). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [OpenHanako on any model](https://usemagpie.ai/docs/openhanako), [DS Bot on any model](https://usemagpie.ai/docs/ds-bot), [Tuanjie Cowork on any model](https://usemagpie.ai/docs/tuanjie-cowork) and [Alma on any model](https://usemagpie.ai/docs/alma). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6843,7 +6843,7 @@ owl tells Alma each model's capabilities: whether it reasons, its thinking level
 
 owl's provider is removed, a default model of owl's is cleared for Alma to pick, and the image generation model goes back to Auto.
 
-More desktop apps on the same models: [Kun on any model](https://usemagpie.ai/docs/kun), [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio), [OpenHanako on any model](https://usemagpie.ai/docs/openhanako) and [OpenPencil on any model](https://usemagpie.ai/docs/openpencil). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Kun on any model](https://usemagpie.ai/docs/kun), [Every model in Cherry Studio, through owl](https://usemagpie.ai/docs/cherry-studio), [OpenHanako on any model](https://usemagpie.ai/docs/openhanako) and [OpenPencil on any model](https://usemagpie.ai/docs/openpencil). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6922,7 +6922,7 @@ OpenPencil v0.8.4 reads only the model field, so it lists the first model; later
 
 Yes. owl removes only the entry with id owl and leaves the rest as it was.
 
-More desktop apps on the same models: [Alma on any model](https://usemagpie.ai/docs/alma), [Kun on any model](https://usemagpie.ai/docs/kun) and [Pi on any model](https://usemagpie.ai/docs/pi). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More desktop apps on the same models: [Alma on any model](https://usemagpie.ai/docs/alma), [Kun on any model](https://usemagpie.ai/docs/kun) and [Pi on any model](https://usemagpie.ai/docs/pi). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -6993,7 +6993,7 @@ Muse Code reads settings.json at start-up. Restart open muse sessions.
 
 Yes. owl stashed the endpoint_transport and model you had and puts them back; the file's other keys were never touched.
 
-More agents on the same models: [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent), [Pi on any model](https://usemagpie.ai/docs/pi), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code) and [Paimon on any model](https://usemagpie.ai/docs/paimon). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent), [Pi on any model](https://usemagpie.ai/docs/pi), [Kimi Code on any model](https://usemagpie.ai/docs/kimi-code) and [Paimon on any model](https://usemagpie.ai/docs/paimon). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7066,7 +7066,7 @@ Yes. owl writes the model's context window, which Paimon compacts against; witho
 
 Yes. owl stashed the model, litellm provider and context window you had and puts them back; the rest of the file was never touched.
 
-More agents on the same models: [Muse Code on any model](https://usemagpie.ai/docs/muse-code), [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent), [Pi on any model](https://usemagpie.ai/docs/pi) and [PenguinHarness on any model](https://usemagpie.ai/docs/penguin). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Muse Code on any model](https://usemagpie.ai/docs/muse-code), [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent), [Pi on any model](https://usemagpie.ai/docs/pi) and [PenguinHarness on any model](https://usemagpie.ai/docs/penguin). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7148,7 +7148,7 @@ No. It reads its settings again whenever the file's modification time moves.
 
 Yes. owl stashed the default_model you had, picks it again if PenguinHarness still has it, and removes the provider and models it added.
 
-More agents on the same models: [Paimon on any model](https://usemagpie.ai/docs/paimon), [Muse Code on any model](https://usemagpie.ai/docs/muse-code), [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent) and [MothX on any model](https://usemagpie.ai/docs/mothx). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Paimon on any model](https://usemagpie.ai/docs/paimon), [Muse Code on any model](https://usemagpie.ai/docs/muse-code), [Prime Agent on any model](https://usemagpie.ai/docs/prime-agent) and [MothX on any model](https://usemagpie.ai/docs/mothx). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7229,7 +7229,7 @@ owl sets thinkingFormat to openai, so MothX sends reasoning_effort, which the ga
 
 Yes. owl takes out the default and the provider it added; when the file says the same as before, the original is put back as it was.
 
-More agents on the same models: [PenguinHarness on any model](https://usemagpie.ai/docs/penguin), [Paimon on any model](https://usemagpie.ai/docs/paimon), [Pi on any model](https://usemagpie.ai/docs/pi) and [Avibe on any model](https://usemagpie.ai/docs/avibe). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [PenguinHarness on any model](https://usemagpie.ai/docs/penguin), [Paimon on any model](https://usemagpie.ai/docs/paimon), [Pi on any model](https://usemagpie.ai/docs/pi) and [Avibe on any model](https://usemagpie.ai/docs/avibe). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7310,7 +7310,7 @@ The ones you picked for Avibe on owl's Agents page. Avibe reads them from the ga
 
 Switch Avibe back to its default in owl, or run owl avibe default. owl deletes the source it added.
 
-More agents on the same models: [MothX on any model](https://usemagpie.ai/docs/mothx), [PenguinHarness on any model](https://usemagpie.ai/docs/penguin), [Paimon on any model](https://usemagpie.ai/docs/paimon) and [StepCode on any model](https://usemagpie.ai/docs/stepcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [MothX on any model](https://usemagpie.ai/docs/mothx), [PenguinHarness on any model](https://usemagpie.ai/docs/penguin), [Paimon on any model](https://usemagpie.ai/docs/paimon) and [StepCode on any model](https://usemagpie.ai/docs/stepcode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7388,7 +7388,7 @@ Yes. owl reads it as JSONC, and writes nothing when the root, providers or provi
 
 Yes. The original provider, model, scope and providers.owl go back, and files owl made are removed.
 
-More agents on the same models: [Avibe on any model](https://usemagpie.ai/docs/avibe), [MothX on any model](https://usemagpie.ai/docs/mothx), [Pi on any model](https://usemagpie.ai/docs/pi) and [omp on any model](https://usemagpie.ai/docs/omp). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Avibe on any model](https://usemagpie.ai/docs/avibe), [MothX on any model](https://usemagpie.ai/docs/mothx), [Pi on any model](https://usemagpie.ai/docs/pi) and [omp on any model](https://usemagpie.ai/docs/omp). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7477,7 +7477,7 @@ While enabledModels lists models, the default model has to be in it. owl adds ow
 
 Yes. Each role gets back what it had; once nothing is on owl, its provider and its enabledModels entry go too.
 
-More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [StepCode on any model](https://usemagpie.ai/docs/stepcode), [MothX on any model](https://usemagpie.ai/docs/mothx) and [Ante on any model](https://usemagpie.ai/docs/ante). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [StepCode on any model](https://usemagpie.ai/docs/stepcode), [MothX on any model](https://usemagpie.ai/docs/mothx) and [Ante on any model](https://usemagpie.ai/docs/ante). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7559,7 +7559,7 @@ The gateway takes no key on this computer, and Ante counts a provider with no au
 
 Yes. Your original provider and model go back and owl's entry comes out; a choice you made in Ante since stands.
 
-More agents on the same models: [omp on any model](https://usemagpie.ai/docs/omp), [StepCode on any model](https://usemagpie.ai/docs/stepcode), [Avibe on any model](https://usemagpie.ai/docs/avibe) and [Aside on any model](https://usemagpie.ai/docs/aside). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [omp on any model](https://usemagpie.ai/docs/omp), [StepCode on any model](https://usemagpie.ai/docs/stepcode), [Avibe on any model](https://usemagpie.ai/docs/avibe) and [Aside on any model](https://usemagpie.ai/docs/aside). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7641,7 +7641,7 @@ The one Aside is on, unless you pick one in owl, for example owl aside account u
 
 Yes. owl restores only the settings it changed, from the values it saved before.
 
-More agents on the same models: [Ante on any model](https://usemagpie.ai/docs/ante), [omp on any model](https://usemagpie.ai/docs/omp), [Pi on any model](https://usemagpie.ai/docs/pi) and [fx on any model](https://usemagpie.ai/docs/fx). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Ante on any model](https://usemagpie.ai/docs/ante), [omp on any model](https://usemagpie.ai/docs/omp), [Pi on any model](https://usemagpie.ai/docs/pi) and [fx on any model](https://usemagpie.ai/docs/fx). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7724,7 +7724,7 @@ fx refuses the whole settings file when model_metadata holds more than 256, so o
 
 The one it talks to without owl; Vercel's AI Gateway when none was set.
 
-More agents on the same models: [Aside on any model](https://usemagpie.ai/docs/aside), [Ante on any model](https://usemagpie.ai/docs/ante), [omp on any model](https://usemagpie.ai/docs/omp) and [Grok App on any model](https://usemagpie.ai/docs/grok-app). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Aside on any model](https://usemagpie.ai/docs/aside), [Ante on any model](https://usemagpie.ai/docs/ante), [omp on any model](https://usemagpie.ai/docs/omp) and [Grok App on any model](https://usemagpie.ai/docs/grok-app). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7808,7 +7808,7 @@ Yes. Each owl model comes with its own effort levels, starting on the one you ma
 
 Yes, when the route still names owl; any other route is left alone.
 
-More agents on the same models: [fx on any model](https://usemagpie.ai/docs/fx), [Aside on any model](https://usemagpie.ai/docs/aside), [Ante on any model](https://usemagpie.ai/docs/ante) and [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [fx on any model](https://usemagpie.ai/docs/fx), [Aside on any model](https://usemagpie.ai/docs/aside), [Ante on any model](https://usemagpie.ai/docs/ante) and [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7889,7 +7889,7 @@ Mister Morph looks a window up only in its own list, which doesn't have owl's mo
 
 No. They are yours; owl changes only its keys under llm and puts them back when you switch back.
 
-More agents on the same models: [Grok App on any model](https://usemagpie.ai/docs/grok-app), [fx on any model](https://usemagpie.ai/docs/fx), [Aside on any model](https://usemagpie.ai/docs/aside) and [mu on any model](https://usemagpie.ai/docs/mu). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Grok App on any model](https://usemagpie.ai/docs/grok-app), [fx on any model](https://usemagpie.ai/docs/fx), [Aside on any model](https://usemagpie.ai/docs/aside) and [mu on any model](https://usemagpie.ai/docs/mu). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -7982,7 +7982,7 @@ No. Both say pi/ in their User-Agent, so owl gives mu its own key (owl-mu) and c
 
 No. mu.json and MU_JUDGE are mu's own settings, and owl leaves them alone.
 
-More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph), [Grok App on any model](https://usemagpie.ai/docs/grok-app) and [Claude Science on any model](https://usemagpie.ai/docs/claude-science). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Pi on any model](https://usemagpie.ai/docs/pi), [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph), [Grok App on any model](https://usemagpie.ai/docs/grok-app) and [Claude Science on any model](https://usemagpie.ai/docs/claude-science). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8046,7 +8046,7 @@ Yes. Claude Science doesn't take API keys and needs a Claude sign-in, which owl 
 
 Claude Science lists only ids that start with claude-, so owl lists each model as claude-owl-, named as its Agents page names it.
 
-More agents on the same models: [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop), [mu on any model](https://usemagpie.ai/docs/mu), [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph) and [VS Code on any model](https://usemagpie.ai/docs/vscode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop), [mu on any model](https://usemagpie.ai/docs/mu), [Mister Morph on any model](https://usemagpie.ai/docs/mister-morph) and [VS Code on any model](https://usemagpie.ai/docs/vscode). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8132,7 +8132,7 @@ VS Code reads an apiKey only from its secret storage, so owl puts its token in e
 
 Yes, with the Marketplace's Copilot Chat, whose OpenAI Compatible provider shows only while it is signed in to GitHub with a personal Copilot plan.
 
-More agents on the same models: [Claude Science on any model](https://usemagpie.ai/docs/claude-science), [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop), [mu on any model](https://usemagpie.ai/docs/mu) and [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Claude Science on any model](https://usemagpie.ai/docs/claude-science), [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop), [mu on any model](https://usemagpie.ai/docs/mu) and [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8213,7 +8213,7 @@ No. Models you turned off, models pointed at a NAS, reply limits you typed and y
 
 Yes. Its data is in ~/.workbuddy-ai, and owl wires it as an agent of its own.
 
-More agents on the same models: [VS Code on any model](https://usemagpie.ai/docs/vscode), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy), [Claude Science on any model](https://usemagpie.ai/docs/claude-science) and [Pencil on any model](https://usemagpie.ai/docs/pencil). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [VS Code on any model](https://usemagpie.ai/docs/vscode), [CodeBuddy on any model](https://usemagpie.ai/docs/codebuddy), [Claude Science on any model](https://usemagpie.ai/docs/claude-science) and [Pencil on any model](https://usemagpie.ai/docs/pencil). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8293,7 +8293,7 @@ OpenAI Completions, at the gateway's /v1, for every model.
 
 No. owl writes only its own owl provider.
 
-More agents on the same models: [OpenPencil on any model](https://usemagpie.ai/docs/openpencil), [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy), [Pi on any model](https://usemagpie.ai/docs/pi) and [Mistral Vibe on any model](https://usemagpie.ai/docs/mistral-vibe). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [OpenPencil on any model](https://usemagpie.ai/docs/openpencil), [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy), [Pi on any model](https://usemagpie.ai/docs/pi) and [Mistral Vibe on any model](https://usemagpie.ai/docs/mistral-vibe). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8367,7 +8367,7 @@ Vibe reads its settings at start-up. Restart open vibe sessions.
 
 Yes. owl noted what active_model was and puts it back.
 
-More agents on the same models: [Avibe on any model](https://usemagpie.ai/docs/avibe), [Pencil on any model](https://usemagpie.ai/docs/pencil), [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy) and [OpenMausBot on any model](https://usemagpie.ai/docs/openmausbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Avibe on any model](https://usemagpie.ai/docs/avibe), [Pencil on any model](https://usemagpie.ai/docs/pencil), [WorkBuddy on any model](https://usemagpie.ai/docs/workbuddy) and [OpenMausBot on any model](https://usemagpie.ai/docs/openmausbot). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8449,7 +8449,7 @@ No. When the file has no engines saved, owl writes OpenMausBot's default fleet b
 
 OpenMausBot's Codex bots run your ~/.codex as it is, which owl's Codex wiring already covers.
 
-More agents on the same models: [Mistral Vibe on any model](https://usemagpie.ai/docs/mistral-vibe), [Pencil on any model](https://usemagpie.ai/docs/pencil), [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop) and [JetBrains Copilot on any model](https://usemagpie.ai/docs/copilot-jetbrains). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Mistral Vibe on any model](https://usemagpie.ai/docs/mistral-vibe), [Pencil on any model](https://usemagpie.ai/docs/pencil), [Claude Desktop on any model](https://usemagpie.ai/docs/claude-desktop) and [JetBrains Copilot on any model](https://usemagpie.ai/docs/copilot-jetbrains). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8534,7 +8534,7 @@ Yes. owl turns tool calling on for every model, and Copilot's agent mode lists o
 
 Yes. They run the same Copilot language server and read the same byok.json.
 
-More agents on the same models: [VS Code on any model](https://usemagpie.ai/docs/vscode), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli), [OpenMausBot on any model](https://usemagpie.ai/docs/openmausbot) and [Kiro Crew on any model](https://usemagpie.ai/docs/kirocrew). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [VS Code on any model](https://usemagpie.ai/docs/vscode), [Copilot CLI on any model](https://usemagpie.ai/docs/copilot-cli), [OpenMausBot on any model](https://usemagpie.ai/docs/openmausbot) and [Kiro Crew on any model](https://usemagpie.ai/docs/kirocrew). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8611,7 +8611,7 @@ Codex, Claude Code and Pi run through an npm adapter. Install the package it nam
 
 Your config.local.json sets agent.acp_backend, which wins over config.json, so owl leaves your setting alone.
 
-More agents on the same models: [Goose on any model](https://usemagpie.ai/docs/goose), [Pi on any model](https://usemagpie.ai/docs/pi) and [JetBrains Copilot on any model](https://usemagpie.ai/docs/copilot-jetbrains). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+More agents on the same models: [Goose on any model](https://usemagpie.ai/docs/goose), [Pi on any model](https://usemagpie.ai/docs/pi) and [JetBrains Copilot on any model](https://usemagpie.ai/docs/copilot-jetbrains). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8680,7 +8680,7 @@ Cherry Studio shows models you added to the provider. Fetch the owl provider’s
 
 owl lists it once Cherry Studio has run on this computer. Open Cherry Studio once, then look again.
 
-Another desktop app on the same models: [AionUi on any model](https://usemagpie.ai/docs/aionui). Using a coding agent too? See [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions) and [Get started](https://usemagpie.ai/docs/start). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Another desktop app on the same models: [AionUi on any model](https://usemagpie.ai/docs/aionui). Using a coding agent too? See [Subscriptions in any agent](https://usemagpie.ai/docs/subscriptions) and [Get started](https://usemagpie.ai/docs/start). Something fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8822,7 +8822,7 @@ Yes. owl finds agents in running WSL distros and sets each up with an address it
 
 Yes. Turn on Settings › Network and sharing › Share on local network, and send a gateway key from the other computer. Don’t open the port to the internet.
 
-Still stuck? Copy the request’s report from the Routing page and ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Still stuck? Copy the request’s report from the Routing page and ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -8918,7 +8918,7 @@ Most often Windows' firewall keeps WSL out: allow owl when Windows asks, or run 
 
 A proxy takes Codex's requests for owl. Have it send 127.0.0.1 direct, or add 127.0.0.1 to NO_PROXY, then reopen Codex.
 
-Related: [Use DeepSeek, Kimi, GLM, Claude or any model in Codex](https://usemagpie.ai/docs/codex-models) and [Remote owl](https://usemagpie.ai/docs/remote). Something else fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Use DeepSeek, Kimi, GLM, Claude or any model in Codex](https://usemagpie.ai/docs/codex-models) and [Remote owl](https://usemagpie.ai/docs/remote). Something else fails? See [Fixing common errors](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9006,7 +9006,7 @@ It uses the chosen service's allowance: a provider that searches spends its quot
 
 Yes. Add /mcp/owl/web-search to Cursor as an MCP server (Streamable HTTP), and it gets the web_search and web_fetch tools.
 
-Related: [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek) and [When an agent stops going through owl](https://usemagpie.ai/docs/agent-drift). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek) and [When an agent stops going through owl](https://usemagpie.ai/docs/agent-drift). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9100,7 +9100,7 @@ Yes. Make a routing group with DeepSeek and a fallback in order, routing In orde
 
 Stays is Auto by default: a conversation stays with its account while the cache is worth keeping, and always within a turn, so rotating doesn't lose the cache on every request.
 
-Related: [Use your Claude Pro/Max, ChatGPT Plus/Pro or GitHub Copilot subscription in any coding agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Use your Claude Pro/Max, ChatGPT Plus/Pro or GitHub Copilot subscription in any coding agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9195,7 +9195,7 @@ owl quota alert 80 has the owl app notify when any window reaches 80% used; --ba
 
 Yes. owl quota --json and GET http://127.0.0.1:3425/v1/owl/quotas give the same; owl's skill owl-quota teaches an agent to read it and wait for allowance.
 
-Related: [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups) and [Use your Claude Pro/Max, ChatGPT Plus/Pro or GitHub Copilot subscription in any coding agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups) and [Use your Claude Pro/Max, ChatGPT Plus/Pro or GitHub Copilot subscription in any coding agent](https://usemagpie.ai/docs/subscriptions). Something fails? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9275,7 +9275,7 @@ Give Claude Code Owl Image from the Library. It then has a generate_image tool t
 
 Yes. Add /mcp/owl/vision to Cursor as an MCP server (Streamable HTTP) and it has the analyze_image tool.
 
-Related: [Web search for any model](https://usemagpie.ai/docs/web-search), [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek). Hit an error? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Web search for any model](https://usemagpie.ai/docs/web-search), [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek). Hit an error? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9388,7 +9388,7 @@ Yes. owl usage --csv exports each request with its models, tokens, cost, time, s
 
 A call with no known price is left out of the total, and the Usage page says how many are unpriced. Give the model a price and they are counted.
 
-Related: [Quota left on every subscription and key](https://usemagpie.ai/docs/quota), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). Hit an error? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Quota left on every subscription and key](https://usemagpie.ai/docs/quota), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). Hit an error? See [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting), or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9496,7 +9496,7 @@ Each location serves models of its own: global has the most, us and eu the newer
 
 The account that signs needs Agent Platform User (roles/aiplatform.user) on the project; when it impersonates a service account, it also needs Service Account Token Creator on that account.
 
-Related: [Gemini in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/gemini), [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Gemini in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/gemini), [DeepSeek in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/deepseek). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9580,7 +9580,7 @@ The global. Claude and GPT profiles are routed in every commercial region; other
 
 Both take the same key. The runtime has global. profiles and a given model list; Mantle lists your account's own models, Mantle-only ones included, under in-region ids alone.
 
-Related: [Anthropic in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/anthropic), [Google Vertex AI in Claude Code, Codex and other agents](https://usemagpie.ai/docs/vertex). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Anthropic in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/anthropic), [Google Vertex AI in Claude Code, Codex and other agents](https://usemagpie.ai/docs/vertex). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9656,7 +9656,7 @@ No. owl uses Azure's v1 API, and a classic /openai/deployments/…?api-version= 
 
 Give the gateway's address; owl leaves it as it is. Add the headers it needs under Headers, where ${sessionId} and the like become the conversation's ids.
 
-Related: [OpenAI in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openai), [Amazon Bedrock in Claude Code, Codex and other agents](https://usemagpie.ai/docs/bedrock). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [OpenAI in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openai), [Amazon Bedrock in Claude Code, Codex and other agents](https://usemagpie.ai/docs/bedrock). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9732,7 +9732,7 @@ When Groq's 429 names the model, owl rests only that model on that key and the o
 
 Yes. Send an OpenAI-style form to owl's /v1/audio/transcriptions with model groq/whisper-large-v3; text to speech goes to /v1/audio/speech.
 
-Related: [Mistral in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/mistral), [OpenAI in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openai). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Mistral in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/mistral), [OpenAI in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openai). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9797,7 +9797,7 @@ Yes. Codex speaks Responses, which owl sends to Vercel's /v1 Responses API; the 
 
 owl sorts by Vercel's types: evaluation models, realtime voices and -batch ids answer no synchronous chat and stay out of agents' lists; image, video, embedding and speech models go to their own APIs.
 
-Related: [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9864,7 +9864,7 @@ A model NIM prices at 0 is marked free beside it in agents' model pickers. That 
 
 owl folds entries alike in all but their key into one provider, each key an account of it, so models aren't repeated in the pickers.
 
-Related: [ModelScope in Claude Code and Codex](https://usemagpie.ai/docs/modelscope), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [ModelScope in Claude Code and Codex](https://usemagpie.ai/docs/modelscope), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -9950,7 +9950,7 @@ Run owl model price relay/model with the input, output, cache read and cache wri
 
 owl model wire sets the name the relay is asked for: 'relay-b/*' 'vendor-c/*' sends every model with a vendor-c/ prefix.
 
-Related: [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter), [Round robin and failover across accounts, keys and providers](https://usemagpie.ai/docs/routing-groups). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -10020,7 +10020,7 @@ Pro and Team refuse an open model named directly with a 403 and take only auto. 
 
 Put your own Anthropic and OpenAI keys in the x-anthropic-api-key and x-openai-api-key headers, or set up Provider Keys on the Nexus account.
 
-Related: [Groq in Claude Code, Codex and other agents](https://usemagpie.ai/docs/groq), [API relays in Claude Code, Codex and other agents](https://usemagpie.ai/docs/relay). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Groq in Claude Code, Codex and other agents](https://usemagpie.ai/docs/groq), [API relays in Claude Code, Codex and other agents](https://usemagpie.ai/docs/relay). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -10095,7 +10095,7 @@ A provider pricing a model at 0 on all four counts. It is that provider's price 
 
 Put it in a routing group with a paid model, the free one first. When it is limited or fails, the group's next member answers.
 
-Related: [NVIDIA NIM in Claude Code, Codex and other agents](https://usemagpie.ai/docs/nvidia), [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [NVIDIA NIM in Claude Code, Codex and other agents](https://usemagpie.ai/docs/nvidia), [OpenRouter in Claude Code, Codex, Gemini CLI and OpenCode](https://usemagpie.ai/docs/openrouter). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -10164,7 +10164,7 @@ Yes. Add it with owl provider add clinepass and a Cline key; the plan's models a
 
 owl's Quota page shows OpenCode Go's 5-hour, 7-day and monthly windows, with what is used and when each resets.
 
-Related: [Use DeepSeek, Kimi, GLM or your Claude and ChatGPT subscription in OpenCode](https://usemagpie.ai/docs/opencode-models), [Cline on any model](https://usemagpie.ai/docs/cline), [Quota left on every subscription and key](https://usemagpie.ai/docs/quota). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Use DeepSeek, Kimi, GLM or your Claude and ChatGPT subscription in OpenCode](https://usemagpie.ai/docs/opencode-models), [Cline on any model](https://usemagpie.ai/docs/cline), [Quota left on every subscription and key](https://usemagpie.ai/docs/quota). If something fails, see [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting) or ask on [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -10255,7 +10255,7 @@ No, sign in to them on each computer. Their model picks and settings are synced 
 
 Export an encrypted backup with owl backup and restore it there with owl restore. --no-keys leaves the API keys out.
 
-Related: [Get started](https://usemagpie.ai/docs/start), [owl in Docker](https://usemagpie.ai/docs/docker). Questions go to [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Get started](https://usemagpie.ai/docs/start), [owl in Docker](https://usemagpie.ai/docs/docker). Questions go to [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -10350,7 +10350,7 @@ No. Requests carrying Authorization, a cookie, an API key or a URL token never u
 
 The switch has the Plugins page ask a mirror in China first. OWL_MIRRORS=on asks the official source first and a mirror only after a network error, 429, 5xx or GitHub's rate limit.
 
-Related: [Get started](https://usemagpie.ai/docs/start), [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting). Questions go to [Discord](https://discord.gg/vGSnD3ZKQF).
+Related: [Get started](https://usemagpie.ai/docs/start), [Fixing common errors: 401, 429, 502, 504 and more](https://usemagpie.ai/docs/troubleshooting). Questions go to [GitHub Issues](https://github.com/istoo/owl/issues).
 
 ---
 
@@ -12080,7 +12080,7 @@ Everything in the requests it makes: the conversation, the tools and their resul
 
 A `owl` command in a terminal loads the folder as it is now. In the app, turn the plugin off and on in Plugins.
 
-Questions, or a plugin to share? Ask on [Discord](https://discord.gg/vGSnD3ZKQF), or open an issue in [magpie-community/plugins](https://github.com/magpie-community/plugins).
+Questions, or a plugin to share? Ask on [GitHub Issues](https://github.com/istoo/owl/issues), or open an issue in [magpie-community/plugins](https://github.com/magpie-community/plugins).
 
 ---
 
