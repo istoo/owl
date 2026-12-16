@@ -184,7 +184,7 @@ const selfServerName = "owl-image"
 // in the project. It costs what the model does, so it is given only to the
 // agents picked for it.
 func selfServer() MarketServer {
-	m := localServer(selfServerName, "Owl Image", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	m := localServer(selfServerName, "Owl Image", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Generate and edit images with the image model set in Owl (Settings → Models → Images), and make short videos with a video model set up in Owl (Grok Imagine, Seedance), saved in the project.", owlCommand, []string{"mcp", "image"})
 	m.OptIn = true
 	return m
@@ -198,7 +198,7 @@ const browserServerName = "owl-browser"
 // sets up (gateway/browser.go). It acts as the user wherever they are
 // signed in, so it is given only to the agents picked for it.
 func browserServer() MarketServer {
-	m := localServer(browserServerName, "Owl Browser", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	m := localServer(browserServerName, "Owl Browser", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Use your own browser: your tabs, signed in to the sites you use. Open pages, click, type, upload, read and take screenshots, through the Owl Browser extension.", owlCommand, []string{"mcp", "browser"})
 	m.OptIn = true
 	return m
@@ -216,7 +216,7 @@ const searchServerName = "owl-web-search"
 // or the search API it asks charges, and an agent mostly has a search of
 // its own, so it is given only to the agents picked for it.
 func searchServer() MarketServer {
-	m := localServer(searchServerName, "Owl Web Search", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	m := localServer(searchServerName, "Owl Web Search", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Search the web with the search set in Owl (Settings → Models → Web search), and read a page by its URL.", owlCommand, []string{"mcp", "search"})
 	m.OptIn = true
 	return m
@@ -236,7 +236,7 @@ const visionServerName = "owl-vision"
 // most agents' models see for themselves, so it is given only to the
 // agents picked for it.
 func visionServer() MarketServer {
-	m := localServer(visionServerName, "Owl Image Recognition", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	m := localServer(visionServerName, "Owl Image Recognition", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Read an image (a file, a URL, a screenshot) with the image recognition model set in Owl (Settings → Models → Images), for a model that can't see.", owlCommand, []string{"mcp", "vision"})
 	m.OptIn = true
 	return m
@@ -254,7 +254,7 @@ const memoryServerName = "owl-memory"
 // shared and costs nothing, so, unlike owl's other servers, it is given
 // to every agent that can take it.
 func memoryServer() MarketServer {
-	return localServer(memoryServerName, "Owl Memory", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	return localServer(memoryServerName, "Owl Memory", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Memory shared by every agent: your preferences, rules and what each project needs, kept in Owl. Agents search it before asking again, and save what you ask them to remember.", owlCommand, []string{"mcp", "memory"})
 }
 
@@ -268,7 +268,7 @@ const sessionsServerName = "owl-sessions"
 // SessionsMCPPath (cryingLiu on X). An agent given it reads the user's
 // other conversations, so it is given only to the agents picked for it.
 func sessionsServer() MarketServer {
-	m := localServer(sessionsServerName, "Owl Sessions", "Owl", "https://raw.githubusercontent.com/istoo/owl/main/build/icon/generated/owl-1024.png", "https://github.com/istoo/owl",
+	m := localServer(sessionsServerName, "Owl Sessions", "Owl", "/icons/favicon.svg", "https://github.com/istoo/owl",
 		"Search and read what was said in every agent's sessions on this computer: an earlier conversation, decision or fix, from Claude Code, Codex or any agent Owl reads.", owlCommand, []string{"mcp", "sessions"})
 	m.OptIn = true
 	return m

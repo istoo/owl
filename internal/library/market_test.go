@@ -153,8 +153,19 @@ func TestIcons(t *testing.T) {
 
 func TestOffered(t *testing.T) {
 	sandbox(t)
+	remoteFeatured := ""
+	for _, m := range featured {
+		if strings.HasPrefix(m.Icon, "https://") {
+			remoteFeatured = m.Icon
+			break
+		}
+	}
+	if remoteFeatured == "" {
+		t.Fatal("expected at least one https featured server icon")
+	}
 	for u, want := range map[string]bool{
-		featured[0].Icon:                          true,
+		remoteFeatured:                            true,
+		"/icons/favicon.svg":                      false, // local bundled asset never proxied
 		gh("someone"):                             true,
 		"https://github.com/a/b.png?size=96":      false, // not an owner's
 		"http://github.com/someone.png?size=96":   false,
@@ -585,5 +596,21 @@ func TestReaKeepsItsOwnLogo(t *testing.T) {
 	}
 	if !offered(logo) {
 		t.Fatal("not offered")
+	}
+}
+
+func TestBuiltInOwlMCPServersUseLocalIcon(t *testing.T) {
+	builtIn := []MarketServer{
+		selfServer(),
+		browserServer(),
+		searchServer(),
+		visionServer(),
+		memoryServer(),
+		sessionsServer(),
+	}
+	for _, m := range builtIn {
+		if m.Icon != "/icons/favicon.svg" {
+			t.Fatalf("built-in server %s uses non-local icon %q", m.ID, m.Icon)
+		}
 	}
 }

@@ -386,8 +386,14 @@ i.dot.free { background: var(--k-free); box-shadow: inset 0 0 0 1px color-mix(in
   transition: left .62s var(--t-ease), top .62s var(--t-ease), width .62s var(--t-ease), height .62s var(--t-ease),
     background-color .22s ease, box-shadow .22s ease, opacity .24s ease;
 }
-.ctx-tile .n { font-size: 11.5px; font-weight: 550; line-height: 1.25; color: color-mix(in srgb, var(--k) 72%, var(--fg)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ctx-tile .v { font-size: 10.5px; line-height: 1.25; color: color-mix(in srgb, var(--k) 42%, var(--muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-tile .n { font-size: 11.5px; font-weight: 550; line-height: 1.25; color: color-mix(in srgb, var(--k) 36%, var(--fg)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-tile .v { font-size: 10.5px; line-height: 1.25; color: color-mix(in srgb, var(--k) 18%, var(--muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ctx-tile .n { color: color-mix(in srgb, var(--k) 72%, var(--fg)); }
+  :root:not([data-theme="light"]) .ctx-tile .v { color: color-mix(in srgb, var(--k) 42%, var(--muted)); }
+}
+:root[data-theme="dark"] .ctx-tile .n { color: color-mix(in srgb, var(--k) 72%, var(--fg)); }
+:root[data-theme="dark"] .ctx-tile .v { color: color-mix(in srgb, var(--k) 42%, var(--muted)); }
 .ctx-tile.low { padding-top: 5px; padding-bottom: 5px; }
 .ctx-tile.low .v { display: none; }
 .ctx-tile.bare > * { visibility: hidden; }

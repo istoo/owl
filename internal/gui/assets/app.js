@@ -7049,6 +7049,7 @@ function flashCopied(b) {
   b.copiedT = setTimeout(() => {
     b.classList.remove("done");
     b.title = t("Copy");
+    b.setAttribute("aria-label", b.title);
     b.replaceChildren(svg(COPY_ICON, 12, 1.5));
   }, 1200);
 }
@@ -7056,6 +7057,7 @@ function flashCopied(b) {
 function copyBtn(text, what, message) {
   const b = el("button", "copy");
   b.title = t("Copy");
+  b.setAttribute("aria-label", b.title);
   b.append(svg(COPY_ICON, 12, 1.5));
   b.onclick = (ev) => { ev.stopPropagation(); copy(text, what, b, message); };
   return b;
@@ -13981,6 +13983,7 @@ function renderKeyAccounts(p) {
     // each key copies its own (#1480)
     const cp = el("button", "copy");
     cp.title = t("Copy");
+    cp.setAttribute("aria-label", cp.title);
     cp.append(svg(COPY_ICON, 12, 1.5));
     cp.onclick = async (e) => {
       e.stopPropagation();

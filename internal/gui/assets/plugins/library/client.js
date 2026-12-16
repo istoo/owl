@@ -1397,6 +1397,7 @@ owl.plugin("library", (ctx) => {
     pick.setAttribute("role", "radio");
     pick.setAttribute("aria-checked", x.active ? "true" : "false");
     pick.title = x.active ? t("The agents switched on below read this set") : t("Switch the agents to this set");
+    pick.setAttribute("aria-label", pick.title);
     pick.onclick = (e) => {
       e.stopPropagation();
       if (x.active) return;
@@ -6235,12 +6236,13 @@ owl.plugin("library", (ctx) => {
     img.decoding = "async";
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
-    img.src = "/api/library/icon?u=" + encodeURIComponent(url);
+    const isLocal = url.startsWith("/") || url.startsWith("icons/");
+    img.src = isLocal ? url : "/api/library/icon?u=" + encodeURIComponent(url);
     if (/\.svg(\?|$)/i.test(url)) box.classList.add("svg");
     // a first fetch from GitHub can fail once (magpie-community's avatar
     // showed an M on the user's first look), so it's asked once more
     img.onerror = () => {
-      if (img.dataset.again) return fallback();
+      if (isLocal || img.dataset.again) return fallback();
       img.dataset.again = "1";
       setTimeout(() => { if (img.isConnected) img.src = "/api/library/icon?again=1&u=" + encodeURIComponent(url); }, 2000);
     };

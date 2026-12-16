@@ -1140,14 +1140,16 @@ func revalidated(next http.Handler) http.Handler {
 		}
 		servedAs(rw, name)
 		lang := ""
+		panel := false
 		if r.URL.Path == "/" {
 			var varied bool
 			lang, varied = pageI18NLang(r)
 			if varied {
 				rw.Header().Add("Vary", "Accept-Language")
 			}
+			panel = r.URL.Query().Get("mode") == "panel"
 		}
-		sum, page, ok := staticSumFor(name, r.URL.Path == "/", lang)
+		sum, page, ok := staticSumFor(name, r.URL.Path == "/", lang, panel)
 		if !ok {
 			next.ServeHTTP(rw, r)
 			return
@@ -1185,13 +1187,17 @@ var pageFile = lazyre.New(`(src|href)="([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?
 // load with app.js alone over a megabyte (#2278). ok is false for a file
 // that can't be read, which isn't kept.
 func staticSum(name string, root bool) (sum [32]byte, page []byte, ok bool) {
-	return staticSumFor(name, root, "")
+	return staticSumFor(name, root, "", false)
 }
 
-func staticSumFor(name string, root bool, lang string) (sum [32]byte, page []byte, ok bool) {
+func staticSumFor(name string, root bool, lang string, panel bool) (sum [32]byte, page []byte, ok bool) {
 	key := name
 	if root {
-		key = "/" + lang
+		if panel {
+			key = "/panel/" + lang
+		} else {
+			key = "/" + lang
+		}
 	}
 	if staticFixed {
 		if v, hit := staticSums.Load(key); hit {
@@ -1204,6 +1210,9 @@ func staticSumFor(name string, root bool, lang string) (sum [32]byte, page []byt
 		return sum, nil, false
 	}
 	if root {
+		if panel {
+			b = trimPanelPage(b)
+		}
 		b = versionedPageFor(b, lang)
 		page = b
 	}
@@ -1212,6 +1221,47 @@ func staticSumFor(name string, root bool, lang string) (sum [32]byte, page []byt
 		staticSums.Store(key, staticFile{sum, page})
 	}
 	return sum, page, true
+}
+
+// panelSkipAssets lists desktop-only scripts and stylesheets that ?mode=panel
+// (the menu-bar quick panel) never opens or calls. Omitting them trims ~20
+// HTTP requests and hundreds of KB of JS/CSS parse work from tray cold start.
+var panelSkipAssets = map[string]bool{
+	"plugins/library/library.css":   true,
+	"plugins.css":                   true,
+	"plugins/sessions/sessions.css": true,
+	"plugins/redact/redact.css":     true,
+	"context.css":                   true,
+	"plugins/gateway/keys.js":       true,
+	"plugins/gateway/client.js":     true,
+	"plugins/gateway/settings.js":   true,
+	"plugins/sessions/i18n.js":      true,
+	"plugins/sessions/client.js":    true,
+	"plugins/sessions/settings.js":  true,
+	"plugins/library/i18n.js":       true,
+	"plugins/library/client.js":     true,
+	"plugins/redact/i18n.js":        true,
+	"plugins/redact/client.js":      true,
+	"plugins/redact/page.js":        true,
+	"plugins/redact/settings.js":    true,
+	"plugins/otel/i18n.js":          true,
+	"plugins/otel/page.js":          true,
+	"plugins/search/settings.js":    true,
+	"plugins.js":                    true,
+	"pluginpages.js":                true,
+	"context.js":                    true,
+}
+
+var panelTagLine = lazyre.New(`(?m)^[ \t]*<(?:script src|link rel="stylesheet" href)="([^"]+)"(?:></script>|>)(\r?\n)?`)
+
+func trimPanelPage(page []byte) []byte {
+	return panelTagLine.ReplaceAllFunc(page, func(m []byte) []byte {
+		g := panelTagLine.FindSubmatch(m)
+		if len(g) >= 2 && panelSkipAssets[string(g[1])] {
+			return nil
+		}
+		return m
+	})
 }
 
 // staticSums are staticSum's answers by name ("/" or "/<lang>" for the page).

@@ -4503,6 +4503,10 @@ body.panel .modal { padding: 16px 12px; }
   body.web .guide-x::after { content: ""; position: absolute; inset: -11px; }
   body.web #setTabs button { position: relative; min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
   body.web #setTabs button::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+  body.web .guide-agent, body.web .fold, body.web button.proto.pick { position: relative; min-height: 36px; }
+  body.web .guide-agent::after, body.web .fold::after, body.web button.proto.pick::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+  body.web .ag-handle { position: relative; }
+  body.web .ag-handle::after { content: ""; position: absolute; inset: -8px; }
   body.web .copy { min-width: 44px; }
   body.web .fields { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 124px); }
   body.web .row.agent { flex-wrap: wrap; }

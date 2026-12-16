@@ -26,10 +26,18 @@ function server(lang, theme) {
   };
 }
 
-const rgb = (s) => {
-  const m = s.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/);
+const rgb = (s, under = [255, 255, 255]) => {
+  const sm = s.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+  if (sm) {
+    const c = sm.slice(1, 4).map((v) => Number(v) * 255);
+    const a = sm[4] == null ? 1 : Number(sm[4]);
+    return c.map((v, i) => v * a + under[i] * (1 - a));
+  }
+  const m = s.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?\)/);
   assert.ok(m, `not a colour: ${s}`);
-  return m.slice(1, 4).map(Number);
+  const c = m.slice(1, 4).map(Number);
+  const a = m[4] == null ? 1 : Number(m[4]);
+  return c.map((v, i) => v * a + under[i] * (1 - a));
 };
 const lum = ([r, g, b]) => [r, g, b].map((v) => {
   v /= 255;
@@ -138,6 +146,40 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       return out;
     });
     for (const [name, fg, bg] of lightPairs) {
+      const c = ratio(rgb(fg), rgb(bg));
+      assert.ok(c >= 4.5, `light ${name}: ${c.toFixed(2)}:1 (${fg} on ${bg})`);
+    }
+
+    // Context Map light-mode tile label & value must stay >= 4.5:1 on every palette hue.
+    const ctxTilePairs = await lightPage.evaluate(() => {
+      const map = document.createElement("div");
+      map.className = "ctx-map";
+      map.style.position = "fixed";
+      map.style.left = "-9999px";
+      const out = [];
+      for (const cls of ["k-system", "k-tools", "k-skills", "k-memory", "k-files", "k-results", "k-chat"]) {
+        const tile = document.createElement("div");
+        tile.className = "ctx-tile " + cls;
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = "System";
+        const v = document.createElement("span");
+        v.className = "v";
+        v.textContent = "12.2K";
+        tile.append(n, v);
+        map.append(tile);
+      }
+      document.body.append(map);
+      for (const tile of map.querySelectorAll(".ctx-tile")) {
+        const bg = getComputedStyle(tile).backgroundColor;
+        const n = getComputedStyle(tile.querySelector(".n")).color;
+        const v = getComputedStyle(tile.querySelector(".v")).color;
+        out.push([tile.className + " .n", n, bg], [tile.className + " .v", v, bg]);
+      }
+      map.remove();
+      return out;
+    });
+    for (const [name, fg, bg] of ctxTilePairs) {
       const c = ratio(rgb(fg), rgb(bg));
       assert.ok(c >= 4.5, `light ${name}: ${c.toFixed(2)}:1 (${fg} on ${bg})`);
     }
